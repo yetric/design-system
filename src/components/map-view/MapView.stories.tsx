@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import { MapView } from "./MapView";
 
@@ -22,13 +23,20 @@ const markers = [
 const meta = {
   title: "Components/MapView",
   component: MapView,
-  tags: ["autodocs", "no-vitest"],
+  tags: ["autodocs"],
 } satisfies Meta<typeof MapView>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
 
+// Fails when a marker or the map does not appear.
+const showsMarkers: Story["play"] = async ({ canvas }) => {
+  await expect(await canvas.findByRole("button", { name: "Stockholm" })).toBeVisible();
+  await expect(canvas.getByRole("button", { name: "Uppsala" })).toBeInTheDocument();
+};
+
 export const Default: Story = {
+  play: showsMarkers,
   args: {
     center: [59.3293, 18.0686],
     zoom: 10,
