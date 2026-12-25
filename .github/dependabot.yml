@@ -1,19 +1,72 @@
 version: 2
 updates:
-  - package-ecosystem: "npm"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /
     schedule:
-      interval: "weekly"
-      day: "monday"
-    open-pull-requests-limit: 5
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 10
+    # A package belongs to the first group that matches. Major versions outside "test-tools" get a
+    # pull request each.
     groups:
-      dev-dependencies:
-        dependency-type: "development"
-      production-dependencies:
-        dependency-type: "production"
+      radix:
+        patterns: ["@radix-ui/*"]
+        update-types: [minor, patch]
+      tiptap:
+        patterns: ["@tiptap/*"]
+        update-types: [minor, patch]
+      # These depend on each other, so their major versions have to come together.
+      test-tools:
+        patterns:
+          - storybook
+          - "@storybook/*"
+          - vitest
+          - "@vitest/*"
+          - "@testing-library/*"
+          - jsdom
+          - playwright
+      runtime:
+        dependency-type: production
+        update-types: [minor, patch]
+      development:
+        dependency-type: development
+        update-types: [minor, patch]
+    ignore:
+      # Waits for typescript-eslint: https://github.com/typescript-eslint/typescript-eslint/issues/10940
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+      # Version 9 changes how apps define columns. Plan it as a breaking change.
+      - dependency-name: "@tanstack/react-table"
+        update-types: ["version-update:semver-major"]
 
-  - package-ecosystem: "github-actions"
-    directory: "/"
+  - package-ecosystem: npm
+    directory: /docs
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: monthly
+    groups:
+      docs:
+        patterns: ["*"]
+        update-types: [minor, patch]
+
+  - package-ecosystem: npm
+    directory: /starter/template
+    schedule:
+      interval: monthly
+    groups:
+      starter:
+        patterns: ["*"]
+        update-types: [minor, patch]
+    ignore:
+      # Filled in when an app is created.
+      - dependency-name: "@yetric/ui"
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      actions:
+        patterns: ["*"]

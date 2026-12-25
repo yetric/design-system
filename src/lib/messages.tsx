@@ -69,6 +69,7 @@ const en = {
   askAnything: "Ask anything…",
   chatEmpty: "Start a conversation",
   chatEmptyHint: "Ask a question or choose a suggestion.",
+  textEditor: "Text editor",
 };
 
 export type Messages = typeof en;
@@ -139,6 +140,7 @@ const sv: Messages = {
   askAnything: "Fråga vad som helst…",
   chatEmpty: "Starta en konversation",
   chatEmptyHint: "Ställ en fråga eller välj ett förslag.",
+  textEditor: "Textredigerare",
 };
 
 const MESSAGES = { en, sv };

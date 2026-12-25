@@ -44,7 +44,6 @@ function UserMenu() {
       <DropdownMenuTrigger asChild>
         <button
           type="button"
-          aria-label="Open user menu"
           style={{
             display: "inline-flex",
             alignItems: "center",
