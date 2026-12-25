@@ -1,46 +1,141 @@
-@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap");
 @config "../../tailwind.config.ts";
 @import "tailwindcss";
 
 /*
- * Semantic color tokens mapped to the Open Color palette.
- * https://yeun.github.io/open-color/
- *
- * Light:  oc-gray-{0-9}  oc-violet-6  oc-red-7  oc-orange-7  oc-green-8  oc-blue-6
- * Dark:   oc-gray-{0-9}  oc-violet-4  oc-red-6   oc-orange-6  oc-green-5  oc-blue-4
+ * Atkinson Hyperlegible Next and Mono by the Braille Institute (SIL Open Font License,
+ * see ./fonts), self-hosted so no visitor data goes to a font CDN. The "Fallback" faces
+ * are metric-matched, so text barely moves when the web font arrives.
+ */
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-extra-wght-normal.woff2") format("woff2");
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+326-328, U+394, U+3A9, U+3BC, U+3C0, U+2021, U+2030, U+212E, U+2202, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+266A;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+20, U+A0, U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+150-151, U+154-155, U+158-15B, U+15E-165, U+16A-16B, U+16E-17E, U+192, U+218-21B, U+237, U+2C7, U+2C9, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9, U+2113;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-extra-wght-italic.woff2") format("woff2");
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+312, U+326-328, U+394, U+3A9, U+3BC, U+3C0, U+2021, U+2030, U+212E, U+2202, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+266A;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-latin-ext-wght-italic.woff2") format("woff2");
+  unicode-range: U+20, U+A0, U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+150-151, U+154-155, U+158-15B, U+15E-165, U+16A-16B, U+16E-17E, U+192, U+218-21B, U+237, U+2C7, U+2C9, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020, U+20B9, U+2113;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Next";
+  font-style: italic;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-next-latin-wght-italic.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-mono-extra-wght-normal.woff2") format("woff2");
+  unicode-range: U+2D8-2D9, U+2DB, U+302, U+306-307, U+30A-30C, U+326-328, U+394, U+3A9, U+3BC, U+3C0, U+2021, U+2030, U+212E, U+2202, U+220F, U+2211, U+2219-221A, U+221E, U+222B, U+2248, U+2260, U+2264-2265, U+25CA, U+266A;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-mono-latin-ext-wght-normal.woff2") format("woff2");
+  unicode-range: U+20, U+A0, U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+150-151, U+154-155, U+158-15B, U+15E-165, U+16A-16B, U+16E-17E, U+192, U+218-21B, U+237, U+2C7, U+2C9, U+2DD, U+300-301, U+303-304, U+308, U+1E80-1E85, U+1E9E, U+1EF2-1EF3, U+2020;
+}
+@font-face {
+  font-family: "Atkinson Hyperlegible Mono";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("./fonts/atkinson-hyperlegible-mono-latin-wght-normal.woff2") format("woff2");
+  unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+300-301, U+303-304, U+308, U+2009, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212, U+2215;
+}
+@font-face {
+  font-family: "Atkinson Fallback Arial";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans"), local("LiberationSans");
+  size-adjust: 99.8%;
+  ascent-override: 98.6%;
+  descent-override: 31.7%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Atkinson Fallback Roboto";
+  src: local("Roboto"), local("Roboto-Regular");
+  size-adjust: 99.8%;
+  ascent-override: 98.6%;
+  descent-override: 31.7%;
+  line-gap-override: 0%;
+}
+
+/*
+ * Semantic color tokens mapped to the Radix color scales (https://www.radix-ui.com/colors):
+ * slate neutrals and a blue accent. Solid colors use step 11, which keeps their labels at
+ * 4.5:1 or better. `input` is step 9, so control outlines reach 3:1.
  */
 
 :root {
   /* Colors */
-  --background:             210 17% 98%;  /* oc-gray-0  #f8f9fa */
-  --foreground:             210 11% 15%;  /* oc-gray-9  #212529 */
-  --card:                   0 0% 100%;
-  --card-foreground:        210 11% 15%;  /* oc-gray-9 */
-  --primary:                255 86% 63%;  /* oc-violet-6  #7950f2 */
-  --primary-foreground:     0 0% 100%;
-  --secondary:              210 17% 95%;  /* oc-gray-1  #f1f3f5 */
-  --secondary-foreground:   210 9% 31%;   /* oc-gray-7  #495057 */
-  --muted:                  210 17% 95%;  /* oc-gray-1 */
-  --muted-foreground:       210 7% 56%;   /* oc-gray-6  #868e96 */
-  --accent:                 210 17% 95%;  /* oc-gray-1 */
-  --accent-foreground:      210 11% 15%;  /* oc-gray-9 */
-  --destructive:            0 86% 59%;    /* oc-red-7   #f03e3e */
-  --destructive-foreground: 0 0% 100%;
-  --warning:                24 95% 50%;   /* oc-orange-7  #f76707 */
-  --warning-foreground:     0 0% 100%;
-  --success:                131 54% 40%;  /* oc-green-8  #2f9e44 */
-  --success-foreground:     0 0% 100%;
-  --info:                   208 80% 52%;  /* oc-blue-6  #228be6 */
-  --info-foreground:        0 0% 100%;
-  --border:                 210 14% 89%;  /* oc-gray-3  #dee2e6 */
-  --input:                  210 14% 89%;  /* oc-gray-3 */
-  --ring:                   255 86% 63%;  /* oc-violet-6 */
+  --background:             240 20% 98%;         /* slate-2 #f9f9fb */
+  --foreground:             210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --card:                   0 0% 100%;           /* white #ffffff */
+  --card-foreground:        210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --popover:                0 0% 100%;           /* white #ffffff */
+  --popover-foreground:     210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --primary:                208 88% 43%;         /* blue-11 #0d74ce */
+  --primary-foreground:     0 0% 100%;           /* white #ffffff */
+  --secondary:              240 11.1% 94.7%;     /* slate-3 #f0f0f3 */
+  --secondary-foreground:   210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --muted:                  240 11.1% 94.7%;     /* slate-3 #f0f0f3 */
+  --muted-foreground:       220 6% 40%;          /* slate-11 #60646c */
+  --accent:                 240 9.5% 91.8%;      /* slate-4 #e8e8ec */
+  --accent-foreground:      210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --destructive:            358 65% 49%;         /* red-11 #ce2c31 */
+  --destructive-foreground: 0 0% 100%;           /* white #ffffff */
+  --warning:                35.1 100% 33.5%;     /* amber-11 #ab6400 */
+  --warning-foreground:     0 0% 100%;           /* white #ffffff */
+  --success:                154 60% 32%;         /* green-11 #218358 */
+  --success-foreground:     0 0% 100%;           /* white #ffffff */
+  --info:                   192 81% 33%;         /* cyan-11 #107d98 */
+  --info-foreground:        0 0% 100%;           /* white #ffffff */
+  --border:                 240 10.1% 86.5%;     /* slate-6 #d9d9e0 */
+  --input:                  231 6% 57%;          /* slate-9 #8b8d98 */
+  --ring:                   208 88% 43%;         /* blue-11 #0d74ce */
 
   /* Border radius */
-  --radius: 0.5rem;
+  --radius: 0.5rem;                            /* base: menus, alerts */
+  --radius-control: calc(var(--radius) - 2px);  /* every button and field */
+  --radius-card: 1rem;                          /* cards, papers, dialogs */
 
   /* Shadows */
-  --shadow-color: 210 11% 15%;
+  --shadow-color: 210 12.5% 12.5%;
   --shadow-sm: 0 1px 2px 0 hsl(var(--shadow-color) / 0.06);
   --shadow-md: 0 4px 6px -1px hsl(var(--shadow-color) / 0.08), 0 2px 4px -2px hsl(var(--shadow-color) / 0.06);
   --shadow-lg: 0 10px 15px -3px hsl(var(--shadow-color) / 0.1), 0 4px 6px -4px hsl(var(--shadow-color) / 0.06);
@@ -64,32 +159,34 @@
 
 .dark {
   /* Colors */
-  --background:             210 11% 9%;   /* below oc-gray-9 */
-  --foreground:             210 17% 98%;  /* oc-gray-0  #f8f9fa */
-  --card:                   210 10% 23%;  /* oc-gray-8  #343a40 */
-  --card-foreground:        210 17% 98%;  /* oc-gray-0 */
-  --primary:                255 94% 79%;  /* oc-violet-4  #b197fc */
-  --primary-foreground:     210 11% 15%;  /* oc-gray-9 */
-  --secondary:              210 10% 23%;  /* oc-gray-8 */
-  --secondary-foreground:   210 16% 93%;  /* oc-gray-2  #e9ecef */
-  --muted:                  210 10% 23%;  /* oc-gray-8 */
-  --muted-foreground:       210 11% 71%;  /* oc-gray-5  #adb5bd */
-  --accent:                 210 10% 23%;  /* oc-gray-8 */
-  --accent-foreground:      210 17% 98%;  /* oc-gray-0 */
-  --destructive:            0 94% 65%;    /* oc-red-6   #fa5252 */
-  --destructive-foreground: 0 0% 100%;
-  --warning:                27 98% 54%;   /* oc-orange-6  #fd7e14 */
-  --warning-foreground:     210 11% 15%;  /* oc-gray-9 */
-  --success:                130 57% 57%;  /* oc-green-5  #51cf66 */
-  --success-foreground:     210 11% 15%;  /* oc-gray-9 */
-  --info:                   207 91% 64%;  /* oc-blue-4  #4dabf7 */
-  --info-foreground:        210 11% 15%;  /* oc-gray-9 */
-  --border:                 210 9% 31%;   /* oc-gray-7  #495057 */
-  --input:                  210 9% 31%;   /* oc-gray-7 */
-  --ring:                   255 94% 79%;  /* oc-violet-4 */
+  --background:             240 6% 7%;           /* slate-1 #111113 */
+  --foreground:             220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --card:                   220 6% 10%;          /* slate-2 #18191b */
+  --card-foreground:        220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --popover:                220 6% 10%;          /* slate-2 #18191b */
+  --popover-foreground:     220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --primary:                210 100% 72%;        /* blue-11 #70b8ff */
+  --primary-foreground:     240 6% 7%;           /* slate-1 #111113 */
+  --secondary:              210 7.1% 16.5%;      /* slate-4 #272a2d */
+  --secondary-foreground:   220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --muted:                  225 5.7% 13.7%;      /* slate-3 #212225 */
+  --muted-foreground:       216 7% 71%;          /* slate-11 #b0b4ba */
+  --accent:                 210 7.1% 16.5%;      /* slate-4 #272a2d */
+  --accent-foreground:      220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --destructive:            1.7 100% 78.6%;      /* red-11 #ff9592 */
+  --destructive-foreground: 240 6% 7%;           /* slate-1 #111113 */
+  --warning:                46.4 100% 54.3%;     /* amber-11 #ffca16 */
+  --warning-foreground:     240 6% 7%;           /* slate-1 #111113 */
+  --success:                151 65% 54%;         /* green-11 #3dd68c */
+  --success-foreground:     240 6% 7%;           /* slate-1 #111113 */
+  --info:                   190 75% 60%;         /* cyan-11 #4ccce6 */
+  --info-foreground:        240 6% 7%;           /* slate-1 #111113 */
+  --border:                 213 8% 23%;          /* slate-6 #363a3f */
+  --input:                  219 6% 44%;          /* slate-9 #696e77 */
+  --ring:                   210 100% 72%;        /* blue-11 #70b8ff */
 
   /* Shadows — deeper in dark mode */
-  --shadow-color: 210 11% 5%;
+  --shadow-color: 240 6% 3%;
   --shadow-sm: 0 1px 2px 0 hsl(var(--shadow-color) / 0.4);
   --shadow-md: 0 4px 6px -1px hsl(var(--shadow-color) / 0.5), 0 2px 4px -2px hsl(var(--shadow-color) / 0.4);
   --shadow-lg: 0 10px 15px -3px hsl(var(--shadow-color) / 0.6), 0 4px 6px -4px hsl(var(--shadow-color) / 0.4);
@@ -104,6 +201,8 @@
   --color-foreground:             hsl(var(--foreground));
   --color-card:                   hsl(var(--card));
   --color-card-foreground:        hsl(var(--card-foreground));
+  --color-popover:                hsl(var(--popover));
+  --color-popover-foreground:     hsl(var(--popover-foreground));
   --color-primary:                hsl(var(--primary));
   --color-primary-foreground:     hsl(var(--primary-foreground));
   --color-secondary:              hsl(var(--secondary));
@@ -125,10 +224,13 @@
   --color-ring:                   hsl(var(--ring));
 
   /* Typography */
-  --font-sans:    "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-  --font-heading: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-sans:    "Atkinson Hyperlegible Next", "Atkinson Fallback Arial", "Atkinson Fallback Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Atkinson Hyperlegible Next", "Atkinson Fallback Arial", "Atkinson Fallback Roboto", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:    "Atkinson Hyperlegible Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* Border radius */
+  --radius-control: var(--radius-control);
+  --radius-card: var(--radius-card);
   --radius-lg: var(--radius);
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
@@ -181,16 +283,19 @@
 
 /* ── Base styles ─────────────────────────────────────────────────────────── */
 
-* {
-  border-color: hsl(var(--border));
-}
+/* In the base layer, so utilities such as border-input and border-destructive can override them. */
+@layer base {
+  * {
+    border-color: hsl(var(--border));
+  }
 
-body {
-  background-color: hsl(var(--background));
-  color: hsl(var(--foreground));
-  font-family: var(--font-sans);
-}
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: var(--font-sans);
+  }
 
-h1, h2, h3, h4, h5, h6 {
-  font-family: var(--font-heading);
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
 }

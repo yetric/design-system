@@ -44,7 +44,7 @@ export type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPri
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, radius = "lg", size = "md", ...props }, ref) => (
+>(({ className, children, radius = "card", size = "md", ...props }, ref) => (
   <DialogPortal>
     <DialogOverlay />
     <DialogPrimitive.Content

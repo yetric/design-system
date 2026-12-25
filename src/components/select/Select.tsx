@@ -31,7 +31,7 @@ export interface SelectTriggerProps extends React.ComponentPropsWithoutRef<
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
   SelectTriggerProps
->(({ className, size = "md", radius = "md", error, children, ...props }, ref) => (
+>(({ className, size = "md", radius = "control", error, children, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     aria-invalid={error || undefined}

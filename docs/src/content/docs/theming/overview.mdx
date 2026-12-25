@@ -18,7 +18,7 @@ Each token stores an HSL triplet (without `hsl()`) so you can compose opacity va
 
 ```css
 :root {
-  --primary: 255 86% 63%; /* hsl(255 86% 63%) = #7950f2 */
+  --primary: 208 88% 43%; /* hsl(208 88% 43%) = #0d74ce, Radix blue-11 */
 }
 ```
 
@@ -36,32 +36,38 @@ So `bg-primary` in your JSX always resolves to the current `--primary` token val
 
 ### Colors
 
+Values are steps of the [Radix color scales](https://www.radix-ui.com/colors), taken from the light and dark version of each scale.
+
 | Token | Light | Dark | Usage |
 |-------|-------|------|-------|
-| `--background` | gray-0 | near-black | Page background |
-| `--foreground` | gray-9 | gray-0 | Body text |
-| `--primary` | violet-6 | violet-4 | Buttons, links, focus rings |
-| `--primary-foreground` | white | gray-9 | Text on primary backgrounds |
-| `--secondary` | gray-1 | gray-8 | Secondary actions |
-| `--muted` | gray-1 | gray-8 | Subtle backgrounds |
-| `--muted-foreground` | gray-6 | gray-5 | Placeholder text, labels |
-| `--accent` | gray-1 | gray-8 | Hover backgrounds |
-| `--card` | white | gray-8 | Card surfaces |
-| `--border` | gray-3 | gray-7 | Borders, dividers |
-| `--input` | gray-3 | gray-7 | Input borders |
-| `--ring` | violet-6 | violet-4 | Focus rings |
-| `--destructive` | red-7 | red-6 | Error states |
-| `--warning` | orange-7 | orange-6 | Warning states |
-| `--success` | green-8 | green-5 | Success states |
-| `--info` | blue-6 | blue-4 | Info states |
+| `--background` | slate-2 | slate-1 | Page background |
+| `--foreground` | slate-12 | slate-12 | Body text |
+| `--card` | white | slate-2 | Card surfaces |
+| `--popover` | white | slate-2 | Command menu surface |
+| `--primary` | blue-11 | blue-11 | Buttons, links |
+| `--primary-foreground` | white | slate-1 | Text on primary backgrounds |
+| `--secondary` | slate-3 | slate-4 | Secondary actions |
+| `--muted` | slate-3 | slate-3 | Subtle backgrounds |
+| `--muted-foreground` | slate-11 | slate-11 | Placeholder text, labels |
+| `--accent` | slate-4 | slate-4 | Hover backgrounds |
+| `--border` | slate-6 | slate-6 | Borders, dividers |
+| `--input` | slate-9 | slate-9 | Input borders |
+| `--ring` | blue-11 | blue-11 | Focus rings |
+| `--destructive` | red-11 | red-11 | Error states |
+| `--warning` | amber-11 | amber-11 | Warning states |
+| `--success` | green-11 | green-11 | Success states |
+| `--info` | cyan-11 | cyan-11 | Info states |
 
 ### Shape & motion
 
 | Token | Default | Usage |
 |-------|---------|-------|
-| `--radius` | `0.5rem` | Base border radius |
-| `--font-sans` | IBM Plex Sans | Body font family |
-| `--font-heading` | IBM Plex Sans | Heading font family |
+| `--radius` | `0.5rem` | Base radius: menus and alerts |
+| `--radius-control` | `calc(var(--radius) - 2px)` | Every button and field |
+| `--radius-card` | `1rem` | Cards, papers and dialogs |
+| `--font-sans` | Atkinson Hyperlegible Next | Body font family |
+| `--font-heading` | Atkinson Hyperlegible Next | Heading font family |
+| `--font-mono` | Atkinson Hyperlegible Mono | Code font family |
 
 ## Next steps
 

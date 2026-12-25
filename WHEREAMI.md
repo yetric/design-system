@@ -111,8 +111,8 @@ import { VARIANT, SIZE, RADIUS } from "@yetric/ui";
 ```
 
 ## Design tokens
-- Colors: Zinc base + Violet primary
-- Font: IBM Plex Sans
+- Colors: Radix slate neutrals + Radix blue primary
+- Font: Atkinson Hyperlegible Next (text) and Mono (code), self-hosted
 - Dark mode via `.dark` class on `<html>`
 - CSS variables in `src/styles/globals.css`
 - Tailwind config extends all tokens (background, foreground, card, primary, secondary, muted, accent, destructive, warning, success, info, border, input, ring, shadow, z-index, duration, easing)
@@ -168,8 +168,9 @@ Matrix comparison against **Radix UI Primitives** (33 primitives) and **Mantine 
 
 ## Design tokens
 
-- **Colors**: Zinc base + Violet primary, via Open Color
-- **Font**: IBM Plex Sans (loaded via `@font-face` in `globals.css`)
+- **Colors**: Radix slate neutrals + Radix blue primary
+- **Font**: Atkinson Hyperlegible Next and Mono, self-hosted in `src/styles/fonts` (loaded via `@font-face` in `globals.css`)
+- **Shape**: `--radius` (0.5rem) is the base, `--radius-control` (base - 2px) is every button and field, `--radius-card` is 1rem
 - **Dark mode**: `.dark` class on `<html>`
 - **CSS variables**: `src/styles/globals.css` — semantic tokens: `--primary`, `--destructive`, `--warning`, `--success`, `--info`, `--muted`, `--border`, `--ring`, etc.
 - **Tailwind config** extends all tokens (background, foreground, card, primary, secondary, muted, accent, destructive, warning, success, info, border, input, ring, shadow, z-index, duration, easing)

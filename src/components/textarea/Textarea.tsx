@@ -61,7 +61,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       error,
       required,
       size = "md",
-      radius = "md",
+      radius = "control",
       autoResize = false,
       id: idProp,
       wrapperClassName,

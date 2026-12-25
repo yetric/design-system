@@ -40,7 +40,7 @@ function PinInput({
   onChange,
   mask = false,
   size = "md",
-  radius = "md",
+  radius = "control",
   error = false,
   disabled = false,
   onComplete,

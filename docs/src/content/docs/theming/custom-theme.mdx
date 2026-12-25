@@ -5,21 +5,24 @@ description: Override @yetric/ui color tokens with your own brand.
 
 All design tokens are CSS custom properties on `:root`. Override them in a global stylesheet imported after `@yetric/ui/styles`.
 
-## Example: blue brand
+## Example: green brand
+
+The default look is Radix blue on slate. This switches the accent to Radix grass, with rounder buttons and fields:
 
 ```css
 /* src/theme.css */
 :root {
-  --primary:            221 83% 53%;  /* blue-600 */
+  --primary:            131 50% 33%;  /* grass-11 */
   --primary-foreground: 0 0% 100%;
-  --ring:               221 83% 53%;
-  --radius:             0.375rem;     /* slightly tighter corners */
+  --ring:               131 50% 33%;
+  --radius-control:     0.75rem;
+  --radius-card:        1.25rem;
 }
 
 .dark {
-  --primary:            217 91% 60%;  /* blue-400 */
-  --primary-foreground: 222 47% 11%;
-  --ring:               217 91% 60%;
+  --primary:            131 50% 63%;  /* grass-11, dark scale */
+  --primary-foreground: 240 6% 7%;
+  --ring:               131 50% 63%;
 }
 ```
 
@@ -35,26 +38,30 @@ Tokens use space-separated HSL components — **not** `hsl(...)`. This lets Tail
 
 ```css
 /* ✅ correct */
---primary: 255 86% 63%;
+--primary: 208 88% 43%;
 
 /* ❌ wrong — opacity modifiers like bg-primary/50 will break */
---primary: hsl(255, 86%, 63%);
+--primary: hsl(208, 88%, 43%);
 ```
 
-## Changing the radius
+## Changing the shape
 
 ```css
 :root {
-  --radius: 0.25rem;  /* sharp */
-  /* or */
-  --radius: 1rem;     /* very rounded */
+  --radius:      0.375rem; /* base: menus and alerts; buttons and fields follow it */
+  --radius-card: 0.75rem;  /* cards, papers and dialogs */
+
+  /* Optional: give buttons and fields their own radius, such as 9999px for pills */
+  --radius-control: 0.5rem;
 }
 ```
 
-All components derive their border-radius from this single variable via:
+`rounded-control` and `rounded-card` use the tokens of the same name. The rest derive from `--radius`:
 - `rounded-lg` → `var(--radius)`
 - `rounded-md` → `calc(var(--radius) - 2px)`
 - `rounded-sm` → `calc(var(--radius) - 4px)`
+
+`ThemeProvider`'s `config.radius` sets `--radius` and `--radius-card`.
 
 ## Changing the font
 

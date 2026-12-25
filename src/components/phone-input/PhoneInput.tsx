@@ -55,7 +55,7 @@ const CountrySelect = React.forwardRef<HTMLSelectElement, CountrySelectProps>(
           onChange={handleChange}
           disabled={disabled}
           className={cn(
-            "border-input bg-background flex h-10 w-full appearance-none items-center rounded-md border px-3 pr-9 text-sm",
+            "border-input bg-background rounded-control flex h-10 w-full appearance-none items-center border px-3 pr-9 text-sm",
             "duration-base transition-colors",
             "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50"

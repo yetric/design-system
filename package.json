@@ -36,7 +36,7 @@
     "lint:fix": "eslint src --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
-    "build:css": "tailwindcss -i ./src/styles/globals.css -o ./dist/index.css --minify"
+    "build:css": "tailwindcss -i ./src/styles/globals.css -o ./dist/index.css --minify && node -e \"fs.cpSync('src/styles/fonts','dist/fonts',{recursive:true})\""
   },
   "repository": {
     "type": "git",
@@ -137,7 +137,6 @@
     "mockdate": "^3.0.5",
     "msw": "^2.14.6",
     "msw-storybook-addon": "^2.0.7",
-    "open-color": "^1.9.1",
     "playwright": "^1.60.0",
     "postcss": "^8.5.15",
     "prettier": "^3.8.3",
