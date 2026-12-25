@@ -2,6 +2,7 @@
 
 import type { ReactNode } from "react";
 import { cn } from "../../lib/cn";
+import { useLocale } from "../../lib/messages";
 import {
   Area,
   AreaChart as RechartsAreaChart,
@@ -49,11 +50,12 @@ export interface PieChartProps {
   label?: string;
 }
 
+/** Differ from each other in every look: a brand is often close to the success or warning color. */
 const defaultChartColors = [
   "hsl(var(--primary))",
-  "hsl(var(--success))",
-  "hsl(var(--warning))",
   "hsl(var(--info))",
+  "hsl(var(--muted-foreground))",
+  "hsl(var(--warning))",
 ] as const;
 const axisColor = "hsl(var(--muted-foreground))";
 const gridColor = "hsl(var(--border))";
@@ -63,6 +65,18 @@ const tooltipStyle = {
   backgroundColor: "hsl(var(--popover))",
   color: "hsl(var(--popover-foreground))",
 };
+
+/** Numbers the way they are written in the language of the app, such as 12 900. */
+function useFormatNumber() {
+  const locale = useLocale();
+  return (value: unknown) =>
+    typeof value === "number" ? value.toLocaleString(locale) : String(value);
+}
+
+/** The color is in the square beside it. Colored text can be too weak to read. */
+const legendText = (name: unknown) => (
+  <span className="text-foreground text-sm">{String(name)}</span>
+);
 
 function ChartContainer({
   children,
@@ -105,10 +119,11 @@ export function LineChart({
   className,
   label,
 }: BaseChartProps) {
+  const formatNumber = useFormatNumber();
   return (
     <ChartContainer label={label} className={className} height={height} testId="line-chart">
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsLineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+        <RechartsLineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           {showGrid && <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />}
           <XAxis
             dataKey={xKey}
@@ -116,9 +131,15 @@ export function LineChart({
             axisLine={false}
             tickLine={false}
           />
-          <YAxis tick={{ fill: axisColor, fontSize: 12 }} axisLine={false} tickLine={false} />
-          {showTooltip && <Tooltip contentStyle={tooltipStyle} />}
-          {showLegend && <Legend />}
+          <YAxis
+            width="auto"
+            tickFormatter={formatNumber}
+            tick={{ fill: axisColor, fontSize: 12 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          {showTooltip && <Tooltip contentStyle={tooltipStyle} formatter={formatNumber} />}
+          {showLegend && <Legend formatter={legendText} />}
           <Line type="monotone" dataKey={dataKey} stroke={color} strokeWidth={2} dot={{ r: 4 }} />
         </RechartsLineChart>
       </ResponsiveContainer>
@@ -138,10 +159,11 @@ export function BarChart({
   className,
   label,
 }: BaseChartProps) {
+  const formatNumber = useFormatNumber();
   return (
     <ChartContainer label={label} className={className} height={height} testId="bar-chart">
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsBarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+        <RechartsBarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           {showGrid && <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />}
           <XAxis
             dataKey={xKey}
@@ -149,9 +171,15 @@ export function BarChart({
             axisLine={false}
             tickLine={false}
           />
-          <YAxis tick={{ fill: axisColor, fontSize: 12 }} axisLine={false} tickLine={false} />
-          {showTooltip && <Tooltip contentStyle={tooltipStyle} />}
-          {showLegend && <Legend />}
+          <YAxis
+            width="auto"
+            tickFormatter={formatNumber}
+            tick={{ fill: axisColor, fontSize: 12 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          {showTooltip && <Tooltip contentStyle={tooltipStyle} formatter={formatNumber} />}
+          {showLegend && <Legend formatter={legendText} />}
           <Bar dataKey={dataKey} fill={color} radius={[8, 8, 0, 0]} />
         </RechartsBarChart>
       </ResponsiveContainer>
@@ -171,10 +199,11 @@ export function AreaChart({
   className,
   label,
 }: BaseChartProps) {
+  const formatNumber = useFormatNumber();
   return (
     <ChartContainer label={label} className={className} height={height} testId="area-chart">
       <ResponsiveContainer width="100%" height="100%">
-        <RechartsAreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
+        <RechartsAreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
           {showGrid && <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />}
           <XAxis
             dataKey={xKey}
@@ -182,9 +211,15 @@ export function AreaChart({
             axisLine={false}
             tickLine={false}
           />
-          <YAxis tick={{ fill: axisColor, fontSize: 12 }} axisLine={false} tickLine={false} />
-          {showTooltip && <Tooltip contentStyle={tooltipStyle} />}
-          {showLegend && <Legend />}
+          <YAxis
+            width="auto"
+            tickFormatter={formatNumber}
+            tick={{ fill: axisColor, fontSize: 12 }}
+            axisLine={false}
+            tickLine={false}
+          />
+          {showTooltip && <Tooltip contentStyle={tooltipStyle} formatter={formatNumber} />}
+          {showLegend && <Legend formatter={legendText} />}
           <Area
             type="monotone"
             dataKey={dataKey}
@@ -208,6 +243,7 @@ export function PieChart({
   className,
   label,
 }: PieChartProps) {
+  const formatNumber = useFormatNumber();
   return (
     <ChartContainer label={label} className={className} height={height} testId="pie-chart">
       <ResponsiveContainer width="100%" height="100%">
@@ -217,8 +253,8 @@ export function PieChart({
               <Cell key={entry.name} fill={colors[index % colors.length]} />
             ))}
           </Pie>
-          {showTooltip && <Tooltip contentStyle={tooltipStyle} />}
-          {showLegend && <Legend />}
+          {showTooltip && <Tooltip contentStyle={tooltipStyle} formatter={formatNumber} />}
+          {showLegend && <Legend formatter={legendText} />}
         </RechartsPieChart>
       </ResponsiveContainer>
     </ChartContainer>

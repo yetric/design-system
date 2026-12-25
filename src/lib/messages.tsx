@@ -66,6 +66,9 @@ const en = {
   pickDateRange: "Pick a date range",
   rating: "Rating",
   timeline: "Timeline",
+  askAnything: "Ask anything…",
+  chatEmpty: "Start a conversation",
+  chatEmptyHint: "Ask a question or choose a suggestion.",
 };
 
 export type Messages = typeof en;
@@ -133,6 +136,9 @@ const sv: Messages = {
   pickDateRange: "Välj period",
   rating: "Betyg",
   timeline: "Tidslinje",
+  askAnything: "Fråga vad som helst…",
+  chatEmpty: "Starta en konversation",
+  chatEmptyHint: "Ställ en fråga eller välj ett förslag.",
 };
 
 const MESSAGES = { en, sv };

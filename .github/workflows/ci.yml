@@ -54,8 +54,15 @@ jobs:
       - run: npm run test:storybook -- --shard=${{ matrix.shard }}/3
 
   starter:
-    name: Starter app
+    name: Starter app (${{ matrix.version }})
     runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - version: small
+          - version: demo
+            flag: --demo
     steps:
       - uses: actions/checkout@v6
 
@@ -69,4 +76,4 @@ jobs:
       - run: npm run build
 
       - name: Create an app and test it
-        run: npm run test:starter
+        run: npm run test:starter -- ${{ matrix.flag }}

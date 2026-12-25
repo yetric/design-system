@@ -27,9 +27,7 @@ describe("AIChat", () => {
     render(<AIChat />);
 
     expect(screen.getByText("Start a conversation")).toBeInTheDocument();
-    expect(
-      screen.getByText(/ask a question, provide context, or use a suggestion/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText(/ask a question or choose a suggestion/i)).toBeInTheDocument();
   });
 
   it("renders the messages list", () => {
@@ -76,5 +74,21 @@ describe("AIChat", () => {
 
     expect(screen.getByRole("button", { name: "Summarize this thread" })).toBeInTheDocument();
     expect(onSuggestionSelect).toHaveBeenCalledWith("Draft a follow-up");
+  });
+
+  it("shows thinking until the answer starts, and keeps focus in the field", () => {
+    const question: ChatMessage = { id: "1", role: "user", content: "Hi" };
+    const answer: ChatMessage = { id: "2", role: "assistant", content: "", isStreaming: true };
+    const { rerender } = render(<AIChat messages={[question]} />);
+    screen.getByRole("textbox").focus();
+
+    rerender(<AIChat isLoading messages={[question, answer]} />);
+    expect(screen.getByText(/assistant is thinking/i)).toBeInTheDocument();
+    expect(screen.queryByText("Assistant:")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveFocus();
+
+    rerender(<AIChat isLoading messages={[question, { ...answer, content: "Hello" }]} />);
+    expect(screen.queryByText(/assistant is thinking/i)).not.toBeInTheDocument();
+    expect(screen.getByText("Hello")).toBeInTheDocument();
   });
 });

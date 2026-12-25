@@ -11,6 +11,7 @@ import {
 } from "react-day-picker";
 
 import { cn } from "../../lib/cn";
+import { DateField, type DateFieldProps } from "../../lib/date-field";
 import { useDateLocale } from "../../lib/date-locale";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
@@ -56,7 +57,7 @@ export interface DateRange {
   to?: Date;
 }
 
-export interface DateRangePickerProps {
+export interface DateRangePickerProps extends DateFieldProps {
   value?: DateRange;
   onChange?: (range: DateRange | undefined) => void;
   placeholder?: string;
@@ -88,8 +89,16 @@ export function DateRangePicker(props: DateRangePickerProps) {
     disabled = false,
     minDate,
     maxDate,
+    label,
+    helpText,
+    error,
+    required,
+    id: idProp,
     className,
   } = props;
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
+  const noteId = typeof error === "string" || helpText ? `${id}-note` : undefined;
   const messages = useMessages();
   const locale = useDateLocale();
   const [open, setOpen] = React.useState(false);
@@ -145,21 +154,26 @@ export function DateRangePicker(props: DateRangePickerProps) {
     ? { from: selectedValue.from, to: selectedValue.to }
     : undefined;
 
-  return (
+  const picker = (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
+          // The label alone would hide the chosen dates from screen readers.
+          aria-labelledby={label ? `${id}-label ${id}-value` : undefined}
+          aria-describedby={noteId}
           variant="outline"
           disabled={disabled}
           className={cn(
             "bg-card justify-start text-left font-normal",
             !displayValue && "text-muted-foreground",
+            error ? "border-destructive" : "border-input",
             className
           )}
           leftIcon={<CalendarDays className="h-4 w-4" />}
         >
-          {displayValue ?? placeholder ?? messages.pickDateRange}
+          <span id={`${id}-value`}>{displayValue ?? placeholder ?? messages.pickDateRange}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-0">
@@ -178,5 +192,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
         />
       </PopoverContent>
     </Popover>
+  );
+
+  return (
+    <DateField id={id} label={label} helpText={helpText} error={error} required={required}>
+      {picker}
+    </DateField>
   );
 }

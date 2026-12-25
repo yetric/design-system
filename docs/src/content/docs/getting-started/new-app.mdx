@@ -9,7 +9,7 @@ cd my-app
 npm run dev
 ```
 
-This creates a React app with Vite. Each page is loaded when someone opens it, so charts and forms don't slow down the start page. Besides React and `@yetric/ui` it only uses [wouter](https://github.com/molefrog/wouter), a small router, and icons. `npm run build` gives static files that any web server can host.
+This creates a React app with Vite. Each page is loaded when someone opens it, so forms and tables don't slow down the start page. Besides React and `@yetric/ui` it only uses [wouter](https://github.com/molefrog/wouter), a small router, and icons. `npm run build` gives static files that any web server can host.
 
 ## What you get
 
@@ -20,7 +20,6 @@ This creates a React app with Vite. Each page is loaded when someone opens it, s
   - **Overview:** key figures, a notice, the latest orders and progress towards a goal
   - **Orders:** a table with search, filters, export, and details in a drawer that has its own address
   - **New order:** a form with validation
-  - **Statistics:** charts
   - **Settings:** tabs, a profile form, light or dark mode, and switches
 - Quick navigation with Ctrl+K
 - Pages for errors and wrong addresses
@@ -29,8 +28,16 @@ This creates a React app with Vite. Each page is loaded when someone opens it, s
 
 Texts are in Swedish. To change that, edit the texts, `lang` in `index.html` and `locale` in `src/main.tsx`.
 
+## See more of the library
+
+```bash
+npx @yetric/ui my-demo --demo
+```
+
+The same app with more in it: five looks to choose between, an assistant that answers questions about the orders, and statistics with charts and a period to choose. The assistant has prepared answers. `src/assistant.ts` shows where to connect a real model.
+
 ## Make it yours
 
 1. Choose your name and color in `src/brand.ts`.
 2. Replace the example data in `src/orders.ts` with a call to your API.
-3. Add pages in `src/pages`, and list them in `src/App.tsx` and `src/Shell.tsx`.
+3. Add pages in `src/pages`, and list them in `src/pages.tsx`.

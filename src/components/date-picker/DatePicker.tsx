@@ -6,10 +6,10 @@ import { CalendarDays } from "lucide-react";
 import { DayPicker, getDefaultClassNames, type Matcher } from "react-day-picker";
 
 import { cn } from "../../lib/cn";
+import { DateField, type DateFieldProps } from "../../lib/date-field";
 import { useDateLocale } from "../../lib/date-locale";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
-import { Label } from "../label/Label";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 
 const defaultClassNames = getDefaultClassNames();
@@ -47,7 +47,7 @@ const calendarStyles = {
   "--rdp-day_button-border": "1px solid transparent",
 } as React.CSSProperties;
 
-export interface DatePickerProps {
+export interface DatePickerProps extends DateFieldProps {
   value?: Date;
   onChange?: (date: Date | undefined) => void;
   placeholder?: string;
@@ -55,11 +55,6 @@ export interface DatePickerProps {
   disabled?: boolean;
   minDate?: Date;
   maxDate?: Date;
-  label?: string;
-  helpText?: string;
-  error?: string | boolean;
-  required?: boolean;
-  id?: string;
   className?: string;
 }
 
@@ -162,26 +157,9 @@ export function DatePicker(props: DatePickerProps) {
     </Popover>
   );
 
-  if (!label && !noteId) return picker;
   return (
-    <div className="flex flex-col">
-      {label && (
-        <Label id={`${id}-label`} htmlFor={id} required={required} className="mb-1.5">
-          {label}
-        </Label>
-      )}
+    <DateField id={id} label={label} helpText={helpText} error={error} required={required}>
       {picker}
-      {typeof error === "string" ? (
-        <p id={noteId} role="alert" className="text-destructive mt-1 text-xs">
-          {error}
-        </p>
-      ) : (
-        helpText && (
-          <p id={noteId} className="text-muted-foreground mt-1 text-xs">
-            {helpText}
-          </p>
-        )
-      )}
-    </div>
+    </DateField>
   );
 }

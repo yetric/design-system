@@ -1,18 +1,12 @@
-import { lazy, Suspense } from "react";
+import { Suspense } from "react";
 import { Route, Switch, useLocation } from "wouter";
 import { Skeleton } from "@yetric/ui";
 import { ErrorBoundary } from "./ErrorBoundary";
+import { pages } from "./pages";
 import { NotFound } from "./pages/NotFound";
-import { Start } from "./pages/Start";
 import { Shell } from "./Shell";
 
-// Loaded when someone opens the page, so the start page stays small.
-const Orders = lazy(() => import("./pages/Orders"));
-const NewOrder = lazy(() => import("./pages/NewOrder"));
-const Statistics = lazy(() => import("./pages/Statistics"));
-const Settings = lazy(() => import("./pages/Settings"));
-
-/** The pages and their addresses. */
+/** Shows the page for the current address. */
 export function App() {
   const [pathname] = useLocation();
   return (
@@ -20,11 +14,9 @@ export function App() {
       <ErrorBoundary key={pathname}>
         <Suspense fallback={<Skeleton preset="heading" />}>
           <Switch>
-            <Route path="/" component={Start} />
-            <Route path="/ordrar" component={Orders} />
-            <Route path="/ordrar/ny" component={NewOrder} />
-            <Route path="/statistik" component={Statistics} />
-            <Route path="/installningar" component={Settings} />
+            {pages.map(({ href, component }) => (
+              <Route key={href} path={href} component={component} />
+            ))}
             <Route component={NotFound} />
           </Switch>
         </Suspense>

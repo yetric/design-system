@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 // Creates a new app: npx @yetric/ui my-app
+// Add --demo for one with more pages, looks to choose between and an assistant.
 import { execSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
@@ -27,6 +28,7 @@ const words = id.replaceAll("-", " ");
 const name = words[0].toUpperCase() + words.slice(1);
 
 fs.cpSync(path.join(here, "template"), root, { recursive: true });
+if (args.includes("--demo")) fs.cpSync(path.join(here, "demo"), root, { recursive: true });
 // npm never publishes a file called .gitignore.
 fs.renameSync(path.join(root, "gitignore"), path.join(root, ".gitignore"));
 for (const file of [
@@ -35,8 +37,10 @@ for (const file of [
   "README.md",
   "src/brand.ts",
   "tests/pages.spec.ts",
+  "tests/demo.spec.ts",
 ]) {
   const full = path.join(root, file);
+  if (!fs.existsSync(full)) continue;
   const text = fs.readFileSync(full, "utf8");
   fs.writeFileSync(
     full,

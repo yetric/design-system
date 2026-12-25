@@ -11,15 +11,15 @@ npm test          # every page in a real browser. First time: npx playwright ins
 
 ## Where things are
 
-| File            | What                                                                |
-| --------------- | ------------------------------------------------------------------- |
-| `src/brand.ts`  | Name, logo, colors, corners and fonts                               |
-| `src/main.tsx`  | Pages and their addresses                                           |
-| `src/Shell.tsx` | Header, menu and footer                                             |
-| `src/pages/`    | Example pages: overview, orders, new order, statistics and settings |
-| `src/orders.ts` | Example data. Replace it with your API                              |
+| File                    | What                                                      |
+| ----------------------- | --------------------------------------------------------- |
+| `src/brand.ts`          | Name, logo, colors, corners and fonts                     |
+| `src/pages.tsx`         | All pages: address, name, icon and place in the menu      |
+| `src/pages/`            | The pages themselves. Keep, change or delete the examples |
+| `src/HeaderActions.tsx` | The buttons at the end of the header                      |
+| `src/orders.ts`         | Example data. Replace it with your API                    |
 
-Add a page: create it in `src/pages`, then add it to the routes in `src/App.tsx`, the menu in `src/Shell.tsx` and the list in `tests/pages.spec.ts`.
+Add a page: create it in `src/pages`, then add it to the lists in `src/pages.tsx` and `tests/pages.spec.ts`.
 
 ## Hosting
 

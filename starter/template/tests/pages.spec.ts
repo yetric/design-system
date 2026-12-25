@@ -1,30 +1,18 @@
-import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { checkPage } from "./check-page";
 
 const pages = {
   "/": "App name",
   "/ordrar": "Ordrar · App name",
   "/ordrar?order=1004": "Ordrar · App name",
   "/ordrar/ny": "Ny order · App name",
-  "/statistik": "Statistik · App name",
   "/installningar": "Inställningar · App name",
   "/finns-inte": "Sidan finns inte · App name",
 };
 
 for (const [path, title] of Object.entries(pages)) {
-  test(`${path} works and has no accessibility problems`, async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
-    page.on("pageerror", (error) => errors.push(error.message));
-
-    await page.goto(path);
-    await expect(page.getByRole("heading").first()).toBeVisible();
-    await expect(page).toHaveTitle(title);
-    // Colors cannot be checked while a drawer is still sliding in.
-    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
-    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-    expect(errors).toEqual([]);
-  });
+  test(`${path} works and has no accessibility problems`, ({ page }) =>
+    checkPage(page, path, title));
 }
 
 test("finds an order, opens it and goes back", async ({ page }) => {
@@ -71,9 +59,9 @@ test("goes to a page from the search", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   await page.keyboard.press("Control+k");
-  await page.getByRole("combobox").fill("stat");
+  await page.getByRole("combobox").fill("inst");
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/statistik$/);
+  await expect(page).toHaveURL(/installningar$/);
 });
 
 test("starts new pages at the top and keeps the place when going back", async ({ page }) => {
