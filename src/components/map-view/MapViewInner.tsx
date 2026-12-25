@@ -9,34 +9,30 @@ import * as L from "leaflet";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import type { MapViewProps } from "./MapView";
 
 const DEFAULT_TILE_URL = "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
 const DEFAULT_ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
-const DEFAULT_MARKER_ICON = "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png";
-const DEFAULT_MARKER_ICON_RETINA = "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png";
-const DEFAULT_MARKER_SHADOW = "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png";
 
-L.Icon.Default.mergeOptions({
-  iconRetinaUrl: DEFAULT_MARKER_ICON_RETINA,
-  iconUrl: DEFAULT_MARKER_ICON,
-  shadowUrl: DEFAULT_MARKER_SHADOW,
-});
+// Inline, so it follows the theme and needs no image files or CDN.
+const PIN = `<svg viewBox="0 0 24 36" width="28" height="42" aria-hidden="true">
+  <path d="M12 0a12 12 0 0 0-12 12c0 8 12 24 12 24s12-16 12-24a12 12 0 0 0-12-12z" fill="hsl(var(--primary))" stroke="hsl(var(--primary-foreground))"/>
+  <circle cx="12" cy="12" r="4.5" fill="hsl(var(--primary-foreground))"/>
+</svg>`;
 
 function getMarkerIcon(iconUrl?: string) {
-  if (!iconUrl || !("icon" in L) || typeof L.icon !== "function") {
-    return undefined;
+  if (!iconUrl) {
+    return L.divIcon({
+      html: PIN,
+      className: "",
+      iconSize: [28, 42],
+      iconAnchor: [14, 42],
+      popupAnchor: [0, -38],
+    });
   }
-  return L.icon({
-    iconUrl,
-    iconRetinaUrl: iconUrl,
-    shadowUrl: DEFAULT_MARKER_SHADOW,
-    iconSize: [25, 41],
-    iconAnchor: [12, 41],
-    popupAnchor: [1, -34],
-    shadowSize: [41, 41],
-  });
+  return L.icon({ iconUrl, iconSize: [25, 41], iconAnchor: [12, 41], popupAnchor: [1, -34] });
 }
 
 export function MapViewInner({
@@ -49,6 +45,7 @@ export function MapViewInner({
   tileUrl = DEFAULT_TILE_URL,
   attribution = DEFAULT_ATTRIBUTION,
 }: MapViewProps) {
+  const messages = useMessages();
   const markerIcons = React.useMemo(
     () =>
       markers.reduce<Record<string, ReturnType<typeof getMarkerIcon>>>((acc, marker) => {
@@ -70,6 +67,8 @@ export function MapViewInner({
             key={marker.id}
             position={[marker.lat, marker.lng]}
             icon={markerIcons[marker.id]}
+            title={marker.title ?? messages.marker}
+            alt={marker.title ?? messages.marker}
             eventHandlers={onMarkerClick ? { click: () => onMarkerClick(marker) } : undefined}
           >
             {(marker.title || marker.description) && (

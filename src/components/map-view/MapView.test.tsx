@@ -1,19 +1,21 @@
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import * as L from "leaflet";
 import { vi } from "vitest";
 
 vi.mock("react-leaflet", () => ({
   MapContainer: ({ children }: any) => <div data-testid="map-container">{children}</div>,
   TileLayer: ({ url }: any) => <div data-testid="tile-layer" data-url={url} />,
-  Marker: ({ children, eventHandlers }: any) => (
-    <div data-testid="map-marker" onClick={() => eventHandlers?.click?.()}>
+  Marker: ({ children, eventHandlers, icon }: any) => (
+    <div data-testid="map-marker" data-icon={icon} onClick={() => eventHandlers?.click?.()}>
       {children}
     </div>
   ),
   Popup: ({ children }: any) => <div>{children}</div>,
 }));
-vi.mock("leaflet", () => ({ Icon: { Default: { mergeOptions: vi.fn() } } }));
+vi.mock("leaflet", () => ({
+  icon: ({ iconUrl }: any) => iconUrl,
+  divIcon: () => "default",
+}));
 
 import { MapView, type MapMarker } from "./MapView";
 
@@ -63,17 +65,10 @@ describe("MapView", () => {
     expect(onMarkerClick).toHaveBeenCalledWith(markers[0]);
   });
 
-  it("configures the default leaflet marker icons", async () => {
-    await act(async () => {
-      render(<MapView />);
-    });
-    await waitFor(() => expect(L.Icon.Default.mergeOptions).toHaveBeenCalled());
-    expect(L.Icon.Default.mergeOptions).toHaveBeenCalledWith(
-      expect.objectContaining({
-        iconRetinaUrl: expect.stringContaining("marker-icon-2x.png"),
-        iconUrl: expect.stringContaining("marker-icon.png"),
-        shadowUrl: expect.stringContaining("marker-shadow.png"),
-      })
-    );
+  it("gives every marker an icon, since undefined makes Leaflet crash", async () => {
+    render(<MapView markers={[markers[0], { ...markers[1], icon: "/pin.png" }]} />);
+    await waitFor(() => expect(screen.getAllByTestId("map-marker")).toHaveLength(2));
+    const icons = screen.getAllByTestId("map-marker").map((marker) => marker.dataset.icon);
+    expect(icons).toEqual(["default", "/pin.png"]);
   });
 });
