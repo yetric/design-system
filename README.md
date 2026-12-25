@@ -10,7 +10,7 @@ Accessible, composable components — from everyday form elements to streaming c
 npx @yetric/ui my-app
 ```
 
-Creates an app with Vite and React: header, menu, brand file, light and dark mode, example pages and tests. Add `--demo` for more pages, looks to choose between and an assistant.
+Creates an app with Vite and React: header, menu, brand file, light and dark mode, example pages and tests. Add `--demo` for more pages, looks to choose between and an assistant: [see the demo](https://yetric.github.io/design-system/demo/).
 
 ## Install in an existing app
 
