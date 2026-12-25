@@ -74,7 +74,7 @@ const InputField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, Inpu
       helpText,
       error,
       required,
-      radius = "md",
+      radius = "control",
       size = "md",
       id: idProp,
       className,

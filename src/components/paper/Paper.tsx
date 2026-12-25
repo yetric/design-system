@@ -28,7 +28,7 @@ export interface PaperProps extends React.HTMLAttributes<HTMLDivElement> {
 }
 
 const Paper = React.forwardRef<HTMLDivElement, PaperProps>(
-  ({ className, shadow = "sm", radius = "md", p = 4, as: Comp = "div", ...props }, ref) => (
+  ({ className, shadow = "none", radius = "card", p = 4, as: Comp = "div", ...props }, ref) => (
     <Comp
       ref={ref}
       className={cn(

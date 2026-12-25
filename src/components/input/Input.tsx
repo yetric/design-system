@@ -73,7 +73,10 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
 }
 
 const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  ({ className, type, error, size = "md", radius = "md", leftIcon, rightIcon, ...props }, ref) => {
+  (
+    { className, type, error, size = "md", radius = "control", leftIcon, rightIcon, ...props },
+    ref
+  ) => {
     const input = (
       <input
         type={type}

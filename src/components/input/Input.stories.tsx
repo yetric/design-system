@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Mail, Search, Eye, Lock } from "lucide-react";
 
 import { Input } from "./Input";
+import { expect } from "storybook/test";
 
 const meta = {
   component: Input,
@@ -93,4 +94,22 @@ export const Radius: Story = {
       <Input radius="full" placeholder="radius: full" />
     </div>
   ),
+};
+
+/** Border color utilities must win over the default border color set in globals.css. */
+export const BorderColorCheck: Story = {
+  render: () => (
+    <div className="space-y-2">
+      <Input aria-label="Normal" />
+      <Input aria-label="Invalid" error />
+      <div data-testid="default-border" className="border" />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const borderOf = (el: HTMLElement) => getComputedStyle(el).borderTopColor;
+    const normal = borderOf(canvas.getByLabelText("Normal"));
+    const invalid = borderOf(canvas.getByLabelText("Invalid"));
+    await expect(invalid).not.toBe(normal);
+    await expect(normal).not.toBe(borderOf(canvas.getByTestId("default-border")));
+  },
 };

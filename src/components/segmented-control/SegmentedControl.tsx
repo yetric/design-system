@@ -48,7 +48,7 @@ function SegmentedControl({
   value,
   onChange,
   size = "md",
-  radius = "md",
+  radius = "control",
   fullWidth = false,
   disabled = false,
   className,

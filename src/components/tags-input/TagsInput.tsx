@@ -41,7 +41,7 @@ function TagsInput({
   onChange,
   placeholder = "Add tag…",
   size = "md",
-  radius = "md",
+  radius = "control",
   max,
   disabled,
   ...props

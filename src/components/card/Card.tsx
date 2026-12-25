@@ -14,7 +14,7 @@ const cardVariants = cva(
   {
     variants: {
       variant: {
-        /** Border + card background + subtle shadow (default) */
+        /** Border + card background, no shadow (default) */
         default: "border border-border bg-card",
         /** Stronger border, no shadow, transparent-compatible */
         outlined: "border-2 border-border bg-card",
@@ -33,7 +33,7 @@ const cardVariants = cva(
 export interface CardProps
   extends React.HTMLAttributes<HTMLDivElement>, VariantProps<typeof cardVariants> {
   radius?: Radius;
-  /** Box shadow. Defaults to "sm". Use "none" on ghost/outlined variants if desired. */
+  /** Box shadow. Defaults to "none", or "lg" for the elevated variant. */
   shadow?: ShadowSize;
   /** Adds hover lift effect — useful for clickable/link cards. */
   interactive?: boolean;
@@ -41,11 +41,10 @@ export interface CardProps
 
 const Card = React.forwardRef<HTMLDivElement, CardProps>(
   (
-    { className, variant = "default", radius = "lg", shadow, interactive = false, ...props },
+    { className, variant = "default", radius = "card", shadow, interactive = false, ...props },
     ref
   ) => {
-    const resolvedShadow: ShadowSize =
-      shadow ?? (variant === "elevated" ? "lg" : variant === "ghost" ? "none" : "sm");
+    const resolvedShadow: ShadowSize = shadow ?? (variant === "elevated" ? "lg" : "none");
 
     return (
       <div

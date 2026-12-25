@@ -149,10 +149,12 @@ describe("useTheme", () => {
 // ─── applyConfig ──────────────────────────────────────────────────────────────
 
 describe("applyConfig — radius", () => {
-  it("sets --radius for each preset", () => {
+  it("sets every radius token for each preset", () => {
     (Object.entries(RADIUS_VALUES) as [string, string][]).forEach(([preset, value]) => {
       applyConfig({ radius: preset as any });
-      expect(document.documentElement.style.getPropertyValue("--radius")).toBe(value);
+      for (const name of ["--radius", "--radius-card"]) {
+        expect(document.documentElement.style.getPropertyValue(name)).toBe(value);
+      }
     });
   });
 });
@@ -204,7 +206,9 @@ describe("removeConfig", () => {
     applyConfig({ primaryColor: "green", radius: "lg", fontSans: '"Inter", sans-serif' });
     removeConfig();
     expect(document.getElementById("yetric-ui-theme-config")).toBeNull();
-    expect(document.documentElement.style.getPropertyValue("--radius")).toBe("");
+    for (const name of ["--radius", "--radius-card"]) {
+      expect(document.documentElement.style.getPropertyValue(name)).toBe("");
+    }
     expect(document.documentElement.style.getPropertyValue("--font-sans")).toBe("");
   });
 });

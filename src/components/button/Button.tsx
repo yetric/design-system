@@ -37,12 +37,14 @@ const buttonVariants = cva(
         lg: "rounded-lg",
         xl: "rounded-xl",
         full: "rounded-full",
+        control: "rounded-control",
+        card: "rounded-card",
       },
     },
     defaultVariants: {
       variant: "primary",
       size: "md",
-      radius: "md",
+      radius: "control",
     },
   }
 );

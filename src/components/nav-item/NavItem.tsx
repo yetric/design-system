@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { ChevronRight } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible/Collapsible";
 import { Badge } from "../badge/Badge";
@@ -70,17 +69,11 @@ export const NavItem = React.forwardRef<HTMLElement, NavItemProps>(
             {icon}
           </span>
         )}
-        <span className="flex-1 truncate">{label}</span>
+        <span className="flex-1 truncate text-left">{label}</span>
         {badge !== undefined && (
           <Badge size="sm" variant={active ? "secondary" : "outline"}>
             {badge}
           </Badge>
-        )}
-        {children && (
-          <ChevronRight
-            className="ml-auto h-3.5 w-3.5 shrink-0 transition-transform duration-200 group-data-[state=open]:rotate-90"
-            aria-hidden="true"
-          />
         )}
       </>
     );

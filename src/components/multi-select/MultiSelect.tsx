@@ -60,7 +60,7 @@ function MultiSelect({
   searchable = true,
   clearable = true,
   size = "md",
-  radius = "md",
+  radius = "control",
   disabled = false,
   maxValues,
   label,

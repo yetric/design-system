@@ -140,8 +140,7 @@ function FontSelect({ label, value, onChange }: FontSelectProps) {
 function Configurator() {
   const { theme, resolvedTheme, setTheme } = useTheme();
   const [config, setConfig] = React.useState<ThemeConfig>({
-    primaryColor: "violet",
-    radius: "md",
+    primaryColor: "blue",
   });
 
   function patch(partial: Partial<ThemeConfig>) {
@@ -182,7 +181,7 @@ function Configurator() {
             <div className="space-y-1.5">
               <Label>Primary color</Label>
               <Select
-                value={config.primaryColor ?? "violet"}
+                value={config.primaryColor ?? "blue"}
                 onValueChange={(v) => patch({ primaryColor: v as PrimaryColor })}
               >
                 <SelectTrigger>

@@ -81,7 +81,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       error,
       required,
       size = "md",
-      radius = "md",
+      radius = "control",
       value,
       onChange,
       min,

@@ -8,6 +8,7 @@ export default {
       fontFamily: {
         sans:    ["var(--font-sans)", "ui-sans-serif", "system-ui", "sans-serif"],
         heading: ["var(--font-heading)", "ui-sans-serif", "system-ui", "sans-serif"],
+        mono:    ["var(--font-mono)", "ui-monospace", "monospace"],
       },
       fontSize: {
         xs:    ["0.75rem",  { lineHeight: "1rem",    letterSpacing: "0.01em" }],
@@ -20,6 +21,8 @@ export default {
         "4xl": ["2.25rem",  { lineHeight: "2.5rem",  letterSpacing: "-0.025em" }]
       },
       borderRadius: {
+        control: "var(--radius-control)",
+        card: "var(--radius-card)",
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)"

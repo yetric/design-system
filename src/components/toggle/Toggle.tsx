@@ -31,7 +31,7 @@ export interface ToggleProps
 }
 
 const Toggle = React.forwardRef<React.ElementRef<typeof TogglePrimitive.Root>, ToggleProps>(
-  ({ className, variant, size, radius = "md", ...props }, ref) => (
+  ({ className, variant, size, radius = "control", ...props }, ref) => (
     <TogglePrimitive.Root
       ref={ref}
       className={cn(toggleVariants({ variant, size }), radiusClass[radius], className)}
@@ -47,7 +47,7 @@ type ToggleGroupContextValue = VariantProps<typeof toggleVariants> & { radius?: 
 const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
   size: "md",
   variant: "default",
-  radius: "md",
+  radius: "control",
 });
 
 type ToggleGroupProps = React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> &
@@ -56,7 +56,7 @@ type ToggleGroupProps = React.ComponentPropsWithoutRef<typeof ToggleGroupPrimiti
 const ToggleGroup = React.forwardRef<
   React.ElementRef<typeof ToggleGroupPrimitive.Root>,
   ToggleGroupProps
->(({ className, variant, size, radius = "md", children, ...props }, ref) => (
+>(({ className, variant, size, radius = "control", children, ...props }, ref) => (
   <ToggleGroupPrimitive.Root
     ref={ref}
     className={cn("flex items-center justify-center gap-1", className)}
@@ -75,7 +75,7 @@ const ToggleGroupItem = React.forwardRef<
     VariantProps<typeof toggleVariants> & { radius?: Radius }
 >(({ className, children, variant, size, radius, ...props }, ref) => {
   const ctx = React.useContext(ToggleGroupContext);
-  const resolvedRadius = radius ?? ctx.radius ?? "md";
+  const resolvedRadius = radius ?? ctx.radius ?? "control";
   return (
     <ToggleGroupPrimitive.Item
       ref={ref}
