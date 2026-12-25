@@ -4,4 +4,3 @@ storybook-static/
 coverage/
 *.log
 .idea
-.storybook/storybook.lock
