@@ -34,6 +34,8 @@ export interface BaseChartProps {
   showTooltip?: boolean;
   showLegend?: boolean;
   className?: string;
+  /** What the chart shows, for screen readers. */
+  label?: string;
 }
 
 export interface PieChartProps {
@@ -43,12 +45,15 @@ export interface PieChartProps {
   showTooltip?: boolean;
   showLegend?: boolean;
   className?: string;
+  /** What the chart shows, for screen readers. */
+  label?: string;
 }
 
 const defaultChartColors = [
   "hsl(var(--primary))",
-  "hsl(var(--secondary))",
-  "hsl(var(--accent))",
+  "hsl(var(--success))",
+  "hsl(var(--warning))",
+  "hsl(var(--info))",
 ] as const;
 const axisColor = "hsl(var(--muted-foreground))";
 const gridColor = "hsl(var(--border))";
@@ -63,16 +68,20 @@ function ChartContainer({
   children,
   className,
   height,
+  label,
   testId,
 }: {
   children: ReactNode;
   className?: string;
   height: number;
+  label?: string;
   testId: string;
 }) {
   return (
     <div
       data-testid={testId}
+      role={label ? "figure" : undefined}
+      aria-label={label}
       className={cn(
         "border-border bg-card text-card-foreground w-full rounded-lg border p-4",
         className
@@ -94,9 +103,10 @@ export function LineChart({
   showTooltip = true,
   showLegend = false,
   className,
+  label,
 }: BaseChartProps) {
   return (
-    <ChartContainer className={className} height={height} testId="line-chart">
+    <ChartContainer label={label} className={className} height={height} testId="line-chart">
       <ResponsiveContainer width="100%" height="100%">
         <RechartsLineChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
           {showGrid && <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />}
@@ -126,9 +136,10 @@ export function BarChart({
   showTooltip = true,
   showLegend = false,
   className,
+  label,
 }: BaseChartProps) {
   return (
-    <ChartContainer className={className} height={height} testId="bar-chart">
+    <ChartContainer label={label} className={className} height={height} testId="bar-chart">
       <ResponsiveContainer width="100%" height="100%">
         <RechartsBarChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
           {showGrid && <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />}
@@ -158,9 +169,10 @@ export function AreaChart({
   showTooltip = true,
   showLegend = false,
   className,
+  label,
 }: BaseChartProps) {
   return (
-    <ChartContainer className={className} height={height} testId="area-chart">
+    <ChartContainer label={label} className={className} height={height} testId="area-chart">
       <ResponsiveContainer width="100%" height="100%">
         <RechartsAreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: -16 }}>
           {showGrid && <CartesianGrid stroke={gridColor} strokeDasharray="3 3" />}
@@ -194,9 +206,10 @@ export function PieChart({
   showTooltip = true,
   showLegend = false,
   className,
+  label,
 }: PieChartProps) {
   return (
-    <ChartContainer className={className} height={height} testId="pie-chart">
+    <ChartContainer label={label} className={className} height={height} testId="pie-chart">
       <ResponsiveContainer width="100%" height="100%">
         <RechartsPieChart>
           <Pie data={data} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius="80%">

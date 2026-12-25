@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 
 export interface TimelineItemProps extends React.HTMLAttributes<HTMLLIElement> {
   /** Icon or node to place in the bullet. */
@@ -51,8 +52,9 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLUListElement> {
 }
 
 function Timeline({ className, children, ...props }: TimelineProps) {
+  const messages = useMessages();
   return (
-    <ul className={cn("space-y-0", className)} aria-label="Timeline" {...props}>
+    <ul className={cn("space-y-0", className)} aria-label={messages.timeline} {...props}>
       {children}
     </ul>
   );

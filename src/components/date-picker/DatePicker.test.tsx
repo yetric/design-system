@@ -2,6 +2,7 @@ import { useState } from "react";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 
+import { LocaleProvider } from "../../lib/messages";
 import { DatePicker } from "./DatePicker";
 
 describe("DatePicker", () => {
@@ -63,5 +64,23 @@ describe("DatePicker", () => {
     expect(trigger).toBeDisabled();
     await user.click(trigger);
     expect(screen.queryByRole("grid")).not.toBeInTheDocument();
+  });
+
+  it("names the button with both label and date, and shows errors", () => {
+    render(<DatePicker label="Delivery" value={new Date(2026, 4, 29)} error="Too early" />);
+
+    const button = screen.getByRole("button", { name: "Delivery May 29th, 2026" });
+    expect(button).toHaveAccessibleDescription("Too early");
+  });
+
+  it("is in Swedish when the app is", async () => {
+    render(
+      <LocaleProvider locale="sv">
+        <DatePicker value={new Date(2026, 4, 29)} />
+      </LocaleProvider>
+    );
+
+    await userEvent.click(screen.getByRole("button", { name: "29 maj 2026" }));
+    expect(screen.getByRole("grid", { name: "maj 2026" })).toBeInTheDocument();
   });
 });

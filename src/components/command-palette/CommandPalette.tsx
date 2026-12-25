@@ -20,6 +20,7 @@ import {
 } from "../dialog/Dialog";
 import { EmptyState } from "../empty-state/EmptyState";
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 
 export interface CommandPaletteItem {
   id: string;
@@ -67,12 +68,13 @@ const groupItems = (items: CommandPaletteItem[]) => {
 
 const CommandPalette = ({
   items,
-  placeholder = "Search commands…",
+  placeholder,
   open,
   onOpenChange,
   trigger,
   className,
 }: CommandPaletteProps) => {
+  const messages = useMessages();
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
   const isControlled = open !== undefined;
   const isOpen = isControlled ? open : uncontrolledOpen;
@@ -129,18 +131,16 @@ const CommandPalette = ({
           <DialogTrigger>{trigger}</DialogTrigger>
         ))}
       <DialogContent className={cn("overflow-hidden p-0", className)}>
-        <DialogTitle className="sr-only">Command palette</DialogTitle>
-        <DialogDescription className="sr-only">
-          Search available commands and run an action.
-        </DialogDescription>
+        <DialogTitle className="sr-only">{messages.commandMenu}</DialogTitle>
+        <DialogDescription className="sr-only">{messages.commandHint}</DialogDescription>
         <Command className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-item]]:gap-3 [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:shrink-0">
-          <CommandInput placeholder={placeholder} />
+          <CommandInput placeholder={placeholder ?? messages.commandSearch} />
           <CommandList>
             <CommandEmpty className="p-4">
               <EmptyState
                 icon={SearchX}
-                title="No results found"
-                description="Try a different search term or browse another command group."
+                title={messages.noResults}
+                description={messages.noResultsHint}
               />
             </CommandEmpty>
             {groupedItems.ungrouped.map((item) => {

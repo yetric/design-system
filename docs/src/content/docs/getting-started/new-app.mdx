@@ -9,14 +9,20 @@ cd my-app
 npm run dev
 ```
 
-This creates a React app with Vite. Besides React and `@yetric/ui` it only uses [wouter](https://github.com/molefrog/wouter), a small router, and icons. `npm run build` gives static files that any web server can host.
+This creates a React app with Vite. Each page is loaded when someone opens it, so charts and forms don't slow down the start page. Besides React and `@yetric/ui` it only uses [wouter](https://github.com/molefrog/wouter), a small router, and icons. `npm run build` gives static files that any web server can host.
 
 ## What you get
 
 - Header, menu and footer, with a menu along the bottom on phones
 - Light and dark mode
 - One [brand file](/theming/custom-theme/) for name, colors, corners and fonts
-- An example page: a table with search, filters and details in a drawer that has its own address
+- Example pages you can keep, change or delete:
+  - **Overview:** key figures, a notice, the latest orders and progress towards a goal
+  - **Orders:** a table with search, filters, export, and details in a drawer that has its own address
+  - **New order:** a form with validation
+  - **Statistics:** charts
+  - **Settings:** tabs, a profile form, light or dark mode, and switches
+- Quick navigation with Ctrl+K
 - Pages for errors and wrong addresses
 - Tests that open every page in a real browser, in light and dark mode, and check accessibility
 - A GitHub workflow that runs the tests

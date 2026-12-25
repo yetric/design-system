@@ -106,7 +106,10 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
 
         <div className="min-w-0 flex-1">
           {title && <p className="mb-0.5 leading-snug font-semibold">{title}</p>}
-          {children && <div className="leading-relaxed opacity-90">{children}</div>}
+          {children && (
+            // Links keep the text color: the primary color is too weak on a tinted background.
+            <div className="leading-relaxed [&_a]:text-inherit [&_a]:underline">{children}</div>
+          )}
         </div>
 
         {handleDismiss && (

@@ -19,6 +19,7 @@ try {
   run(temp, "node", "package/starter/create.mjs", app, "--no-install");
   run(app, "npm", "install", "--no-audit", "--no-fund", tarball);
   if (process.env.CI) run(app, "npx", "playwright", "install", "--with-deps", "chromium");
+  run(app, "npm", "run", "build"); // Playwright hides the output of its own build.
   run(app, "npm", "test");
 } finally {
   fs.rmSync(temp, { recursive: true, force: true });

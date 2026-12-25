@@ -12,7 +12,7 @@ describe("ColorPicker", () => {
   it("opens popover when trigger clicked", () => {
     render(<ColorPicker value="#3b82f6" />);
     fireEvent.click(screen.getByRole("button", { name: /color picker/i }));
-    expect(screen.getByLabelText(/hex color value/i)).toBeInTheDocument();
+    expect(screen.getByLabelText(/color as hex code/i)).toBeInTheDocument();
   });
 
   it("calls onChange when swatch is clicked", () => {
@@ -27,7 +27,7 @@ describe("ColorPicker", () => {
     const onChange = vi.fn();
     render(<ColorPicker value="#3b82f6" onChange={onChange} />);
     fireEvent.click(screen.getByRole("button", { name: /color picker/i }));
-    const input = screen.getByLabelText(/hex color value/i);
+    const input = screen.getByLabelText(/color as hex code/i);
     fireEvent.change(input, { target: { value: "#ff0000" } });
     expect(onChange).toHaveBeenCalledWith("#ff0000");
   });
@@ -36,7 +36,7 @@ describe("ColorPicker", () => {
     const onChange = vi.fn();
     render(<ColorPicker value="#3b82f6" onChange={onChange} />);
     fireEvent.click(screen.getByRole("button", { name: /color picker/i }));
-    const input = screen.getByLabelText(/hex color value/i);
+    const input = screen.getByLabelText(/color as hex code/i);
     fireEvent.change(input, { target: { value: "#zzz" } });
     expect(onChange).not.toHaveBeenCalled();
   });
