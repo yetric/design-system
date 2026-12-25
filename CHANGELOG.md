@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.8.0](https://github.com/yetric/design-system/compare/v0.7.0...v0.8.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* RichTextEditor, PhoneInput, charts, MapView, Tour and DataGrid have their own import paths. Spacing props take names instead of numbers. Button defaults to type="button". See the "Upgrading to 0.8" page in the docs.
+
+### ✨ Features
+
+* make the library ready for new apps ([#46](https://github.com/yetric/design-system/issues/46)) ([7ad758e](https://github.com/yetric/design-system/commit/7ad758eaa66493d7afa9e72e0b69bfc9af13b9c1))
+
+
+### 🐛 Bug Fixes
+
+* show MapView markers instead of crashing ([#49](https://github.com/yetric/design-system/issues/49)) ([c56a4fc](https://github.com/yetric/design-system/commit/c56a4fcdecaf53f78bcd08a00dc6ab9f667a534d))
+
 ## [0.7.0](https://github.com/yetric/design-system/compare/v0.6.4...v0.7.0) (2026-12-25)
 
 
