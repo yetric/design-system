@@ -46,7 +46,7 @@ const columns: ColumnDef<Order>[] = [
   {
     accessorKey: "id",
     header: "Order",
-    cell: ({ row }) => <Anchor href={`?order=${row.original.id}`}>{row.original.id}</Anchor>,
+    cell: ({ row }) => <Anchor href={`/ordrar?order=${row.original.id}`}>{row.original.id}</Anchor>,
   },
   { accessorKey: "customer", header: "Kund" },
   {

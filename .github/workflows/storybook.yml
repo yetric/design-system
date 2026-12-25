@@ -1,4 +1,4 @@
-name: Deploy Storybook
+name: Deploy Storybook and demo
 
 on:
   push:
@@ -16,7 +16,7 @@ concurrency:
 
 jobs:
   build:
-    name: Build Storybook
+    name: Build
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -30,6 +30,9 @@ jobs:
 
       - name: Build Storybook
         run: npm run build-storybook
+
+      - name: Build the demo of the starter app
+        run: npm run build && node scripts/build-demo.mjs storybook-static/demo /design-system/demo/
 
       - uses: actions/upload-pages-artifact@v5
         with:

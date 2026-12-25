@@ -24,3 +24,5 @@ Add a page: create it in `src/pages`, then add it to the lists in `src/pages.tsx
 ## Hosting
 
 `dist/` is static files, so any web server works. It must answer with `index.html` for addresses that are not files, such as `/ordrar`. In nginx: `try_files $uri /index.html;`.
+
+To put the app in a subfolder, build it with `npm run build -- --base /folder/`.
