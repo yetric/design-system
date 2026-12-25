@@ -199,7 +199,7 @@ describe("themeConfigCss", () => {
     "keeps text readable on backgrounds and a header with %s",
     (primaryColor) => {
       const css = themeConfigCss({ primaryColor, tint: true, header: "brand" });
-      const [light, dark, header] = css
+      const [light, dark, ...headers] = css
         .split("}")
         .map((rule) =>
           Object.fromEntries([...rule.matchAll(/--([\w-]+):([^;]+)/g)].map((m) => [m[1], m[2]]))
@@ -216,11 +216,25 @@ describe("themeConfigCss", () => {
         expect(contrast(tokens["accent-foreground"], tokens.accent)).toBeGreaterThanOrEqual(4.5);
         expect(contrast(tokens.input, tokens.background)).toBeGreaterThanOrEqual(3);
       }
-      expect(contrast(header.card, hexToHsl(primaryColor))).toBeLessThan(1.2);
-      expect(contrast(header.foreground, header.card)).toBeGreaterThanOrEqual(4.5);
-      expect(contrast(header["accent-foreground"], header.accent)).toBeGreaterThanOrEqual(4.5);
+      for (const header of headers.slice(0, 2)) {
+        expect(contrast(header.card, hexToHsl(primaryColor))).toBeLessThan(1.2);
+        expect(contrast(header.foreground, header.card)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(header["accent-foreground"], header.accent)).toBeGreaterThanOrEqual(4.5);
+      }
     }
   );
+
+  it("can have another header and tint in dark mode", () => {
+    const css = themeConfigCss({
+      primaryColor: { light: "#111111", dark: "#4ade80" },
+      tint: { light: "#c9a227", dark: "#a3151c" },
+      header: "brand",
+    });
+    expect(css).toContain(`:root [data-app-header]{--card:${hexToHsl("#111111")}`);
+    expect(css).toContain(`.dark [data-app-header]{--card:${hexToHsl("#4ade80")}`);
+    expect(css).toMatch(new RegExp(`:root\\{--background:${hexToHsl("#c9a227").split(" ")[0]} `));
+    expect(css).toMatch(new RegExp(`\\.dark\\{--background:${hexToHsl("#a3151c").split(" ")[0]} `));
+  });
 
   it("leaves a hex color alone when it is readable already", () => {
     expect(themeConfigCss({ primaryColor: "#1a5c38" })).toContain(

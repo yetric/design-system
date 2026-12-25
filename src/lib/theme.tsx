@@ -140,7 +140,7 @@ function givenColor(color: ThemeConfig["primaryColor"] = "blue", mode: Mode): st
 
 function surfaceTokens({ neutral = "slate", tint, primaryColor }: ThemeConfig, mode: Mode) {
   if (!tint) return neutralTokens(neutral, mode);
-  const color = tint === true ? givenColor(primaryColor, "light") : hexToHsl(tint);
+  const color = tint === true ? givenColor(primaryColor, mode) : givenColor(tint, mode);
   return tintedTokens(neutral, mode, color);
 }
 
@@ -161,9 +161,9 @@ export function resolvePrimary(config: ThemeConfig, mode: Mode): ColorStop {
   };
 }
 
-/** Tokens inside a header in the brand color. The same in both modes, like a logo. */
-function headerTokens(config: ThemeConfig): string[] {
-  const given = givenColor(config.primaryColor, "light");
+/** Tokens inside a header in the brand color. A single hex color is the same in both modes. */
+function headerTokens({ primaryColor }: ThemeConfig, mode: Mode): string {
+  const given = givenColor(primaryColor, mode);
   // White looks right on most brand colors, so a color that nearly allows it is made slightly darker.
   const text = contrast(given, WHITE) >= 3.9 ? WHITE : DARK;
   const color = makeReadable(given, [text], text === WHITE ? "darker" : "lighter");
@@ -177,7 +177,7 @@ function headerTokens(config: ThemeConfig): string[] {
     `--border:${color}`,
     `--accent:${selected}`,
     ...["foreground", "muted-foreground", "accent-foreground", "ring"].map((n) => `--${n}:${text}`),
-  ];
+  ].join(";");
 }
 
 // ─── ThemeConfig ──────────────────────────────────────────────────────────────
@@ -192,10 +192,10 @@ export interface ThemeConfig {
   /** Tone of the grays in backgrounds, text and borders. Defaults to "slate". */
   neutral?: Neutral;
   /**
-   * Colors backgrounds and borders with a light touch of the brand color, or of another color.
-   * Text stays readable on them.
+   * Colors backgrounds and borders with the brand color, or with another color, which can differ
+   * between light and dark mode. Text stays readable on them.
    */
-  tint?: boolean | HexColor;
+  tint?: boolean | HexColor | { light: HexColor; dark: HexColor };
   /** "brand" gives the header of `AppShell` the brand color. Defaults to "plain". */
   header?: "plain" | "brand";
   /**
@@ -257,7 +257,8 @@ export function themeConfigCss(config: ThemeConfig, scope = ""): string {
     (root.length ? `:root${scope}{${root.join(";")}}` : "") +
     (dark.length ? `.dark${scope}{${dark.join(";")}}` : "") +
     (header === "brand"
-      ? `:root${scope} [data-app-header]{${headerTokens(config).join(";")}}`
+      ? `:root${scope} [data-app-header]{${headerTokens(config, "light")}}` +
+        `.dark${scope} [data-app-header]{${headerTokens(config, "dark")}}`
       : "");
   // Keep a value from closing the style element.
   return css.replace(/</g, "\\3c ");

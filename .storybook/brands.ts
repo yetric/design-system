@@ -23,7 +23,7 @@ export const brands = {
     name: "Editorial",
     primaryColor: "#a3151c",
     neutral: "sand",
-    tint: "#c9a227",
+    tint: { light: "#c9a227", dark: "#a3151c" },
     radius: "none",
     fontSans: "Georgia, Charter, serif",
   },

@@ -64,14 +64,15 @@ const TINTED = {
     accent: [85, 45],
     border: [78, 35],
   },
+  // Dark colors need more saturation than light ones before the eye sees them as a color.
   dark: {
-    background: [8, 35],
-    card: [12, 30],
-    popover: [12, 30],
-    secondary: [18, 28],
-    muted: [15, 28],
-    accent: [20, 28],
-    border: [27, 25],
+    background: [12, 60],
+    card: [16.5, 50],
+    popover: [16.5, 50],
+    secondary: [23, 42],
+    muted: [20, 45],
+    accent: [26, 42],
+    border: [33, 38],
   },
 } as const;
 
