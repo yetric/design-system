@@ -34,7 +34,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 // ─── Module augmentation ────────────────────────────────────────────────────
 
 declare module "@tanstack/react-table" {
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   interface ColumnMeta<TData extends RowData, TValue> {
     filterType?: "text" | "number" | "select" | "date";
     filterOptions?: string[];
@@ -433,7 +432,7 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
   }
 
   if (filterType === "date") {
-    const [from = "", to = ""] = (filterValue as [string, string]) ?? [];
+    const [from, to] = (filterValue as [string, string] | undefined) ?? ["", ""];
     return (
       <div className="flex flex-col gap-1">
         <Input

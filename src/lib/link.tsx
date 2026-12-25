@@ -29,7 +29,7 @@ export const AppLink = React.forwardRef<HTMLAnchorElement, LinkProps>((props, re
   if (props["aria-disabled"]) {
     return <a role="link" {...props} ref={ref} href={undefined} onClick={undefined} />;
   }
-  // eslint-disable-next-line react-hooks/static-components -- picks between two stable components
+  // oxlint-disable-next-line react/static-components -- picks between two stable components
   return <Comp ref={ref} {...props} />;
 });
 AppLink.displayName = "AppLink";

@@ -10,14 +10,14 @@ import { Steps } from "@astrojs/starlight/components";
 1. **Create a Next.js app** (skip if you have one):
 
    ```bash
-   npx create-next-app@latest my-app --typescript --app --no-tailwind
+   pnpm create next-app@latest my-app --typescript --app --no-tailwind
    cd my-app
    ```
 
 2. **Install @yetric/ui**:
 
    ```bash
-   npm install @yetric/ui
+   pnpm add @yetric/ui
    ```
 
 3. **Add the providers** in a client file. `next/link` is a function, so it can't be passed from a server component:

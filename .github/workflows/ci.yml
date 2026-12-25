@@ -13,24 +13,26 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install
 
       - name: Types, lint, format and unit tests
-        run: npm run check
+        run: pnpm check
 
       - name: Build
-        run: npm run build
+        run: pnpm build
 
       - name: Package loads in Node, with types
-        run: npm run test:package
+        run: pnpm test:package
 
       - name: Bundle size
-        run: npm run test:size
+        run: pnpm test:size
 
   storybook:
     name: Browser and accessibility tests (${{ matrix.shard }}/3)
@@ -42,16 +44,18 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install
 
-      - run: npx playwright install --with-deps chromium
+      - run: pnpm exec playwright install --with-deps chromium
 
-      - run: npm run test:storybook -- --shard=${{ matrix.shard }}/3
+      - run: pnpm test:storybook --shard=${{ matrix.shard }}/3
 
   starter:
     name: Starter app (${{ matrix.version }})
@@ -66,14 +70,16 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install
 
-      - run: npm run build
+      - run: pnpm build
 
       - name: Create an app and test it
-        run: npm run test:starter -- ${{ matrix.flag }}
+        run: pnpm test:starter ${{ matrix.flag }}

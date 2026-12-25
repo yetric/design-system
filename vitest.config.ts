@@ -9,8 +9,8 @@ export default defineConfig({
   plugins: [react()],
   resolve: {
     alias: {
-      "@": new URL("./src", import.meta.url).pathname
-    }
+      "@": new URL("./src", import.meta.url).pathname,
+    },
   },
   test: {
     projects: [
@@ -21,17 +21,17 @@ export default defineConfig({
           environment: "jsdom",
           setupFiles: ["./src/test/setup.ts"],
           globals: true,
-          include: ["src/**/*.test.{ts,tsx}"]
-        }
+          include: ["src/**/*.test.{ts,tsx}"],
+        },
       },
       {
         extends: true,
         plugins: [
           storybookTest({
             configDir: storybookConfigDir,
-            storybookScript: "npm run storybook -- --no-open",
+            storybookScript: "pnpm storybook --no-open",
             tags: { exclude: ["no-vitest"] },
-          })
+          }),
         ],
         // Found late by Vite, which would reload the page in the middle of a test.
         optimizeDeps: { include: ["react-day-picker/locale"] },
@@ -41,10 +41,10 @@ export default defineConfig({
             enabled: true,
             provider: playwright({}),
             headless: true,
-            instances: [{ browser: "chromium" }]
-          }
-        }
-      }
-    ]
-  }
+            instances: [{ browser: "chromium" }],
+          },
+        },
+      },
+    ],
+  },
 });

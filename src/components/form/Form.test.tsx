@@ -1,6 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, it, expect } from "vitest";
+import { useForm } from "react-hook-form";
 import { z } from "zod";
 import {
   Form,
@@ -121,5 +122,37 @@ describe("Form", () => {
       const alerts = screen.getAllByRole("alert");
       expect(alerts.length).toBeGreaterThan(0);
     });
+  });
+
+  it("shows its own text for an error without a message", async () => {
+    function RequiredForm() {
+      const form = useForm({ defaultValues: { email: "" } });
+      return (
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(() => {})}>
+            <FormField
+              control={form.control}
+              name="email"
+              rules={{ required: true }}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>Email</FormLabel>
+                  <FormControl>
+                    <Input {...field} />
+                  </FormControl>
+                  <FormMessage>Fill in your email</FormMessage>
+                </FormItem>
+              )}
+            />
+            <Button type="submit">Submit</Button>
+          </form>
+        </Form>
+      );
+    }
+    render(<RequiredForm />);
+    await userEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await waitFor(() => expect(screen.getByLabelText("Email")).toBeInvalid());
+    expect(screen.getByText("Fill in your email")).toBeInTheDocument();
+    expect(screen.queryByText("[object Object]")).not.toBeInTheDocument();
   });
 });

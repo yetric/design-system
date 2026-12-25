@@ -207,8 +207,13 @@ describe("themeConfigCss", () => {
       for (const tokens of [light, dark]) {
         for (const surface of [tokens.background, tokens.card, tokens.muted]) {
           for (const name of [
-            ...["foreground", "muted-foreground", "primary"],
-            ...["destructive", "warning", "success", "info"],
+            "foreground",
+            "muted-foreground",
+            "primary",
+            "destructive",
+            "warning",
+            "success",
+            "info",
           ]) {
             expect(contrast(tokens[name], surface), name).toBeGreaterThanOrEqual(4.5);
           }

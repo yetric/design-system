@@ -1,0 +1,8 @@
+{
+  "$schema": "./node_modules/oxfmt/configuration_schema.json",
+  "printWidth": 100,
+  "trailingComma": "es5",
+  "sortTailwindcss": true,
+  "sortPackageJson": false,
+  "ignorePatterns": ["*.css", "CHANGELOG.md", "pnpm-lock.yaml", "*.md", "*.mdx"]
+}

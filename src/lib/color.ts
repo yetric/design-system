@@ -5,7 +5,7 @@ const round = (value: number) => Math.round(value * 10) / 10;
 /** Turns "#1a7f4b" or "#174" into token format. */
 export function hexToHsl(hex: string): string {
   const digits = hex.slice(1).replace(/^(.)(.)(.)$/, "$1$1$2$2$3$3");
-  if (!/^#/.test(hex) || !/^[\da-f]{6}$/i.test(digits)) {
+  if (!hex.startsWith("#") || !/^[\da-f]{6}$/i.test(digits)) {
     throw new Error(`"${hex}" is not a color. Write it as #rrggbb.`);
   }
   const [r, g, b] = [0, 2, 4].map((i) => parseInt(digits.slice(i, i + 2), 16) / 255);

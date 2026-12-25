@@ -6,8 +6,7 @@ export default defineConfig({
   integrations: [
     starlight({
       title: "@yetric/ui",
-      description:
-        "A practical React component library for modern and AI-native applications.",
+      description: "A practical React component library for modern and AI-native applications.",
       logo: {
         src: "./src/assets/logo.svg",
         alt: "@yetric/ui",
@@ -20,8 +19,7 @@ export default defineConfig({
         },
       ],
       editLink: {
-        baseUrl:
-          "https://github.com/yetric/design-system/edit/main/docs/",
+        baseUrl: "https://github.com/yetric/design-system/edit/main/docs/",
       },
       customCss: ["./src/styles/custom.css"],
       sidebar: [

@@ -3,10 +3,10 @@
 React app with Vite and [`@yetric/ui`](https://github.com/yetric/design-system).
 
 ```bash
-npm install
-npm run dev       # http://localhost:5173
-npm run build     # type check, then static files in dist/
-npm test          # every page in a real browser. First time: npx playwright install chromium
+pnpm install
+pnpm dev      # http://localhost:5173
+pnpm build    # type check, then static files in dist/
+pnpm test     # every page in a real browser. First time: pnpm exec playwright install chromium
 ```
 
 ## Where things are
@@ -25,4 +25,4 @@ Add a page: create it in `src/pages`, then add it to the lists in `src/pages.tsx
 
 `dist/` is static files, so any web server works. It must answer with `index.html` for addresses that are not files, such as `/ordrar`. In nginx: `try_files $uri /index.html;`.
 
-To put the app in a subfolder, build it with `npm run build -- --base /folder/`.
+To put the app in a subfolder, build it with `pnpm build --base /folder/`.

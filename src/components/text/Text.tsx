@@ -54,7 +54,7 @@ const Heading = React.forwardRef<HTMLElement, HeadingProps>(
     const resolved = resolveStyleProps({ m, mx, my, mt, mr, mb, ml });
     return (
       <Comp
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         ref={ref as React.Ref<any>}
         className={cn(
           headingVariants({ size }),
@@ -158,7 +158,7 @@ const Text = React.forwardRef<HTMLElement, TextProps>(
     const resolved = resolveStyleProps({ m, mx, my, mt, mr, mb, ml, maxWidth });
     return (
       <Comp
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // oxlint-disable-next-line typescript/no-explicit-any
         ref={ref as React.Ref<any>}
         className={cn(
           textVariants({ size, weight, color, align, transform }),

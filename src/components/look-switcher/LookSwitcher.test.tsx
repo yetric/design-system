@@ -60,6 +60,7 @@ describe("LookSwitcher", () => {
     localStorage.setItem("yetric-ui-look", "Black & white");
     const script = renderToString(<ThemeScript />).replace(/^<script>|<\/script>$/g, "");
     window.matchMedia ??= () => ({ matches: false }) as MediaQueryList;
+    // oxlint-disable-next-line typescript/no-implied-eval -- runs the script the way a page does
     new Function(script)();
     expect(root.dataset.look).toBe("Black & white");
   });

@@ -14,14 +14,17 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
           package-manager-cache: false # npm advises against caching in release builds
           registry-url: https://registry.npmjs.org
 
-      - run: npm ci
-      - run: npm run build
+      - run: pnpm install
+      - run: pnpm build
 
+      # npm and not pnpm: this is what trusted publishing is set up and tested with.
       - name: Publish
         run: npm publish --access public
