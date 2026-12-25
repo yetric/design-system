@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.2](https://github.com/yetric/design-system/compare/v0.8.1...v0.8.2) (2026-12-25)
+
+
+### ✨ Features
+
+* give each app one brand file, with looks to switch between ([#52](https://github.com/yetric/design-system/issues/52)) ([67c4f75](https://github.com/yetric/design-system/commit/67c4f75d8d135f72da383f329e706f537a430357))
+
 ## [0.8.1](https://github.com/yetric/design-system/compare/v0.8.0...v0.8.1) (2026-12-25)
 
 
