@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
+import { useReturnFocus } from "../../lib/use-return-focus";
 import { radiusClass, type Radius } from "../../lib/radius";
 
 const Dialog = DialogPrimitive.Root;
@@ -50,6 +51,7 @@ const DialogContent = React.forwardRef<
   DialogContentProps
 >(({ className, children, radius = "card", size = "md", showClose = true, ...props }, ref) => {
   const messages = useMessages();
+  const returnFocus = useReturnFocus(props);
   return (
     <DialogPortal>
       <DialogOverlay />
@@ -68,6 +70,7 @@ const DialogContent = React.forwardRef<
           className
         )}
         {...props}
+        {...returnFocus}
       >
         {children}
         {showClose && (

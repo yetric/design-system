@@ -12,6 +12,16 @@
     font-family: var(--font-sans);
   }
 
+  /* Keeps the focused element clear of the sticky bars in AppShell. */
+  html:has([data-app-shell]) {
+    scroll-padding-top: 4.5rem;
+  }
+  @media (width < 48rem) {
+    html:has([data-app-shell="tabs"]) {
+      scroll-padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px));
+    }
+  }
+
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
   }
