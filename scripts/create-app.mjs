@@ -3,7 +3,8 @@ import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
 
-export const run = (cwd, command, ...args) => execFileSync(command, args, { cwd, stdio: "inherit" });
+export const run = (cwd, command, ...args) =>
+  execFileSync(command, args, { cwd, stdio: "inherit" });
 
 /**
  * Creates an app from the packed library, the way `npx @yetric/ui my-app` does, and gives it to
