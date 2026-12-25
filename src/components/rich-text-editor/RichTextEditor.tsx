@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
 
 export interface RichTextEditorProps {
@@ -30,6 +31,8 @@ export interface RichTextEditorProps {
   className?: string;
   toolbar?: boolean;
   minHeight?: number;
+  /** Name for screen readers. Defaults to "Text editor". */
+  "aria-label"?: string;
 }
 
 interface ToolbarAction {
@@ -48,7 +51,9 @@ export function RichTextEditor({
   className,
   toolbar = true,
   minHeight = 200,
+  "aria-label": ariaLabel,
 }: RichTextEditorProps) {
+  const messages = useMessages();
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -71,6 +76,8 @@ export function RichTextEditor({
     },
     editorProps: {
       attributes: {
+        "aria-label": ariaLabel ?? messages.textEditor,
+        "aria-multiline": "true",
         class: cn(
           "ProseMirror min-h-full p-4 text-sm text-foreground focus:outline-none",
           disabled && "cursor-not-allowed opacity-70"

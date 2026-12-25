@@ -6,12 +6,7 @@ import { cn } from "../../lib/cn";
 // ─── Types ───────────────────────────────────────────────────────────────────
 
 export type ToasterPosition =
-  | "top-left"
-  | "top-center"
-  | "top-right"
-  | "bottom-left"
-  | "bottom-center"
-  | "bottom-right";
+  "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right";
 
 export interface ToasterProps {
   position?: ToasterPosition;

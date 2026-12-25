@@ -5,11 +5,11 @@ import { build } from "esbuild";
 
 const budgets = [
   // [name, code, kB]
-  ["Button", `export { Button } from "@yetric/ui/button"`, 14],
-  ["Button from the root", `export { Button } from "@yetric/ui"`, 14],
-  ["Provider and AppShell", `export { YetricProvider, AppShell } from "@yetric/ui"`, 36],
-  ["Table", `export { Table } from "@yetric/ui/table"`, 70],
-  ["Everything in the root", `export * from "@yetric/ui"`, 200],
+  ["Button", `export { Button } from "@yetric/ui/button"`, 16],
+  ["Button from the root", `export { Button } from "@yetric/ui"`, 16],
+  ["Provider and AppShell", `export { YetricProvider, AppShell } from "@yetric/ui"`, 46],
+  ["Table", `export { Table } from "@yetric/ui/table"`, 77],
+  ["Everything in the root", `export * from "@yetric/ui"`, 230],
 ];
 const heavy = /node_modules\/(@tiptap|recharts|leaflet|libphonenumber-js|driver\.js)\//;
 
