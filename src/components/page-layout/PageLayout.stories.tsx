@@ -57,7 +57,6 @@ function Example() {
 export const WithDetails: Story = {
   args: { children: null },
   render: () => <Example />,
-  // Works at any width: the details are a column on wide screens and a dialog on others.
   play: async ({ canvas, canvasElement }) => {
     const body = within(canvasElement.ownerDocument.body);
     const row = canvas.getByRole("button", { name: "Order 2" });

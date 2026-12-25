@@ -30,7 +30,7 @@ export default function Page() {
 
 ## Sidebar and details
 
-`AppShell` is the frame of the whole app. `PageLayout` adds columns to one page: filters to the left, and details about the selected row to the right.
+`AppShell` is the frame of the whole app. `PageLayout` adds a sidebar to one page, such as filters, and a drawer with details about the selected row.
 
 ```tsx
 <PageLayout
@@ -45,7 +45,7 @@ export default function Page() {
 </PageLayout>
 ```
 
-On smaller screens both open as drawers. `SidebarTrigger` is the button for the sidebar, and only shows when it is needed. Use `size="full"` on `AppShell` to give the columns room, and `mobileNav="tabs"` for a menu along the bottom on phones.
+The details slide in from the right, on top of the page. On smaller screens the sidebar is a drawer too: `SidebarTrigger` is the button for it, and only shows when it is needed. Use `size="full"` on `AppShell` to give the page room, and `mobileNav="tabs"` for a menu along the bottom on phones.
 
 ## Spacing
 

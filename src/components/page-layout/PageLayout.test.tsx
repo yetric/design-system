@@ -1,21 +1,9 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 
 import { AppShell } from "../app-shell/AppShell";
 import { PageLayout, SidebarTrigger } from "./PageLayout";
-
-function setNarrow(matches: boolean) {
-  vi.spyOn(window, "matchMedia").mockImplementation(
-    (media) =>
-      ({
-        matches,
-        media,
-        addEventListener() {},
-        removeEventListener() {},
-      }) as unknown as MediaQueryList
-  );
-}
 
 function Page({ start }: { start?: string }) {
   const [selected, setSelected] = React.useState(start);
@@ -35,39 +23,22 @@ function Page({ start }: { start?: string }) {
 }
 
 describe("PageLayout", () => {
-  afterEach(() => vi.restoreAllMocks());
-
-  it("moves focus to the details on wide screens, and back when they close", async () => {
-    setNarrow(false);
+  it("shows the details in a drawer, and gives focus back when it closes", async () => {
     render(<Page />);
     await userEvent.click(screen.getByRole("button", { name: "one" }));
-    expect(screen.getByRole("complementary", { name: "One" })).toHaveFocus();
-    await userEvent.click(screen.getByRole("button", { name: "two" }));
-    expect(screen.getByRole("complementary", { name: "Two" })).toHaveFocus();
-    await userEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "two" })).toHaveFocus();
+    const drawer = screen.getByRole("dialog", { name: "One" });
+    expect(within(drawer).getByRole("link", { name: "More" })).toBeInTheDocument();
+    await userEvent.click(within(drawer).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
+    expect(screen.getByRole("button", { name: "one" })).toHaveFocus();
   });
 
-  it("leaves focus alone when a page opens with details", () => {
-    setNarrow(false);
-    render(<Page start="One" />);
-    expect(screen.getByRole("complementary", { name: "One" })).toBeInTheDocument();
-    expect(document.body).toHaveFocus();
-  });
-
-  it("shows the details as a dialog on small screens", async () => {
-    setNarrow(true);
-    render(<Page />);
-    await userEvent.click(screen.getByRole("button", { name: "one" }));
-    expect(screen.getByRole("dialog", { name: "One" })).toBeInTheDocument();
-    expect(screen.queryByRole("complementary")).not.toBeInTheDocument();
-    await userEvent.keyboard("{Escape}");
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  it("can open with details", () => {
+    render(<Page start="Two" />);
+    expect(screen.getByRole("dialog", { name: "Two" })).toBeInTheDocument();
   });
 
   it("opens the sidebar in a drawer", async () => {
-    setNarrow(true);
     render(<Page />);
     await userEvent.click(screen.getByRole("button", { name: "Filters" }));
     const drawer = screen.getByRole("dialog", { name: "Filters" });
