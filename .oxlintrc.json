@@ -1,0 +1,21 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "unicorn", "oxc", "react", "import"],
+  "options": { "typeAware": true, "reportUnusedDisableDirectives": "error" },
+  "categories": { "correctness": "error" },
+  "rules": {
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "error",
+    "react/set-state-in-effect": "warn",
+    // TanStack Table 8. Version 9 may not need this.
+    "react/incompatible-library": "off",
+    "typescript/no-explicit-any": "warn"
+  },
+  "overrides": [
+    // Stories use hooks inside `render`.
+    { "files": ["**/*.stories.tsx"], "rules": { "react/rules-of-hooks": "off" } },
+    // Plain JavaScript, so most values have no known type.
+    { "files": ["scripts/**"], "rules": { "typescript/restrict-template-expressions": "off" } }
+  ],
+  "ignorePatterns": ["dist", "storybook-static", "docs"]
+}

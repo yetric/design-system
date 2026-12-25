@@ -184,8 +184,26 @@ export function splitLayoutProps<T extends LayoutProps>(props: T) {
     ...rest
   } = props;
   const layout = {
-    ...{ p, px, py, pt, pr, pb, pl, m, mx, my, mt, mr, mb, ml },
-    ...{ width, minWidth, maxWidth, height, minHeight, basis },
+    p,
+    px,
+    py,
+    pt,
+    pr,
+    pb,
+    pl,
+    m,
+    mx,
+    my,
+    mt,
+    mr,
+    mb,
+    ml,
+    width,
+    minWidth,
+    maxWidth,
+    height,
+    minHeight,
+    basis,
   };
   const flexClass = [grow && "grow", shrink === false && "shrink-0"].filter(Boolean).join(" ");
   return { layout, flexClass, rest };

@@ -7,10 +7,10 @@ export const run = (cwd, command, ...args) =>
   execFileSync(command, args, { cwd, stdio: "inherit" });
 
 /**
- * Creates an app from the packed library, the way `npx @yetric/ui my-app` does, and gives it to
- * `use`. The app is removed afterwards, unless it has a folder of its own.
+ * Creates an app from the packed library, the way `pnpm dlx @yetric/ui my-app` does, and gives it to
+ * `callback`. The app is removed afterwards, unless it has a folder of its own.
  */
-export function withApp({ folder, name = "my-app", flags = [] }, use) {
+export function withApp({ folder, name = "my-app", flags = [] }, callback) {
   const temp = fs.mkdtempSync(path.join(os.tmpdir(), "yetric-starter-"));
   const app = path.resolve(folder ?? path.join(temp, name));
   try {
@@ -21,8 +21,8 @@ export function withApp({ folder, name = "my-app", flags = [] }, use) {
     );
     run(temp, "tar", "-xzf", tarball);
     run(temp, "node", "package/starter/create.mjs", app, "--no-install", ...flags);
-    run(app, "npm", "install", "--no-audit", "--no-fund", tarball);
-    use(app);
+    run(app, "pnpm", "add", tarball);
+    callback(app);
   } finally {
     fs.rmSync(temp, { recursive: true, force: true });
   }

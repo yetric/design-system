@@ -5,14 +5,14 @@
 Before every commit, run all CI checks locally:
 
 ```bash
-npm run check
+pnpm check
 ```
 
-It runs the type check, lint, format check and unit tests at the same time. When you change a component, also run `npm run test:storybook`. It opens every story in Chromium and fails on accessibility problems.
+It runs the type check, lint, format check and unit tests at the same time. When you change a component, also run `pnpm test:storybook`. It opens every story in Chromium and fails on accessibility problems.
 
 If any step fails, fix it before committing.
 
-When you change `starter/` or something it uses, run `npm run build && npm run test:starter`. It creates an app from the packed library and tests it in a browser. If the browser is missing, run `npx playwright install chromium` in the created app.
+When you change `starter/` or something it uses, run `pnpm build && pnpm test:starter`. It creates an app from the packed library and tests it in a browser. If the browser is missing, run `pnpm exec playwright install chromium` in the created app.
 
 ## What belongs here
 
@@ -26,7 +26,7 @@ When you change `starter/` or something it uses, run `npm run build && npm run t
 - **Styling:** see `docs/src/content/docs/getting-started/building-a-page.mdx`. Layout components take spacing names; buttons and fields take no layout props. Utilities must exist in our stylesheet, so apps never need Tailwind.
 - **Text:** every fixed text goes in `src/lib/messages.tsx`, in English and Swedish.
 - **Links:** use `AppLink`, so apps get their own router.
-- **Imports:** a component that needs a large library stays out of `src/index.ts`. `npm run test:size` checks this.
+- **Imports:** a component that needs a large library stays out of `src/index.ts`. `pnpm test:size` checks this.
 - **Starter app:** few dependencies: Vite, React, a small router and this library. No Next.js.
 - **Colors:** `src/styles/tokens.test.ts` keeps text at 4.5:1 or better in both themes.
 - **CSS:** `src/styles/layout.css` is generated. Change `src/lib/style-properties.ts` and run `node scripts/layout-css.mjs`.
@@ -53,7 +53,7 @@ Both `feat:` and `fix:` bump the **patch** version while major is 0. Breaking ch
 
 Only if release-please is broken:
 
-1. Update the version in `package.json` and `package-lock.json`, `.release-please-manifest.json`, and `CHANGELOG.md` on `main`
+1. Update the version in `package.json`, `.release-please-manifest.json`, and `CHANGELOG.md` on `main`
 2. Commit as `chore(main): release X.Y.Z`
 3. `git tag vX.Y.Z && git push origin vX.Y.Z`
 4. `gh release create vX.Y.Z --title "vX.Y.Z" --notes "..."`, which triggers `publish.yml`

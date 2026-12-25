@@ -42,7 +42,7 @@ export function useLocalStorage<T>(key: string, initial: T) {
       return initialRef.current;
     }
   }, []);
-  // eslint-disable-next-line react-hooks/refs -- the ref only holds the first `initial`
+  // oxlint-disable-next-line react/refs -- the ref only holds the first `initial`
   const value = React.useMemo(() => parse(raw), [parse, raw]);
 
   const setValue = React.useCallback(

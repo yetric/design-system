@@ -21,18 +21,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
+      - run: pnpm install
 
       - name: Build Storybook
-        run: npm run build-storybook
+        run: pnpm build-storybook
 
       - name: Build the demo of the starter app
-        run: npm run build && node scripts/build-demo.mjs storybook-static/demo /design-system/demo/
+        run: pnpm build && node scripts/build-demo.mjs storybook-static/demo /design-system/demo/
 
       - uses: actions/upload-pages-artifact@v5
         with:

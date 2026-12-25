@@ -4,4 +4,4 @@
 - Colors, corners and fonts belong in `src/brand.ts`.
 - Texts are in Swedish. If that changes, change `lang` in `index.html` and `locale` in `src/main.tsx` too.
 - Keep dependencies few. Check what `@yetric/ui` and the browser already have first.
-- Before a commit, run `npm test`. It type checks, builds, and checks every page in a browser, including accessibility.
+- Before a commit, run `pnpm lint`, `pnpm format` and `pnpm test`. The last one type checks, builds, and checks every page in a browser, including accessibility.

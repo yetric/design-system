@@ -38,13 +38,15 @@ function subscribe(listener: () => void) {
   return () => listeners.delete(listener);
 }
 
+const loadOrders = () => (request ??= fetchOrders());
+
 /** The orders right now, for code outside pages. */
-export const getOrders = async () => changed ?? (await (request ??= fetchOrders()));
+export const getOrders = async () => changed ?? (await loadOrders());
 
 /** All orders, for pages. They are fetched the first time, and every page sees the changes below. */
 export function useOrders(): Order[] {
   const current = useSyncExternalStore(subscribe, () => changed);
-  return current ?? use((request ??= fetchOrders()));
+  return current ?? use(loadOrders());
 }
 
 /** Changes last until the page is reloaded. Send them to your API here. */

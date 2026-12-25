@@ -7,7 +7,7 @@ Accessible, composable components — from everyday form elements to streaming c
 ## Start a new app
 
 ```bash
-npx @yetric/ui my-app
+pnpm dlx @yetric/ui my-app
 ```
 
 Creates an app with Vite and React: header, menu, brand file, light and dark mode, example pages and tests. Add `--demo` for more pages, looks to choose between and an assistant: [see the demo](https://yetric.github.io/design-system/demo/).
@@ -15,7 +15,7 @@ Creates an app with Vite and React: header, menu, brand file, light and dark mod
 ## Install in an existing app
 
 ```bash
-npm install @yetric/ui
+pnpm add @yetric/ui
 ```
 
 ## Quick start
@@ -67,12 +67,12 @@ Live examples, prop tables, and interactive controls for every component.
 ## Development
 
 ```bash
-npm install
-npm run storybook   # component development
-npm run test        # unit tests
-npm run typecheck   # TypeScript check
-npm run build       # build the library
-npm run check       # everything to run before a commit
+pnpm install
+pnpm storybook   # component development
+pnpm test        # unit tests
+pnpm typecheck   # TypeScript check
+pnpm build       # build the library
+pnpm check       # everything to run before a commit
 ```
 
 ## Contributing

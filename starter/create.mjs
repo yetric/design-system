@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Creates a new app: npx @yetric/ui my-app
+// Creates a new app: pnpm dlx @yetric/ui my-app
 // Add --demo for one with more pages, looks to choose between and an assistant.
 import { execSync } from "node:child_process";
 import fs from "node:fs";
@@ -12,7 +12,7 @@ const fail = (message) => {
   process.exit(1);
 };
 
-if (!target) fail("Give the app a name: npx @yetric/ui my-app");
+if (!target) fail("Give the app a name: pnpm dlx @yetric/ui my-app");
 const root = path.resolve(target);
 const id = path
   .basename(root)
@@ -52,5 +52,11 @@ const shown = path.relative(process.cwd(), root) || ".";
 const folder = shown.includes(" ") ? `"${shown}"` : shown;
 console.log(`Created ${name} in ${shown}`);
 const install = !args.includes("--no-install");
-if (install) execSync("npm install --no-audit --no-fund", { cwd: root, stdio: "inherit" });
-console.log(`\nStart it:\n  cd ${folder}\n${install ? "" : "  npm install\n"}  npm run dev`);
+if (install) {
+  try {
+    execSync("pnpm install", { cwd: root, stdio: "inherit" });
+  } catch {
+    fail("Could not install the packages. Is pnpm there? See https://pnpm.io/installation");
+  }
+}
+console.log(`\nStart it:\n  cd ${folder}\n${install ? "" : "  pnpm install\n"}  pnpm dev`);

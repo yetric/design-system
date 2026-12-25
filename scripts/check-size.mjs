@@ -1,7 +1,8 @@
 // Fails when importing a part of the library costs an app more than its budget (min + gzip,
-// without React). Run after `npm run build`. Raise a budget only when the size is worth it.
+// without React). Run after `pnpm build`. Raise a budget only when the size is worth it.
+import path from "node:path";
 import { gzipSync } from "node:zlib";
-import { build } from "esbuild";
+import { build } from "rolldown";
 
 const budgets = [
   // [name, code, kB]
@@ -15,18 +16,26 @@ const heavy = /node_modules\/(@tiptap|recharts|leaflet|libphonenumber-js|driver\
 
 let failed = false;
 for (const [name, contents, budget] of budgets) {
-  const result = await build({
-    stdin: { contents, resolveDir: process.cwd() },
-    bundle: true,
-    minify: true,
-    write: false,
-    metafile: true,
-    format: "esm",
+  const { output } = await build({
+    input: "entry",
+    plugins: [
+      {
+        name: "entry",
+        resolveId: (id) => (id === "entry" ? path.resolve("entry.js") : null),
+        load: (id) => (id === path.resolve("entry.js") ? contents : null),
+      },
+    ],
+    platform: "browser",
     external: ["react", "react-dom", "react/jsx-runtime"],
-    logLevel: "error",
+    transform: { define: { "process.env.NODE_ENV": '"production"' } },
+    output: { minify: true },
+    write: false,
+    logLevel: "silent", // It warns about every "use client". Errors still stop the script.
   });
-  const size = gzipSync(result.outputFiles[0].contents).length / 1000;
-  const extra = Object.keys(result.metafile.inputs).find((file) => heavy.test(file));
+  // Files loaded later, with import(), are not part of the cost.
+  const [entry] = output;
+  const size = gzipSync(entry.code).length / 1000;
+  const extra = entry.moduleIds.find((file) => heavy.test(file));
   const ok = size <= budget && !extra;
   failed ||= !ok;
   console.log(

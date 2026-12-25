@@ -1,7 +1,7 @@
 version: 2
 updates:
   - package-ecosystem: npm
-    directory: /
+    directory: / # and docs, which is in the same workspace
     schedule:
       interval: weekly
       day: monday
@@ -32,21 +32,9 @@ updates:
         dependency-type: development
         update-types: [minor, patch]
     ignore:
-      # Waits for typescript-eslint: https://github.com/typescript-eslint/typescript-eslint/issues/10940
-      - dependency-name: typescript
-        update-types: ["version-update:semver-major"]
       # Version 9 changes how apps define columns. Plan it as a breaking change.
       - dependency-name: "@tanstack/react-table"
         update-types: ["version-update:semver-major"]
-
-  - package-ecosystem: npm
-    directory: /docs
-    schedule:
-      interval: monthly
-    groups:
-      docs:
-        patterns: ["*"]
-        update-types: [minor, patch]
 
   - package-ecosystem: npm
     directory: /starter/template
@@ -59,8 +47,6 @@ updates:
     ignore:
       # Filled in when an app is created.
       - dependency-name: "@yetric/ui"
-      - dependency-name: typescript
-        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: github-actions
     directory: /

@@ -6,7 +6,7 @@ export default defineConfig({
   use: { baseURL: "http://localhost:4173" },
   webServer: {
     // Vite allows one preview at a time. `--bypass-lock` lets the tests run while yours is open.
-    command: "npm run build && npm run preview -- --port 4173 --strictPort --bypass-lock",
+    command: "pnpm build && pnpm preview --port 4173 --strictPort --bypass-lock",
     url: "http://localhost:4173",
   },
   projects: [

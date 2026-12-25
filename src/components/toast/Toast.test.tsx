@@ -6,7 +6,7 @@ import { toast } from "./notify";
 
 // Mock sonner so tests don't depend on DOM internals
 vi.mock("sonner", () => {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  // oxlint-disable-next-line typescript/no-explicit-any
   const mockToast = vi.fn() as any;
   mockToast.success = vi.fn();
   mockToast.error = vi.fn();

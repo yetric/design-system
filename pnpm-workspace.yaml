@@ -1,0 +1,9 @@
+packages:
+  - docs
+
+# These work without their install scripts, so no package gets to run code when we install.
+allowBuilds:
+  "@parcel/watcher": false
+  esbuild: false
+  msw: false
+  sharp: false

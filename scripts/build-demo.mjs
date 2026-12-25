@@ -1,4 +1,4 @@
-// Builds the demo of the starter app for a subfolder of a static site. Run after `npm run build`.
+// Builds the demo of the starter app for a subfolder of a static site. Run after `pnpm build`.
 // node scripts/build-demo.mjs storybook-static/demo /design-system/demo/
 import fs from "node:fs";
 import path from "node:path";
@@ -8,7 +8,7 @@ const [output, base] = process.argv.slice(2);
 if (!output || !base) throw new Error("Give an output folder and a base address");
 
 withApp({ name: "yetric-demo", flags: ["--demo"] }, (app) => {
-  run(app, "npm", "run", "build", "--", "--base", base);
+  run(app, "pnpm", "build", "--base", base);
   fs.cpSync(path.join(app, "dist"), output, { recursive: true });
 
   // GitHub Pages only answers for files that exist, so every page gets its own copy.

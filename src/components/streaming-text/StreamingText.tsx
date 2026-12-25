@@ -67,7 +67,7 @@ const StreamingText = ({
     if (!stream) return;
     let cancelled = false;
 
-    (async () => {
+    void (async () => {
       for await (const token of stream) {
         if (cancelled) break;
         setStreamState((s) => ({ ...s, displayed: s.displayed + token }));

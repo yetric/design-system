@@ -1,5 +1,5 @@
 // Checks the built package the way an app sees it: every entry loads in plain Node and has types,
-// and every client file kept its "use client" line. Run after `npm run build`.
+// and every client file kept its "use client" line. Run after `pnpm build`.
 import fs from "node:fs";
 
 const problems = [];
@@ -16,7 +16,8 @@ await Promise.all(
     } catch (error) {
       problems.push(`@yetric/ui${path}: ${error.message.split("\n")[0]}`);
     }
-    const types = path === "" ? "index" : path === "/hooks" ? "hooks/index" : `components${path}/index`;
+    const types =
+      path === "" ? "index" : path === "/hooks" ? "hooks/index" : `components${path}/index`;
     if (!fs.existsSync(`dist/${types}.d.ts`)) problems.push(`@yetric/ui${path} has no types`);
   })
 );
@@ -33,7 +34,8 @@ for (const file of fs.readdirSync("src", { recursive: true })) {
 // macOS and Windows treat Toast.js and toast.js as one file.
 const seen = new Set();
 for (const file of fs.readdirSync("dist", { recursive: true })) {
-  if (seen.has(file.toLowerCase())) problems.push(`dist/${file} differs from another file only by case`);
+  if (seen.has(file.toLowerCase()))
+    problems.push(`dist/${file} differs from another file only by case`);
   seen.add(file.toLowerCase());
 }
 

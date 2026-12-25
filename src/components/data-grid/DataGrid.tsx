@@ -90,7 +90,9 @@ export function DataGrid<T>({
           header: column.header,
           cell: (info) => {
             const value = info.getValue();
-            return column.cell ? column.cell(value, info.row.original) : String(value ?? "");
+            return column.cell
+              ? column.cell(value, info.row.original)
+              : String((value ?? "") as string);
           },
           enableSorting:
             column.sortable !== false &&

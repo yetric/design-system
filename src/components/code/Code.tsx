@@ -23,7 +23,7 @@ const Code = React.forwardRef<HTMLElement, CodeProps>(
         typeof children === "string"
           ? children
           : ((ref as React.RefObject<HTMLElement>)?.current?.textContent ?? "");
-      navigator.clipboard.writeText(text).then(() => {
+      void navigator.clipboard.writeText(text).then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       });

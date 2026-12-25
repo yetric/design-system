@@ -4,12 +4,12 @@ description: Start a new app with the header, menu, brand and tests already in p
 ---
 
 ```bash
-npx @yetric/ui my-app
+pnpm dlx @yetric/ui my-app
 cd my-app
-npm run dev
+pnpm dev
 ```
 
-This creates a React app with Vite. Each page is loaded when someone opens it, so forms and tables don't slow down the start page. Besides React and `@yetric/ui` it only uses [wouter](https://github.com/molefrog/wouter), a small router, and icons. `npm run build` gives static files that any web server can host.
+This creates a React app with Vite. Each page is loaded when someone opens it, so forms and tables don't slow down the start page. Besides React and `@yetric/ui` it only uses [wouter](https://github.com/molefrog/wouter), a small router, and icons. `pnpm build` gives static files that any web server can host.
 
 ## What you get
 
@@ -33,7 +33,7 @@ Texts are in Swedish. To change that, edit the texts, `lang` in `index.html` and
 **[Open the demo](https://yetric.github.io/design-system/demo/)**, or create your own copy:
 
 ```bash
-npx @yetric/ui my-demo --demo
+pnpm dlx @yetric/ui my-demo --demo
 ```
 
 The same app with more in it: five looks to choose between, an assistant that answers questions about the orders, and statistics with charts and a period to choose. The assistant has prepared answers. `src/assistant.ts` shows where to connect a real model.

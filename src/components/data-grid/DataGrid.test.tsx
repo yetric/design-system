@@ -23,8 +23,7 @@ const columns: DataGridColumn<User>[] = [
 ];
 
 function getBodyNames() {
-  const [headerRow, ...bodyRows] = within(screen.getByRole("table")).getAllByRole("row");
-  void headerRow;
+  const [, ...bodyRows] = within(screen.getByRole("table")).getAllByRole("row");
   return bodyRows.map((row) => within(row).getAllByRole("cell")[0]?.textContent ?? "");
 }
 

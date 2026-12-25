@@ -17,18 +17,20 @@ jobs:
     steps:
       - uses: actions/checkout@v6
 
+      - uses: pnpm/action-setup@v6
+
       - uses: actions/setup-node@v7
         with:
           node-version: 24
-          cache: npm
+          cache: pnpm
 
-      - run: npm ci
-      - run: npm update
-      - run: git diff package-lock.json | grep -E '^[+-] +"(node_modules|version)' || true
-      - run: npm run typecheck
-      - run: npm run build
-      - run: npm run test:package
-      - run: npm run test:run -- --project unit
-      - run: npx playwright install --with-deps chromium
-      - run: npm run test:storybook
-      - run: npm run test:size
+      - run: pnpm install
+      - run: pnpm update --recursive
+      - run: git diff pnpm-lock.yaml | grep -E '^[+-]  \S+@\S+:$' || true
+      - run: pnpm typecheck
+      - run: pnpm build
+      - run: pnpm test:package
+      - run: pnpm test:run --project unit
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm test:storybook
+      - run: pnpm test:size

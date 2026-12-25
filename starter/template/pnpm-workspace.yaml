@@ -1,0 +1,3 @@
+# pnpm waits a day before it installs a new version, in case it is harmful. Ours is safe to use at once.
+minimumReleaseAgeExclude:
+  - "@yetric/ui"
