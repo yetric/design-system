@@ -12,24 +12,27 @@ If any step fails, fix it before committing.
 
 ## Release Process
 
-> **Note:** release-please currently does not auto-detect squash merge commits reliably. Use the manual process below.
+Releases are automated with release-please:
 
-### Manual Release (current process)
-
-1. Merge the feature PR into `main` via squash merge
-2. Update `package.json` version, `.release-please-manifest.json`, and `CHANGELOG.md` on `main`
-3. Commit as `chore(main): release X.Y.Z`
-4. `git tag vX.Y.Z && git push origin vX.Y.Z`
-5. `gh release create vX.Y.Z --title "vX.Y.Z" --notes "..."`
-6. The GitHub Release triggers `publish.yml` → npm publish to `@yetric/ui`
+1. Merge a feature branch PR into `main` via squash merge (PR title must be a conventional commit). Only release-worthy types such as `feat:` and `fix:` lead to a release; `ci:` and `chore:` don't.
+2. release-please opens or updates a CHANGELOG + version bump PR on `main`
+3. Merge that PR → release-please creates the `vX.Y.Z` git tag and GitHub Release
+4. The GitHub Release triggers `publish.yml` → npm publish to `@yetric/ui`
 
 ### Version bumping rules (pre-1.0)
 
 Both `feat:` and `fix:` bump the **patch** version while major is 0. Breaking changes (`feat!:`) bump minor.
 
-### Automated (intended future flow)
+### Credentials
 
-1. Merge a feature branch PR into `main` via squash merge (PR title must be a conventional commit)
-2. release-please opens a CHANGELOG + version bump PR on `main`
-3. Merge that PR → release-please creates the git tag and GitHub Release
-4. The GitHub Release triggers `publish.yml` → npm publish to `@yetric/ui`
+- `RELEASE_PLEASE_TOKEN` (repository secret): fine-grained GitHub token for this repo with read and write access to Contents and Pull requests. Don't replace it with `GITHUB_TOKEN`: events created by that token don't trigger CI or `publish.yml`. Renew it before it expires.
+- npm: `publish.yml` uses [trusted publishing](https://docs.npmjs.com/trusted-publishers), so there is no npm token. The trusted publisher on npmjs.com is tied to the filename `publish.yml`; renaming the file breaks publishing.
+
+### Manual release (fallback)
+
+Only if release-please is broken:
+
+1. Update the version in `package.json` and `package-lock.json`, `.release-please-manifest.json`, and `CHANGELOG.md` on `main`
+2. Commit as `chore(main): release X.Y.Z`
+3. `git tag vX.Y.Z && git push origin vX.Y.Z`
+4. `gh release create vX.Y.Z --title "vX.Y.Z" --notes "..."`, which triggers `publish.yml`
