@@ -4,6 +4,7 @@ import * as React from "react";
 import * as ProgressPrimitive from "@radix-ui/react-progress";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 
 const progressVariants = cva("relative w-full overflow-hidden rounded-full bg-secondary", {
   variants: {
@@ -18,7 +19,7 @@ const progressVariants = cva("relative w-full overflow-hidden rounded-full bg-se
   defaultVariants: { size: "md" },
 });
 
-const progressIndicatorVariants = cva("h-full w-full flex-1 transition-all", {
+const progressIndicatorVariants = cva("h-full w-full flex-1 transition-transform", {
   variants: {
     variant: {
       default: "bg-primary",
@@ -41,25 +42,32 @@ export interface ProgressProps
 }
 
 const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, ProgressProps>(
-  ({ className, value, size, variant, ...props }, ref) => (
-    <ProgressPrimitive.Root
-      ref={ref}
-      className={cn(progressVariants({ size }), className)}
-      value={value}
-      {...props}
-    >
-      <ProgressPrimitive.Indicator
-        className={cn(
-          progressIndicatorVariants({ variant }),
-          value === undefined && "animate-[indeterminate_1.5s_ease-in-out_infinite]"
-        )}
-        style={{
-          transform: value !== undefined ? `translateX(-${100 - value}%)` : undefined,
-          ...(value === undefined ? { animation: "indeterminate 1.5s ease-in-out infinite" } : {}),
-        }}
-      />
-    </ProgressPrimitive.Root>
-  )
+  ({ className, value, size, variant, ...props }, ref) => {
+    const messages = useMessages();
+    return (
+      <ProgressPrimitive.Root
+        ref={ref}
+        className={cn(progressVariants({ size }), className)}
+        value={value}
+        aria-label={
+          props["aria-labelledby"]
+            ? undefined
+            : value === undefined
+              ? messages.loading
+              : messages.progress
+        }
+        {...props}
+      >
+        <ProgressPrimitive.Indicator
+          className={cn(
+            progressIndicatorVariants({ variant }),
+            value === undefined && "animate-indeterminate"
+          )}
+          style={value === undefined ? undefined : { transform: `translateX(-${100 - value}%)` }}
+        />
+      </ProgressPrimitive.Root>
+    );
+  }
 );
 Progress.displayName = "Progress";
 

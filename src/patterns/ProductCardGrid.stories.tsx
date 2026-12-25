@@ -110,14 +110,14 @@ function ProductCard({ product }: { product: Product }) {
       </CardHeader>
 
       <CardContent style={{ paddingBottom: 8, flex: 1 }}>
-        <Stack gap={2} style={{ gap: "0.375rem" }}>
-          <Stack direction="row" align="center" gap={2}>
+        <Stack gap="xs" style={{ gap: "0.375rem" }}>
+          <Stack direction="row" align="center" gap="xs">
             <Rating value={product.rating} count={5} readOnly size="xs" />
             <Text as="span" size="caption" color="muted">
               ({product.reviewCount.toLocaleString()})
             </Text>
           </Stack>
-          <Stack direction="row" align="center" gap={2}>
+          <Stack direction="row" align="center" gap="xs">
             <Text as="span" weight="semibold">
               ${product.price.toFixed(2)}
             </Text>
@@ -147,7 +147,7 @@ function ProductCard({ product }: { product: Product }) {
 export const Default: Story = {
   render: () => (
     <Box p="xl">
-      <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+      <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="md">
         {products.map((p) => (
           <ProductCard key={p.id} product={p} />
         ))}
@@ -160,7 +160,7 @@ export const Loading: Story = {
   name: "Loading state",
   render: () => (
     <Box p="xl">
-      <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+      <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="md">
         {Array.from({ length: 4 }).map((_, i) => (
           <Card key={i} variant="outlined" style={{ overflow: "hidden" }}>
             <AspectRatio ratio={4 / 3}>
@@ -171,7 +171,7 @@ export const Loading: Story = {
               <Skeleton className="mt-1 h-4 w-3/4" />
             </CardHeader>
             <CardContent style={{ paddingBottom: 8 }}>
-              <Stack gap={2}>
+              <Stack gap="xs">
                 <Skeleton className="h-3 w-24" />
                 <Skeleton className="h-5 w-16" />
               </Stack>
@@ -189,7 +189,7 @@ export const Loading: Story = {
 export const WithReviews: Story = {
   name: "Featured — with ratings",
   render: () => (
-    <Stack gap={4} style={{ width: "100%", maxWidth: 384 }}>
+    <Stack gap="md" style={{ width: "100%", maxWidth: 384 }}>
       {products.slice(0, 1).map((p) => (
         <Card key={p.id} variant="outlined" style={{ overflow: "hidden" }}>
           <AspectRatio ratio={16 / 9}>
@@ -205,8 +205,8 @@ export const WithReviews: Story = {
             </Text>
           </CardHeader>
           <CardContent>
-            <Stack gap={3}>
-              <Stack direction="row" align="center" gap={3}>
+            <Stack gap="sm">
+              <Stack direction="row" align="center" gap="sm">
                 <Rating value={p.rating} count={5} readOnly size="sm" />
                 <Text as="span" size="body-sm" weight="semibold">
                   {p.rating}.0
@@ -216,7 +216,7 @@ export const WithReviews: Story = {
                 </Text>
               </Stack>
               {[5, 4, 3, 2, 1].map((star) => (
-                <Stack key={star} direction="row" align="center" gap={2}>
+                <Stack key={star} direction="row" align="center" gap="xs">
                   <Text as="span" size="caption" color="muted" style={{ width: 12 }}>
                     {star}
                   </Text>

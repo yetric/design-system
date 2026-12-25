@@ -4,6 +4,8 @@ import * as React from "react";
 import { Bot, SendHorizontal, Sparkles } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { isSubmitEnter } from "../../lib/keyboard";
+import { useMessages } from "../../lib/messages";
 
 export interface ChatMessage {
   id: string;
@@ -53,7 +55,8 @@ const formatTimestamp = (timestamp?: Date) => {
   }).format(timestamp);
 };
 
-const MessageBubble = ({ message }: MessageBubbleProps) => {
+const MessageBubble = React.memo(({ message }: MessageBubbleProps) => {
+  const text = useMessages();
   if (message.role === "system") {
     return (
       <div className="flex justify-center px-4">
@@ -78,12 +81,13 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
           message.isStreaming && "animate-pulse"
         )}
       >
+        <span className="sr-only">{isUser ? text.you : text.assistant}: </span>
         <p className="break-words whitespace-pre-wrap">{message.content}</p>
         {timestamp && (
           <div
             className={cn(
               "mt-2 text-[11px]",
-              isUser ? "text-primary-foreground/80" : "text-muted-foreground"
+              isUser ? "text-primary-foreground" : "text-muted-foreground"
             )}
           >
             {timestamp}
@@ -92,17 +96,18 @@ const MessageBubble = ({ message }: MessageBubbleProps) => {
       </div>
     </div>
   );
-};
+});
+MessageBubble.displayName = "MessageBubble";
 
 const ThinkingIndicator = ({ className }: ThinkingIndicatorProps) => {
+  const messages = useMessages();
   return (
     <div className={cn("flex px-4", className)}>
       <div
         role="status"
-        aria-label="Assistant is thinking"
         className="border-border bg-muted text-muted-foreground inline-flex items-center gap-1 rounded-2xl rounded-bl-md border px-4 py-3 shadow-sm"
       >
-        <span className="sr-only">Assistant is thinking</span>
+        <span className="sr-only">{messages.thinking}</span>
         <span className="h-2 w-2 animate-bounce rounded-full bg-current [animation-delay:-0.3s]" />
         <span className="h-2 w-2 animate-bounce rounded-full bg-current [animation-delay:-0.15s]" />
         <span className="h-2 w-2 animate-bounce rounded-full bg-current" />
@@ -118,8 +123,9 @@ const PromptComposer = ({
   onChange,
   onSubmit,
 }: PromptComposerProps) => {
+  const messages = useMessages();
   const handleKeyDown = async (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key !== "Enter" || event.shiftKey) {
+    if (!isSubmitEnter(event)) {
       return;
     }
 
@@ -135,6 +141,7 @@ const PromptComposer = ({
           onChange={(event) => onChange(event.target.value)}
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
+          aria-label={placeholder}
           disabled={disabled}
           rows={1}
           className={cn(
@@ -150,11 +157,11 @@ const PromptComposer = ({
             "bg-primary text-primary-foreground inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-colors",
             "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
             "disabled:cursor-not-allowed disabled:opacity-50",
-            !disabled && value.trim() && "hover:bg-primary/90"
+            !disabled && value.trim() && "hover:brightness-95"
           )}
-          aria-label="Send message"
+          aria-label={messages.send}
         >
-          <SendHorizontal className="h-4 w-4" />
+          <SendHorizontal className="h-4 w-4" aria-hidden="true" />
         </button>
       </div>
     </div>
@@ -190,10 +197,27 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
     ref
   ) => {
     const [draft, setDraft] = React.useState("");
-    const endRef = React.useRef<HTMLDivElement>(null);
-
+    const text = useMessages();
+    // Read out a reply once, when it is finished.
+    const last = messages[messages.length - 1];
+    const finished = last?.role === "assistant" && !last.isStreaming ? last.content : "";
+    const announceRef = React.useRef<HTMLParagraphElement>(null);
+    const announced = React.useRef(finished);
     React.useEffect(() => {
-      endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+      const element = announceRef.current;
+      if (!element || announced.current === finished) return;
+      announced.current = finished;
+      element.textContent = finished;
+      const timer = setTimeout(() => (element.textContent = ""), 5000);
+      return () => clearTimeout(timer);
+    }, [finished]);
+
+    // Follow new text only while the reader is at the end, and never move the page around the chat.
+    const scrollRef = React.useRef<HTMLDivElement>(null);
+    const atEnd = React.useRef(true);
+    React.useEffect(() => {
+      const element = scrollRef.current;
+      if (element && atEnd.current) element.scrollTop = element.scrollHeight;
     }, [messages, isLoading]);
 
     const handleSend = React.useCallback(async () => {
@@ -203,6 +227,7 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
       }
 
       setDraft("");
+      atEnd.current = true;
       await onSend?.(message);
     }, [draft, isLoading, onSend]);
 
@@ -227,7 +252,18 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
         )}
 
         <div className="flex min-h-0 flex-1 flex-col">
-          <div className="flex-1 overflow-y-auto py-4">
+          <p ref={announceRef} className="sr-only" role="status" />
+          <div
+            ref={scrollRef}
+            tabIndex={0}
+            role="group"
+            aria-label={title ?? text.conversation}
+            onScroll={(event) => {
+              const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+              atEnd.current = scrollHeight - scrollTop - clientHeight < 40;
+            }}
+            className="focus-visible:ring-ring flex-1 overflow-y-auto py-4 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+          >
             {messages.length === 0 ? (
               (emptyState ?? defaultEmptyState)
             ) : (
@@ -236,21 +272,18 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
                   <MessageBubble key={message.id} message={message} />
                 ))}
                 {isLoading && <ThinkingIndicator />}
-                <div ref={endRef} aria-hidden="true" />
               </div>
             )}
             {messages.length === 0 && isLoading && (
               <div className="mt-4">
                 <ThinkingIndicator />
-                <div ref={endRef} aria-hidden="true" />
               </div>
             )}
-            {messages.length === 0 && !isLoading && <div ref={endRef} aria-hidden="true" />}
           </div>
 
           <div className="border-border border-t px-4 py-4">
             {suggestions.length > 0 && (
-              <div className="mb-3 flex flex-wrap gap-2" aria-label="Suggestions">
+              <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={text.suggestions}>
                 {suggestions.map((suggestion) => (
                   <button
                     key={suggestion}

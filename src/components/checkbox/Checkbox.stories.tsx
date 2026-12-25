@@ -19,22 +19,22 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Default: Story = {};
+export const Default: Story = { args: { label: "Remember me" } };
 
 export const Checked: Story = {
-  args: { defaultChecked: true },
+  args: { label: "Remember me", defaultChecked: true },
 };
 
 export const Indeterminate: Story = {
-  args: { checked: "indeterminate" },
+  args: { label: "Remember me", checked: "indeterminate" },
 };
 
 export const Disabled: Story = {
-  args: { disabled: true },
+  args: { label: "Remember me", disabled: true },
 };
 
 export const DisabledChecked: Story = {
-  args: { disabled: true, defaultChecked: true },
+  args: { label: "Remember me", disabled: true, defaultChecked: true },
 };
 
 export const WithLabel: Story = {

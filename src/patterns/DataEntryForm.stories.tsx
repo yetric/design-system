@@ -55,10 +55,10 @@ export const CreateProject: Story = {
         <CardDescription>Set up a new project workspace for your team.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Stack gap={6}>
+        <Stack gap="lg">
           <Fieldset legend="Basic information">
-            <Stack gap={4}>
-              <Stack gap={2} style={fieldGapStyle}>
+            <Stack gap="md">
+              <Stack gap="xs" style={fieldGapStyle}>
                 <Label htmlFor="proj-name">
                   Project name <RequiredMark />
                 </Label>
@@ -68,7 +68,7 @@ export const CreateProject: Story = {
                   leftIcon={<User style={iconStyle} />}
                 />
               </Stack>
-              <Stack gap={2} style={fieldGapStyle}>
+              <Stack gap="xs" style={fieldGapStyle}>
                 <Label htmlFor="proj-url">Slug / URL</Label>
                 <Input
                   id="proj-url"
@@ -79,7 +79,7 @@ export const CreateProject: Story = {
                   app.example.com/<strong>my-awesome-project</strong>
                 </Text>
               </Stack>
-              <Stack gap={2} style={fieldGapStyle}>
+              <Stack gap="xs" style={fieldGapStyle}>
                 <Label htmlFor="proj-desc">Description</Label>
                 <Textarea id="proj-desc" placeholder="What is this project about?" rows={3} />
               </Stack>
@@ -89,8 +89,8 @@ export const CreateProject: Story = {
           <Separator />
 
           <Fieldset legend="Team & visibility">
-            <Stack gap={4}>
-              <Stack gap={2} style={fieldGapStyle}>
+            <Stack gap="md">
+              <Stack gap="xs" style={fieldGapStyle}>
                 <Label htmlFor="proj-team">Team</Label>
                 <Select>
                   <SelectTrigger id="proj-team">
@@ -105,10 +105,10 @@ export const CreateProject: Story = {
                 </Select>
               </Stack>
 
-              <Stack gap={2}>
+              <Stack gap="xs">
                 <Label>Visibility</Label>
                 <RadioGroup defaultValue="private">
-                  <Stack gap={2}>
+                  <Stack gap="xs">
                     <RadioGroupItem
                       value="private"
                       label="Private — only team members can access"
@@ -124,11 +124,11 @@ export const CreateProject: Story = {
           <Separator />
 
           <Fieldset legend="Notifications">
-            <Stack gap={3}>
+            <Stack gap="sm">
               <Switch label="Notify me on new comments" defaultChecked />
               <Switch label="Notify me on status changes" defaultChecked />
               <Switch label="Weekly digest email" />
-              <Stack gap={2} style={{ ...fieldGapStyle, paddingTop: "0.25rem" }}>
+              <Stack gap="xs" style={{ ...fieldGapStyle, paddingTop: "0.25rem" }}>
                 <Label htmlFor="notify-email">Send notifications to</Label>
                 <Input
                   id="notify-email"
@@ -142,7 +142,7 @@ export const CreateProject: Story = {
 
           <Separator />
 
-          <Stack direction="row" align="start" gap={2}>
+          <Stack direction="row" align="start" gap="xs">
             <Box shrink={false} style={{ marginTop: "0.125rem" }}>
               <Checkbox id="proj-terms" />
             </Box>
@@ -160,7 +160,7 @@ export const CreateProject: Story = {
       </CardContent>
       <CardFooter justify="between">
         <Button variant="ghost">Cancel</Button>
-        <Stack direction="row" gap={2}>
+        <Stack direction="row" gap="xs">
           <Button variant="outline">Save as draft</Button>
           <Button>Create project</Button>
         </Stack>
@@ -180,8 +180,8 @@ export const WithValidationErrors: Story = {
         <CardDescription>Fix the errors below to continue.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Stack gap={4}>
-          <Stack gap={2} style={fieldGapStyle}>
+        <Stack gap="md">
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="ve-name">
               Project name <RequiredMark />
             </Label>
@@ -190,7 +190,7 @@ export const WithValidationErrors: Story = {
               Project name is required.
             </Text>
           </Stack>
-          <Stack gap={2} style={fieldGapStyle}>
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="ve-url">Slug / URL</Label>
             <Input
               id="ve-url"
@@ -202,7 +202,7 @@ export const WithValidationErrors: Story = {
               Only lowercase letters, numbers, and hyphens are allowed.
             </Text>
           </Stack>
-          <Stack gap={2} style={fieldGapStyle}>
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="ve-desc">Description</Label>
             <Textarea id="ve-desc" error placeholder="Too short" defaultValue="ok" rows={3} />
             <Text as="p" size="caption" color="destructive">

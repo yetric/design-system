@@ -39,10 +39,13 @@ export interface SegmentedControlProps {
   fullWidth?: boolean;
   disabled?: boolean;
   className?: string;
+  /** Form field name. */
+  name?: string;
   /** Accessible name for the group */
   "aria-label"?: string;
 }
 
+/** Radio buttons drawn as one control. Arrow keys move the selection. */
 function SegmentedControl({
   options,
   value,
@@ -52,49 +55,54 @@ function SegmentedControl({
   fullWidth = false,
   disabled = false,
   className,
+  name,
   "aria-label": ariaLabel,
 }: SegmentedControlProps) {
+  const groupName = React.useId();
   return (
     <div
-      role="group"
-      aria-label={ariaLabel ?? "Segmented control"}
+      role="radiogroup"
+      aria-label={ariaLabel}
       className={cn(
-        "border-border bg-muted inline-flex items-center gap-px rounded-[inherit] border p-0.5",
+        "border-border bg-muted inline-flex items-center gap-px border p-0.5",
         radiusClass[radius],
         fullWidth && "w-full",
-        disabled && "pointer-events-none opacity-50",
+        disabled && "opacity-50",
         segmentedSizeClass[size],
         className
       )}
     >
       {options.map((opt) => {
-        const isActive = opt.value === value;
+        const isDisabled = disabled || opt.disabled;
         return (
-          <button
+          <label
             key={opt.value}
-            type="button"
-            role="radio"
-            aria-checked={isActive}
-            disabled={disabled || opt.disabled}
-            onClick={() => !opt.disabled && onChange?.(opt.value)}
             className={cn(
-              "focus-visible:ring-ring inline-flex flex-1 items-center justify-center gap-1.5 font-medium transition-all focus-visible:ring-2 focus-visible:outline-none",
-              "h-full",
+              "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors",
+              "text-muted-foreground has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm",
+              "has-focus-visible:ring-ring has-focus-visible:ring-2",
               segmentedPaddingClass[size],
               radiusClass[radius],
-              isActive
-                ? "bg-background text-foreground shadow-sm"
-                : "text-muted-foreground hover:text-foreground",
-              opt.disabled && "pointer-events-none opacity-40"
+              isDisabled ? "cursor-not-allowed" : "hover:text-foreground cursor-pointer",
+              opt.disabled && !disabled && "opacity-40"
             )}
           >
+            <input
+              type="radio"
+              name={name ?? groupName}
+              value={opt.value}
+              checked={opt.value === value}
+              disabled={isDisabled}
+              onChange={() => onChange?.(opt.value)}
+              className="absolute inset-0 cursor-[inherit] opacity-0"
+            />
             {opt.icon && (
               <span className="shrink-0" aria-hidden="true">
                 {opt.icon}
               </span>
             )}
             {opt.label}
-          </button>
+          </label>
         );
       })}
     </div>

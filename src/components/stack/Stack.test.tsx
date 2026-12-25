@@ -1,70 +1,45 @@
-import { render } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 
 import { Stack } from "./Stack";
 
+const style = (element: HTMLElement, name: string) => element.style.getPropertyValue(name);
+
 describe("Stack", () => {
-  it("renders children", () => {
-    const { getByText } = render(
-      <Stack>
-        <span>A</span>
-        <span>B</span>
-      </Stack>
-    );
-    expect(getByText("A")).toBeInTheDocument();
-    expect(getByText("B")).toBeInTheDocument();
+  it("is a column with medium gaps by default", () => {
+    render(<Stack>content</Stack>);
+    const stack = screen.getByText("content");
+    expect(stack).toHaveClass("flex", "y-direction", "y-gap");
+    expect(style(stack, "--y-direction")).toBe("column");
+    expect(style(stack, "--y-gap")).toBe("var(--space-md)");
   });
 
-  it("defaults to flex-col", () => {
-    const { container } = render(
-      <Stack>
-        <span>x</span>
+  it("applies direction, gap, align and justify", () => {
+    render(
+      <Stack direction="row" gap="xl" align="end" justify="between">
+        content
       </Stack>
     );
-    expect(container.firstChild).toHaveClass("flex", "flex-col", "gap-4");
+    const stack = screen.getByText("content");
+    expect(style(stack, "--y-direction")).toBe("row");
+    expect(style(stack, "--y-gap")).toBe("var(--space-xl)");
+    expect(style(stack, "--y-align")).toBe("flex-end");
+    expect(style(stack, "--y-justify")).toBe("space-between");
   });
 
-  it("applies row direction", () => {
-    const { container } = render(
-      <Stack direction="row">
-        <span>x</span>
-      </Stack>
-    );
-    expect(container.firstChild).toHaveClass("flex-row");
+  it("changes direction by screen size", () => {
+    render(<Stack direction={{ base: "column", md: "row" }}>content</Stack>);
+    const stack = screen.getByText("content");
+    expect(stack).toHaveClass("y-direction-r");
+    expect(style(stack, "--y-direction-sm")).toBe("column");
+    expect(style(stack, "--y-direction-md")).toBe("row");
+    expect(style(stack, "--y-direction-xl")).toBe("row");
   });
 
-  it("applies custom gap", () => {
-    const { container } = render(
-      <Stack gap={8}>
-        <span>x</span>
-      </Stack>
-    );
-    expect(container.firstChild).toHaveClass("gap-8");
-  });
-
-  it("applies align and justify", () => {
-    const { container } = render(
-      <Stack align="center" justify="between">
-        <span>x</span>
-      </Stack>
-    );
-    expect(container.firstChild).toHaveClass("items-center", "justify-between");
-  });
-
-  it("renders as a different element", () => {
-    const { container } = render(
-      <Stack as="section">
-        <span>x</span>
-      </Stack>
-    );
-    expect(container.firstChild?.nodeName).toBe("SECTION");
-  });
-
-  it("accepts custom className", () => {
-    const { container } = render(
-      <Stack className="p-4">
-        <span>x</span>
-      </Stack>
-    );
-    expect(container.firstChild).toHaveClass("p-4");
+  it("renders as another element and keeps className, style and other props", () => {
+    render(<Stack as="section" className="custom" style={{ color: "red" }} data-testid="stack" />);
+    const stack = screen.getByTestId("stack");
+    expect(stack.tagName).toBe("SECTION");
+    expect(stack).toHaveClass("custom");
+    expect(stack.style.color).toBe("red");
   });
 });

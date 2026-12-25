@@ -45,7 +45,7 @@ export const Radii: Story = {
 export const Padding: Story = {
   render: () => (
     <div className="flex flex-wrap gap-6">
-      {([0, 2, 4, 8, 12] as const).map((p) => (
+      {(["none", "xs", "md", "lg", "2xl"] as const).map((p) => (
         <Paper key={p} p={p} className="w-40 text-center text-sm">
           p={p}
         </Paper>

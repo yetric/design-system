@@ -17,7 +17,7 @@ describe("Breadcrumb", () => {
         <BreadcrumbList />
       </Breadcrumb>
     );
-    expect(screen.getByRole("navigation", { name: "breadcrumb" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Breadcrumb" })).toBeInTheDocument();
   });
 
   it("renders all items", () => {

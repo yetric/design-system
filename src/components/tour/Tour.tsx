@@ -2,7 +2,6 @@
 
 import * as React from "react";
 import { driver, type DriveStep, type Driver } from "driver.js";
-import "driver.js/dist/driver.css";
 
 export interface TourStep {
   element?: string;

@@ -4,6 +4,7 @@ import * as React from "react";
 import { ExternalLink } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
+import { AppLink } from "../../lib/link";
 
 const anchorVariants = cva(
   "inline-flex items-center gap-1 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
@@ -35,7 +36,7 @@ export interface AnchorProps
 
 const Anchor = React.forwardRef<HTMLAnchorElement, AnchorProps>(
   ({ className, variant, underline, external = false, children, ...props }, ref) => (
-    <a
+    <AppLink
       ref={ref}
       target={external ? "_blank" : undefined}
       rel={external ? "noopener noreferrer" : undefined}
@@ -44,7 +45,7 @@ const Anchor = React.forwardRef<HTMLAnchorElement, AnchorProps>(
     >
       {children}
       {external && <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0 opacity-70" />}
-    </a>
+    </AppLink>
   )
 );
 Anchor.displayName = "Anchor";

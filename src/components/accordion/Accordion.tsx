@@ -129,7 +129,7 @@ const AccordionTrigger = React.forwardRef<
       <AccordionPrimitive.Trigger
         ref={ref}
         className={cn(
-          "flex flex-1 items-center py-4 text-left text-sm font-medium transition-all hover:underline",
+          "focus-visible:ring-ring flex flex-1 items-center rounded-sm py-4 text-left text-sm font-medium transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
           "[&[data-state=open]>svg]:rotate-180",
           variantTriggerClass[variant],
           className

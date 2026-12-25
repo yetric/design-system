@@ -5,6 +5,7 @@ import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 
 export type DrawerSide = "left" | "right" | "top" | "bottom";
 export type DrawerSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -69,6 +70,7 @@ const DrawerContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DrawerContentProps
 >(({ className, children, side = "right", size = "md", showClose = true, ...props }, ref) => {
+  const messages = useMessages();
   const isVertical = side === "left" || side === "right";
 
   return (
@@ -87,9 +89,9 @@ const DrawerContent = React.forwardRef<
         {...props}
       >
         {showClose && (
-          <DialogPrimitive.Close className="focus-visible:ring-ring absolute top-4 right-4 rounded opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none">
+          <DialogPrimitive.Close className="focus-visible:ring-ring absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none">
             <X className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">Close</span>
+            <span className="sr-only">{messages.close}</span>
           </DialogPrimitive.Close>
         )}
         {children}

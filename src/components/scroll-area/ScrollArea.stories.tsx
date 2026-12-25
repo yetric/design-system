@@ -16,7 +16,7 @@ const tags = Array.from({ length: 50 }, (_, i) => `Tag ${i + 1}`);
 
 export const Vertical: Story = {
   render: () => (
-    <ScrollArea className="h-64 w-48 rounded-md border">
+    <ScrollArea aria-label="Example" className="h-64 w-48 rounded-md border">
       <div className="p-4">
         <h4 className="mb-4 text-sm leading-none font-medium">Tags</h4>
         {tags.map((tag) => (
@@ -32,7 +32,7 @@ export const Vertical: Story = {
 
 export const Horizontal: Story = {
   render: () => (
-    <ScrollArea className="w-96 rounded-md border whitespace-nowrap">
+    <ScrollArea aria-label="Example" className="w-96 rounded-md border whitespace-nowrap">
       <div className="flex w-max space-x-4 p-4">
         {Array.from({ length: 20 }, (_, i) => (
           <div key={i} className="bg-muted w-32 shrink-0 rounded-md p-4 text-sm">

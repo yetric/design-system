@@ -1,0 +1,110 @@
+/*
+ * Semantic color tokens mapped to the Radix color scales (https://www.radix-ui.com/colors):
+ * slate neutrals and a blue accent. Solid colors use step 11, which keeps their labels at
+ * 4.5:1 or better. `input` is step 9, so control outlines reach 3:1.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Colors */
+  --background:             240 20% 98%;         /* slate-2 #f9f9fb */
+  --foreground:             210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --card:                   0 0% 100%;           /* white #ffffff */
+  --card-foreground:        210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --popover:                0 0% 100%;           /* white #ffffff */
+  --popover-foreground:     210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --primary:                208 88% 40.9%;
+  --primary-foreground:     0 0% 100%;           /* white #ffffff */
+  --secondary:              240 11.1% 94.7%;     /* slate-3 #f0f0f3 */
+  --secondary-foreground:   210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --muted:                  240 11.1% 94.7%;     /* slate-3 #f0f0f3 */
+  --muted-foreground:       220 6% 40%;          /* slate-11 #60646c */
+  --accent:                 240 9.5% 91.8%;      /* slate-4 #e8e8ec */
+  --accent-foreground:      210 12.5% 12.5%;     /* slate-12 #1c2024 */
+  --destructive:            358 65% 49%;         /* red-11 #ce2c31 */
+  --destructive-foreground: 0 0% 100%;           /* white #ffffff */
+  --warning:                35.1 100% 31.3%;
+  --warning-foreground:     0 0% 100%;           /* white #ffffff */
+  --success:                154 60% 30.5%;
+  --success-foreground:     0 0% 100%;           /* white #ffffff */
+  --info:                   192 81% 31.5%;
+  --info-foreground:        0 0% 100%;           /* white #ffffff */
+  --border:                 240 10.1% 86.5%;     /* slate-6 #d9d9e0 */
+  --input:                  231 6% 57%;          /* slate-9 #8b8d98 */
+  --ring:                   208 88% 40.9%;
+
+  /* Border radius */
+  --radius: 0.5rem;                            /* base: menus, alerts */
+  --radius-control: calc(var(--radius) - 2px);  /* every button and field */
+  --radius-card: 1rem;                          /* cards, papers, dialogs */
+
+  /* Spacing for the layout props */
+  --space-2xs: 0.25rem;
+  --space-xs: 0.5rem;
+  --space-sm: 0.75rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2rem;
+  --space-2xl: 3rem;
+
+  /* Shadows */
+  --shadow-color: 210 12.5% 12.5%;
+  --shadow-sm: 0 1px 2px 0 hsl(var(--shadow-color) / 0.06);
+  --shadow-md: 0 4px 6px -1px hsl(var(--shadow-color) / 0.08), 0 2px 4px -2px hsl(var(--shadow-color) / 0.06);
+  --shadow-lg: 0 10px 15px -3px hsl(var(--shadow-color) / 0.1), 0 4px 6px -4px hsl(var(--shadow-color) / 0.06);
+  --shadow-xl: 0 20px 25px -5px hsl(var(--shadow-color) / 0.1), 0 8px 10px -6px hsl(var(--shadow-color) / 0.06);
+
+  /* Motion */
+  --duration-fast: 100ms;
+  --duration-base: 150ms;
+  --duration-slow: 300ms;
+  --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+
+  /* Z-index scale */
+  --z-overlay: 200;
+  --z-modal: 300;
+  --z-dropdown: 350; /* above dialogs, so a Select works inside one */
+  --z-toast: 400;
+  --z-tooltip: 500;
+}
+
+.dark {
+  color-scheme: dark;
+
+  /* Colors */
+  --background:             240 6% 7%;           /* slate-1 #111113 */
+  --foreground:             220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --card:                   220 6% 10%;          /* slate-2 #18191b */
+  --card-foreground:        220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --popover:                220 6% 10%;          /* slate-2 #18191b */
+  --popover-foreground:     220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --primary:                210 100% 72%;        /* blue-11 #70b8ff */
+  --primary-foreground:     240 6% 7%;           /* slate-1 #111113 */
+  --secondary:              210 7.1% 16.5%;      /* slate-4 #272a2d */
+  --secondary-foreground:   220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --muted:                  225 5.7% 13.7%;      /* slate-3 #212225 */
+  --muted-foreground:       216 7% 71%;          /* slate-11 #b0b4ba */
+  --accent:                 210 7.1% 16.5%;      /* slate-4 #272a2d */
+  --accent-foreground:      220 9.1% 93.5%;      /* slate-12 #edeef0 */
+  --destructive:            1.7 100% 78.6%;      /* red-11 #ff9592 */
+  --destructive-foreground: 240 6% 7%;           /* slate-1 #111113 */
+  --warning:                46.4 100% 54.3%;     /* amber-11 #ffca16 */
+  --warning-foreground:     240 6% 7%;           /* slate-1 #111113 */
+  --success:                151 65% 54%;         /* green-11 #3dd68c */
+  --success-foreground:     240 6% 7%;           /* slate-1 #111113 */
+  --info:                   190 75% 60%;         /* cyan-11 #4ccce6 */
+  --info-foreground:        240 6% 7%;           /* slate-1 #111113 */
+  --border:                 213 8% 23%;          /* slate-6 #363a3f */
+  --input:                  219 6% 44%;          /* slate-9 #696e77 */
+  --ring:                   210 100% 72%;        /* blue-11 #70b8ff */
+
+  /* Shadows — deeper in dark mode */
+  --shadow-color: 240 6% 3%;
+  --shadow-sm: 0 1px 2px 0 hsl(var(--shadow-color) / 0.4);
+  --shadow-md: 0 4px 6px -1px hsl(var(--shadow-color) / 0.5), 0 2px 4px -2px hsl(var(--shadow-color) / 0.4);
+  --shadow-lg: 0 10px 15px -3px hsl(var(--shadow-color) / 0.6), 0 4px 6px -4px hsl(var(--shadow-color) / 0.4);
+  --shadow-xl: 0 20px 25px -5px hsl(var(--shadow-color) / 0.6), 0 8px 10px -6px hsl(var(--shadow-color) / 0.4);
+}

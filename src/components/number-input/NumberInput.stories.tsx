@@ -21,14 +21,14 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {
   render: () => {
-    const [value, setValue] = useState(0);
-    return <NumberInput value={value} onChange={setValue} />;
+    const [value, setValue] = useState<number | undefined>(0);
+    return <NumberInput aria-label="Quantity" value={value} onChange={setValue} />;
   },
 };
 
 export const WithLabel: Story = {
   render: () => {
-    const [value, setValue] = useState(1);
+    const [value, setValue] = useState<number | undefined>(1);
     return (
       <NumberInput label="Quantity" value={value} onChange={setValue} min={1} max={99} step={1} />
     );
@@ -58,7 +58,7 @@ export const WithHelperAndError: Story = {
 
 export const Sizes: Story = {
   render: () => {
-    const [v, setV] = useState(5);
+    const [v, setV] = useState<number | undefined>(5);
     return (
       <div className="flex max-w-xs flex-col gap-3">
         <NumberInput size="xs" value={v} onChange={setV} label="XSmall" />
@@ -73,7 +73,7 @@ export const Sizes: Story = {
 
 export const WithStep: Story = {
   render: () => {
-    const [v, setV] = useState(0);
+    const [v, setV] = useState<number | undefined>(0);
     return (
       <NumberInput
         label="Amount (step 0.5)"

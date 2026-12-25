@@ -32,7 +32,7 @@ export const Default: Story = {};
 
 export const Ratios: Story = {
   render: (args) => (
-    <Stack gap={4} style={{ width: 360 }}>
+    <Stack gap="md" style={{ width: 360 }}>
       <VideoPlayer {...args} aspectRatio="16/9" />
       <VideoPlayer {...args} aspectRatio="1/1" />
       <VideoPlayer {...args} aspectRatio="9/16" />

@@ -20,17 +20,35 @@ jobs:
 
       - run: npm ci
 
-      - name: Type check
-        run: npm run typecheck
-
-      - name: Lint
-        run: npm run lint
-
-      - name: Format check
-        run: npm run format:check
-
-      - name: Unit tests
-        run: npx vitest run --project unit
+      - name: Types, lint, format and unit tests
+        run: npm run check
 
       - name: Build
         run: npm run build
+
+      - name: Package loads in Node, with types
+        run: npm run test:package
+
+      - name: Bundle size
+        run: npm run test:size
+
+  storybook:
+    name: Browser and accessibility tests (${{ matrix.shard }}/3)
+    runs-on: ubuntu-24.04 # our Playwright version cannot install Chromium on 26.04
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+
+      - run: npx playwright install --with-deps chromium
+
+      - run: npm run test:storybook -- --shard=${{ matrix.shard }}/3

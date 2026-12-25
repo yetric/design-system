@@ -1,0 +1,70 @@
+---
+title: Building a page
+description: Layout, spacing and responsive pages without Tailwind.
+---
+
+You don't need Tailwind in your app. Use props for layout and text, and a CSS Module when something is really custom.
+
+Don't put Tailwind classes such as `mt-4` in `className`. Our stylesheet only has the classes the library uses itself, so they may do nothing.
+
+## Example
+
+```tsx
+import { AppShell, Grid, InputField, PageHeader, Select, Stack, StatCard } from "@yetric/ui";
+
+export default function Page() {
+  return (
+    <Stack gap="lg">
+      <PageHeader title="Orders" description="Updated every hour" />
+      <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="sm">
+        <StatCard label="Today" value={12} note="3 more than yesterday" />
+      </Grid>
+      <Stack direction={{ base: "column", md: "row" }} gap="sm">
+        <InputField label="Search" type="search" />
+        <Select label="Status" options={[{ value: "all", label: "All" }]} />
+      </Stack>
+    </Stack>
+  );
+}
+```
+
+## Spacing
+
+`gap`, padding (`p`, `px`, `pt` …) and margin (`m`, `my`, `mb` …) take names, so pages stay consistent:
+
+| Name | `none` | `2xs` | `xs` | `sm` | `md` | `lg` | `xl` | `2xl` |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Size | 0 | 4 px | 8 px | 12 px | 16 px | 24 px | 32 px | 48 px |
+
+`Box`, `Stack`, `Grid`, `Paper` and `Container` take all of them, plus `width`, `maxWidth`, `grow` and similar. `Text` and `Heading` take margins. Buttons and fields take none: put them in a `Stack`, or in a `Box` when they need a width.
+
+## Screen sizes
+
+Every layout prop also takes a value per screen size. Each one applies from that width and up:
+
+```tsx
+<Stack direction={{ base: "column", md: "row" }} />
+<Box display={{ base: "none", lg: "block" }} />
+```
+
+`sm` is 640 px, `md` 768, `lg` 1024 and `xl` 1280. They are fixed, and work in server components.
+
+## Custom styling
+
+```css
+/* Card.module.css */
+.card {
+  padding: var(--space-md);
+  background: hsl(var(--card));
+  border-radius: var(--radius-card);
+}
+```
+
+## If your app uses Tailwind
+
+Import our theme instead of the compiled stylesheet, so you get one reset and utilities such as `bg-primary` and `rounded-card`:
+
+```css
+@import "tailwindcss";
+@import "@yetric/ui/tailwind.css";
+```

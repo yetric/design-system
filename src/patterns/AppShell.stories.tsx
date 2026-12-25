@@ -45,7 +45,7 @@ function ShellSidebar() {
         </Text>
       </Box>
       <Box grow p="sm" style={{ overflowY: "auto" }}>
-        <Stack gap={6}>
+        <Stack gap="lg">
           <NavGroup label="Main">
             <NavItem icon={<LayoutDashboard size={16} />} label="Dashboard" href="#" active />
             <NavItem icon={<Users size={16} />} label="Customers" href="#" />
@@ -62,7 +62,7 @@ function ShellSidebar() {
       <Box p="md">
         <Separator />
         <Stack direction="row" align="center" justify="between" style={{ marginTop: "1rem" }}>
-          <Stack direction="row" align="center" gap={3}>
+          <Stack direction="row" align="center" gap="sm">
             <Avatar alt="Jordan Lee" fallback="JL" size="sm" />
             <Box>
               <Text as="p" size="body-sm" weight="medium">
@@ -107,7 +107,7 @@ function ShellTopBar() {
             Keep teams, orders, and analytics aligned.
           </Text>
         </Box>
-        <Stack direction="row" align="center" gap={3}>
+        <Stack direction="row" align="center" gap="sm">
           <Button variant="outline">Share report</Button>
           <Button>New project</Button>
         </Stack>
@@ -126,7 +126,7 @@ function ContentCard({ title, description }: { title: string; description: strin
         border: "1px solid hsl(var(--border))",
       }}
     >
-      <Stack gap={2}>
+      <Stack gap="xs">
         <Text as="p" weight="medium">
           {title}
         </Text>
@@ -161,8 +161,8 @@ export const Default: Story = {
   render: () => (
     <AppShellFrame>
       <Box p="lg">
-        <Stack gap={6}>
-          <Grid cols={{ base: 1, md: 2 }} gap={4}>
+        <Stack gap="lg">
+          <Grid cols={{ base: 1, md: 2 }} gap="md">
             <ContentCard
               title="Active roadmap"
               description="Track product bets, delivery milestones, and owners across the quarter."
@@ -188,11 +188,11 @@ export const Default: Story = {
               border: "1px solid hsl(var(--border))",
             }}
           >
-            <Stack gap={4}>
+            <Stack gap="md">
               <Heading as="h2" size="h5">
                 Upcoming work
               </Heading>
-              <Grid cols={{ base: 1, lg: 3 }} gap={4}>
+              <Grid cols={{ base: 1, lg: 3 }} gap="md">
                 <ContentCard
                   title="Design review"
                   description="Approve navigation states for desktop and mobile shells."
@@ -226,8 +226,8 @@ export const WithStats: Story = {
     return (
       <AppShellFrame>
         <Box p="lg">
-          <Stack gap={6}>
-            <Grid cols={{ base: 1, md: 2, lg: 4 }} gap={4}>
+          <Stack gap="lg">
+            <Grid cols={{ base: 1, md: 2, lg: 4 }} gap="md">
               {stats.map((stat) => (
                 <Box
                   key={stat.label}
@@ -238,7 +238,7 @@ export const WithStats: Story = {
                     border: "1px solid hsl(var(--border))",
                   }}
                 >
-                  <Stack gap={2}>
+                  <Stack gap="xs">
                     <Text as="p" size="body-sm" color="muted">
                       {stat.label}
                     </Text>
@@ -260,11 +260,11 @@ export const WithStats: Story = {
                 border: "1px solid hsl(var(--border))",
               }}
             >
-              <Stack gap={4}>
+              <Stack gap="md">
                 <Heading as="h2" size="h5">
                   Pipeline snapshot
                 </Heading>
-                <Stack gap={0}>
+                <Stack gap="none">
                   {[
                     ["Enterprise renewal", "Legal review", "$48,000"],
                     ["Northwind expansion", "Proposal sent", "$22,400"],
@@ -272,7 +272,7 @@ export const WithStats: Story = {
                     ["Partner enablement", "Scheduled", "$6,300"],
                   ].map(([account, stage, amount], index, rows) => (
                     <Box key={account}>
-                      <Grid cols={{ base: 1, md: 3 }} gap={4} style={{ padding: "0.875rem 0" }}>
+                      <Grid cols={{ base: 1, md: 3 }} gap="md" style={{ padding: "0.875rem 0" }}>
                         <Text as="p" weight="medium">
                           {account}
                         </Text>

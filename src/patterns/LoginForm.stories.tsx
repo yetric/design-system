@@ -40,8 +40,8 @@ export const Default: Story = {
         <CardDescription>Enter your credentials to access your account.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Stack gap={4}>
-          <Stack gap={2} style={fieldGapStyle}>
+        <Stack gap="md">
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="email">Email</Label>
             <Input
               id="email"
@@ -50,7 +50,7 @@ export const Default: Story = {
               leftIcon={<Mail style={iconStyle} />}
             />
           </Stack>
-          <Stack gap={2} style={fieldGapStyle}>
+          <Stack gap="xs" style={fieldGapStyle}>
             <Stack direction="row" align="center" justify="between">
               <Label htmlFor="password">Password</Label>
               <Anchor href="#" underline="hover">
@@ -66,7 +66,7 @@ export const Default: Story = {
               leftIcon={<Lock style={iconStyle} />}
             />
           </Stack>
-          <Stack direction="row" align="center" gap={2}>
+          <Stack direction="row" align="center" gap="xs">
             <Checkbox id="remember" />
             <Label htmlFor="remember" style={{ fontWeight: 400 }}>
               Remember me
@@ -75,7 +75,7 @@ export const Default: Story = {
         </Stack>
       </CardContent>
       <CardFooter>
-        <Stack gap={3} width="full">
+        <Stack gap="sm" width="full">
           <Button fullWidth>Sign in</Button>
           <Separator />
           <Box style={{ textAlign: "center" }}>
@@ -103,8 +103,8 @@ export const WithError: Story = {
         <CardDescription>Enter your credentials to access your account.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Stack gap={4}>
-          <Stack gap={2} style={fieldGapStyle}>
+        <Stack gap="md">
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="email-err">Email</Label>
             <Input
               id="email-err"
@@ -117,7 +117,7 @@ export const WithError: Story = {
               Enter a valid email address.
             </Text>
           </Stack>
-          <Stack gap={2} style={fieldGapStyle}>
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="password-err">Password</Label>
             <Input
               id="password-err"
@@ -149,8 +149,8 @@ export const Loading: Story = {
         </Heading>
       </CardHeader>
       <CardContent>
-        <Stack gap={4}>
-          <Stack gap={2} style={fieldGapStyle}>
+        <Stack gap="md">
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="email-load">Email</Label>
             <Input
               id="email-load"
@@ -160,7 +160,7 @@ export const Loading: Story = {
               disabled
             />
           </Stack>
-          <Stack gap={2} style={fieldGapStyle}>
+          <Stack gap="xs" style={fieldGapStyle}>
             <Label htmlFor="password-load">Password</Label>
             <Input
               id="password-load"

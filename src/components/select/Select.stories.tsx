@@ -29,7 +29,7 @@ type Story = StoryObj<typeof meta>;
 export const Default: Story = {
   render: () => (
     <Select>
-      <SelectTrigger className="w-48">
+      <SelectTrigger aria-label="Example" className="w-48">
         <SelectValue placeholder="Pick a fruit" />
       </SelectTrigger>
       <SelectContent>
@@ -63,7 +63,7 @@ export const WithLabel: Story = {
 export const WithGroups: Story = {
   render: () => (
     <Select>
-      <SelectTrigger className="w-56">
+      <SelectTrigger aria-label="Example" className="w-56">
         <SelectValue placeholder="Select a timezone" />
       </SelectTrigger>
       <SelectContent>
@@ -88,7 +88,7 @@ export const Sizes: Story = {
     <div className="flex w-56 flex-col gap-3">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => (
         <Select key={s}>
-          <SelectTrigger size={s}>
+          <SelectTrigger aria-label="Example" size={s}>
             <SelectValue placeholder={s} />
           </SelectTrigger>
           <SelectContent>
@@ -104,7 +104,7 @@ export const Sizes: Story = {
 export const Disabled: Story = {
   render: () => (
     <Select disabled>
-      <SelectTrigger className="w-48">
+      <SelectTrigger aria-label="Example" className="w-48">
         <SelectValue placeholder="Not available" />
       </SelectTrigger>
       <SelectContent>
@@ -117,7 +117,7 @@ export const Disabled: Story = {
 export const WithDisabledItem: Story = {
   render: () => (
     <Select>
-      <SelectTrigger className="w-48">
+      <SelectTrigger aria-label="Example" className="w-48">
         <SelectValue placeholder="Pick a plan" />
       </SelectTrigger>
       <SelectContent>
@@ -137,7 +137,7 @@ export const RadiusVariants: Story = {
     <div className="flex w-56 flex-col gap-3">
       {(["none", "sm", "md", "lg", "xl", "full"] as const).map((r) => (
         <Select key={r}>
-          <SelectTrigger radius={r}>
+          <SelectTrigger aria-label="Example" radius={r}>
             <SelectValue placeholder={`radius: ${r}`} />
           </SelectTrigger>
           <SelectContent>

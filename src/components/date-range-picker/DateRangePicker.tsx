@@ -9,7 +9,6 @@ import {
   type DateRange as DayPickerDateRange,
   type Matcher,
 } from "react-day-picker";
-import "react-day-picker/style.css";
 
 import { cn } from "../../lib/cn";
 import { Button } from "../button/Button";

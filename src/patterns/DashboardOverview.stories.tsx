@@ -99,8 +99,8 @@ const badgeIconStyle = { width: 12, height: 12, marginRight: 4 };
 export const Default: Story = {
   render: () => (
     <Box width="full" maxWidth="3xl">
-      <Stack gap={6}>
-        <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap={4}>
+      <Stack gap="lg">
+        <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="md">
           {stats.map(({ label, value, delta, up, icon: Icon, variant }) => (
             <Card key={label} variant="outlined">
               <CardHeader>
@@ -128,7 +128,7 @@ export const Default: Story = {
           ))}
         </Grid>
 
-        <Grid cols={{ base: 1, lg: 2 }} gap={6}>
+        <Grid cols={{ base: 1, lg: 2 }} gap="lg">
           <Card variant="outlined">
             <CardHeader>
               <Heading as="h4" size="h5">
@@ -137,9 +137,9 @@ export const Default: Story = {
               <CardDescription>Progress towards key targets.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Stack gap={4}>
+              <Stack gap="md">
                 {goals.map(({ label, current, target, variant }) => (
-                  <Stack key={label} gap={2} style={{ gap: "0.375rem" }}>
+                  <Stack key={label} gap="xs" style={{ gap: "0.375rem" }}>
                     <Stack direction="row" align="center" justify="between">
                       <Text as="span" size="body-sm">
                         {label}
@@ -149,6 +149,7 @@ export const Default: Story = {
                       </Text>
                     </Stack>
                     <Progress
+                      aria-label={label}
                       value={Math.round((current / target) * 100)}
                       variant={variant}
                       size="sm"
@@ -167,10 +168,10 @@ export const Default: Story = {
               <CardDescription>Latest team actions.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Stack gap={0}>
+              <Stack gap="none">
                 {teamActivity.map((item, i) => (
                   <div key={item.id}>
-                    <Stack direction="row" gap={3} style={{ padding: "0.625rem 0" }}>
+                    <Stack direction="row" gap="sm" style={{ padding: "0.625rem 0" }}>
                       <Box shrink={false} style={{ marginTop: "0.125rem" }}>
                         <Avatar src={item.src} alt={item.name} size="xs" fallback={item.name[0]} />
                       </Box>

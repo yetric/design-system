@@ -58,7 +58,7 @@ describe("AIChat", () => {
   it("shows the thinking indicator while loading", () => {
     render(<AIChat isLoading />);
 
-    expect(screen.getByLabelText(/assistant is thinking/i)).toBeInTheDocument();
+    expect(screen.getByText(/assistant is thinking/i)).toBeInTheDocument();
   });
 
   it("renders suggestions and handles selection", async () => {

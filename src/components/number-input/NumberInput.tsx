@@ -5,6 +5,7 @@ import { Minus, Plus } from "lucide-react";
 import { useId } from "react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { Label } from "../label/Label";
@@ -54,7 +55,8 @@ export interface NumberInputProps extends Omit<
   "size" | "type" | "value" | "onChange"
 > {
   value?: number;
-  onChange?: (value: number) => void;
+  /** Called while typing and when stepping. `undefined` means the field was cleared. */
+  onChange?: (value: number | undefined) => void;
   min?: number;
   max?: number;
   step?: number;
@@ -90,16 +92,20 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       disabled,
       id: idProp,
       wrapperClassName,
+      onBlur,
       ...props
     },
     ref
   ) => {
+    const messages = useMessages();
+    // Holds what is being typed, so "-", "1." and an out-of-range start such as "1" of "15" survive.
+    const [draft, setDraft] = React.useState<string | null>(null);
     const generatedId = useId();
     const id = idProp ?? generatedId;
     const helpTextId = helpText ? `${id}-help` : undefined;
     const errorId = typeof error === "string" ? `${id}-error` : undefined;
     const hasError = Boolean(error);
-    const describedBy = [helpTextId, errorId].filter(Boolean).join(" ") || undefined;
+    const describedBy = errorId ?? helpTextId;
 
     const clamp = (v: number) => {
       if (min !== undefined && v < min) return min;
@@ -107,21 +113,25 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       return v;
     };
 
-    const decrement = () => {
-      const next = clamp((value ?? 0) - step);
-      onChange?.(next);
-    };
-
-    const increment = () => {
-      const next = clamp((value ?? 0) + step);
-      onChange?.(next);
+    // Avoids 0.1 + 0.2 = 0.30000000000000004.
+    const decimals = (String(step).split(".")[1] ?? "").length;
+    const stepBy = (amount: number) => {
+      setDraft(null);
+      const base = value ?? 0;
+      const precision = Math.max(decimals, (String(base).split(".")[1] ?? "").length);
+      onChange?.(clamp(Number((base + amount).toFixed(precision))));
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      const parsed = parseFloat(e.target.value);
-      if (!isNaN(parsed)) {
-        onChange?.(clamp(parsed));
-      }
+      setDraft(e.target.value);
+      const parsed = e.target.valueAsNumber;
+      onChange?.(Number.isNaN(parsed) ? undefined : parsed);
+    };
+
+    const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+      setDraft(null);
+      if (value !== undefined && clamp(value) !== value) onChange?.(clamp(value));
+      onBlur?.(e);
     };
 
     const canDecrement = !disabled && (min === undefined || (value ?? 0) > min);
@@ -151,9 +161,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           {/* Decrement */}
           <button
             type="button"
-            aria-label="Decrease"
+            aria-label={messages.decrease}
             tabIndex={-1}
-            onClick={decrement}
+            onClick={() => stepBy(-step)}
             disabled={!canDecrement}
             className={cn(
               "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
@@ -170,8 +180,10 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             ref={ref}
             id={id}
             type="number"
-            value={value ?? ""}
+            value={draft ?? value ?? ""}
             onChange={handleInputChange}
+            onBlur={handleBlur}
+            required={required}
             min={min}
             max={max}
             step={step}
@@ -191,9 +203,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           {/* Increment */}
           <button
             type="button"
-            aria-label="Increase"
+            aria-label={messages.increase}
             tabIndex={-1}
-            onClick={increment}
+            onClick={() => stepBy(step)}
             disabled={!canIncrement}
             className={cn(
               "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
@@ -206,7 +218,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           </button>
         </div>
 
-        {helpText && !hasError && (
+        {helpText && !errorId && (
           <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
             {helpText}
           </p>

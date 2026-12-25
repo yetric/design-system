@@ -44,7 +44,7 @@ function TourDemo({ autoStart = false }: { autoStart?: boolean }) {
   const { isActive, start, stop } = useTour(steps);
 
   return (
-    <Stack gap={4} style={{ width: "100%", maxWidth: 560 }}>
+    <Stack gap="md" style={{ width: "100%", maxWidth: 560 }}>
       {autoStart ? <Tour autoStart steps={steps} /> : null}
       <div className="tour-step-one border-border bg-card rounded-md border px-4 py-3">
         <Text>Primary navigation area</Text>
@@ -55,7 +55,7 @@ function TourDemo({ autoStart = false }: { autoStart?: boolean }) {
       <div className="tour-step-three border-border bg-card rounded-md border px-4 py-3">
         <Text>Action shortcuts</Text>
       </div>
-      <Stack direction="row" gap={3}>
+      <Stack direction="row" gap="sm">
         <Button onClick={start}>Start tour</Button>
         <Button variant="outline" onClick={stop} disabled={!isActive}>
           Stop tour
@@ -70,5 +70,7 @@ export const Default: Story = {
 };
 
 export const AutoStart: Story = {
+  // driver.js puts aria-expanded on the highlighted element, whatever its role is.
+  parameters: { a11y: { config: { rules: [{ id: "aria-allowed-attr", enabled: false }] } } },
   render: () => <TourDemo autoStart />,
 };

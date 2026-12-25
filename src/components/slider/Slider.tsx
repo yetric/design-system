@@ -23,6 +23,8 @@ export interface SliderProps extends React.ComponentPropsWithoutRef<typeof Slide
   /** Accessible label forwarded to the slider thumb(s). Required when no visible label is associated. */
   "aria-label"?: string;
   "aria-labelledby"?: string;
+  /** One name per handle, such as ["Lowest price", "Highest price"]. */
+  thumbLabels?: string[];
 }
 
 const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, SliderProps>(
@@ -32,6 +34,7 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
       size = "md",
       "aria-label": ariaLabel,
       "aria-labelledby": ariaLabelledby,
+      thumbLabels,
       ...props
     },
     ref
@@ -52,11 +55,11 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
       {(props.defaultValue ?? props.value ?? [0]).map((_, i) => (
         <SliderPrimitive.Thumb
           key={i}
-          aria-label={ariaLabel}
+          aria-label={thumbLabels?.[i] ?? ariaLabel}
           aria-labelledby={ariaLabelledby}
           className={cn(
             "border-primary/50 bg-background block rounded-full border shadow transition-colors",
-            "focus-visible:ring-ring focus-visible:ring-1 focus-visible:outline-none",
+            "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
             "disabled:pointer-events-none disabled:opacity-50",
             thumbClass[size]
           )}

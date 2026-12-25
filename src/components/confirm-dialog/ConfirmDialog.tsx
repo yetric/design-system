@@ -13,6 +13,8 @@ import {
   AlertDialogTrigger,
 } from "../alert-dialog/AlertDialog";
 
+import { useMessages } from "../../lib/messages";
+
 export interface ConfirmDialogProps {
   /** The trigger element (e.g. a Button) */
   trigger?: React.ReactNode;
@@ -36,8 +38,8 @@ const ConfirmDialog = ({
   trigger,
   title,
   description,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
+  confirmLabel,
+  cancelLabel,
   onConfirm,
   onCancel,
   confirmDisabled,
@@ -45,6 +47,7 @@ const ConfirmDialog = ({
   onOpenChange,
   children,
 }: ConfirmDialogProps) => {
+  const messages = useMessages();
   return (
     <AlertDialog open={open} onOpenChange={onOpenChange}>
       {trigger && <AlertDialogTrigger asChild>{trigger}</AlertDialogTrigger>}
@@ -55,9 +58,9 @@ const ConfirmDialog = ({
         </AlertDialogHeader>
         {children}
         <AlertDialogFooter>
-          <AlertDialogCancel onClick={onCancel}>{cancelLabel}</AlertDialogCancel>
+          <AlertDialogCancel onClick={onCancel}>{cancelLabel ?? messages.cancel}</AlertDialogCancel>
           <AlertDialogAction onClick={onConfirm} disabled={confirmDisabled}>
-            {confirmLabel}
+            {confirmLabel ?? messages.confirm}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>

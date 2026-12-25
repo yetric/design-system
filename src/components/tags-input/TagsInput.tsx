@@ -3,6 +3,8 @@
 import * as React from "react";
 import { X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { isComposing } from "../../lib/keyboard";
+import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 
@@ -39,13 +41,15 @@ function TagsInput({
   className,
   value = [],
   onChange,
-  placeholder = "Add tag…",
+  placeholder: placeholderProp,
   size = "md",
   radius = "control",
   max,
   disabled,
   ...props
 }: TagsInputProps) {
+  const messages = useMessages();
+  const placeholder = placeholderProp ?? messages.addTag;
   const [input, setInput] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
 
@@ -61,6 +65,8 @@ function TagsInput({
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    // Enter also confirms text from an input method, such as Japanese or an emoji picker.
+    if (isComposing(e)) return;
     if (e.key === "Enter" || e.key === ",") {
       e.preventDefault();
       addTag(input);
@@ -94,12 +100,14 @@ function TagsInput({
           {!disabled && (
             <button
               type="button"
-              aria-label={`Remove ${tag}`}
+              aria-label={messages.remove(tag)}
               onClick={(e) => {
                 e.stopPropagation();
                 removeTag(tag);
+                // The button is gone with its tag, so give focus a new place.
+                inputRef.current?.focus();
               }}
-              className="text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none"
+              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring -my-1 -mr-1.5 inline-flex size-6 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
             >
               <X className="h-3 w-3" aria-hidden="true" />
             </button>

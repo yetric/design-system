@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "target": "ES2022",
+    "rootDir": "src",
+    "outDir": "dist",
+    "sourceMap": true,
+    "declarationMap": false,
+    "noEmitOnError": true,
+    "types": []
+  },
+  "include": ["src/index.ts", "src/hooks/index.ts", "src/global.d.ts", "src/components/*/index.ts"],
+  "exclude": ["src/**/*.test.*", "src/**/*.stories.*"]
+}

@@ -1,6 +1,6 @@
 import type { Preview, Decorator } from "@storybook/react-vite";
 import React, { useEffect } from "react";
-import "../src/styles/globals.css";
+import "./storybook.css";
 
 const ThemeDecorator: Decorator = (Story, context) => {
   const theme = (context.globals?.theme as string) || "light";
@@ -33,6 +33,8 @@ const preview: Preview = {
     },
   },
   parameters: {
+    // Accessibility problems fail the tests.
+    a11y: { test: "error" },
     backgrounds: { disable: true },
     controls: {
       matchers: {

@@ -228,7 +228,7 @@ const AddressInput = React.forwardRef<HTMLInputElement, AddressInputProps>(
             id={listboxId}
             role="listbox"
             className={cn(
-              "border-border bg-card text-card-foreground absolute top-full z-[var(--z-dropdown)] mt-2 w-full overflow-hidden rounded-md border shadow-md"
+              "border-border bg-popover text-popover-foreground absolute top-full z-[var(--z-dropdown)] mt-2 w-full overflow-hidden rounded-md border shadow-md"
             )}
           >
             {isLoading ? (

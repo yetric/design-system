@@ -1,3 +1,3 @@
 export { Toaster } from "./Toast";
 export type { ToasterProps, ToasterPosition } from "./Toast";
-export * from "./toast";
+export * from "./notify";

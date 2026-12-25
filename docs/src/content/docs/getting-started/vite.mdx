@@ -27,12 +27,15 @@ import { Steps } from "@astrojs/starlight/components";
    // src/main.tsx
    import { StrictMode } from "react";
    import { createRoot } from "react-dom/client";
+   import { YetricProvider } from "@yetric/ui";
    import "@yetric/ui/styles";
    import App from "./App";
 
    createRoot(document.getElementById("root")!).render(
      <StrictMode>
-       <App />
+       <YetricProvider>
+         <App />
+       </YetricProvider>
      </StrictMode>
    );
    ```
@@ -45,7 +48,7 @@ import { Steps } from "@astrojs/starlight/components";
 
    export default function App() {
      return (
-       <Card className="max-w-sm mx-auto mt-16">
+       <Card>
          <CardHeader>
            <CardTitle>Hello</CardTitle>
          </CardHeader>
@@ -61,13 +64,7 @@ import { Steps } from "@astrojs/starlight/components";
 
 ## Dark mode
 
-Toggle the `dark` class on `<html>` to switch themes:
-
-```ts
-document.documentElement.classList.toggle("dark");
-```
-
-See the [dark mode guide](/theming/dark-mode/) for a full toggle implementation.
+`YetricProvider` follows the system. Add a `ThemeToggle` to let people choose. See the [dark mode guide](/theming/dark-mode/).
 
 ## Custom theme
 

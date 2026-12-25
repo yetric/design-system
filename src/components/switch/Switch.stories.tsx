@@ -16,8 +16,8 @@ const meta: Meta<typeof Switch> = {
 export default meta;
 type Story = StoryObj<typeof Switch>;
 
-export const Default: Story = { args: { defaultChecked: false } };
-export const Checked: Story = { args: { defaultChecked: true } };
+export const Default: Story = { args: { "aria-label": "Notifications", defaultChecked: false } };
+export const Checked: Story = { args: { "aria-label": "Notifications", defaultChecked: true } };
 export const WithLabel: Story = { args: { label: "Enable notifications", defaultChecked: false } };
 export const WithLabelChecked: Story = { args: { label: "Dark mode", defaultChecked: true } };
 export const Disabled: Story = { args: { disabled: true, label: "Disabled (off)" } };

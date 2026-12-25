@@ -32,7 +32,7 @@ const PopoverContent = React.forwardRef<
         align={align}
         sideOffset={sideOffset}
         className={cn(
-          "border-border bg-card text-card-foreground z-[var(--z-dropdown)] w-72 border p-4 outline-none",
+          "border-border bg-popover text-popover-foreground z-[var(--z-dropdown)] w-72 border p-4 outline-none",
           radiusClass[radius],
           shadowClass[shadow],
           "data-[state=open]:animate-in data-[state=closed]:animate-out",

@@ -24,7 +24,7 @@ export const Controlled: Story = {
   render: function Render() {
     const [color, setColor] = useState("#3b82f6");
     return (
-      <Stack gap={4} align="center">
+      <Stack gap="md" align="center">
         <ColorPicker value={color} onChange={setColor} />
         <Text size="body-sm" color="muted">
           Selected: <code>{color}</code>

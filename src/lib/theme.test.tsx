@@ -5,8 +5,7 @@ import * as React from "react";
 import {
   ThemeProvider,
   useTheme,
-  applyConfig,
-  removeConfig,
+  themeConfigCss,
   COLOR_PALETTES,
   RADIUS_VALUES,
   type ThemeConfig,
@@ -146,83 +145,52 @@ describe("useTheme", () => {
   });
 });
 
-// ─── applyConfig ──────────────────────────────────────────────────────────────
+// ─── themeConfigCss ───────────────────────────────────────────────────────────
 
-describe("applyConfig — radius", () => {
-  it("sets every radius token for each preset", () => {
-    (Object.entries(RADIUS_VALUES) as [string, string][]).forEach(([preset, value]) => {
-      applyConfig({ radius: preset as any });
-      for (const name of ["--radius", "--radius-card"]) {
-        expect(document.documentElement.style.getPropertyValue(name)).toBe(value);
-      }
+describe("themeConfigCss", () => {
+  it("sets the base and card radius", () => {
+    expect(themeConfigCss({ radius: "lg" })).toBe(":root{--radius:0.75rem;--radius-card:0.75rem}");
+  });
+
+  it("sets fonts and spacing", () => {
+    const css = themeConfigCss({ fontSans: '"Inter", sans-serif', spacing: { xs: "6px" } });
+    expect(css).toContain('--font-sans:"Inter", sans-serif');
+    expect(css).toContain("--space-xs:6px");
+  });
+
+  it("sets a named color for light and dark mode", () => {
+    const css = themeConfigCss({ primaryColor: "green" });
+    expect(css).toContain(`:root{--primary:${COLOR_PALETTES.green.light.primary};`);
+    expect(css).toContain(`.dark{--primary:${COLOR_PALETTES.green.dark.primary};`);
+  });
+
+  it("accepts an app's own brand color", () => {
+    const css = themeConfigCss({
+      primaryColor: {
+        light: { primary: "262 60% 45%", foreground: "0 0% 100%" },
+        dark: { primary: "262 80% 80%", foreground: "0 0% 0%" },
+      },
     });
-  });
-});
-
-describe("applyConfig — fonts", () => {
-  it("sets --font-sans", () => {
-    applyConfig({ fontSans: '"Inter", sans-serif' });
-    expect(document.documentElement.style.getPropertyValue("--font-sans")).toBe(
-      '"Inter", sans-serif'
-    );
+    expect(css).toContain("--primary:262 60% 45%");
+    expect(css).toContain(".dark{--primary:262 80% 80%");
   });
 
-  it("sets --font-heading", () => {
-    applyConfig({ fontHeading: '"Cal Sans", serif' });
-    expect(document.documentElement.style.getPropertyValue("--font-heading")).toBe(
-      '"Cal Sans", serif'
-    );
-  });
-});
-
-describe("applyConfig — primaryColor", () => {
-  it("injects a <style> tag with :root and .dark overrides for blue", () => {
-    applyConfig({ primaryColor: "blue" });
-    const el = document.getElementById("yetric-ui-theme-config");
-    expect(el).not.toBeNull();
-    expect(el?.textContent).toContain(COLOR_PALETTES.blue.light.primary);
-    expect(el?.textContent).toContain(COLOR_PALETTES.blue.dark.primary);
-    expect(el?.textContent).toContain(":root");
-    expect(el?.textContent).toContain(".dark");
-  });
-
-  it("removes the style tag when primaryColor is not set", () => {
-    applyConfig({ primaryColor: "blue" });
-    applyConfig({}); // no primaryColor
-    expect(document.getElementById("yetric-ui-theme-config")).toBeNull();
-  });
-
-  it("updates the style tag when color changes", () => {
-    applyConfig({ primaryColor: "blue" });
-    applyConfig({ primaryColor: "red" });
-    const el = document.getElementById("yetric-ui-theme-config");
-    expect(el?.textContent).toContain(COLOR_PALETTES.red.light.primary);
-    expect(el?.textContent).not.toContain(COLOR_PALETTES.blue.light.primary);
-  });
-});
-
-describe("removeConfig", () => {
-  it("removes the style tag and inline custom props", () => {
-    applyConfig({ primaryColor: "green", radius: "lg", fontSans: '"Inter", sans-serif' });
-    removeConfig();
-    expect(document.getElementById("yetric-ui-theme-config")).toBeNull();
-    for (const name of ["--radius", "--radius-card"]) {
-      expect(document.documentElement.style.getPropertyValue(name)).toBe("");
-    }
-    expect(document.documentElement.style.getPropertyValue("--font-sans")).toBe("");
+  it("cannot close the style element", () => {
+    expect(themeConfigCss({ fontSans: "</style><script>" })).not.toContain("</style>");
   });
 });
 
 describe("ThemeProvider config prop", () => {
-  it("applies config on mount", () => {
+  it("renders the config as CSS", () => {
     const config: ThemeConfig = { radius: "lg", primaryColor: "green" };
-    render(
+    // In the server's HTML, so there is no flash of the default brand.
+    const html = renderToString(
       <ThemeProvider config={config}>
         <div />
       </ThemeProvider>
     );
-    expect(document.documentElement.style.getPropertyValue("--radius")).toBe(RADIUS_VALUES.lg);
-    expect(document.getElementById("yetric-ui-theme-config")).not.toBeNull();
+    expect(html).toContain(`--radius:${RADIUS_VALUES.lg}`);
+    expect(html).toContain(`--primary:${COLOR_PALETTES.green.light.primary}`);
   });
 });
 

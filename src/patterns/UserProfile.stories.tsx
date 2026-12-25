@@ -56,7 +56,7 @@ const metaIconStyle = { width: 14, height: 14, color: "hsl(var(--muted-foregroun
 export const Default: Story = {
   render: () => (
     <Box style={{ width: 640 }}>
-      <Stack gap={6}>
+      <Stack gap="lg">
         <Box style={{ position: "relative" }}>
           <Box
             radius="xl"
@@ -78,7 +78,7 @@ export const Default: Story = {
           </Box>
         </Box>
 
-        <Stack direction="row" align="end" justify="end" gap={2} style={{ paddingTop: "0.5rem" }}>
+        <Stack direction="row" align="end" justify="end" gap="xs" style={{ paddingTop: "0.5rem" }}>
           <Button variant="ghost" size="icon" aria-label="Settings">
             <Settings style={{ width: 16, height: 16 }} />
           </Button>
@@ -89,8 +89,8 @@ export const Default: Story = {
         </Stack>
 
         <Box px="xs">
-          <Stack gap={2}>
-            <Stack direction="row" align="center" gap={2}>
+          <Stack gap="xs">
+            <Stack direction="row" align="center" gap="xs">
               <Heading as="h2" size="h5">
                 Sofia Hernandez
               </Heading>
@@ -102,27 +102,27 @@ export const Default: Story = {
               Product designer and design engineer. Building tools that help teams ship better
               software faster.
             </Text>
-            <Stack direction="row" wrap="wrap" gap={4} style={{ marginTop: "0.25rem" }}>
-              <Stack direction="row" align="center" gap={1}>
+            <Stack direction="row" wrap="wrap" gap="md" style={{ marginTop: "0.25rem" }}>
+              <Stack direction="row" align="center" gap="2xs">
                 <MapPin style={metaIconStyle} />
                 <Text as="span" size="body-sm" color="muted">
                   Berlin, Germany
                 </Text>
               </Stack>
-              <Stack direction="row" align="center" gap={1}>
+              <Stack direction="row" align="center" gap="2xs">
                 <LinkIcon style={metaIconStyle} />
                 <Text as="span" size="body-sm" color="muted">
                   sofia.design
                 </Text>
               </Stack>
-              <Stack direction="row" align="center" gap={1}>
+              <Stack direction="row" align="center" gap="2xs">
                 <Calendar style={metaIconStyle} />
                 <Text as="span" size="body-sm" color="muted">
                   Joined Jan 2022
                 </Text>
               </Stack>
             </Stack>
-            <Stack direction="row" gap={4} style={{ marginTop: "0.25rem" }}>
+            <Stack direction="row" gap="md" style={{ marginTop: "0.25rem" }}>
               <Text as="span" size="body-sm">
                 <Text as="strong" size="body-sm" weight="bold">
                   248
@@ -165,22 +165,22 @@ export const Default: Story = {
           </TabsList>
 
           <TabsContent value="posts">
-            <Stack gap={3} style={{ paddingTop: "1rem" }}>
+            <Stack gap="sm" style={{ paddingTop: "1rem" }}>
               {posts.map((post) => (
                 <Card key={post.id} interactive variant="outlined" tabIndex={0}>
                   <CardContent style={{ paddingTop: 16 }}>
-                    <Stack gap={2}>
+                    <Stack gap="xs">
                       <Text size="body-sm" weight="medium">
                         {post.title}
                       </Text>
-                      <Stack direction="row" align="center" gap={4}>
-                        <Stack direction="row" align="center" gap={1}>
+                      <Stack direction="row" align="center" gap="md">
+                        <Stack direction="row" align="center" gap="2xs">
                           <Heart style={metaIconStyle} />
                           <Text as="span" size="caption" color="muted">
                             {post.likes}
                           </Text>
                         </Stack>
-                        <Stack direction="row" align="center" gap={1}>
+                        <Stack direction="row" align="center" gap="2xs">
                           <MessageSquare style={metaIconStyle} />
                           <Text as="span" size="caption" color="muted">
                             {post.comments}
@@ -198,7 +198,7 @@ export const Default: Story = {
           </TabsContent>
 
           <TabsContent value="about">
-            <Stack gap={2} style={{ paddingTop: "1rem" }}>
+            <Stack gap="xs" style={{ paddingTop: "1rem" }}>
               <Text size="body-sm" color="muted">
                 Sofia is a product designer focused on design systems and component libraries.
               </Text>

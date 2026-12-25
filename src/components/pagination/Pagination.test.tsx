@@ -1,3 +1,4 @@
+import userEvent from "@testing-library/user-event";
 import { render, screen } from "@testing-library/react";
 import { describe, it, expect } from "vitest";
 import {
@@ -17,7 +18,7 @@ describe("Pagination", () => {
         <PaginationContent />
       </Pagination>
     );
-    expect(screen.getByRole("navigation", { name: "pagination" })).toBeInTheDocument();
+    expect(screen.getByRole("navigation", { name: "Pagination" })).toBeInTheDocument();
   });
 
   it("renders page links", () => {
@@ -71,8 +72,8 @@ describe("Pagination", () => {
         </PaginationContent>
       </Pagination>
     );
-    expect(screen.getByLabelText("Go to previous page")).toBeInTheDocument();
-    expect(screen.getByLabelText("Go to next page")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Previous" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Next" })).toBeInTheDocument();
   });
 
   it("renders ellipsis", () => {
@@ -85,6 +86,15 @@ describe("Pagination", () => {
         </PaginationContent>
       </Pagination>
     );
-    expect(screen.getByText("More pages")).toBeInTheDocument();
+    expect(screen.getByRole("listitem")).not.toBeEmptyDOMElement();
+  });
+
+  it("takes a disabled link out of the tab order", async () => {
+    render(<PaginationPrevious href="/page/1" disabled />);
+    const link = screen.getByRole("link", { name: "Previous" });
+    expect(link).toHaveAttribute("aria-disabled", "true");
+    expect(link).not.toHaveAttribute("href");
+    await userEvent.tab();
+    expect(link).not.toHaveFocus();
   });
 });

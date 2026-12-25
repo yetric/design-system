@@ -80,8 +80,8 @@ function UsersTableStory() {
 
   return (
     <Box style={{ width: "100%", minWidth: 640 }}>
-      <Stack gap={4}>
-        <Stack direction="row" align="center" gap={2}>
+      <Stack gap="md">
+        <Stack direction="row" align="center" gap="xs">
           <Box style={{ width: 256 }}>
             <Input
               placeholder="Search users…"
@@ -101,7 +101,7 @@ function UsersTableStory() {
                 setPage(1);
               }}
             >
-              <SelectTrigger>
+              <SelectTrigger aria-label="Role">
                 <SlidersHorizontal style={{ ...iconStyle, marginRight: 4 }} />
                 <SelectValue placeholder="Role" />
               </SelectTrigger>
@@ -114,7 +114,7 @@ function UsersTableStory() {
             </Select>
           </Box>
           <Box style={{ marginLeft: "auto" }}>
-            <Stack direction="row" gap={2}>
+            <Stack direction="row" gap="xs">
               <Button variant="destructive" size="sm" leftIcon={<Trash2 style={smallIconStyle} />}>
                 Delete
               </Button>

@@ -10,7 +10,7 @@ const meta = {
   parameters: { layout: "padded" },
   argTypes: {
     cols: { control: { type: "number", min: 1, max: 12 } },
-    gap: { control: { type: "number", min: 0, max: 16 } },
+    gap: { control: "select", options: ["none", "2xs", "xs", "sm", "md", "lg", "xl", "2xl"] },
     align: { control: "select", options: ["start", "center", "end", "stretch"] },
     justify: { control: "select", options: ["start", "center", "end", "stretch"] },
   },
@@ -30,7 +30,7 @@ const Cell = ({ label }: { label: string }) => (
 export const Responsive: Story = {
   name: "Responsive (1 → 2 → 4 cols)",
   render: () => (
-    <Grid cols={{ base: 1, md: 2, lg: 4 }} gap={4}>
+    <Grid cols={{ base: 1, md: 2, lg: 4 }} gap="md">
       {Array.from({ length: 8 }, (_, i) => (
         <Cell key={i} label={`Item ${i + 1}`} />
       ))}
@@ -38,8 +38,19 @@ export const Responsive: Story = {
   ),
 };
 
+export const FitToSpace: Story = {
+  name: "As many as fit (minItemWidth)",
+  render: () => (
+    <Grid minItemWidth="12rem">
+      {Array.from({ length: 6 }, (_, i) => (
+        <Cell key={i} label={`Item ${i + 1}`} />
+      ))}
+    </Grid>
+  ),
+};
+
 export const TwoColumns: Story = {
-  args: { cols: 2, gap: 4 },
+  args: { cols: 2, gap: "md" },
   render: (args) => (
     <Grid {...args}>
       {Array.from({ length: 4 }, (_, i) => (
@@ -50,7 +61,7 @@ export const TwoColumns: Story = {
 };
 
 export const ThreeColumns: Story = {
-  args: { cols: 3, gap: 4 },
+  args: { cols: 3, gap: "md" },
   render: (args) => (
     <Grid {...args}>
       {Array.from({ length: 6 }, (_, i) => (
@@ -61,7 +72,7 @@ export const ThreeColumns: Story = {
 };
 
 export const FourColumns: Story = {
-  args: { cols: 4, gap: 4 },
+  args: { cols: 4, gap: "md" },
   render: (args) => (
     <Grid {...args}>
       {Array.from({ length: 8 }, (_, i) => (
@@ -74,7 +85,7 @@ export const FourColumns: Story = {
 export const AsymmetricGap: Story = {
   name: "Asymmetric gap (gapX / gapY)",
   render: () => (
-    <Grid cols={3} gapX={8} gapY={2}>
+    <Grid cols={3} gapX="xl" gapY="xs">
       {Array.from({ length: 6 }, (_, i) => (
         <Cell key={i} label={`Item ${i + 1}`} />
       ))}
@@ -85,7 +96,7 @@ export const AsymmetricGap: Story = {
 export const AlignStart: Story = {
   name: "Align items — start",
   render: () => (
-    <Grid cols={3} gap={4} align="start">
+    <Grid cols={3} gap="md" align="start">
       <Box p="sm" radius="md" style={{ background: "hsl(var(--muted))", height: 80 }}>
         <Text size="body-sm" color="muted">
           Tall
@@ -98,7 +109,7 @@ export const AlignStart: Story = {
 };
 
 export const Playground: Story = {
-  args: { cols: 3, gap: 4 },
+  args: { cols: 3, gap: "md" },
   render: (args) => (
     <Grid {...args}>
       {Array.from({ length: typeof args.cols === "number" ? args.cols : 3 }, (_, i) => (

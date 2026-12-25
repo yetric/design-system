@@ -8,6 +8,8 @@ import {
   type ColumnFiltersState,
   type FilterFn,
   type Header,
+  type OnChangeFn,
+  type PaginationState,
   type RowData,
   type RowSelectionState,
   type SortingState,
@@ -21,6 +23,8 @@ import {
 } from "@tanstack/react-table";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
+import { useOverflows } from "../../lib/use-overflows";
 import { Button } from "../button/Button";
 import { Checkbox } from "../checkbox/Checkbox";
 import { Input } from "../input/Input";
@@ -34,6 +38,10 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     filterType?: "text" | "number" | "select" | "date";
     filterOptions?: string[];
+    /** Lines up the header and cells. Use "end" for numbers. */
+    align?: "start" | "center" | "end";
+    /** Name in the column menu, when the header is not plain text. */
+    label?: string;
   }
   interface FilterFns {
     dateRange: FilterFn<unknown>;
@@ -62,6 +70,8 @@ type TableVisualProps = {
   borders?: TableBorders;
   striped?: boolean;
   stickyHeader?: boolean;
+  /** Height at which the rows start to scroll. Defaults to "70dvh" with `stickyHeader`, else none. */
+  maxHeight?: string;
   className?: string;
 };
 
@@ -69,9 +79,44 @@ type TableVisualProps = {
 type TableDataModeProps<TData> = TableVisualProps & {
   data: TData[];
   columns: ColumnDef<TData>[];
+  /** Names the table for screen readers. */
+  "aria-label"?: string;
   searchable?: boolean;
   selectable?: boolean;
+  /** Rows per page. Leave out to show every row. */
   pageSize?: number;
+  /** Id for each row. Set it when rows can be selected, so a selection survives sorting and new data. */
+  getRowId?: (row: TData, index: number) => string;
+  /** What to call a row when screen readers read its checkbox. Defaults to the row id. */
+  getRowLabel?: (row: TData) => string;
+  /** Shown instead of rows when there are none. */
+  emptyState?: React.ReactNode;
+  /** Your own controls, such as filters, at the start of the toolbar. */
+  toolbar?: React.ReactNode;
+  /** Shows the menu for hiding columns. Defaults to true. */
+  columnMenu?: boolean;
+
+  /**
+   * Set a value with its handler to control that part from the app, for example from the URL.
+   * Leave both out and the table keeps track itself.
+   */
+  sorting?: SortingState;
+  onSortingChange?: OnChangeFn<SortingState>;
+  /** Sort order at the start, when the table keeps track itself. */
+  defaultSorting?: SortingState;
+  search?: string;
+  onSearchChange?: OnChangeFn<string>;
+  columnFilters?: ColumnFiltersState;
+  onColumnFiltersChange?: OnChangeFn<ColumnFiltersState>;
+  pagination?: PaginationState;
+  onPaginationChange?: OnChangeFn<PaginationState>;
+  rowSelection?: RowSelectionState;
+  onRowSelectionChange?: OnChangeFn<RowSelectionState>;
+  /**
+   * Number of rows on the server. Setting it means `data` is one page that is already sorted and
+   * filtered, so the table only reports what the user asks for.
+   */
+  rowCount?: number;
   isLoading?: boolean;
   /** Number of skeleton rows to show while loading. Defaults to 5. */
   loadingRows?: number;
@@ -87,6 +132,22 @@ type TableChildrenModeProps = TableVisualProps & {
 
 export type TableProps<TData = unknown> = TableDataModeProps<TData> | TableChildrenModeProps;
 
+/** State the app can take over. Without a value from the app, the table keeps its own. */
+function useControllable<T>(
+  value: T | undefined,
+  initial: T,
+  onChange?: OnChangeFn<T>
+): [T, OnChangeFn<T>] {
+  const [inner, setInner] = useState(initial);
+  return [
+    value === undefined ? inner : value,
+    (updater) => {
+      if (value === undefined) setInner(updater);
+      onChange?.(updater);
+    },
+  ];
+}
+
 // ─── Context ────────────────────────────────────────────────────────────────
 
 interface TableContextValue {
@@ -94,6 +155,39 @@ interface TableContextValue {
   borders: TableBorders;
   striped: boolean;
   stickyHeader: boolean;
+}
+
+/** Scrolls when the table does not fit. Only then is it a tab stop, so the arrow keys can scroll it. */
+function TableScroller({
+  label,
+  labelledBy,
+  maxHeight,
+  children,
+}: {
+  label?: string;
+  labelledBy?: string;
+  maxHeight?: string;
+  children: React.ReactNode;
+}) {
+  const messages = useMessages();
+  const ref = useRef<HTMLDivElement>(null);
+  const scrolls = useOverflows(ref);
+
+  return (
+    <div
+      ref={ref}
+      style={{ maxHeight }}
+      className="focus-visible:ring-ring relative w-full overflow-auto focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+      {...(scrolls && {
+        tabIndex: 0,
+        role: "group",
+        "aria-label": labelledBy ? undefined : (label ?? messages.table),
+        "aria-labelledby": labelledBy,
+      })}
+    >
+      {children}
+    </div>
+  );
 }
 
 const TableContext = createContext<TableContextValue>({
@@ -171,7 +265,7 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
           (borders === "rows" || borders === "grid") && "border-b",
           "hover:bg-muted/50",
           striped && "even:bg-muted/30",
-          "data-[selected]:!bg-muted",
+          "data-[selected]:bg-muted data-[selected]:hover:bg-muted",
           className
         )}
         {...props}
@@ -181,16 +275,26 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
 );
 TableRow.displayName = "TableRow";
 
+/** Lines up a column. Use "end" for numbers, on both the header and the cells. */
+type CellAlign = "start" | "center" | "end";
+const alignClass: Record<CellAlign, string> = {
+  start: "text-start",
+  center: "text-center",
+  end: "text-end tabular-nums",
+};
+
 const TableHead = React.forwardRef<
   HTMLTableCellElement,
-  React.ThHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => {
+  Omit<React.ThHTMLAttributes<HTMLTableCellElement>, "align"> & { align?: CellAlign }
+>(({ className, align = "start", ...props }, ref) => {
   const { density, borders } = useTableContext();
   return (
     <th
       ref={ref}
+      scope="col"
       className={cn(
-        "text-muted-foreground text-left align-middle text-xs font-medium",
+        "text-muted-foreground align-middle text-xs font-medium",
+        alignClass[align],
         "[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
         headPadding[density],
         borders === "grid" && "border-r last:border-r-0",
@@ -204,14 +308,15 @@ TableHead.displayName = "TableHead";
 
 const TableCell = React.forwardRef<
   HTMLTableCellElement,
-  React.TdHTMLAttributes<HTMLTableCellElement>
->(({ className, ...props }, ref) => {
+  Omit<React.TdHTMLAttributes<HTMLTableCellElement>, "align"> & { align?: CellAlign }
+>(({ className, align = "start", ...props }, ref) => {
   const { density, borders } = useTableContext();
   return (
     <td
       ref={ref}
       className={cn(
         "align-middle [&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
+        alignClass[align],
         cellPadding[density],
         borders === "grid" && "border-r last:border-r-0",
         className
@@ -258,6 +363,7 @@ function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }) {
 }
 
 function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
+  const messages = useMessages();
   const filterType = column.columnDef.meta?.filterType;
   if (!filterType) return null;
 
@@ -268,7 +374,8 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
       <Input
         value={(filterValue as string) ?? ""}
         onChange={(e) => column.setFilterValue(e.target.value || undefined)}
-        placeholder="Filter…"
+        placeholder={messages.filter}
+        aria-label={columnName(column as Column<TData, unknown>)}
         className="h-7 text-xs"
       />
     );
@@ -311,10 +418,10 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
         onValueChange={(v) => column.setFilterValue(v === "__all__" ? undefined : v)}
       >
         <SelectTrigger size="sm" className="h-7 text-xs">
-          <SelectValue placeholder="All" />
+          <SelectValue placeholder={messages.optionAll} />
         </SelectTrigger>
         <SelectContent>
-          <SelectItem value="__all__">All</SelectItem>
+          <SelectItem value="__all__">{messages.optionAll}</SelectItem>
           {options.map((opt) => (
             <SelectItem key={opt} value={opt}>
               {opt}
@@ -352,25 +459,65 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
   return null;
 }
 
+const ariaSort = { asc: "ascending", desc: "descending" } as const;
+
+function columnName<TData>(column: Column<TData, unknown>): string {
+  const { header, meta } = column.columnDef;
+  return meta?.label ?? (typeof header === "string" ? header : column.id);
+}
+
 function DataMode<TData>({
   data,
   columns,
+  "aria-label": ariaLabel,
   searchable = false,
   selectable = false,
   pageSize,
+  getRowId,
+  getRowLabel,
+  emptyState,
+  toolbar,
+  columnMenu = true,
   isLoading = false,
   loadingRows = 5,
   density = "default",
   borders = "rows",
   striped = false,
   stickyHeader = false,
+  maxHeight,
   className,
+  rowCount,
+  defaultSorting = [],
+  ...controlled
 }: TableDataModeProps<TData>) {
-  const [sorting, setSorting] = useState<SortingState>([]);
-  const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-  const [globalFilter, setGlobalFilter] = useState("");
+  const messages = useMessages();
+  const isServerSide = rowCount !== undefined;
+  const [sorting, setSorting] = useControllable(
+    controlled.sorting,
+    defaultSorting,
+    controlled.onSortingChange
+  );
+  const [columnFilters, setColumnFilters] = useControllable<ColumnFiltersState>(
+    controlled.columnFilters,
+    [],
+    controlled.onColumnFiltersChange
+  );
+  const [globalFilter, setGlobalFilter] = useControllable(
+    controlled.search,
+    "",
+    controlled.onSearchChange
+  );
+  const [pagination, setPagination] = useControllable<PaginationState>(
+    controlled.pagination,
+    { pageIndex: 0, pageSize: pageSize ?? Number.MAX_SAFE_INTEGER },
+    controlled.onPaginationChange
+  );
+  const [rowSelection, setRowSelection] = useControllable<RowSelectionState>(
+    controlled.rowSelection,
+    {},
+    controlled.onRowSelectionChange
+  );
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [colMenuOpen, setColMenuOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const colMenuRef = useRef<HTMLDivElement>(null);
@@ -382,8 +529,17 @@ function DataMode<TData>({
         setColMenuOpen(false);
       }
     };
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setColMenuOpen(false);
+      colMenuRef.current?.querySelector("button")?.focus();
+    };
     document.addEventListener("mousedown", handler);
-    return () => document.removeEventListener("mousedown", handler);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handler);
+      document.removeEventListener("keydown", onKeyDown);
+    };
   }, [colMenuOpen]);
 
   const hasFilterableColumns = useMemo(
@@ -406,7 +562,7 @@ function DataMode<TData>({
                 : false
           }
           onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
-          aria-label="Select all"
+          aria-label={messages.selectAllRows}
         />
       ),
       cell: ({ row }) => (
@@ -414,7 +570,7 @@ function DataMode<TData>({
           size="sm"
           checked={row.getIsSelected()}
           onCheckedChange={(v) => row.toggleSelected(!!v)}
-          aria-label="Select row"
+          aria-label={messages.selectRow(getRowLabel?.(row.original) ?? row.id)}
           disabled={!row.getCanSelect()}
         />
       ),
@@ -422,7 +578,7 @@ function DataMode<TData>({
       enableHiding: false,
     };
     return [selectCol, ...columns];
-  }, [columns, selectable]);
+  }, [columns, selectable, messages, getRowLabel]);
 
   const processedColumns = useMemo<ColumnDef<TData>[]>(() => {
     return allColumns.map((col) => {
@@ -446,22 +602,28 @@ function DataMode<TData>({
     data,
     columns: processedColumns,
     filterFns: { dateRange: dateRangeFilter },
-    state: { sorting, columnFilters, globalFilter, columnVisibility, rowSelection },
+    state: { sorting, columnFilters, globalFilter, columnVisibility, rowSelection, pagination },
+    getRowId,
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
+    onPaginationChange: setPagination,
+    manualSorting: isServerSide,
+    manualFiltering: isServerSide,
+    manualPagination: isServerSide,
+    rowCount,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getFilteredRowModel: getFilteredRowModel(),
     getPaginationRowModel: getPaginationRowModel(),
-    initialState: { pagination: { pageSize: pageSize ?? 999999 } },
     enableRowSelection: selectable,
-    autoResetPageIndex: true,
+    autoResetPageIndex: !isServerSide,
   });
 
-  const selectedCount = Object.keys(rowSelection).length;
+  const selectedCount = Object.values(rowSelection).filter(Boolean).length;
+  const isPaged = pageSize !== undefined || controlled.pagination !== undefined;
   const hideable = table.getAllLeafColumns().filter((col) => col.getCanHide());
   const activeFilterCount = columnFilters.length;
   const leafHeaders = table.getHeaderGroups().slice(-1)[0]?.headers ?? [];
@@ -469,90 +631,115 @@ function DataMode<TData>({
   return (
     <div className={cn("space-y-3", className)}>
       {/* Toolbar */}
-      <div className="flex items-center gap-2">
-        {searchable && (
-          <Input
-            placeholder="Search…"
-            value={globalFilter}
-            onChange={(e) => setGlobalFilter(e.target.value)}
-            className="h-8 max-w-xs text-sm"
-          />
-        )}
-        {selectedCount > 0 && (
-          <span className="text-muted-foreground text-sm">{selectedCount} selected</span>
-        )}
-        <div className="ml-auto flex items-center gap-2">
-          {hasFilterableColumns && (
-            <>
-              <Button
-                variant={showFilters ? "secondary" : "outline"}
-                size="sm"
-                onClick={() => setShowFilters((v) => !v)}
-              >
-                Filters{activeFilterCount > 0 && ` (${activeFilterCount})`}
-              </Button>
-              {activeFilterCount > 0 && (
-                <Button variant="ghost" size="sm" onClick={() => setColumnFilters([])}>
-                  Clear
-                </Button>
-              )}
-            </>
+      {(searchable || toolbar || selectable || hasFilterableColumns || columnMenu) && (
+        <div className="flex flex-wrap items-center gap-2">
+          {searchable && (
+            <Input
+              type="search"
+              aria-label={messages.search}
+              placeholder={messages.search}
+              value={globalFilter}
+              onChange={(e) => setGlobalFilter(e.target.value)}
+              className="h-8 max-w-xs text-sm"
+            />
           )}
-          <div className="relative" ref={colMenuRef}>
-            <Button variant="outline" size="sm" onClick={() => setColMenuOpen((v) => !v)}>
-              Columns
-              <svg
-                className="ml-1.5 h-3.5 w-3.5 opacity-60"
-                viewBox="0 0 16 16"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth={2}
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              >
-                <path d="M4 6l4 4 4-4" />
-              </svg>
-            </Button>
-            {colMenuOpen && (
-              <div className="border-border bg-card absolute top-full right-0 z-[var(--z-dropdown)] mt-1 min-w-[160px] rounded-md border p-1 shadow-md">
-                {hideable.map((col) => (
-                  <label
-                    key={col.id}
-                    className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+          {toolbar}
+          {selectable && (
+            <span role="status" className="text-muted-foreground text-sm">
+              {selectedCount > 0 && messages.selected(selectedCount)}
+            </span>
+          )}
+          <div className="ml-auto flex items-center gap-2 empty:hidden">
+            {hasFilterableColumns && (
+              <>
+                <Button
+                  variant={showFilters ? "secondary" : "outline"}
+                  size="sm"
+                  onClick={() => setShowFilters((v) => !v)}
+                >
+                  {messages.filters}
+                  {activeFilterCount > 0 && ` (${activeFilterCount})`}
+                </Button>
+                {activeFilterCount > 0 && (
+                  <Button variant="ghost" size="sm" onClick={() => setColumnFilters([])}>
+                    {messages.clear}
+                  </Button>
+                )}
+              </>
+            )}
+            {columnMenu && (
+              <div className="relative" ref={colMenuRef}>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  aria-expanded={colMenuOpen}
+                  onClick={() => setColMenuOpen((v) => !v)}
+                >
+                  {messages.columns}
+                  <svg
+                    className="ml-1.5 h-3.5 w-3.5 opacity-60"
+                    viewBox="0 0 16 16"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
                   >
-                    <Checkbox
-                      size="sm"
-                      checked={col.getIsVisible()}
-                      onCheckedChange={(v) => col.toggleVisibility(!!v)}
-                    />
-                    <span className="capitalize">{col.id}</span>
-                  </label>
-                ))}
+                    <path d="M4 6l4 4 4-4" />
+                  </svg>
+                </Button>
+                {colMenuOpen && (
+                  <div className="border-border bg-card absolute top-full right-0 z-[var(--z-dropdown)] mt-1 min-w-[160px] rounded-md border p-1 shadow-md">
+                    {hideable.map((col) => (
+                      <label
+                        key={col.id}
+                        className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+                      >
+                        <Checkbox
+                          size="sm"
+                          checked={col.getIsVisible()}
+                          onCheckedChange={(v) => col.toggleVisibility(!!v)}
+                        />
+                        <span>{columnName(col)}</span>
+                      </label>
+                    ))}
+                  </div>
+                )}
               </div>
             )}
           </div>
         </div>
-      </div>
+      )}
 
       {/* Table */}
-      <div
-        className={cn(
-          "rounded-md",
-          borders !== "none" && "border-border border",
-          stickyHeader && "overflow-auto"
-        )}
-      >
+      <div className={cn("rounded-md", borders !== "none" && "border-border border")}>
         <TableContext.Provider value={{ density, borders, striped, stickyHeader }}>
-          <div className="relative w-full overflow-auto">
-            <table className="w-full caption-bottom text-sm">
+          <TableScroller
+            label={ariaLabel}
+            maxHeight={maxHeight ?? (stickyHeader ? "70dvh" : undefined)}
+          >
+            <table
+              aria-label={ariaLabel}
+              aria-busy={isLoading || undefined}
+              className="w-full caption-bottom text-sm"
+            >
               <TableHeader>
                 {table.getHeaderGroups().map((hg) => (
                   <TableRow key={hg.id} className="hover:bg-transparent">
                     {hg.headers.map((header) => (
-                      <TableHead key={header.id}>
+                      <TableHead
+                        key={header.id}
+                        aria-sort={
+                          header.column.getIsSorted()
+                            ? ariaSort[header.column.getIsSorted() as "asc" | "desc"]
+                            : undefined
+                        }
+                        className={cn(alignClass[header.column.columnDef.meta?.align ?? "start"])}
+                      >
                         {header.isPlaceholder ? null : header.column.getCanSort() ? (
                           <button
-                            className="hover:text-foreground flex items-center transition-colors"
+                            type="button"
+                            className="hover:text-foreground focus-visible:ring-ring inline-flex items-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
                             onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
@@ -590,7 +777,13 @@ function DataMode<TData>({
                   table.getRowModel().rows.map((row) => (
                     <TableRow key={row.id} data-selected={row.getIsSelected() || undefined}>
                       {row.getVisibleCells().map((cell) => (
-                        <TableCell key={cell.id}>
+                        <TableCell
+                          key={cell.id}
+                          className={cn(
+                            alignClass[cell.column.columnDef.meta?.align ?? "start"],
+                            cell.column.columnDef.meta?.align === "end" && "tabular-nums"
+                          )}
+                        >
                           {flexRender(cell.column.columnDef.cell, cell.getContext())}
                         </TableCell>
                       ))}
@@ -599,24 +792,24 @@ function DataMode<TData>({
                 ) : (
                   <TableRow>
                     <TableCell
-                      colSpan={processedColumns.length}
+                      colSpan={table.getVisibleLeafColumns().length}
                       className="text-muted-foreground h-24 text-center"
                     >
-                      No results.
+                      {emptyState ?? messages.noResults}
                     </TableCell>
                   </TableRow>
                 )}
               </TableBody>
             </table>
-          </div>
+          </TableScroller>
         </TableContext.Provider>
       </div>
 
       {/* Pagination */}
-      {pageSize && (
+      {isPaged && (
         <div className="flex items-center justify-between">
           <span className="text-muted-foreground text-sm">
-            Page {table.getState().pagination.pageIndex + 1} of {Math.max(1, table.getPageCount())}
+            {messages.page(pagination.pageIndex + 1, Math.max(1, table.getPageCount()))}
           </span>
           <div className="flex gap-2">
             <Button
@@ -625,7 +818,7 @@ function DataMode<TData>({
               onClick={() => table.previousPage()}
               disabled={!table.getCanPreviousPage()}
             >
-              Previous
+              {messages.previous}
             </Button>
             <Button
               variant="outline"
@@ -633,7 +826,7 @@ function DataMode<TData>({
               onClick={() => table.nextPage()}
               disabled={!table.getCanNextPage()}
             >
-              Next
+              {messages.next}
             </Button>
           </div>
         </div>
@@ -653,6 +846,7 @@ function Table<TData = unknown>(props: TableProps<TData>) {
     borders = "rows",
     striped = false,
     stickyHeader = false,
+    maxHeight,
     className,
     children,
     ...htmlProps
@@ -660,11 +854,15 @@ function Table<TData = unknown>(props: TableProps<TData>) {
 
   return (
     <TableContext.Provider value={{ density, borders, striped, stickyHeader }}>
-      <div className="relative w-full overflow-auto">
+      <TableScroller
+        label={htmlProps["aria-label"]}
+        labelledBy={htmlProps["aria-labelledby"]}
+        maxHeight={maxHeight ?? (stickyHeader ? "70dvh" : undefined)}
+      >
         <table className={cn("w-full caption-bottom text-sm", className)} {...htmlProps}>
           {children}
         </table>
-      </div>
+      </TableScroller>
     </TableContext.Provider>
   );
 }

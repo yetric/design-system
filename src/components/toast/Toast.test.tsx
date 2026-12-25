@@ -2,7 +2,7 @@ import { render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import * as sonner from "sonner";
 import { Toaster } from "./Toast";
-import { toast } from "./toast";
+import { toast } from "./notify";
 
 // Mock sonner so tests don't depend on DOM internals
 vi.mock("sonner", () => {

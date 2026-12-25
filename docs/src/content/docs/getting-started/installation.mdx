@@ -8,8 +8,7 @@ import { Tabs, TabItem, Steps } from "@astrojs/starlight/components";
 ## Requirements
 
 - React 18 or later
-- Node.js 18 or later
-- Tailwind CSS 4 (for customising the theme)
+- Node.js 22 or later
 
 ## Install
 
@@ -51,9 +50,32 @@ export function Example() {
 }
 ```
 
+## Set up your app once
+
+`YetricProvider` holds the theme, the language and your router's link component:
+
+```tsx
+"use client";
+
+import Link from "next/link";
+import { YetricProvider } from "@yetric/ui";
+
+export function Providers({ children }: { children: React.ReactNode }) {
+  return (
+    <YetricProvider locale="sv" link={Link} config={{ primaryColor: "green" }}>
+      {children}
+    </YetricProvider>
+  );
+}
+```
+
+- `locale` sets the library's own texts. English and Swedish are included.
+- `link` makes `Anchor`, `NavItem`, breadcrumbs and cards use your router for paths inside the app. It must take `href`.
+- `config` sets the brand. See [custom theme](/theming/custom-theme/).
+
 ## Framework guides
 
-For full setup instructions including fonts, dark mode, and Tailwind integration see the framework-specific guides:
+For full setup instructions see the framework-specific guides:
 
 - [Next.js](/getting-started/nextjs/)
 - [Vite](/getting-started/vite/)

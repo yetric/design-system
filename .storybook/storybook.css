@@ -1,0 +1,4 @@
+@import "../src/styles/globals.css";
+
+/* Classes that only stories use. */
+@source "../src";

@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 
@@ -47,7 +48,9 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
 const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
   ({ className, src, alt, fallback, size = "md", radius = "full", status, ...props }, ref) => {
     const [imgError, setImgError] = React.useState(false);
+    const messages = useMessages();
     const showImage = src && !imgError;
+    const name = alt ?? fallback ?? messages.avatar;
     const initials = fallback
       ? fallback.slice(0, 2).toUpperCase()
       : alt
@@ -64,7 +67,7 @@ const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
         <span
           ref={ref}
           role="img"
-          aria-label={alt ?? fallback ?? "avatar"}
+          aria-label={status ? `${name}, ${messages.status[status]}` : name}
           className={cn(
             "bg-muted text-muted-foreground inline-flex items-center justify-center overflow-hidden font-medium select-none",
             avatarSizeClass[size],
@@ -76,7 +79,8 @@ const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
           {showImage ? (
             <img
               src={src}
-              alt={alt ?? ""}
+              alt=""
+              loading="lazy"
               className="h-full w-full object-cover"
               onError={() => setImgError(true)}
             />
@@ -86,7 +90,7 @@ const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
         </span>
         {status && (
           <span
-            aria-label={status}
+            aria-hidden="true"
             className={cn(
               "ring-background absolute right-0 bottom-0 rounded-full",
               statusSizeClass[size],

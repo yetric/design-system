@@ -34,7 +34,7 @@ export const Default: Story = {
 
 export const Row: Story = {
   render: () => (
-    <Stack direction="row" align="center" gap={2}>
+    <Stack direction="row" align="center" gap="xs">
       <Button size="sm">Save</Button>
       <Button size="sm" variant="outline">
         Cancel
@@ -45,12 +45,12 @@ export const Row: Story = {
 
 export const Nested: Story = {
   render: () => (
-    <Stack gap={6}>
+    <Stack gap="lg">
       <Stack direction="row" justify="between" align="center">
         <span className="font-semibold">Title</span>
         <Button size="sm">Action</Button>
       </Stack>
-      <Stack gap={2}>
+      <Stack gap="xs">
         <div className="bg-muted h-4 w-full rounded" />
         <div className="bg-muted h-4 w-3/4 rounded" />
         <div className="bg-muted h-4 w-1/2 rounded" />

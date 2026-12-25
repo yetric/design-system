@@ -3,7 +3,23 @@ title: Custom theme
 description: Override @yetric/ui color tokens with your own brand.
 ---
 
-All design tokens are CSS custom properties on `:root`. Override them in a global stylesheet imported after `@yetric/ui/styles`.
+All design tokens are CSS custom properties on `:root`. Set the common ones with `config`, which works in both light and dark mode:
+
+```tsx
+<YetricProvider
+  config={{
+    primaryColor: {
+      light: { primary: "262 60% 45%", foreground: "0 0% 100%" },
+      dark: { primary: "262 90% 80%", foreground: "240 6% 7%" },
+    },
+    radius: "lg",
+  }}
+>
+```
+
+`primaryColor` also takes a ready-made name: `blue`, `violet`, `green`, `red`, `orange`, `teal`, `pink`, `grape`, `indigo`, `cyan`, `lime` or `yellow`.
+
+For anything else, override the tokens in a global stylesheet imported after `@yetric/ui/styles`.
 
 ## Example: green brand
 
@@ -38,10 +54,10 @@ Tokens use space-separated HSL components — **not** `hsl(...)`. This lets Tail
 
 ```css
 /* ✅ correct */
---primary: 208 88% 43%;
+--primary: 208 88% 40.9%;
 
 /* ❌ wrong — opacity modifiers like bg-primary/50 will break */
---primary: hsl(208, 88%, 43%);
+--primary: hsl(208, 88%, 40.9%);
 ```
 
 ## Changing the shape
@@ -95,7 +111,7 @@ Here are ready-to-paste token sets for common brand colors:
 
 ```css
 :root {
-  --primary:            142 71% 45%;
+  --primary:            142 71% 28%;
   --primary-foreground: 0 0% 100%;
 }
 .dark {
@@ -108,7 +124,7 @@ Here are ready-to-paste token sets for common brand colors:
 
 ```css
 :root {
-  --primary:            347 77% 50%;
+  --primary:            347 77% 44%;
   --primary-foreground: 0 0% 100%;
 }
 .dark {

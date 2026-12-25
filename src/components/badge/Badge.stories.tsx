@@ -14,7 +14,7 @@ const meta = {
     variant: {
       control: "select",
       options: [
-        "default",
+        "primary",
         "secondary",
         "outline",
         "ghost",
@@ -37,7 +37,7 @@ export const Default: Story = {};
 export const Variants: Story = {
   render: () => (
     <div className="flex flex-wrap gap-2">
-      <Badge variant="default">Default</Badge>
+      <Badge variant="primary">Default</Badge>
       <Badge variant="secondary">Secondary</Badge>
       <Badge variant="outline">Outline</Badge>
       <Badge variant="ghost">Ghost</Badge>
@@ -80,7 +80,7 @@ export const InContext: Story = {
     <div className="flex flex-col gap-3">
       <div className="flex items-center gap-2">
         <span className="text-sm">Payments</span>
-        <Badge variant="default">New</Badge>
+        <Badge variant="primary">New</Badge>
       </div>
       <div className="flex items-center gap-2">
         <span className="text-sm">API access</span>

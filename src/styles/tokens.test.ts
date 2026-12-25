@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { COLOR_PALETTES } from "../lib/theme";
 
-const css = readFileSync("src/styles/globals.css", "utf8");
+const css = readFileSync("src/styles/tokens.css", "utf8");
 
 function readTokens(selector: string): Record<string, string> {
   const start = css.indexOf(`\n${selector} {`);
@@ -46,8 +46,11 @@ describe.each([
     ["foreground", "background"],
     ["muted-foreground", "background"],
     ["muted-foreground", "card"],
-    ["primary", "background"],
-    ["destructive", "background"],
+    ["muted-foreground", "muted"],
+    // Links, icons and status texts sit on all three surfaces.
+    ...["primary", "destructive", "warning", "success", "info"].flatMap((color) =>
+      ["background", "card", "muted"].map((surface) => [color, surface])
+    ),
   ])("%s on %s is at least 4.5:1", (text, surface) => {
     expect(contrast(tokens[text], tokens[surface])).toBeGreaterThanOrEqual(4.5);
   });
@@ -58,10 +61,23 @@ describe.each([
 
   it.each(Object.entries(COLOR_PALETTES))("the %s palette is at least 4.5:1", (_name, palette) => {
     const { primary, foreground } = palette[mode];
-    expect(contrast(primary, foreground)).toBeGreaterThanOrEqual(4.5);
+    for (const other of [foreground, tokens.background, tokens.card, tokens.muted]) {
+      expect(contrast(primary, other)).toBeGreaterThanOrEqual(4.5);
+    }
   });
 
   it("uses the blue palette as the default primary", () => {
     expect(tokens.primary).toBe(COLOR_PALETTES.blue[mode].primary);
   });
+});
+
+it("only shows readable palettes in the docs", () => {
+  const docs = readFileSync("docs/src/content/docs/theming/custom-theme.mdx", "utf8");
+  const pairs = [
+    ...docs.matchAll(/--primary:\s+([\d.% ]+);.*\n\s*--primary-foreground:\s*([\d.% ]+);/g),
+  ];
+  expect(pairs.length).toBeGreaterThanOrEqual(8);
+  for (const [, primary, foreground] of pairs) {
+    expect(contrast(primary, foreground), primary).toBeGreaterThanOrEqual(4.5);
+  }
 });

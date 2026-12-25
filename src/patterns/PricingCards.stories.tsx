@@ -79,7 +79,7 @@ const checkStyle = { width: 16, height: 16, color: "hsl(var(--success))", flexSh
 function PricingGrid({ annual = false }: { annual?: boolean }) {
   return (
     <Box maxWidth="4xl" width="full">
-      <Grid cols={{ base: 1, md: 3 }} gap={6} align="start">
+      <Grid cols={{ base: 1, md: 3 }} gap="lg" align="start">
         {plans.map((plan) => {
           const price =
             annual && plan.price !== "$0"
@@ -112,7 +112,7 @@ function PricingGrid({ annual = false }: { annual?: boolean }) {
                 <Heading as="h3" size="h6">
                   {plan.name}
                 </Heading>
-                <Stack direction="row" align="end" gap={1} style={{ marginTop: "0.25rem" }}>
+                <Stack direction="row" align="end" gap="2xs" style={{ marginTop: "0.25rem" }}>
                   <Heading as="p" size="h2">
                     {price}
                   </Heading>
@@ -123,11 +123,11 @@ function PricingGrid({ annual = false }: { annual?: boolean }) {
                 <CardDescription>{plan.description}</CardDescription>
               </CardHeader>
               <CardContent>
-                <Stack gap={3}>
+                <Stack gap="sm">
                   <Separator />
-                  <Stack as="ul" gap={2} style={{ listStyle: "none", margin: 0, padding: 0 }}>
+                  <Stack as="ul" gap="xs" style={{ listStyle: "none", margin: 0, padding: 0 }}>
                     {plan.features.map((feat) => (
-                      <Stack key={feat} as="li" direction="row" align="center" gap={2}>
+                      <Stack key={feat} as="li" direction="row" align="center" gap="xs">
                         <Check style={checkStyle} />
                         <Text as="span" size="body-sm">
                           {feat}
@@ -157,8 +157,8 @@ export const Default: Story = {
 export const Annual: Story = {
   name: "Annual billing (with savings)",
   render: () => (
-    <Stack align="center" gap={6}>
-      <Stack direction="row" align="center" gap={2}>
+    <Stack align="center" gap="lg">
+      <Stack direction="row" align="center" gap="xs">
         <Text as="span" size="body-sm" color="muted">
           Monthly
         </Text>

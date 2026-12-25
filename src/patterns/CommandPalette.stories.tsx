@@ -234,12 +234,12 @@ export const Dialog: Story = {
     const [open, setOpen] = useState(false);
 
     return (
-      <Stack align="center" gap={4}>
-        <Stack direction="row" align="center" gap={2}>
+      <Stack align="center" gap="md">
+        <Stack direction="row" align="center" gap="xs">
           <Text as="span" size="body-sm" color="muted">
             Press
           </Text>
-          <Stack direction="row" align="center" gap={1}>
+          <Stack direction="row" align="center" gap="2xs">
             <Kbd>⌘</Kbd>
             <Kbd>K</Kbd>
           </Stack>

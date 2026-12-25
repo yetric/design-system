@@ -14,6 +14,7 @@ import { useVirtualizer } from "@tanstack/react-virtual";
 import { ArrowDown, ArrowUp, ArrowUpDown } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 
 const DEFAULT_COLUMN_WIDTH = 150;
 const dateRangeFilter: FilterFn<unknown> = () => true;
@@ -36,7 +37,13 @@ export interface DataGridProps<T> {
   height?: number;
   loading?: boolean;
   emptyMessage?: string;
+  /**
+   * Opens a row. Clicks work anywhere on the row, and the first column becomes a button for the
+   * keyboard, so do not put another button or link there.
+   */
   onRowClick?: (row: T) => void;
+  /** Names the grid for screen readers. */
+  "aria-label"?: string;
   className?: string;
   getRowId?: (row: T) => string;
 }
@@ -63,7 +70,9 @@ export function DataGrid<T>({
   onRowClick,
   className,
   getRowId,
+  "aria-label": ariaLabel,
 }: DataGridProps<T>) {
+  const messages = useMessages();
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const scrollElementRef = React.useRef<HTMLDivElement>(null);
 
@@ -125,26 +134,49 @@ export function DataGrid<T>({
   const renderedRows =
     virtualRows.length > 0
       ? virtualRows
-      : rows.map((_, index) => ({ key: index, index, start: index * rowHeight }));
+      : // Before the first measurement, such as on the server: one screenful, never every row.
+        rows
+          .slice(0, Math.ceil(height / rowHeight) + 5)
+          .map((_, index) => ({ key: index, index, start: index * rowHeight }));
   const loadingRowCount = Math.max(Math.ceil(height / rowHeight), 3);
 
   return (
     <div className={cn("w-full", className)}>
       <div
         ref={scrollElementRef}
-        className="border-border bg-card text-card-foreground overflow-auto rounded-lg border"
+        tabIndex={0}
+        role="group"
+        aria-label={ariaLabel ?? messages.table}
+        className="border-border bg-card text-card-foreground focus-visible:ring-ring overflow-auto rounded-lg border focus-visible:ring-2 focus-visible:outline-none"
         style={{ height }}
       >
-        <table className="w-full border-collapse" data-testid="data-grid">
-          <thead className="bg-card sticky top-0 z-10 shadow-[inset_0_-1px_0_hsl(var(--border))]">
+        {/* The roles are explicit because display: grid and flex remove them. */}
+        <table
+          role="table"
+          aria-label={ariaLabel}
+          aria-rowcount={rows.length + 1}
+          aria-busy={loading || undefined}
+          className="w-full border-collapse"
+          data-testid="data-grid"
+        >
+          <thead
+            role="rowgroup"
+            className="bg-card sticky top-0 z-10 shadow-[inset_0_-1px_0_hsl(var(--border))]"
+          >
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr key={headerGroup.id} className="border-border border-b">
+              <tr
+                role="row"
+                aria-rowindex={1}
+                key={headerGroup.id}
+                className="border-border border-b"
+              >
                 {headerGroup.headers.map((header) => {
                   const canSort = header.column.getCanSort();
                   const sortState = header.column.getIsSorted();
                   return (
                     <th
                       key={header.id}
+                      role="columnheader"
                       className="bg-card text-card-foreground px-4 py-3 text-left text-sm font-medium"
                       style={{
                         width: header.getSize(),
@@ -155,7 +187,7 @@ export function DataGrid<T>({
                           ? "ascending"
                           : sortState === "desc"
                             ? "descending"
-                            : "none"
+                            : undefined
                       }
                       scope="col"
                     >
@@ -214,6 +246,7 @@ export function DataGrid<T>({
             </tbody>
           ) : (
             <tbody
+              role="rowgroup"
               style={{
                 display: "grid",
                 height:
@@ -226,6 +259,8 @@ export function DataGrid<T>({
                 return (
                   <tr
                     key={row.id}
+                    role="row"
+                    aria-rowindex={virtualRow.index + 2}
                     className={cn(
                       "border-border bg-card absolute left-0 flex w-full border-b transition-colors",
                       onRowClick && "hover:bg-accent/40 cursor-pointer"
@@ -236,9 +271,10 @@ export function DataGrid<T>({
                     }}
                     onClick={() => onRowClick?.(row.original)}
                   >
-                    {row.getVisibleCells().map((cell) => (
+                    {row.getVisibleCells().map((cell, cellIndex) => (
                       <td
                         key={cell.id}
+                        role="cell"
                         className="text-card-foreground flex items-center overflow-hidden px-4 text-sm"
                         style={{
                           width: cell.column.getSize(),
@@ -246,7 +282,17 @@ export function DataGrid<T>({
                         }}
                       >
                         <div className="truncate">
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                          {onRowClick && cellIndex === 0 ? (
+                            // The click reaches the row, which calls onRowClick once.
+                            <button
+                              type="button"
+                              className="focus-visible:ring-ring max-w-full truncate rounded-sm text-left underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                            >
+                              {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                            </button>
+                          ) : (
+                            flexRender(cell.column.columnDef.cell, cell.getContext())
+                          )}
                         </div>
                       </td>
                     ))}
