@@ -18,7 +18,7 @@ const Menubar = React.forwardRef<
   <MenubarPrimitive.Root
     ref={ref}
     className={cn(
-      "border-input bg-background flex h-9 items-center space-x-1 rounded-md border px-1",
+      "border-input bg-card flex h-9 items-center space-x-1 rounded-md border px-1",
       className
     )}
     {...props}

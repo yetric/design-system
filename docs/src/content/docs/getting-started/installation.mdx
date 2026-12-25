@@ -62,7 +62,7 @@ import { YetricProvider } from "@yetric/ui";
 
 export function Providers({ children }: { children: React.ReactNode }) {
   return (
-    <YetricProvider locale="sv" link={Link} config={{ primaryColor: "green" }}>
+    <YetricProvider locale="sv" link={Link} brand={{ name: "Orders", primaryColor: "#1a7f4b" }}>
       {children}
     </YetricProvider>
   );
@@ -71,7 +71,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
 
 - `locale` sets the library's own texts. English and Swedish are included.
 - `link` makes `Anchor`, `NavItem`, breadcrumbs and cards use your router for paths inside the app. It must take `href`.
-- `config` sets the brand. See [custom theme](/theming/custom-theme/).
+- `brand` sets the name, logo, colors, corners and fonts. See [custom theme](/theming/custom-theme/).
 
 ## Framework guides
 

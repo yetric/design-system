@@ -108,7 +108,7 @@ export function DatePicker(props: DatePickerProps) {
           variant="outline"
           disabled={disabled}
           className={cn(
-            "bg-background justify-start text-left font-normal",
+            "bg-card justify-start text-left font-normal",
             !selectedValue && "text-muted-foreground",
             className
           )}

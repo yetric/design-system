@@ -99,7 +99,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           aria-describedby={describedBy}
           onChange={handleChange}
           className={cn(
-            "border-input bg-background flex w-full border",
+            "border-input bg-card flex w-full border",
             "placeholder:text-muted-foreground",
             "duration-base transition-colors",
             "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",

@@ -11,7 +11,7 @@ const Toolbar = React.forwardRef<
   <ToolbarPrimitive.Root
     ref={ref}
     className={cn(
-      "border-input bg-background flex h-10 items-center gap-1 rounded-md border px-1",
+      "border-input bg-card flex h-10 items-center gap-1 rounded-md border px-1",
       className
     )}
     {...props}

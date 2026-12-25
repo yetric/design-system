@@ -2,6 +2,8 @@ import { render, screen, act } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { describe, it, expect, beforeEach, vi } from "vitest";
 import * as React from "react";
+import { contrast, hexToHsl } from "./color";
+import { NEUTRALS, neutralTokens } from "./neutral";
 import {
   ThemeProvider,
   useTheme,
@@ -173,6 +175,88 @@ describe("themeConfigCss", () => {
     });
     expect(css).toContain("--primary:262 60% 45%");
     expect(css).toContain(".dark{--primary:262 80% 80%");
+  });
+
+  it.each(["#ffd400", "#1a7f4b", "#e6007e", "#000", "#ffffff", "#7dd3fc"] as const)(
+    "makes %s readable in both modes, on every gray tone",
+    (primaryColor) => {
+      for (const neutral of NEUTRALS) {
+        const css = themeConfigCss({ primaryColor, neutral });
+        const colors = [...css.matchAll(/--primary:([^;]+);--primary-foreground:([^;]+);/g)];
+        expect(colors).toHaveLength(2);
+        (["light", "dark"] as const).forEach((mode, index) => {
+          const [, primary, foreground] = colors[index];
+          const { background, card, muted } = neutralTokens(neutral, mode);
+          for (const other of [foreground, background, card, muted]) {
+            expect(contrast(primary, other)).toBeGreaterThanOrEqual(4.5);
+          }
+        });
+      }
+    }
+  );
+
+  it.each(["#ffd400", "#1a7f4b", "#e6007e", "#1e3a8a", "#ff0000", "#00ffff"] as const)(
+    "keeps text readable on backgrounds and a header with %s",
+    (primaryColor) => {
+      const css = themeConfigCss({ primaryColor, tint: true, header: "brand" });
+      const [light, dark, ...headers] = css
+        .split("}")
+        .map((rule) =>
+          Object.fromEntries([...rule.matchAll(/--([\w-]+):([^;]+)/g)].map((m) => [m[1], m[2]]))
+        );
+      for (const tokens of [light, dark]) {
+        for (const surface of [tokens.background, tokens.card, tokens.muted]) {
+          for (const name of [
+            ...["foreground", "muted-foreground", "primary"],
+            ...["destructive", "warning", "success", "info"],
+          ]) {
+            expect(contrast(tokens[name], surface), name).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+        expect(contrast(tokens["accent-foreground"], tokens.accent)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(tokens.input, tokens.background)).toBeGreaterThanOrEqual(3);
+      }
+      for (const header of headers.slice(0, 2)) {
+        expect(contrast(header.card, hexToHsl(primaryColor))).toBeLessThan(1.2);
+        expect(contrast(header.foreground, header.card)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(header["accent-foreground"], header.accent)).toBeGreaterThanOrEqual(4.5);
+      }
+    }
+  );
+
+  it("can have another header and tint in dark mode", () => {
+    const css = themeConfigCss({
+      primaryColor: { light: "#111111", dark: "#4ade80" },
+      tint: { light: "#c9a227", dark: "#a3151c" },
+      header: "brand",
+    });
+    expect(css).toContain(`:root [data-app-header]{--card:${hexToHsl("#111111")}`);
+    expect(css).toContain(`.dark [data-app-header]{--card:${hexToHsl("#4ade80")}`);
+    expect(css).toMatch(new RegExp(`:root\\{--background:${hexToHsl("#c9a227").split(" ")[0]} `));
+    expect(css).toMatch(new RegExp(`\\.dark\\{--background:${hexToHsl("#a3151c").split(" ")[0]} `));
+  });
+
+  it("leaves a hex color alone when it is readable already", () => {
+    expect(themeConfigCss({ primaryColor: "#1a5c38" })).toContain(
+      `--primary:${hexToHsl("#1a5c38")}`
+    );
+  });
+
+  it("explains a color it cannot read", () => {
+    expect(() => themeConfigCss({ primaryColor: "#12345" })).toThrow("Write it as #rrggbb");
+  });
+
+  it("sets gray tone, corners and fonts", () => {
+    const css = themeConfigCss({
+      neutral: "sand",
+      radius: "sm",
+      controlRadius: "full",
+      fontSans: "Inter",
+      fontMono: "Fira Code",
+    });
+    expect(css).toContain(`--background:${neutralTokens("sand", "light").background}`);
+    expect(css).toContain("--radius:0.375rem;--radius-control:9999px;--radius-card:0.375rem");
+    expect(css).toContain("--font-sans:Inter;--font-heading:Inter;--font-mono:Fira Code");
   });
 
   it("cannot close the style element", () => {

@@ -56,7 +56,7 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
         aria-invalid={hasError || undefined}
         aria-describedby={[describedBy, errorId].filter(Boolean).join(" ") || undefined}
         className={cn(
-          "peer border-input ring-offset-background shrink-0 border",
+          "peer border-input bg-card ring-offset-background shrink-0 border",
           "transition-colors focus-visible:ring-2 focus-visible:outline-none",
           "focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:cursor-not-allowed disabled:opacity-50",

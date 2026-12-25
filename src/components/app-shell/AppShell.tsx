@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Menu } from "lucide-react";
+import { useBrand } from "../../lib/brand";
 import { cn } from "../../lib/cn";
 import { AppLink } from "../../lib/link";
 import { useMessages } from "../../lib/messages";
@@ -20,8 +21,8 @@ export interface AppShellNavItem {
 }
 
 export interface AppShellProps {
-  /** Name or logo of the product, linked to the start page. */
-  brand: React.ReactNode;
+  /** Name or logo, linked to the start page. Defaults to the brand given to `YetricProvider`. */
+  brand?: React.ReactNode;
   /** Defaults to "/". */
   brandHref?: string;
   nav?: AppShellNavItem[];
@@ -42,7 +43,7 @@ export interface AppShellProps {
 
 /** Header, menu, main area and footer for a whole app. On small screens the menu moves to a drawer or to tabs. */
 function AppShell({
-  brand,
+  brand: ownBrand,
   brandHref = "/",
   nav = [],
   actions,
@@ -53,6 +54,8 @@ function AppShell({
   children,
 }: AppShellProps) {
   const messages = useMessages();
+  const appBrand = useBrand();
+  const brand = ownBrand ?? appBrand?.logo ?? appBrand?.name;
   const [open, setOpen] = React.useState(false);
   const isSide = navPosition === "side";
   const hasTabs = mobileNav === "tabs" && nav.length > 0;
@@ -63,7 +66,10 @@ function AppShell({
   return (
     <div className="flex min-h-dvh flex-col" data-app-shell={hasTabs ? "tabs" : ""}>
       <SkipLink />
-      <header className="bg-card border-border sticky top-0 z-40 border-b">
+      <header
+        data-app-header=""
+        className="bg-card text-foreground border-border sticky top-0 z-40 border-b"
+      >
         <Container size={isSide ? "full" : size} className="flex h-14 items-center gap-4">
           {nav.length > 0 && !hasTabs && (
             <IconButton
@@ -95,7 +101,7 @@ function AppShell({
         {isSide && nav.length > 0 && (
           <nav
             aria-label={messages.mainNavigation}
-            className="border-border sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-1 overflow-y-auto border-r p-3 md:flex"
+            className="border-border bg-muted sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-1 overflow-y-auto border-r p-3 md:flex"
           >
             {items()}
           </nav>
@@ -108,7 +114,7 @@ function AppShell({
       </div>
 
       {footer && (
-        <footer className="border-border text-muted-foreground border-t text-sm">
+        <footer className="border-border bg-muted text-muted-foreground border-t text-sm">
           <Container size={isSide ? "full" : size} py="lg">
             {footer}
           </Container>

@@ -11,7 +11,7 @@ import { Input } from "../input/Input";
 import type { Radius as RadiusType } from "../../lib/radius";
 
 const fieldBase =
-  "flex w-full border border-input bg-background " +
+  "flex w-full border border-input bg-card " +
   "placeholder:text-muted-foreground transition-colors duration-base " +
   "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring " +
   "focus-visible:ring-offset-2 focus-visible:ring-offset-background " +

@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { contrast, hexToHsl, makeReadable } from "./color";
+import { neutralTokens, tintedTokens, type Neutral } from "./neutral";
+import { readChoice, subscribeToChoices, writeChoice } from "./stored-choice";
 import type { Spacing } from "./style-props";
 
 // ─── Light / dark mode ────────────────────────────────────────────────────────
@@ -66,7 +69,7 @@ export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
     dark: { primary: "253 100% 82.7%", foreground: DARK },
   },
   green: {
-    light: { primary: "154 60% 30.5%", foreground: WHITE },
+    light: { primary: "154 60% 30.4%", foreground: WHITE },
     dark: { primary: "151 65% 54%", foreground: DARK },
   },
   red: {
@@ -122,61 +125,141 @@ export const RADIUS_VALUES: Record<RadiusPreset, string> = {
   full: "9999px",
 };
 
+export type HexColor = `#${string}`;
+
+type Mode = "light" | "dark";
+
+/** The brand color as given, before it is made readable. */
+function givenColor(color: ThemeConfig["primaryColor"] = "blue", mode: Mode): string {
+  const value = typeof color === "string" ? color : color[mode];
+  if (typeof value === "object") return value.primary;
+  return value.startsWith("#")
+    ? hexToHsl(value)
+    : COLOR_PALETTES[value as PrimaryColor][mode].primary;
+}
+
+function surfaceTokens({ neutral = "slate", tint, primaryColor }: ThemeConfig, mode: Mode) {
+  if (!tint) return neutralTokens(neutral, mode);
+  const color = tint === true ? givenColor(primaryColor, mode) : givenColor(tint, mode);
+  return tintedTokens(neutral, mode, color);
+}
+
+/** The brand color for one mode, readable on the config's backgrounds. */
+export function resolvePrimary(config: ThemeConfig, mode: Mode): ColorStop {
+  const { primaryColor } = config;
+  const own = typeof primaryColor === "object" ? primaryColor[mode] : undefined;
+  if (typeof own === "object") return own;
+  const foreground = mode === "light" ? WHITE : DARK;
+  const { background, card, muted } = surfaceTokens(config, mode);
+  return {
+    primary: makeReadable(
+      givenColor(primaryColor, mode),
+      [foreground, background, card, muted],
+      mode === "light" ? "darker" : "lighter"
+    ),
+    foreground,
+  };
+}
+
+/** Tokens inside a header in the brand color. A single hex color is the same in both modes. */
+function headerTokens({ primaryColor }: ThemeConfig, mode: Mode): string {
+  const given = givenColor(primaryColor, mode);
+  // White looks right on most brand colors, so a color that nearly allows it is made slightly darker.
+  const text = contrast(given, WHITE) >= 3.9 ? WHITE : DARK;
+  const color = makeReadable(given, [text], text === WHITE ? "darker" : "lighter");
+  const [h, s, l] = color.split(" ");
+  const lightness = parseFloat(l);
+  // The selected page: away from the text color, except when there is no room left.
+  const shift = text === WHITE && lightness > 20 ? -9 : 14;
+  const selected = `${h} ${s} ${Math.min(96, lightness + shift)}%`;
+  return [
+    `--card:${color}`,
+    `--border:${color}`,
+    `--accent:${selected}`,
+    ...["foreground", "muted-foreground", "accent-foreground", "ring"].map((n) => `--${n}:${text}`),
+  ].join(";");
+}
+
 // ─── ThemeConfig ──────────────────────────────────────────────────────────────
 
 export interface ThemeConfig {
   /**
-   * The brand color: one of the ready-made palettes, or your own values for light and dark mode.
-   * Defaults to blue. Check that the foreground reaches 4.5:1 on the color.
-   *
-   * @example
-   * { light: { primary: "262 60% 45%", foreground: "0 0% 100%" }, dark: { … } }
+   * The brand color: a hex color such as "#1a7f4b", one per mode, or a ready-made palette. Hex colors
+   * are made darker in light mode and lighter in dark mode, until text in and on them reaches 4.5:1.
+   * Values for both color and foreground are used as they are. Defaults to "blue".
    */
-  primaryColor?: PrimaryColor | ColorPaletteEntry;
+  primaryColor?: PrimaryColor | HexColor | { light: HexColor; dark: HexColor } | ColorPaletteEntry;
+  /** Tone of the grays in backgrounds, text and borders. Defaults to "slate". */
+  neutral?: Neutral;
+  /**
+   * Colors backgrounds and borders with the brand color, or with another color, which can differ
+   * between light and dark mode. Text stays readable on them.
+   */
+  tint?: boolean | HexColor | { light: HexColor; dark: HexColor };
+  /** "brand" gives the header of `AppShell` the brand color. Defaults to "plain". */
+  header?: "plain" | "brand";
   /**
    * Base border radius: sets --radius (which --radius-control follows) and --radius-card.
    * When omitted, the base is 0.5rem and cards are 1rem.
    */
   radius?: RadiusPreset;
+  /** Radius of buttons and fields, when it differs from `radius`. "full" gives pills. */
+  controlRadius?: RadiusPreset;
+  /** Radius of cards and dialogs, when it differs from `radius`. */
+  cardRadius?: RadiusPreset;
   /** CSS font-family string for body text. E.g. `'"Inter", sans-serif'` */
   fontSans?: string;
-  /** CSS font-family string for headings. E.g. `'"Cal Sans", sans-serif'` */
+  /** CSS font-family string for headings. Defaults to `fontSans`. */
   fontHeading?: string;
+  /** CSS font-family string for code. */
+  fontMono?: string;
   /** Change steps of the spacing scale used by the layout props. */
   spacing?: Partial<Record<Exclude<Spacing, "none">, string>>;
 }
 
-/** The CSS for a theme config. ThemeProvider renders it, so it is in place on the first paint. */
-export function themeConfigCss(config: ThemeConfig): string {
+/**
+ * The CSS for a theme config. ThemeProvider renders it, so it is in place on the first paint.
+ * `scope` is a selector that <html> must also match.
+ */
+export function themeConfigCss(config: ThemeConfig, scope = ""): string {
   const root: string[] = [];
   const dark: string[] = [];
-  const palette =
-    typeof config.primaryColor === "string"
-      ? COLOR_PALETTES[config.primaryColor]
-      : config.primaryColor;
+  const { neutral = "slate", tint, primaryColor, header } = config;
+  if (neutral !== "slate" || tint) {
+    const tokens = (mode: Mode) =>
+      Object.entries(surfaceTokens(config, mode)).map(([name, value]) => `--${name}:${value}`);
+    root.push(...tokens("light"));
+    dark.push(...tokens("dark"));
+  }
 
-  if (palette) {
+  if (primaryColor || tint) {
     const colors = ({ primary, foreground }: ColorStop) => [
       `--primary:${primary}`,
       `--primary-foreground:${foreground}`,
       `--ring:${primary}`,
     ];
-    root.push(...colors(palette.light));
-    dark.push(...colors(palette.dark));
+    root.push(...colors(resolvePrimary(config, "light")));
+    dark.push(...colors(resolvePrimary(config, "dark")));
   }
-  if (config.radius) {
-    root.push(`--radius:${RADIUS_VALUES[config.radius]}`);
-    root.push(`--radius-card:${RADIUS_VALUES[config.radius]}`);
-  }
+  const { radius, controlRadius, cardRadius = radius } = config;
+  if (radius) root.push(`--radius:${RADIUS_VALUES[radius]}`);
+  if (controlRadius) root.push(`--radius-control:${RADIUS_VALUES[controlRadius]}`);
+  if (cardRadius) root.push(`--radius-card:${RADIUS_VALUES[cardRadius]}`);
   if (config.fontSans) root.push(`--font-sans:${config.fontSans}`);
-  if (config.fontHeading) root.push(`--font-heading:${config.fontHeading}`);
+  const fontHeading = config.fontHeading ?? config.fontSans;
+  if (fontHeading) root.push(`--font-heading:${fontHeading}`);
+  if (config.fontMono) root.push(`--font-mono:${config.fontMono}`);
   for (const [name, value] of Object.entries(config.spacing ?? {})) {
     root.push(`--space-${name}:${value}`);
   }
 
   const css =
-    (root.length ? `:root{${root.join(";")}}` : "") +
-    (dark.length ? `.dark{${dark.join(";")}}` : "");
+    (root.length ? `:root${scope}{${root.join(";")}}` : "") +
+    (dark.length ? `.dark${scope}{${dark.join(";")}}` : "") +
+    (header === "brand"
+      ? `:root${scope} [data-app-header]{${headerTokens(config, "light")}}` +
+        `.dark${scope} [data-app-header]{${headerTokens(config, "dark")}}`
+      : "");
   // Keep a value from closing the style element.
   return css.replace(/</g, "\\3c ");
 }
@@ -187,36 +270,9 @@ const STORAGE_KEY = "yetric-ui-theme";
 const isTheme = (value: unknown): value is Theme =>
   value === "light" || value === "dark" || value === "system";
 
-/** Holds the choice when the browser blocks storage. */
-const memory = new Map<string, Theme>();
-const listeners = new Set<() => void>();
-
 function readTheme(key: string): Theme | undefined {
-  try {
-    const stored = window.localStorage.getItem(key);
-    if (isTheme(stored)) return stored;
-    return undefined;
-  } catch {
-    return memory.get(key);
-  }
-}
-
-function writeTheme(key: string, theme: Theme) {
-  try {
-    window.localStorage.setItem(key, theme);
-  } catch {
-    memory.set(key, theme);
-  }
-  listeners.forEach((listener) => listener());
-}
-
-function subscribeToTheme(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
+  const stored = readChoice(key);
+  return isTheme(stored) ? stored : undefined;
 }
 
 function subscribeToSystem(listener: () => void) {
@@ -256,7 +312,7 @@ export function ThemeProvider({
   nonce,
 }: ThemeProviderProps) {
   const theme = React.useSyncExternalStore(
-    subscribeToTheme,
+    subscribeToChoices,
     () => readTheme(storageKey) ?? defaultTheme,
     () => defaultTheme
   );
@@ -273,7 +329,7 @@ export function ThemeProvider({
     applyTheme(current === "system" ? getSystemTheme() : current);
   }, [resolvedTheme, storageKey, defaultTheme]);
 
-  const setTheme = React.useCallback((next: Theme) => writeTheme(storageKey, next), [storageKey]);
+  const setTheme = React.useCallback((next: Theme) => writeChoice(storageKey, next), [storageKey]);
 
   const value = React.useMemo(
     () => ({ theme, resolvedTheme, setTheme }),

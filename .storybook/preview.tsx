@@ -1,5 +1,7 @@
 import type { Preview, Decorator } from "@storybook/react-vite";
 import React, { useEffect } from "react";
+import { themeConfigCss } from "../src/lib/theme";
+import { brands } from "./brands";
 import "./storybook.css";
 
 const ThemeDecorator: Decorator = (Story, context) => {
@@ -11,7 +13,18 @@ const ThemeDecorator: Decorator = (Story, context) => {
     if (theme === "dark") root.classList.add("dark");
   }, [theme]);
 
-  return <Story />;
+  // Stories about brands bring their own.
+  const isOwnBrand = /Brand|LookSwitcher|ThemeProvider/.test(context.title);
+  const brand = brands[context.globals?.brand as keyof typeof brands];
+
+  return (
+    <>
+      {brand && !isOwnBrand && (
+        <style dangerouslySetInnerHTML={{ __html: themeConfigCss(brand) }} />
+      )}
+      <Story />
+    </>
+  );
 };
 
 const preview: Preview = {
@@ -28,6 +41,19 @@ const preview: Preview = {
           { value: "dark", title: "Dark" },
         ],
         showName: true,
+        dynamicTitle: true,
+      },
+    },
+    brand: {
+      name: "Brand",
+      description: "Example brand",
+      defaultValue: "Default",
+      toolbar: {
+        icon: "beaker",
+        items: ["Default", ...Object.keys(brands)].map((value) => ({
+          value,
+          title: `Brand: ${value}`,
+        })),
         dynamicTitle: true,
       },
     },

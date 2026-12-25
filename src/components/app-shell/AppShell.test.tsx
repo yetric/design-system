@@ -52,6 +52,21 @@ describe("AppShell with YetricProvider", () => {
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
   });
 
+  it("shows the logo or name of the app's brand", () => {
+    const { rerender } = render(
+      <YetricProvider brand={{ name: "Orders" }}>
+        <AppShell>Content</AppShell>
+      </YetricProvider>
+    );
+    expect(screen.getByRole("link", { name: "Orders" })).toHaveAttribute("href", "/");
+    rerender(
+      <YetricProvider brand={{ name: "Orders", logo: <img src="/logo.svg" alt="Orders AB" /> }}>
+        <AppShell>Content</AppShell>
+      </YetricProvider>
+    );
+    expect(screen.getByRole("link", { name: "Orders AB" })).toBeInTheDocument();
+  });
+
   it("switches theme", async () => {
     render(
       <YetricProvider defaultTheme="light">

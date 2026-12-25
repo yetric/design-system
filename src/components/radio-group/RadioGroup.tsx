@@ -56,7 +56,7 @@ const RadioGroupItem = React.forwardRef<
         ref={ref}
         id={inputId}
         className={cn(
-          "border-primary text-primary aspect-square rounded-full border",
+          "border-primary bg-card text-primary aspect-square rounded-full border",
           "ring-offset-background focus:outline-none focus-visible:ring-2",
           "focus-visible:ring-ring focus-visible:ring-offset-2",
           "disabled:cursor-not-allowed disabled:opacity-50",

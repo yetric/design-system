@@ -94,7 +94,7 @@ const PinInput = React.forwardRef<HTMLInputElement, PinInputProps>(
               key={index}
               aria-hidden="true"
               className={cn(
-                "bg-background text-foreground flex items-center justify-center border font-mono tabular-nums",
+                "bg-card text-foreground flex items-center justify-center border font-mono tabular-nums",
                 boxSizeClass[size],
                 radiusClass[radius],
                 hasError ? "border-destructive" : "border-input",
