@@ -2,7 +2,7 @@
 
 A practical React component library for modern and AI-native applications.
 
-87 accessible, composable components — from everyday form elements to streaming chat UI, data grids, rich text editors, and maps. Provider-agnostic by design.
+Accessible, composable components — from everyday form elements to streaming chat UI, data grids, rich text editors, and maps. Provider-agnostic by design.
 
 ## Install
 
@@ -54,7 +54,7 @@ The docs source lives in [`docs/`](./docs) — see the [contributing guide](http
 
 **[Component reference →](https://yetric.github.io/design-system)**
 
-Live examples, prop tables, and interactive controls for all 87 components.
+Live examples, prop tables, and interactive controls for every component.
 
 ## Development
 
@@ -64,6 +64,7 @@ npm run storybook   # component development
 npm run test        # unit tests
 npm run typecheck   # TypeScript check
 npm run build       # build the library
+npm run check       # everything to run before a commit
 ```
 
 ## Contributing

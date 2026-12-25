@@ -45,7 +45,7 @@ export const Destructive: Story = {
       }
       title="Delete project"
       description={
-        <Stack gap={3} as="div">
+        <Stack gap="sm" as="div">
           <Text as="span" size="body-sm" color="muted">
             This will permanently delete{" "}
             <Text as="strong" size="body-sm" weight="bold">
@@ -66,7 +66,7 @@ export const WithCustomTitle: Story = {
     <ConfirmDialog
       trigger={<Button variant="outline">Archive record</Button>}
       title={
-        <Stack direction="row" align="center" gap={2}>
+        <Stack direction="row" align="center" gap="xs">
           <AlertTriangle style={{ width: 20, height: 20, color: "hsl(var(--warning))" }} />
           <Heading as="span" size="h5">
             Archive record
@@ -95,7 +95,7 @@ export const TypeToConfirm: Story = {
         }
         title="Delete database"
         description={
-          <Stack gap={4} as="div">
+          <Stack gap="md" as="div">
             <Text as="span" size="body-sm" color="muted">
               All data in{" "}
               <Text as="strong" size="body-sm" weight="bold">
@@ -103,7 +103,7 @@ export const TypeToConfirm: Story = {
               </Text>{" "}
               will be permanently deleted.
             </Text>
-            <Stack gap={2} style={{ gap: "0.375rem" }}>
+            <Stack gap="xs" style={{ gap: "0.375rem" }}>
               <Label htmlFor="confirm-name">
                 Type{" "}
                 <span style={{ fontFamily: "monospace", fontWeight: 600 }}>{resourceName}</span> to

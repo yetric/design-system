@@ -64,7 +64,7 @@ export const Offline: Story = {
 export const AllVariants: Story = {
   name: "All variants",
   render: () => (
-    <Grid cols={{ base: 1, md: 2 }} gap={6}>
+    <Grid cols={{ base: 1, md: 2 }} gap="lg">
       <EmptyState
         icon={PackageSearch}
         title="No items yet"

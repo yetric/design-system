@@ -11,7 +11,7 @@ The full component reference — including live examples, prop tables, and inter
 <CardGrid>
   <LinkCard
     title="Open Storybook →"
-    description="Browse all 87 components with live examples, prop tables, and dark mode preview."
+    description="Browse all components with live examples, prop tables, and dark mode preview."
     href="https://yetric.github.io/design-system"
   />
 </CardGrid>
@@ -25,7 +25,7 @@ The full component reference — including live examples, prop tables, and inter
   <tbody>
     <tr>
       <td><strong>Actions</strong></td>
-      <td><SbLink name="Button" />, <SbLink name="Toggle" />, <SbLink name="ToggleGroup" />, <SbLink name="Toolbar" /></td>
+      <td><SbLink name="Button" />, <SbLink name="IconButton" />, <SbLink name="Toggle" />, <SbLink name="ToggleGroup" />, <SbLink name="Toolbar" /></td>
     </tr>
     <tr>
       <td><strong>Forms</strong></td>
@@ -37,7 +37,7 @@ The full component reference — including live examples, prop tables, and inter
     </tr>
     <tr>
       <td><strong>Layout</strong></td>
-      <td><SbLink name="Card" />, <SbLink name="Separator" />, <SbLink name="ScrollArea" />, <SbLink name="Stack" />, <SbLink name="Grid" />, <SbLink name="Box" />, <SbLink name="Paper" />, <SbLink name="AspectRatio" />, <SbLink name="Fieldset" /></td>
+      <td><SbLink name="Card" />, <SbLink name="Separator" />, <SbLink name="ScrollArea" />, <SbLink name="Stack" />, <SbLink name="Grid" />, <SbLink name="Box" />, <SbLink name="Paper" />, <SbLink name="AspectRatio" />, <SbLink name="Fieldset" />, <SbLink name="AppShell" />, <SbLink name="Container" />, <SbLink name="PageHeader" /></td>
     </tr>
     <tr>
       <td><strong>Navigation</strong></td>
@@ -49,7 +49,7 @@ The full component reference — including live examples, prop tables, and inter
     </tr>
     <tr>
       <td><strong>Data</strong></td>
-      <td><SbLink name="Table" />, <SbLink name="DataGrid" />, <SbLink name="Charts" />, <SbLink name="EmptyState" /></td>
+      <td><SbLink name="Table" />, <SbLink name="DataGrid" />, <SbLink name="Charts" />, <SbLink name="EmptyState" />, <SbLink name="ErrorState" />, <SbLink name="StatCard" />, <SbLink name="LinkCard" /></td>
     </tr>
     <tr>
       <td><strong>Media</strong></td>
@@ -70,15 +70,21 @@ The full component reference — including live examples, prop tables, and inter
   </tbody>
 </table>
 
-## All components are exported from the package root
+## Imports
+
+Most components come from the package root. Your app only gets the ones it uses:
 
 ```ts
-import {
-  Button,
-  AIChat,
-  DataGrid,
-  // ...
-} from "@yetric/ui";
+import { Button, Table } from "@yetric/ui";
 ```
 
-No deep imports needed.
+These bring large libraries, so each has its own path:
+
+```ts
+import { DataGrid } from "@yetric/ui/data-grid";
+import { PhoneInput } from "@yetric/ui/phone-input";
+import { RichTextEditor } from "@yetric/ui/rich-text-editor";
+import { MapView } from "@yetric/ui/map-view";
+import { Tour } from "@yetric/ui/tour";
+import { BarChart } from "@yetric/ui/charts";
+```

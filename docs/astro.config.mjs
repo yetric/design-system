@@ -32,6 +32,8 @@ export default defineConfig({
             { label: "Installation", slug: "getting-started/installation" },
             { label: "Next.js", slug: "getting-started/nextjs" },
             { label: "Vite", slug: "getting-started/vite" },
+            { label: "Building a page", slug: "getting-started/building-a-page" },
+            { label: "Upgrading to 0.8", slug: "getting-started/upgrading" },
           ],
         },
         {

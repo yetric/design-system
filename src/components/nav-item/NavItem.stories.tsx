@@ -66,7 +66,7 @@ export const NoIcon: Story = {
 export const WithSubItems: Story = {
   args: { label: "" },
   render: () => (
-    <Stack gap={1} style={{ width: 240 }}>
+    <Stack gap="2xs" style={{ width: 240 }}>
       <NavItem label="Products" icon={<ShoppingCart size={16} />} asButton defaultOpen>
         <NavItem label="All products" asButton />
         <NavItem label="Inventory" asButton active />
@@ -87,7 +87,7 @@ export const SidebarExample: Story = {
   args: { label: "" },
   render: () => (
     <Stack
-      gap={0}
+      gap="none"
       style={{
         width: 240,
         padding: "1rem 0.75rem",

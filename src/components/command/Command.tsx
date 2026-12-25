@@ -4,8 +4,9 @@ import * as React from "react";
 import { Command as CommandPrimitive } from "cmdk";
 import { Search } from "lucide-react";
 
-import { Dialog, DialogContent } from "../../components/dialog/Dialog";
+import { Dialog, DialogContent, DialogTitle } from "../dialog/Dialog";
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 
 export type CommandProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive>;
 export type CommandInputProps = React.ComponentPropsWithoutRef<typeof CommandPrimitive.Input>;
@@ -17,7 +18,10 @@ export type CommandSeparatorProps = React.ComponentPropsWithoutRef<
   typeof CommandPrimitive.Separator
 >;
 export type CommandShortcutProps = React.HTMLAttributes<HTMLSpanElement>;
-export type CommandDialogProps = React.ComponentPropsWithoutRef<typeof Dialog>;
+export type CommandDialogProps = React.ComponentPropsWithoutRef<typeof Dialog> & {
+  /** Name for screen readers. */
+  title?: string;
+};
 
 const Command = React.forwardRef<React.ElementRef<typeof CommandPrimitive>, CommandProps>(
   ({ className, ...props }, ref) => (
@@ -38,7 +42,7 @@ const CommandInput = React.forwardRef<
   CommandInputProps
 >(({ className, ...props }, ref) => (
   <div className="border-border flex items-center border-b px-3" cmdk-input-wrapper="">
-    <Search className="text-muted-foreground mr-2 h-4 w-4 shrink-0" />
+    <Search className="text-muted-foreground mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
     <CommandPrimitive.Input
       ref={ref}
       className={cn(
@@ -114,6 +118,8 @@ const CommandSeparator = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <CommandPrimitive.Separator
     ref={ref}
+    // A listbox may only contain options and groups.
+    aria-hidden="true"
     className={cn("bg-border -mx-1 h-px", className)}
     {...props}
   />
@@ -128,15 +134,19 @@ const CommandShortcut = ({ className, ...props }: CommandShortcutProps) => (
 );
 CommandShortcut.displayName = "CommandShortcut";
 
-const CommandDialog = ({ children, ...props }: CommandDialogProps) => (
-  <Dialog {...props}>
-    <DialogContent className="overflow-hidden p-0">
-      <Command className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:shrink-0">
-        {children}
-      </Command>
-    </DialogContent>
-  </Dialog>
-);
+const CommandDialog = ({ children, title, ...props }: CommandDialogProps) => {
+  const messages = useMessages();
+  return (
+    <Dialog {...props}>
+      <DialogContent className="overflow-hidden p-0" showClose={false} aria-describedby={undefined}>
+        <DialogTitle className="sr-only">{title ?? messages.commandMenu}</DialogTitle>
+        <Command className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:shrink-0">
+          {children}
+        </Command>
+      </DialogContent>
+    </Dialog>
+  );
+};
 CommandDialog.displayName = "CommandDialog";
 
 export {

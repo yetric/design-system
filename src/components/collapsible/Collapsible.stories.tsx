@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "./Collapsible";
-import { Button } from "../button/Button";
 
 const meta: Meta<typeof Collapsible> = {
   title: "Components/Collapsible",
@@ -41,9 +40,7 @@ export const CustomTrigger: Story = {
     <Collapsible className="w-[350px]">
       <CollapsibleTrigger hideChevron>
         <span className="font-semibold">Advanced settings</span>
-        <Button variant="ghost" size="sm" tabIndex={-1}>
-          Toggle
-        </Button>
+        <span className="text-muted-foreground text-sm">Toggle</span>
       </CollapsibleTrigger>
       <CollapsibleContent className="space-y-2 pt-2">
         <p className="text-muted-foreground px-2 text-sm">

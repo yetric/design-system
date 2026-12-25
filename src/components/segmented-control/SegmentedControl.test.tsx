@@ -16,10 +16,10 @@ describe("SegmentedControl", () => {
     expect(screen.getByText("Table")).toBeInTheDocument();
   });
 
-  it("marks active option with aria-checked=true", () => {
+  it("checks the active option", () => {
     render(<SegmentedControl options={options} value="grid" />);
     const grid = screen.getByRole("radio", { name: "Grid" });
-    expect(grid).toHaveAttribute("aria-checked", "true");
+    expect(grid).toBeChecked();
   });
 
   it("calls onChange when option clicked", async () => {
@@ -38,5 +38,14 @@ describe("SegmentedControl", () => {
     render(<SegmentedControl options={opts} value="a" onChange={onChange} />);
     await userEvent.click(screen.getByText("B"));
     expect(onChange).not.toHaveBeenCalled();
+  });
+
+  it("moves with the arrow keys", async () => {
+    const onChange = vi.fn();
+    render(<SegmentedControl options={options} value="list" onChange={onChange} />);
+    await userEvent.tab();
+    expect(screen.getByRole("radio", { name: "List" })).toHaveFocus();
+    await userEvent.keyboard("{ArrowRight}");
+    expect(onChange).toHaveBeenCalledWith("grid");
   });
 });

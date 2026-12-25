@@ -72,7 +72,13 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex flex-col gap-6">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((size) => (
-        <Stepper key={size} steps={steps.slice(0, 3)} activeStep={1} size={size} />
+        <Stepper
+          key={size}
+          aria-label={`Progress ${size}`}
+          steps={steps.slice(0, 3)}
+          activeStep={1}
+          size={size}
+        />
       ))}
     </div>
   ),

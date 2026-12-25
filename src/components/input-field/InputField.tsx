@@ -97,7 +97,8 @@ const InputField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, Inpu
     const errorId = typeof error === "string" ? `${id}-error` : undefined;
     const hasError = Boolean(error);
 
-    const describedBy = [helpTextId, errorId].filter(Boolean).join(" ") || undefined;
+    // Only name the element that is shown.
+    const describedBy = errorId ?? helpTextId;
 
     return (
       <div className={cn("flex flex-col", wrapperClassName)}>
@@ -112,6 +113,7 @@ const InputField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, Inpu
             id={id}
             aria-invalid={hasError || undefined}
             aria-describedby={describedBy}
+            required={required}
             className={cn(
               fieldBase,
               "min-h-[100px] resize-y",
@@ -132,11 +134,12 @@ const InputField = React.forwardRef<HTMLInputElement | HTMLTextAreaElement, Inpu
             leftIcon={leftIcon}
             rightIcon={rightIcon}
             aria-describedby={describedBy}
+            required={required}
             className={className}
             {...(rest as Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">)}
           />
         )}
-        {helpText && !hasError && (
+        {helpText && !errorId && (
           <div
             id={helpTextId}
             className={cn(

@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { AppLink } from "../../lib/link";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../collapsible/Collapsible";
 import { Badge } from "../badge/Badge";
 
@@ -109,7 +110,7 @@ export const NavItem = React.forwardRef<HTMLElement, NavItemProps>(
     }
 
     return (
-      <a
+      <AppLink
         ref={ref as React.Ref<HTMLAnchorElement>}
         className={cn(itemBase, stateClass, className)}
         aria-current={active ? "page" : undefined}
@@ -118,7 +119,7 @@ export const NavItem = React.forwardRef<HTMLElement, NavItemProps>(
         {...props}
       >
         {content}
-      </a>
+      </AppLink>
     );
   }
 );

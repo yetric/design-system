@@ -105,9 +105,9 @@ function TopBarFrame({ children }: { children: React.ReactNode }) {
 export const Default: Story = {
   render: () => (
     <TopBarFrame>
-      <Stack direction="row" align="center" gap={8}>
+      <Stack direction="row" align="center" gap="xl">
         <Logo />
-        <Stack direction="row" align="center" gap={5} as="nav">
+        <Stack direction="row" align="center" gap="lg" as="nav">
           {links.map((link) => (
             <Anchor key={link} href="#" underline="never" variant="muted">
               {link}
@@ -126,10 +126,10 @@ export const WithSearch: Story = {
 
     return (
       <TopBarFrame>
-        <Stack direction="row" align="center" gap={8} style={{ minWidth: 0, flex: 1 }}>
-          <Stack direction="row" align="center" gap={4} style={{ flexShrink: 0 }}>
+        <Stack direction="row" align="center" gap="xl" style={{ minWidth: 0, flex: 1 }}>
+          <Stack direction="row" align="center" gap="md" style={{ flexShrink: 0 }}>
             <Logo />
-            <Stack direction="row" align="center" gap={4} as="nav">
+            <Stack direction="row" align="center" gap="md" as="nav">
               {links.slice(0, 3).map((link) => (
                 <Anchor key={link} href="#" underline="never" variant="muted">
                   {link}
@@ -160,9 +160,9 @@ export const WithActions: Story = {
 
     return (
       <TopBarFrame>
-        <Stack direction="row" align="center" gap={8}>
+        <Stack direction="row" align="center" gap="xl">
           <Logo />
-          <Stack direction="row" align="center" gap={5} as="nav">
+          <Stack direction="row" align="center" gap="lg" as="nav">
             {links.map((link) => (
               <Anchor key={link} href="#" underline="never" variant="muted">
                 {link}
@@ -170,7 +170,7 @@ export const WithActions: Story = {
             ))}
           </Stack>
         </Stack>
-        <Stack direction="row" align="center" gap={3}>
+        <Stack direction="row" align="center" gap="sm">
           <Button
             variant="ghost"
             size="icon"

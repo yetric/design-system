@@ -62,12 +62,12 @@ export const Notifications: Story = {
         <CardDescription>Choose which emails you want to receive.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Stack gap={0}>
+        <Stack gap="none">
           {notificationSettings.map((setting, i) => (
             <div key={setting.id}>
               <Stack direction="row" align="center" justify="between" style={{ padding: "1rem 0" }}>
-                <Stack gap={0} style={{ gap: "0.125rem" }}>
-                  <Stack direction="row" align="center" gap={2}>
+                <Stack gap="none" style={{ gap: "0.125rem" }}>
+                  <Stack direction="row" align="center" gap="xs">
                     <Text size="body-sm" weight="medium">
                       {setting.label}
                     </Text>
@@ -89,7 +89,7 @@ export const Notifications: Story = {
         </Stack>
       </CardContent>
       <CardFooter justify="end">
-        <Stack direction="row" gap={2}>
+        <Stack direction="row" gap="xs">
           <Button variant="outline">Reset to defaults</Button>
           <Button>Save changes</Button>
         </Stack>
@@ -130,11 +130,11 @@ export const Privacy: Story = {
         <CardDescription>Control who can see your information.</CardDescription>
       </CardHeader>
       <CardContent>
-        <Stack gap={0}>
+        <Stack gap="none">
           {privacySettings.map((setting, i) => (
             <div key={setting.id}>
               <Stack direction="row" align="center" justify="between" style={{ padding: "1rem 0" }}>
-                <Stack gap={0} style={{ gap: "0.125rem" }}>
+                <Stack gap="none" style={{ gap: "0.125rem" }}>
                   <Text size="body-sm" weight="medium">
                     {setting.label}
                   </Text>

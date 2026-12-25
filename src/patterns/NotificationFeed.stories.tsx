@@ -99,7 +99,7 @@ export const Default: Story = {
     >
       <Box style={{ padding: "0.75rem 1rem", borderBottom: "1px solid hsl(var(--border))" }}>
         <Stack direction="row" align="center" justify="between">
-          <Stack direction="row" align="center" gap={2}>
+          <Stack direction="row" align="center" gap="xs">
             <Heading as="h2" size="h6">
               Notifications
             </Heading>
@@ -114,7 +114,7 @@ export const Default: Story = {
       </Box>
 
       <ScrollArea style={{ height: 360 }}>
-        <Stack gap={0}>
+        <Stack gap="none">
           {notifications.map((n, i) => (
             <div key={n.id}>
               <Box
@@ -123,7 +123,7 @@ export const Default: Story = {
                   backgroundColor: n.unread ? "hsl(var(--accent) / 0.4)" : undefined,
                 }}
               >
-                <Stack direction="row" gap={3}>
+                <Stack direction="row" gap="sm">
                   <Box shrink={false} style={{ position: "relative", marginTop: "0.125rem" }}>
                     <Avatar
                       src={n.src}
@@ -199,7 +199,7 @@ export const Empty: Story = {
           Notifications
         </Heading>
       </Box>
-      <Stack align="center" gap={2} style={{ padding: "4rem 1rem", textAlign: "center" }}>
+      <Stack align="center" gap="xs" style={{ padding: "4rem 1rem", textAlign: "center" }}>
         <Text as="span" style={{ fontSize: "1.875rem", lineHeight: 1 }}>
           🎉
         </Text>

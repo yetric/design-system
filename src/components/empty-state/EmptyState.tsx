@@ -18,18 +18,20 @@ export interface EmptyStateProps {
   /** Lucide icon or any React element to display at the top */
   icon?: React.ElementType;
   title: string;
+  /** Heading level of the title. Defaults to 2, right below the page title. */
+  level?: 2 | 3 | 4;
   description?: string;
   action?: EmptyStateAction;
   className?: string;
 }
 
 const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
-  ({ icon: Icon, title, description, action, className }, ref) => {
+  ({ icon: Icon, title, level = 2, description, action, className }, ref) => {
     return (
       <Paper
         ref={ref}
         radius="xl"
-        p={0}
+        p="none"
         className={className}
         style={{
           maxWidth: "24rem",
@@ -38,7 +40,7 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
           borderStyle: "dashed",
         }}
       >
-        <Stack align="center" justify="center" gap={4}>
+        <Stack align="center" justify="center" gap="md">
           {Icon && (
             <Box
               radius="full"
@@ -51,11 +53,14 @@ const EmptyState = React.forwardRef<HTMLDivElement, EmptyStateProps>(
                 backgroundColor: "hsl(var(--muted))",
               }}
             >
-              <Icon style={{ width: 24, height: 24, color: "hsl(var(--muted-foreground))" }} />
+              <Icon
+                aria-hidden="true"
+                style={{ width: 24, height: 24, color: "hsl(var(--muted-foreground))" }}
+              />
             </Box>
           )}
-          <Stack gap={2} style={{ gap: "0.375rem" }}>
-            <Heading as="h3" size="h6">
+          <Stack gap="xs" style={{ gap: "0.375rem" }}>
+            <Heading as={`h${level}`} size="h6">
               {title}
             </Heading>
             {description && (

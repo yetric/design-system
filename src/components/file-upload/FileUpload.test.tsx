@@ -24,9 +24,7 @@ describe("FileUpload", () => {
   it("renders dropzone", () => {
     render(<FileUpload />);
 
-    expect(
-      screen.getByRole("button", { name: /drop files here or click to upload/i })
-    ).toBeInTheDocument();
+    expect(screen.getByLabelText(/drop files here or click to upload/i)).toBeInTheDocument();
   });
 
   it("shows file list after files are added", () => {
@@ -64,7 +62,7 @@ describe("FileUpload", () => {
 
     fireEvent.change(input, { target: { files: [file] } });
 
-    expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true");
+    expect(input).toBeDisabled();
     expect(screen.queryByText("brief.pdf")).not.toBeInTheDocument();
   });
 

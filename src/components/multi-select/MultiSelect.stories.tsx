@@ -47,7 +47,7 @@ export const Preselected: Story = {
     const [v, setV] = useState<string[]>(["react", "nextjs"]);
     return (
       <div className="w-80">
-        <MultiSelect options={techOptions} value={v} onChange={setV} />
+        <MultiSelect options={techOptions} value={v} onChange={setV} label="Technologies" />
       </div>
     );
   },
@@ -98,6 +98,7 @@ export const Sizes: Story = {
             value={v}
             onChange={setV}
             size={size}
+            aria-label={`Size ${size}`}
             placeholder={`Size: ${size}`}
           />
         ))}

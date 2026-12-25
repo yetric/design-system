@@ -1,0 +1,48 @@
+---
+title: Upgrading to 0.8
+description: What changed, and how to update an app.
+---
+
+## Large components have their own import
+
+`RichTextEditor`, `PhoneInput`, charts, `MapView`, `Tour` and `DataGrid` are no longer in the package root:
+
+```tsx
+// Before
+import { DataGrid } from "@yetric/ui";
+// After
+import { DataGrid } from "@yetric/ui/data-grid";
+```
+
+The paths are `rich-text-editor`, `phone-input`, `charts`, `map-view`, `tour` and `data-grid`. Their styles are still in `@yetric/ui/styles`.
+
+## Spacing uses names
+
+| Before | After |
+| --- | --- |
+| `<Stack gap={4}>` | `<Stack gap="md">` |
+| `<Stack gap={6}>` | `<Stack gap="lg">` |
+| `<Paper p={4}>` | `<Paper p="md">` |
+
+`xs` and `sm` on `Box` are now 8 and 12 px. See [building a page](/getting-started/building-a-page/) for the scale.
+
+## Changed behavior
+
+| Component | Change | What to do |
+| --- | --- | --- |
+| `Button` | `type` is `"button"` by default | Add `type="submit"` to submit buttons |
+| `Badge` | `variant="default"` is now `"primary"` | Rename it |
+| `NumberInput` | `onChange` gets `undefined` when the field is empty. Limits apply on blur | Handle `undefined` |
+| `PinInput`, `MultiSelect`, `SegmentedControl`, `FileUpload` | Rebuilt for keyboard and screen readers, so the HTML is different | Check tests that look for roles or class names |
+| `Alert` | Only `warning` and `destructive` interrupt screen readers | Pass `role="alert"` where you need it |
+| `Table` | Checkboxes are named after the row | Set `getRowLabel` for good names |
+| `Dialog` | Has a close button | `showClose={false}` hides it |
+| `PaginationPrevious`, `PaginationNext`, `NavItem` | Disabled links have no `href` | Nothing |
+
+Some light colors are slightly darker, so links are readable on every surface.
+
+## Theme
+
+- `ThemeConfig.breakpoints`, `useBreakpoints`, `applyConfig` and `removeConfig` are gone. Breakpoints are fixed.
+- `VARIANT.DEFAULT` is gone. Use `VARIANT.PRIMARY`.
+- `@tanstack/react-table` comes with the package. Remove it from your app unless you import it yourself.

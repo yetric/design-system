@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { BreakpointsContext, DEFAULT_BREAKPOINTS, type Breakpoints } from "./breakpoints";
+import type { Spacing } from "./style-props";
 
 // ─── Light / dark mode ────────────────────────────────────────────────────────
 
@@ -40,14 +40,14 @@ export const PRIMARY_COLORS = [
 
 export type PrimaryColor = (typeof PRIMARY_COLORS)[number];
 
-interface ColorStop {
-  /** HSL channel values for --primary, e.g. "208 88% 43%" */
+export interface ColorStop {
+  /** HSL channel values for --primary, e.g. "208 88% 40.9%" */
   primary: string;
   /** HSL channel values for --primary-foreground */
   foreground: string;
 }
 
-interface ColorPaletteEntry {
+export interface ColorPaletteEntry {
   light: ColorStop;
   dark: ColorStop;
 }
@@ -58,7 +58,7 @@ const DARK = "240 6% 7%"; // Radix slate-1 (dark)
 /** Step 11 of the matching Radix scale; `grape` is Radix purple. Labels reach at least 4.5:1. */
 export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
   blue: {
-    light: { primary: "208 88% 43%", foreground: WHITE },
+    light: { primary: "208 88% 40.9%", foreground: WHITE },
     dark: { primary: "210 100% 72%", foreground: DARK },
   },
   violet: {
@@ -66,7 +66,7 @@ export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
     dark: { primary: "253 100% 82.7%", foreground: DARK },
   },
   green: {
-    light: { primary: "154 60% 32%", foreground: WHITE },
+    light: { primary: "154 60% 30.5%", foreground: WHITE },
     dark: { primary: "151 65% 54%", foreground: DARK },
   },
   red: {
@@ -74,11 +74,11 @@ export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
     dark: { primary: "1.7 100% 78.6%", foreground: DARK },
   },
   orange: {
-    light: { primary: "23 100% 40%", foreground: WHITE },
+    light: { primary: "23 100% 36.9%", foreground: WHITE },
     dark: { primary: "26 100% 67%", foreground: DARK },
   },
   teal: {
-    light: { primary: "172 100% 26%", foreground: WHITE },
+    light: { primary: "172 100% 24.2%", foreground: WHITE },
     dark: { primary: "170 90.3% 44.5%", foreground: DARK },
   },
   pink: {
@@ -94,15 +94,15 @@ export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
     dark: { primary: "228 100% 81%", foreground: DARK },
   },
   cyan: {
-    light: { primary: "192 81% 33%", foreground: WHITE },
+    light: { primary: "192 81% 31.5%", foreground: WHITE },
     dark: { primary: "190 75% 60%", foreground: DARK },
   },
   lime: {
-    light: { primary: "84.9 45% 33.5%", foreground: WHITE },
+    light: { primary: "84.9 45% 32%", foreground: WHITE },
     dark: { primary: "80 70% 66%", foreground: DARK },
   },
   yellow: {
-    light: { primary: "41 100% 31%", foreground: WHITE },
+    light: { primary: "41 100% 28.8%", foreground: WHITE },
     dark: { primary: "53 90% 62%", foreground: DARK },
   },
 };
@@ -125,8 +125,14 @@ export const RADIUS_VALUES: Record<RadiusPreset, string> = {
 // ─── ThemeConfig ──────────────────────────────────────────────────────────────
 
 export interface ThemeConfig {
-  /** Primary brand color. Defaults to the value in globals.css (blue). */
-  primaryColor?: PrimaryColor;
+  /**
+   * The brand color: one of the ready-made palettes, or your own values for light and dark mode.
+   * Defaults to blue. Check that the foreground reaches 4.5:1 on the color.
+   *
+   * @example
+   * { light: { primary: "262 60% 45%", foreground: "0 0% 100%" }, dark: { … } }
+   */
+  primaryColor?: PrimaryColor | ColorPaletteEntry;
   /**
    * Base border radius: sets --radius (which --radius-control follows) and --radius-card.
    * When omitted, the base is 0.5rem and cards are 1rem.
@@ -136,75 +142,91 @@ export interface ThemeConfig {
   fontSans?: string;
   /** CSS font-family string for headings. E.g. `'"Cal Sans", sans-serif'` */
   fontHeading?: string;
-  /**
-   * Override the responsive breakpoints (min-width in px) used by layout
-   * components such as Grid. Unspecified keys fall back to the defaults.
-   *
-   * @example
-   * { sm: 480, md: 720, lg: 960 }
-   */
-  breakpoints?: Partial<Breakpoints>;
+  /** Change steps of the spacing scale used by the layout props. */
+  spacing?: Partial<Record<Exclude<Spacing, "none">, string>>;
 }
 
-const RADIUS_PROPERTIES = ["--radius", "--radius-card"];
-const CONFIG_STYLE_ID = "yetric-ui-theme-config";
+/** The CSS for a theme config. ThemeProvider renders it, so it is in place on the first paint. */
+export function themeConfigCss(config: ThemeConfig): string {
+  const root: string[] = [];
+  const dark: string[] = [];
+  const palette =
+    typeof config.primaryColor === "string"
+      ? COLOR_PALETTES[config.primaryColor]
+      : config.primaryColor;
 
-export function applyConfig(config: ThemeConfig): void {
-  const root = document.documentElement;
-
-  // — Radius & fonts via inline custom props (no light/dark split needed)
-  if (config.radius !== undefined) {
-    for (const name of RADIUS_PROPERTIES) {
-      root.style.setProperty(name, RADIUS_VALUES[config.radius]);
-    }
+  if (palette) {
+    const colors = ({ primary, foreground }: ColorStop) => [
+      `--primary:${primary}`,
+      `--primary-foreground:${foreground}`,
+      `--ring:${primary}`,
+    ];
+    root.push(...colors(palette.light));
+    dark.push(...colors(palette.dark));
   }
-  if (config.fontSans !== undefined) {
-    root.style.setProperty("--font-sans", config.fontSans);
+  if (config.radius) {
+    root.push(`--radius:${RADIUS_VALUES[config.radius]}`);
+    root.push(`--radius-card:${RADIUS_VALUES[config.radius]}`);
   }
-  if (config.fontHeading !== undefined) {
-    root.style.setProperty("--font-heading", config.fontHeading);
-  }
-
-  // — Primary color: must handle :root and .dark separately → inject <style>
-  let el = document.getElementById(CONFIG_STYLE_ID) as HTMLStyleElement | null;
-
-  if (!config.primaryColor) {
-    el?.remove();
-    return;
+  if (config.fontSans) root.push(`--font-sans:${config.fontSans}`);
+  if (config.fontHeading) root.push(`--font-heading:${config.fontHeading}`);
+  for (const [name, value] of Object.entries(config.spacing ?? {})) {
+    root.push(`--space-${name}:${value}`);
   }
 
-  const p = COLOR_PALETTES[config.primaryColor];
-  const css = `
-:root {
-  --primary: ${p.light.primary};
-  --primary-foreground: ${p.light.foreground};
-  --ring: ${p.light.primary};
-}
-.dark {
-  --primary: ${p.dark.primary};
-  --primary-foreground: ${p.dark.foreground};
-  --ring: ${p.dark.primary};
-}`.trim();
-
-  if (!el) {
-    el = document.createElement("style");
-    el.id = CONFIG_STYLE_ID;
-    document.head.appendChild(el);
-  }
-  el.textContent = css;
+  const css =
+    (root.length ? `:root{${root.join(";")}}` : "") +
+    (dark.length ? `.dark{${dark.join(";")}}` : "");
+  // Keep a value from closing the style element.
+  return css.replace(/</g, "\\3c ");
 }
 
-export function removeConfig(): void {
-  document.getElementById(CONFIG_STYLE_ID)?.remove();
-  const root = document.documentElement;
-  for (const name of RADIUS_PROPERTIES) root.style.removeProperty(name);
-  root.style.removeProperty("--font-sans");
-  root.style.removeProperty("--font-heading");
+// ─── Stored preference ────────────────────────────────────────────────────────
+
+const STORAGE_KEY = "yetric-ui-theme";
+const isTheme = (value: unknown): value is Theme =>
+  value === "light" || value === "dark" || value === "system";
+
+/** Holds the choice when the browser blocks storage. */
+const memory = new Map<string, Theme>();
+const listeners = new Set<() => void>();
+
+function readTheme(key: string): Theme | undefined {
+  try {
+    const stored = window.localStorage.getItem(key);
+    if (isTheme(stored)) return stored;
+    return undefined;
+  } catch {
+    return memory.get(key);
+  }
+}
+
+function writeTheme(key: string, theme: Theme) {
+  try {
+    window.localStorage.setItem(key, theme);
+  } catch {
+    memory.set(key, theme);
+  }
+  listeners.forEach((listener) => listener());
+}
+
+function subscribeToTheme(listener: () => void) {
+  listeners.add(listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    listeners.delete(listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+function subscribeToSystem(listener: () => void) {
+  if (typeof window.matchMedia !== "function") return () => {};
+  const query = window.matchMedia("(prefers-color-scheme: dark)");
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
 }
 
 // ─── Context ──────────────────────────────────────────────────────────────────
-
-const STORAGE_KEY = "yetric-ui-theme";
 
 interface ThemeContextValue {
   theme: Theme;
@@ -222,6 +244,8 @@ export interface ThemeProviderProps {
   storageKey?: string;
   /** Design token overrides applied as CSS custom properties. */
   config?: ThemeConfig;
+  /** For a strict Content-Security-Policy. */
+  nonce?: string;
 }
 
 export function ThemeProvider({
@@ -229,60 +253,39 @@ export function ThemeProvider({
   defaultTheme = "system",
   storageKey = STORAGE_KEY,
   config,
+  nonce,
 }: ThemeProviderProps) {
-  const [theme, setThemeState] = React.useState<Theme>(() => {
-    if (typeof window === "undefined") return defaultTheme;
-    return (localStorage.getItem(storageKey) as Theme | null) ?? defaultTheme;
-  });
-
-  const resolvedTheme = React.useMemo<"light" | "dark">(() => {
-    if (theme === "system") {
-      if (typeof window === "undefined") return "light";
-      return getSystemTheme();
-    }
-    return theme;
-  }, [theme]);
-
-  const breakpointsKey = JSON.stringify(config?.breakpoints);
-  const breakpoints = React.useMemo<Breakpoints>(
-    () => ({ ...DEFAULT_BREAKPOINTS, ...config?.breakpoints }),
-    // breakpointsKey is a stable primitive derived from the config object
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [breakpointsKey]
+  const theme = React.useSyncExternalStore(
+    subscribeToTheme,
+    () => readTheme(storageKey) ?? defaultTheme,
+    () => defaultTheme
   );
-
-  React.useEffect(() => {
-    applyTheme(resolvedTheme);
-  }, [resolvedTheme]);
-
-  React.useEffect(() => {
-    if (theme !== "system") return;
-    if (typeof window === "undefined" || typeof window.matchMedia !== "function") return;
-    const mq = window.matchMedia("(prefers-color-scheme: dark)");
-    const handler = () => applyTheme(getSystemTheme());
-    mq.addEventListener("change", handler);
-    return () => mq.removeEventListener("change", handler);
-  }, [theme]);
-
-  React.useEffect(() => {
-    if (config) applyConfig(config);
-    return () => removeConfig();
-  }, [config]);
-
-  const setTheme = React.useCallback(
-    (next: Theme) => {
-      localStorage.setItem(storageKey, next);
-      setThemeState(next);
-    },
-    [storageKey]
+  const systemTheme = React.useSyncExternalStore(
+    subscribeToSystem,
+    getSystemTheme,
+    () => "light" as const
   );
+  const resolvedTheme = theme === "system" ? systemTheme : theme;
+
+  React.useEffect(() => {
+    // Read again: during hydration the rendered value is still the server's.
+    const current = readTheme(storageKey) ?? defaultTheme;
+    applyTheme(current === "system" ? getSystemTheme() : current);
+  }, [resolvedTheme, storageKey, defaultTheme]);
+
+  const setTheme = React.useCallback((next: Theme) => writeTheme(storageKey, next), [storageKey]);
+
+  const value = React.useMemo(
+    () => ({ theme, resolvedTheme, setTheme }),
+    [theme, resolvedTheme, setTheme]
+  );
+  const css = config ? themeConfigCss(config) : "";
 
   return (
-    <BreakpointsContext.Provider value={breakpoints}>
-      <ThemeContext.Provider value={{ theme, resolvedTheme, setTheme }}>
-        {children}
-      </ThemeContext.Provider>
-    </BreakpointsContext.Provider>
+    <ThemeContext.Provider value={value}>
+      {css && <style nonce={nonce} dangerouslySetInnerHTML={{ __html: css }} />}
+      {children}
+    </ThemeContext.Provider>
   );
 }
 

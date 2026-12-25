@@ -3,23 +3,34 @@
 import * as React from "react";
 import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 import { cn } from "../../lib/cn";
+import { useOverflows } from "../../lib/use-overflows";
 
 const ScrollArea = React.forwardRef<
   React.ElementRef<typeof ScrollAreaPrimitive.Root>,
   React.ComponentPropsWithoutRef<typeof ScrollAreaPrimitive.Root>
->(({ className, children, ...props }, ref) => (
-  <ScrollAreaPrimitive.Root
-    ref={ref}
-    className={cn("relative overflow-hidden", className)}
-    {...props}
-  >
-    <ScrollAreaPrimitive.Viewport className="h-full w-full rounded-[inherit]">
-      {children}
-    </ScrollAreaPrimitive.Viewport>
-    <ScrollBar />
-    <ScrollAreaPrimitive.Corner />
-  </ScrollAreaPrimitive.Root>
-));
+>(({ className, children, "aria-label": ariaLabel, ...props }, ref) => {
+  const viewportRef = React.useRef<HTMLDivElement>(null);
+  const overflows = useOverflows(viewportRef);
+  return (
+    <ScrollAreaPrimitive.Root
+      ref={ref}
+      className={cn("relative overflow-hidden", className)}
+      {...props}
+    >
+      <ScrollAreaPrimitive.Viewport
+        ref={viewportRef}
+        tabIndex={overflows ? 0 : undefined}
+        role={ariaLabel ? "group" : undefined}
+        aria-label={ariaLabel}
+        className="focus-visible:ring-ring h-full w-full rounded-[inherit] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+      >
+        {children}
+      </ScrollAreaPrimitive.Viewport>
+      <ScrollBar />
+      <ScrollAreaPrimitive.Corner />
+    </ScrollAreaPrimitive.Root>
+  );
+});
 ScrollArea.displayName = "ScrollArea";
 
 const ScrollBar = React.forwardRef<

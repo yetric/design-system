@@ -31,7 +31,19 @@ export interface CheckboxProps extends React.ComponentPropsWithoutRef<
 }
 
 const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root>, CheckboxProps>(
-  ({ className, size = "md", radius = "sm", error, label, id, ...props }, ref) => {
+  (
+    {
+      className,
+      size = "md",
+      radius = "sm",
+      error,
+      label,
+      id,
+      "aria-describedby": describedBy,
+      ...props
+    },
+    ref
+  ) => {
     const autoId = React.useId();
     const checkboxId = id ?? (label ? autoId : undefined);
     const errorId = typeof error === "string" ? `${autoId}-error` : undefined;
@@ -42,7 +54,7 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
         ref={ref}
         id={checkboxId}
         aria-invalid={hasError || undefined}
-        aria-describedby={errorId}
+        aria-describedby={[describedBy, errorId].filter(Boolean).join(" ") || undefined}
         className={cn(
           "peer border-input ring-offset-background shrink-0 border",
           "transition-colors focus-visible:ring-2 focus-visible:outline-none",

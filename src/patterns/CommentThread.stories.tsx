@@ -105,8 +105,8 @@ function CommentCard({ comment, nested = false }: { comment: Comment; nested?: b
 
   return (
     <Box style={nested ? { paddingLeft: 40 } : undefined}>
-      <Stack gap={3}>
-        <Stack direction="row" gap={3}>
+      <Stack gap="sm">
+        <Stack direction="row" gap="sm">
           <Box shrink={false} style={{ marginTop: "0.125rem" }}>
             <Avatar
               src={comment.avatar}
@@ -124,9 +124,9 @@ function CommentCard({ comment, nested = false }: { comment: Comment; nested?: b
                 backgroundColor: "hsl(var(--muted) / 0.3)",
               }}
             >
-              <Stack gap={2} style={{ gap: "0.375rem" }}>
-                <Stack direction="row" align="center" justify="between" gap={2}>
-                  <Stack direction="row" align="center" gap={2}>
+              <Stack gap="xs" style={{ gap: "0.375rem" }}>
+                <Stack direction="row" align="center" justify="between" gap="xs">
+                  <Stack direction="row" align="center" gap="xs">
                     <Text as="span" size="body-sm" weight="semibold">
                       {comment.author}
                     </Text>
@@ -156,7 +156,7 @@ function CommentCard({ comment, nested = false }: { comment: Comment; nested?: b
             <Stack
               direction="row"
               align="center"
-              gap={3}
+              gap="sm"
               style={{ marginTop: "0.375rem", marginLeft: "0.25rem" }}
             >
               <CommentAction
@@ -182,15 +182,15 @@ function CommentCard({ comment, nested = false }: { comment: Comment; nested?: b
 
         {showReply && (
           <Box style={nested ? undefined : { paddingLeft: 40 }}>
-            <Stack direction="row" gap={3}>
+            <Stack direction="row" gap="sm">
               <Box shrink={false} style={{ marginTop: "0.125rem" }}>
                 <Avatar fallback="Y" size="sm" />
               </Box>
               <Box grow>
-                <Stack gap={2}>
+                <Stack gap="xs">
                   <Textarea placeholder="Write a reply…" rows={2} />
                   <Box style={{ marginLeft: "auto" }}>
-                    <Stack direction="row" gap={2}>
+                    <Stack direction="row" gap="xs">
                       <Button size="sm" variant="ghost" onClick={() => setShowReply(false)}>
                         Cancel
                       </Button>
@@ -212,9 +212,9 @@ function CommentThreadStory() {
 
   return (
     <Box style={{ width: "100%", maxWidth: 600 }}>
-      <Stack gap={5}>
+      <Stack gap="lg">
         <Stack direction="row" align="center" justify="between">
-          <Stack direction="row" align="center" gap={2}>
+          <Stack direction="row" align="center" gap="xs">
             <Text as="span" size="body-sm" weight="semibold">
               Comments
             </Text>
@@ -228,15 +228,15 @@ function CommentThreadStory() {
         </Stack>
 
         {showForm && (
-          <Stack direction="row" gap={3}>
+          <Stack direction="row" gap="sm">
             <Box shrink={false} style={{ marginTop: "0.125rem" }}>
               <Avatar fallback="Y" size="sm" />
             </Box>
             <Box grow>
-              <Stack gap={2}>
+              <Stack gap="xs">
                 <Textarea placeholder="Share your thoughts…" rows={3} />
                 <Box style={{ marginLeft: "auto" }}>
-                  <Stack direction="row" gap={2}>
+                  <Stack direction="row" gap="xs">
                     <Button size="sm" variant="ghost" onClick={() => setShowForm(false)}>
                       Cancel
                     </Button>
@@ -250,7 +250,7 @@ function CommentThreadStory() {
 
         <Separator />
 
-        <Stack gap={5}>
+        <Stack gap="lg">
           {thread.map((comment, i) => (
             <div key={comment.id}>
               <CommentCard comment={comment} />

@@ -7,26 +7,33 @@
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
-      "import": "./dist/index.js",
-      "types": "./dist/index.d.ts"
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
     },
-    "./styles": "./dist/index.css",
+    "./styles": {
+      "types": "./dist/styles/index.d.ts",
+      "default": "./dist/styles/index.css"
+    },
+    "./tailwind.css": "./dist/styles/tailwind.css",
+    "./hooks": {
+      "types": "./dist/hooks/index.d.ts",
+      "default": "./dist/hooks/index.js"
+    },
+    "./package.json": "./package.json",
     "./*": {
-      "import": "./dist/components/*/index.js",
-      "types": "./dist/components/*/index.d.ts"
+      "types": "./dist/components/*/index.d.ts",
+      "default": "./dist/components/*/index.js"
     }
   },
   "files": [
-    "dist",
-    "src/styles"
+    "dist"
   ],
   "type": "module",
   "sideEffects": [
     "**/*.css"
   ],
   "scripts": {
-    "build": "tsup && npm run build:css",
-    "dev": "tsup --watch",
+    "build": "node scripts/build.mjs",
     "test": "vitest",
     "test:run": "vitest run",
     "storybook": "storybook dev -p 6006",
@@ -36,7 +43,10 @@
     "lint:fix": "eslint src --fix",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
-    "build:css": "tailwindcss -i ./src/styles/globals.css -o ./dist/index.css --minify && node -e \"fs.cpSync('src/styles/fonts','dist/fonts',{recursive:true})\""
+    "test:package": "node scripts/check-package.mjs && publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles tailwind.css",
+    "check": "node scripts/check.mjs",
+    "test:storybook": "vitest run --project storybook",
+    "test:size": "node scripts/check-size.mjs"
   },
   "repository": {
     "type": "git",
@@ -79,8 +89,8 @@
     "@radix-ui/react-toggle-group": "^1.1.11",
     "@radix-ui/react-toolbar": "^1.1.11",
     "@radix-ui/react-tooltip": "^1.2.8",
+    "@tanstack/react-table": "^8.21.3",
     "@tanstack/react-virtual": "^3.13.26",
-    "@tiptap/extension-image": "^3.23.6",
     "@tiptap/extension-link": "^3.23.6",
     "@tiptap/extension-placeholder": "^3.23.6",
     "@tiptap/react": "^3.23.6",
@@ -99,19 +109,15 @@
     "recharts": "^3.8.1",
     "sonner": "^2.0.7",
     "tailwind-merge": "^3.6.0",
+    "tailwindcss-animate": "^1.0.7",
     "zod": "^4.4.3"
   },
   "peerDependencies": {
-    "@tanstack/react-table": ">=8",
     "react": ">=18",
     "react-dom": ">=18"
   },
-  "peerDependenciesMeta": {
-    "@tanstack/react-table": {
-      "optional": true
-    }
-  },
   "devDependencies": {
+    "@arethetypeswrong/cli": "^0.18.6",
     "@storybook/addon-a11y": "^10.4.1",
     "@storybook/addon-docs": "^10.4.1",
     "@storybook/addon-themes": "^10.4.1",
@@ -120,7 +126,6 @@
     "@tailwindcss/cli": "^4.3.0",
     "@tailwindcss/postcss": "^4.3.0",
     "@tailwindcss/vite": "^4.3.0",
-    "@tanstack/react-table": "^8.21.3",
     "@testing-library/jest-dom": "^6.9.1",
     "@testing-library/react": "^16.3.2",
     "@testing-library/user-event": "^14.6.1",
@@ -131,6 +136,7 @@
     "@vitest/browser-playwright": "^4.1.7",
     "@vitest/coverage-v8": "^4.1.7",
     "autoprefixer": "^10.5.0",
+    "esbuild": "^0.27.7",
     "eslint": "^10.4.0",
     "eslint-plugin-react-hooks": "^7.1.1",
     "jsdom": "^29.1.1",
@@ -141,12 +147,11 @@
     "postcss": "^8.5.15",
     "prettier": "^3.8.3",
     "prettier-plugin-tailwindcss": "^0.8.0",
+    "publint": "^0.3.25",
     "react": "^19.2.6",
     "react-dom": "^19.2.6",
     "storybook": "^10.4.1",
     "tailwindcss": "^4.3.0",
-    "tailwindcss-animate": "^1.0.7",
-    "tsup": "^8.5.1",
     "typescript": "^6.0.3",
     "typescript-eslint": "^8.60.0",
     "vite": "^8.0.14",

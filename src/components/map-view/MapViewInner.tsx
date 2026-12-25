@@ -7,7 +7,6 @@
 import * as React from "react";
 import * as L from "leaflet";
 import { MapContainer, Marker, Popup, TileLayer } from "react-leaflet";
-import "leaflet/dist/leaflet.css";
 
 import { cn } from "../../lib/cn";
 import type { MapViewProps } from "./MapView";

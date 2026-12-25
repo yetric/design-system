@@ -19,7 +19,7 @@ describe("Badge", () => {
   });
 
   it.each([
-    "default",
+    "primary",
     "secondary",
     "outline",
     "ghost",

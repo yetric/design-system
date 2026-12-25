@@ -1,3 +1,5 @@
+"use client";
+
 import * as React from "react";
 import type { ChatMessage } from "../components/ai-chat/AIChat";
 

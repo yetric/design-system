@@ -10,7 +10,7 @@ import { Steps } from "@astrojs/starlight/components";
 1. **Create a Next.js app** (skip if you have one):
 
    ```bash
-   npx create-next-app@latest my-app --typescript --tailwind --app
+   npx create-next-app@latest my-app --typescript --app --no-tailwind
    cd my-app
    ```
 
@@ -20,56 +20,69 @@ import { Steps } from "@astrojs/starlight/components";
    npm install @yetric/ui
    ```
 
-3. **Import the stylesheet** in your root layout:
+3. **Add the providers** in a client file. `next/link` is a function, so it can't be passed from a server component:
+
+   ```tsx
+   // app/providers.tsx
+   "use client";
+
+   import Link from "next/link";
+   import { YetricProvider } from "@yetric/ui";
+
+   export function Providers({ children }: { children: React.ReactNode }) {
+     return <YetricProvider link={Link}>{children}</YetricProvider>;
+   }
+   ```
+
+4. **Import the stylesheet** in your root layout:
 
    ```tsx
    // app/layout.tsx
+   import { ThemeScript } from "@yetric/ui";
    import "@yetric/ui/styles";
-   import type { ReactNode } from "react";
+   import { Providers } from "./providers";
 
-   export default function RootLayout({ children }: { children: ReactNode }) {
+   export default function RootLayout({ children }: { children: React.ReactNode }) {
      return (
        <html lang="en" suppressHydrationWarning>
-         <body>{children}</body>
+         <head>
+           <ThemeScript />
+         </head>
+         <body>
+           <Providers>{children}</Providers>
+         </body>
        </html>
      );
    }
    ```
 
-4. **Use components**:
+5. **Use components**:
 
    ```tsx
    // app/page.tsx
-   import { Button, Card, CardContent, CardHeader, CardTitle } from "@yetric/ui";
+   import { Button, Card, CardContent, CardHeader, CardTitle, Container } from "@yetric/ui";
 
    export default function Page() {
      return (
-       <Card className="max-w-sm mx-auto mt-16">
-         <CardHeader>
-           <CardTitle>Hello</CardTitle>
-         </CardHeader>
-         <CardContent>
-           <Button>Get started</Button>
-         </CardContent>
-       </Card>
+       <Container size="sm" py="2xl">
+         <Card>
+           <CardHeader>
+             <CardTitle>Hello</CardTitle>
+           </CardHeader>
+           <CardContent>
+             <Button>Get started</Button>
+           </CardContent>
+         </Card>
+       </Container>
      );
    }
    ```
 
 </Steps>
 
-## Dark mode
-
-Add the `dark` class to `<html>` to activate dark mode. For a toggle, see the [dark mode guide](/theming/dark-mode/).
-
-```tsx
-// app/layout.tsx
-<html lang="en" className="dark">
-```
-
 ## Server components
 
-All `@yetric/ui` components include the `"use client"` directive and can be used in server component trees without wrapping. Interactive components (Dialog, DropdownMenu, etc.) require a client boundary — the components handle this internally.
+Every component can be used directly in a server component. Interactive ones carry their own `"use client"`, so you only need it for your own state and event handlers. Functions, such as `onClick`, can't be passed from a server component.
 
 ## Fonts
 

@@ -61,7 +61,7 @@ export interface TabsTriggerProps
 const Tabs = TabsPrimitive.Root;
 
 const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, TabsListProps>(
-  ({ className, variant, size = "md", ...props }, ref) => (
+  ({ className, variant = "default", size = "md", ...props }, ref) => (
     <TabsPrimitive.List
       ref={ref}
       className={cn(

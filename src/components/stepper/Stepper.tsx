@@ -4,6 +4,7 @@ import * as React from "react";
 import { Check } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
 
 export type StepStatus = "upcoming" | "current" | "completed";
@@ -25,13 +26,12 @@ const stepperSizeClass: Record<
   xl: { circle: "h-10 w-10 text-base", line: "h-px w-16", title: "text-base", desc: "text-sm" },
 };
 
-export interface StepperProps {
+export interface StepperProps extends React.HTMLAttributes<HTMLElement> {
   steps: StepItem[];
   /** Zero-based index of the current active step */
   activeStep?: number;
   orientation?: "horizontal" | "vertical";
   size?: Size;
-  className?: string;
 }
 
 function getStatus(index: number, activeStep: number): StepStatus {
@@ -46,80 +46,93 @@ function Stepper({
   orientation = "horizontal",
   size = "md",
   className,
+  ...props
 }: StepperProps) {
+  const messages = useMessages();
   const sz = stepperSizeClass[size];
   const isHorizontal = orientation === "horizontal";
 
   return (
-    <nav
-      aria-label="Progress"
-      className={cn(isHorizontal ? "flex items-start gap-0" : "flex flex-col gap-0", className)}
-    >
-      {steps.map((step, index) => {
-        const status = getStatus(index, activeStep);
-        const isLast = index === steps.length - 1;
+    <nav aria-label={messages.progress} className={className} {...props}>
+      <ol className={cn("flex", isHorizontal ? "items-start" : "flex-col")}>
+        {steps.map((step, index) => {
+          const status = getStatus(index, activeStep);
+          const isLast = index === steps.length - 1;
 
-        return (
-          <React.Fragment key={index}>
-            {/* Step */}
-            <div
+          return (
+            <li
+              key={index}
+              aria-current={status === "current" ? "step" : undefined}
               className={cn(
                 "flex",
-                isHorizontal ? "flex-col items-center" : "flex-row items-start gap-3"
+                isHorizontal ? "items-start" : "flex-col",
+                isHorizontal && !isLast && "flex-1"
               )}
             >
-              {/* Circle */}
+              {/* Step */}
               <div
-                aria-current={status === "current" ? "step" : undefined}
                 className={cn(
-                  "flex shrink-0 items-center justify-center rounded-full border-2 font-semibold transition-colors",
-                  sz.circle,
-                  status === "completed" && "border-primary bg-primary text-primary-foreground",
-                  status === "current" && "border-primary bg-background text-primary",
-                  status === "upcoming" && "border-border bg-background text-muted-foreground"
+                  "flex",
+                  isHorizontal ? "flex-col items-center" : "flex-row items-start gap-3"
                 )}
               >
-                {status === "completed" ? (
-                  <Check className="h-[55%] w-[55%]" aria-hidden="true" />
-                ) : (
-                  (step.icon ?? <span>{index + 1}</span>)
-                )}
-              </div>
-
-              {/* Label — below circle (horizontal) or beside (vertical) */}
-              <div className={cn(isHorizontal ? "mt-2 max-w-[6rem] text-center" : "pb-6")}>
-                <p
+                {/* Circle */}
+                <div
                   className={cn(
-                    "leading-none font-medium",
-                    sz.title,
-                    status === "current" && "text-foreground",
-                    status === "completed" && "text-foreground",
-                    status === "upcoming" && "text-muted-foreground"
+                    "flex shrink-0 items-center justify-center rounded-full border-2 font-semibold transition-colors",
+                    sz.circle,
+                    status === "completed" && "border-primary bg-primary text-primary-foreground",
+                    status === "current" && "border-primary bg-background text-primary",
+                    status === "upcoming" && "border-border bg-background text-muted-foreground"
                   )}
                 >
-                  {step.title}
-                </p>
-                {step.description && (
-                  <p className={cn("text-muted-foreground mt-0.5", sz.desc)}>{step.description}</p>
-                )}
-              </div>
-            </div>
+                  {status === "completed" ? (
+                    <Check className="h-[55%] w-[55%]" aria-hidden="true" />
+                  ) : (
+                    (step.icon ?? <span>{index + 1}</span>)
+                  )}
+                </div>
 
-            {/* Connector */}
-            {!isLast && (
-              <div
-                aria-hidden="true"
-                className={cn(
-                  isHorizontal
-                    ? cn("bg-border mt-4 flex-1 self-start", "h-0.5 min-w-4")
-                    : cn("bg-border ml-4 min-h-4 w-0.5 self-start", sz.line),
-                  status === "completed" && "bg-primary"
-                )}
-              />
-            )}
-          </React.Fragment>
-        );
-      })}
+                {/* Label — below circle (horizontal) or beside (vertical) */}
+                <div className={cn(isHorizontal ? "mt-2 max-w-[6rem] text-center" : "pb-6")}>
+                  <p
+                    className={cn(
+                      "leading-none font-medium",
+                      sz.title,
+                      status === "current" && "text-foreground",
+                      status === "completed" && "text-foreground",
+                      status === "upcoming" && "text-muted-foreground"
+                    )}
+                  >
+                    {step.title}
+                    {status === "completed" && (
+                      <span className="sr-only"> ({messages.completed})</span>
+                    )}
+                  </p>
+                  {step.description && (
+                    <p className={cn("text-muted-foreground mt-0.5", sz.desc)}>
+                      {step.description}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Connector */}
+              {!isLast && (
+                <div
+                  aria-hidden="true"
+                  className={cn(
+                    isHorizontal
+                      ? cn("bg-border mt-4 flex-1 self-start", "h-0.5 min-w-4")
+                      : cn("bg-border ml-4 min-h-4 w-0.5 self-start", sz.line),
+                    status === "completed" && "bg-primary"
+                  )}
+                />
+              )}
+            </li>
+          );
+        })}
+      </ol>
     </nav>
   );
 }

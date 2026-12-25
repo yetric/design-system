@@ -9,9 +9,14 @@ describe("Alert", () => {
     expect(screen.getByText("Something happened")).toBeInTheDocument();
   });
 
-  it("renders with role=alert", () => {
-    render(<Alert>msg</Alert>);
-    expect(screen.getByRole("alert")).toBeInTheDocument();
+  it.each(["warning", "destructive"] as const)("interrupts screen readers for %s", (variant) => {
+    render(<Alert variant={variant}>msg</Alert>);
+    expect(screen.getByRole("alert")).toHaveTextContent("msg");
+  });
+
+  it.each(["default", "info", "success"] as const)("does not interrupt for %s", (variant) => {
+    render(<Alert variant={variant}>msg</Alert>);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
   });
 
   it("renders title when provided", () => {
@@ -40,7 +45,7 @@ describe("Alert", () => {
     "renders variant %s without crashing",
     (variant) => {
       render(<Alert variant={variant}>{variant}</Alert>);
-      expect(screen.getByRole("alert")).toBeInTheDocument();
+      expect(screen.getByText(variant)).toBeInTheDocument();
     }
   );
 
@@ -54,7 +59,11 @@ describe("Alert", () => {
   });
 
   it("accepts custom className", () => {
-    render(<Alert className="my-custom">msg</Alert>);
-    expect(screen.getByRole("alert")).toHaveClass("my-custom");
+    render(
+      <Alert className="my-custom" data-testid="alert">
+        msg
+      </Alert>
+    );
+    expect(screen.getByTestId("alert")).toHaveClass("my-custom");
   });
 });

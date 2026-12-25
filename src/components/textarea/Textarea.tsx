@@ -75,7 +75,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const helpTextId = helpText ? `${id}-help` : undefined;
     const errorId = typeof error === "string" ? `${id}-error` : undefined;
     const hasError = Boolean(error);
-    const describedBy = [helpTextId, errorId].filter(Boolean).join(" ") || undefined;
+    const describedBy = errorId ?? helpTextId;
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (autoResize) {
@@ -113,7 +113,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           )}
           {...props}
         />
-        {helpText && !hasError && (
+        {helpText && !errorId && (
           <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
             {helpText}
           </p>

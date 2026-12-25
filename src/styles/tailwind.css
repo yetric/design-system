@@ -1,0 +1,24 @@
+/*
+ * For apps with their own Tailwind 4 build:
+ *
+ *   @import "tailwindcss";
+ *   @import "@yetric/ui/tailwind.css";
+ *
+ * Gives you our tokens as utilities (bg-primary, rounded-card) with one reset and no duplicates.
+ * Everyone else imports "@yetric/ui/styles", which is already compiled.
+ */
+@import "./fonts.css";
+@import "./tokens.css";
+@import "./theme.css";
+@import "./base.css";
+/* Styles for the libraries behind the date pickers, tour and map, in a layer so ours and the app's win. */
+@import "react-day-picker/style.css" layer(components);
+@import "driver.js/dist/driver.css" layer(components);
+@import "leaflet/dist/leaflet.css" layer(components);
+@import "./layout.css";
+
+/* Stories are left out, so their classes do not ship. */
+@source "../components";
+@source "../lib";
+@source not "../**/*.stories.tsx";
+@source not "../**/*.test.tsx";

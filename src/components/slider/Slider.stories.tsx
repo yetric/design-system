@@ -19,15 +19,27 @@ export default meta;
 type Story = StoryObj<typeof Slider>;
 
 export const Default: Story = {
-  render: () => <Slider defaultValue={[50]} max={100} step={1} className="w-[300px]" />,
+  render: () => (
+    <Slider aria-label="Volume" defaultValue={[50]} max={100} step={1} className="w-[300px]" />
+  ),
 };
 
 export const Range: Story = {
-  render: () => <Slider defaultValue={[20, 80]} max={100} step={1} className="w-[300px]" />,
+  render: () => (
+    <Slider
+      thumbLabels={["Lowest price", "Highest price"]}
+      defaultValue={[20, 80]}
+      max={100}
+      step={1}
+      className="w-[300px]"
+    />
+  ),
 };
 
 export const WithSteps: Story = {
-  render: () => <Slider defaultValue={[3]} max={10} step={1} className="w-[300px]" />,
+  render: () => (
+    <Slider aria-label="Volume" defaultValue={[3]} max={10} step={1} className="w-[300px]" />
+  ),
 };
 
 export const Controlled: Story = {
@@ -35,7 +47,7 @@ export const Controlled: Story = {
     const [value, setValue] = React.useState([40]);
     return (
       <div className="w-[300px] space-y-3">
-        <Slider value={value} onValueChange={setValue} max={100} />
+        <Slider aria-label="Volume" value={value} onValueChange={setValue} max={100} />
         <p className="text-muted-foreground text-center text-sm">Value: {value[0]}</p>
       </div>
     );
@@ -43,7 +55,7 @@ export const Controlled: Story = {
 };
 
 export const Disabled: Story = {
-  render: () => <Slider defaultValue={[60]} disabled className="w-[300px]" />,
+  render: () => <Slider aria-label="Volume" defaultValue={[60]} disabled className="w-[300px]" />,
 };
 
 export const Sizes: Story = {
@@ -52,15 +64,15 @@ export const Sizes: Story = {
     <div className="flex w-[300px] flex-col gap-6">
       <div className="space-y-1">
         <p className="text-muted-foreground text-xs">sm</p>
-        <Slider defaultValue={[40]} size="sm" />
+        <Slider aria-label="Volume" defaultValue={[40]} size="sm" />
       </div>
       <div className="space-y-1">
         <p className="text-muted-foreground text-xs">md (default)</p>
-        <Slider defaultValue={[60]} size="md" />
+        <Slider aria-label="Volume" defaultValue={[60]} size="md" />
       </div>
       <div className="space-y-1">
         <p className="text-muted-foreground text-xs">lg</p>
-        <Slider defaultValue={[80]} size="lg" />
+        <Slider aria-label="Volume" defaultValue={[80]} size="lg" />
       </div>
     </div>
   ),

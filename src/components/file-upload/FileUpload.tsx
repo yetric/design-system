@@ -4,6 +4,7 @@ import * as React from "react";
 import { File as FileIcon, Upload, X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { Paper } from "../paper/Paper";
 
 interface FileUploadProps {
@@ -32,6 +33,16 @@ const formatFileSize = (size: number) => {
   return `${Math.max(size / 1024, 0.1).toFixed(size >= 10 * 1024 ? 0 : 1)} KB`;
 };
 
+/** "image/*,.pdf,application/zip" becomes "image, PDF, ZIP". */
+const readableFormats = (accept: string) =>
+  accept
+    .split(",")
+    .map((part) => part.trim())
+    .map((part) =>
+      part.endsWith("/*") ? part.slice(0, -2) : part.replace(/^.*[./]/, "").toUpperCase()
+    )
+    .join(", ");
+
 const createErrorMessage = (fileCount: number, label: string) =>
   `${fileCount} ${label}${fileCount === 1 ? "" : "s"} ${fileCount === 1 ? "was" : "were"} skipped.`;
 
@@ -46,6 +57,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
     { accept, multiple = false, maxSize, maxFiles, disabled = false, onFilesChange, className },
     ref
   ) => {
+    const messages = useMessages();
     const inputRef = React.useRef<HTMLInputElement>(null);
     const itemsRef = React.useRef<FileUploadItem[]>([]);
     const itemIdRef = React.useRef(0);
@@ -82,12 +94,6 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
         previewUrl: canPreview ? URL.createObjectURL(file) : undefined,
       };
     }, []);
-
-    const openFileDialog = React.useCallback(() => {
-      if (!disabled) {
-        inputRef.current?.click();
-      }
-    }, [disabled]);
 
     const handleAddFiles = React.useCallback(
       (incomingFiles: File[]) => {
@@ -153,24 +159,16 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
 
       setError(null);
       updateItems(nextItems);
+      // The button is gone with its file, so give focus a new place.
+      inputRef.current?.focus();
     };
 
     return (
       <div ref={ref} className={cn("w-full", className)}>
+        {/* The whole area is the label of a normal file input, so clicks and keys work by themselves. */}
         <Paper
-          p={6}
-          role="button"
-          tabIndex={disabled ? -1 : 0}
-          aria-disabled={disabled || undefined}
-          onClick={openFileDialog}
-          onKeyDown={(event) => {
-            if (disabled) return;
-
-            if (event.key === "Enter" || event.key === " ") {
-              event.preventDefault();
-              openFileDialog();
-            }
-          }}
+          as="label"
+          p="lg"
           onDragEnter={(event) => {
             event.preventDefault();
             if (!disabled) setIsDragging(true);
@@ -192,21 +190,19 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             handleAddFiles(Array.from(event.dataTransfer.files ?? []));
           }}
           className={cn(
-            "duration-base flex min-h-52 flex-col items-center justify-center gap-3 border-dashed text-center transition-colors",
+            "duration-base focus-within:ring-ring focus-within:ring-offset-background flex min-h-52 flex-col items-center justify-center gap-3 border-dashed text-center transition-colors focus-within:ring-2 focus-within:ring-offset-2",
             disabled && "cursor-not-allowed opacity-50",
             !disabled && "hover:border-primary/50 hover:bg-accent/30 cursor-pointer",
             isDragging && !disabled && "border-primary bg-accent/40"
           )}
         >
           <Upload className="text-muted-foreground h-8 w-8" aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="text-foreground text-sm font-medium">
-              Drop files here or click to upload
-            </p>
-            <p className="text-muted-foreground text-xs">
-              {accept ? `Accepted formats: ${accept}` : "Any file type accepted"}
-            </p>
-          </div>
+          <span className="space-y-1">
+            <span className="text-foreground block text-sm font-medium">{messages.dropFiles}</span>
+            <span className="text-muted-foreground block text-xs">
+              {accept ? messages.acceptedFormats(readableFormats(accept)) : messages.anyFormat}
+            </span>
+          </span>
           <input
             ref={inputRef}
             type="file"
@@ -215,7 +211,6 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
             multiple={multiple}
             disabled={disabled}
             onChange={handleInputChange}
-            tabIndex={-1}
           />
         </Paper>
 
@@ -250,7 +245,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
                 <button
                   type="button"
                   className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none"
-                  aria-label={`Remove ${item.file.name}`}
+                  aria-label={messages.remove(item.file.name)}
                   onClick={() => handleRemove(item.id)}
                   disabled={disabled}
                 >

@@ -1,137 +1,68 @@
 import { useState, type ComponentProps } from "react";
 
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import { PinInput } from "./PinInput";
 
 function StatefulPinInput({
   initialValue = "",
-  onChange = vi.fn(),
   ...props
-}: Partial<ComponentProps<typeof PinInput>> & {
-  initialValue?: string;
-  onChange?: (value: string) => void;
-}) {
+}: Partial<ComponentProps<typeof PinInput>> & { initialValue?: string }) {
   const [value, setValue] = useState(initialValue);
-
-  return (
-    <PinInput
-      length={4}
-      value={value}
-      onChange={(nextValue) => {
-        setValue(nextValue);
-        onChange(nextValue);
-      }}
-      {...props}
-    />
-  );
+  return <PinInput length={4} value={value} {...props} onChange={setValue} />;
 }
 
 describe("PinInput", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+  it("is one field that phones can fill from a text message", () => {
+    render(<PinInput length={6} aria-label="Login code" />);
+    const input = screen.getByRole("textbox", { name: "Login code" });
+    expect(input).toHaveAttribute("autocomplete", "one-time-code");
+    expect(input).toHaveAttribute("inputmode", "numeric");
   });
 
-  it("renders correct number of inputs", () => {
-    render(<PinInput length={4} />);
-    expect(screen.getAllByRole("textbox")).toHaveLength(4);
-  });
-
-  it("renders custom length", () => {
-    render(<PinInput length={6} />);
-    expect(screen.getAllByRole("textbox")).toHaveLength(6);
-  });
-
-  it("calls onChange when digit entered", () => {
-    const onChange = vi.fn();
-    render(<PinInput length={4} value="" onChange={onChange} />);
-    const inputs = screen.getAllByRole("textbox");
-    fireEvent.change(inputs[0], { target: { value: "5" } });
-    expect(onChange).toHaveBeenCalledWith("5");
-  });
-
-  it("moves focus to the next input when typing digits", async () => {
-    const user = userEvent.setup();
+  it("keeps digits only, up to the length", async () => {
     render(<StatefulPinInput />);
-
-    const inputs = screen.getAllByRole("textbox");
-    await user.type(inputs[0], "1");
-
-    await waitFor(() => {
-      expect(inputs[0]).toHaveValue("1");
-      expect(document.activeElement).toBe(inputs[1]);
-    });
+    await userEvent.type(screen.getByRole("textbox"), "1a2 34567");
+    expect(screen.getByRole("textbox")).toHaveValue("1234");
   });
 
-  it("moves focus to the previous input when backspacing an empty field", () => {
-    render(<StatefulPinInput initialValue="12" />);
-
-    const inputs = screen.getAllByRole("textbox");
-    inputs[2].focus();
-    fireEvent.keyDown(inputs[2], { key: "Backspace" });
-
-    expect(document.activeElement).toBe(inputs[1]);
-  });
-
-  it("handles pasting a full pin", async () => {
+  it("accepts a pasted code with spaces", async () => {
     render(<StatefulPinInput />);
-
-    const inputs = screen.getAllByRole("textbox");
-    fireEvent.paste(inputs[0], {
-      clipboardData: {
-        getData: () => "1234",
-      },
-    });
-
-    await waitFor(() => {
-      expect(inputs[0]).toHaveValue("1");
-      expect(inputs[1]).toHaveValue("2");
-      expect(inputs[2]).toHaveValue("3");
-      expect(inputs[3]).toHaveValue("4");
-    });
+    await userEvent.click(screen.getByRole("textbox"));
+    await userEvent.paste("12 34");
+    expect(screen.getByRole("textbox")).toHaveValue("1234");
   });
 
-  it("fires onComplete when all digits are filled", async () => {
-    const user = userEvent.setup();
+  it("deletes the last digit without moving the others", async () => {
+    render(<StatefulPinInput initialValue="123" />);
+    await userEvent.type(screen.getByRole("textbox"), "{Backspace}");
+    expect(screen.getByRole("textbox")).toHaveValue("12");
+  });
+
+  it("calls onComplete once, with all digits", async () => {
     const onComplete = vi.fn();
     render(<StatefulPinInput onComplete={onComplete} />);
-
-    const inputs = screen.getAllByRole("textbox");
-    await user.type(inputs[0], "1");
-    await user.type(inputs[1], "2");
-    await user.type(inputs[2], "3");
-    await user.type(inputs[3], "4");
-
-    await waitFor(() => {
-      expect(onComplete).toHaveBeenCalledWith("1234");
-    });
+    await userEvent.type(screen.getByRole("textbox"), "12345");
+    expect(onComplete).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledWith("1234");
   });
 
-  it("applies error class when error=true", () => {
-    render(<PinInput length={4} error />);
-    const inputs = screen.getAllByRole("textbox");
-    inputs.forEach((input) => expect(input).toHaveClass("border-destructive"));
+  it("connects the error message", () => {
+    render(<PinInput error="Wrong code" />);
+    expect(screen.getByRole("textbox")).toBeInvalid();
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Wrong code");
   });
 
-  it("disables all inputs when disabled", () => {
-    render(<PinInput length={4} disabled />);
-    screen.getAllByRole("textbox").forEach((input) => expect(input).toBeDisabled());
+  it("can be disabled", () => {
+    render(<PinInput disabled />);
+    expect(screen.getByRole("textbox")).toBeDisabled();
   });
 
-  it("limits each input to a single character", () => {
-    render(<PinInput length={4} />);
-    screen.getAllByRole("textbox").forEach((input) => {
-      expect(input).toHaveAttribute("maxLength", "1");
-    });
-  });
-
-  it("uses password type when mask=true", () => {
-    const { container } = render(<PinInput length={4} mask />);
-
-    container.querySelectorAll("input").forEach((input) => {
-      expect(input).toHaveAttribute("type", "password");
-    });
+  it("hides the digits with mask", () => {
+    const { container } = render(<PinInput mask value="12" />);
+    expect(container.querySelector("input")).toHaveAttribute("type", "password");
+    expect(container).toHaveTextContent("••");
   });
 });

@@ -58,7 +58,7 @@ export const Controlled: Story = {
     const [selected, setSelected] = useState<AddressSuggestion | null>(null);
 
     return (
-      <Stack gap={4} style={{ width: "100%", maxWidth: 480 }}>
+      <Stack gap="md" style={{ width: "100%", maxWidth: 480 }}>
         <AddressInput
           value={value}
           onChange={setValue}

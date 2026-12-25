@@ -29,7 +29,7 @@ const smallIconStyle = { width: 14, height: 14, color: "hsl(var(--muted-foregrou
 
 function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <Stack gap={2}>
+    <Stack gap="xs">
       <Text
         as="span"
         size="caption"
@@ -72,8 +72,8 @@ function FilterBarStory() {
 
   return (
     <Box style={{ width: "100%", maxWidth: 640 }}>
-      <Stack gap={4}>
-        <Stack direction="row" align="center" gap={2}>
+      <Stack gap="md">
+        <Stack direction="row" align="center" gap="xs">
           <Box style={{ width: 224 }}>
             <Input
               placeholder="Search…"
@@ -91,7 +91,7 @@ function FilterBarStory() {
             />
           </Box>
           <Separator orientation="vertical" style={{ height: 28 }} />
-          <Stack direction="row" align="center" gap={1}>
+          <Stack direction="row" align="center" gap="2xs">
             <SlidersHorizontal style={smallIconStyle} />
             <Text as="span" size="caption" color="muted">
               Filters
@@ -100,7 +100,7 @@ function FilterBarStory() {
         </Stack>
 
         <FilterSection label="Status">
-          <Stack direction="row" wrap="wrap" gap={2}>
+          <Stack direction="row" wrap="wrap" gap="xs">
             {STATUS_OPTIONS.map((v) => (
               <Chip
                 key={v}
@@ -116,7 +116,7 @@ function FilterBarStory() {
         </FilterSection>
 
         <FilterSection label="Role">
-          <Stack direction="row" wrap="wrap" gap={2}>
+          <Stack direction="row" wrap="wrap" gap="xs">
             {ROLE_OPTIONS.map((v) => (
               <Chip
                 key={v}
@@ -132,7 +132,7 @@ function FilterBarStory() {
         </FilterSection>
 
         <FilterSection label="Country">
-          <Stack direction="row" wrap="wrap" gap={2}>
+          <Stack direction="row" wrap="wrap" gap="xs">
             {COUNTRY_OPTIONS.map((v) => (
               <Chip
                 key={v}
@@ -149,7 +149,7 @@ function FilterBarStory() {
 
         <Separator />
 
-        <Stack direction="row" wrap="wrap" align="center" gap={2} style={{ minHeight: 32 }}>
+        <Stack direction="row" wrap="wrap" align="center" gap="xs" style={{ minHeight: 32 }}>
           {activeFilters.length === 0 ? (
             <Text as="span" size="caption" color="muted">
               No filters applied.
@@ -161,7 +161,7 @@ function FilterBarStory() {
               </Text>
               {activeFilters.map(({ label, onRemove }) => (
                 <Badge key={label} variant="secondary" size="sm">
-                  <Stack as="span" direction="row" align="center" gap={1}>
+                  <Stack as="span" direction="row" align="center" gap="2xs">
                     <Text as="span" size="caption">
                       {label}
                     </Text>

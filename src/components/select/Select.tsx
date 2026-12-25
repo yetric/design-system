@@ -6,8 +6,9 @@ import * as SelectPrimitive from "@radix-ui/react-select";
 import { cn } from "../../lib/cn";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
+import { useMessages } from "../../lib/messages";
+import { Label } from "../label/Label";
 
-const Select = SelectPrimitive.Root;
 const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
 
@@ -75,8 +76,8 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "border-border relative z-[var(--z-dropdown)] min-w-[8rem] overflow-hidden rounded-md border",
-        "bg-card text-card-foreground shadow-md",
+        "border-border relative z-[var(--z-dropdown)] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-md border",
+        "bg-popover text-popover-foreground shadow-md",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -90,8 +91,7 @@ const SelectContent = React.forwardRef<
       <SelectPrimitive.Viewport
         className={cn(
           "p-1",
-          position === "popper" &&
-            "h-[var(--radix-select-trigger-height)] w-full min-w-[var(--radix-select-trigger-width)]"
+          position === "popper" && "w-full min-w-[var(--radix-select-trigger-width)]"
         )}
       >
         {children}
@@ -158,6 +158,110 @@ const SelectSeparator = React.forwardRef<
   />
 ));
 SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
+
+// ─── Select ───────────────────────────────────────────────────────────────────
+
+export interface SelectOption {
+  value: string;
+  label: string;
+  disabled?: boolean;
+}
+export interface SelectOptionGroup {
+  label: string;
+  options: SelectOption[];
+}
+
+type RootProps = React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>;
+
+export interface SelectProps extends RootProps {
+  /** The choices as data. Leave out to compose SelectTrigger and SelectContent yourself. */
+  options?: ReadonlyArray<SelectOption | SelectOptionGroup>;
+  label?: string;
+  helpText?: string;
+  /** Error message, or true to only mark the field. */
+  error?: string | boolean;
+  placeholder?: string;
+  size?: Size;
+  radius?: Radius;
+  id?: string;
+  /** Name for screen readers when there is no visible label. */
+  "aria-label"?: string;
+  /** Applied to the element around label, control and help text. */
+  className?: string;
+}
+
+const renderOption = (option: SelectOption) => (
+  <SelectItem key={option.value} value={option.value} disabled={option.disabled}>
+    {option.label}
+  </SelectItem>
+);
+
+function Select({
+  options,
+  label,
+  helpText,
+  error,
+  placeholder,
+  size,
+  radius,
+  id: idProp,
+  "aria-label": ariaLabel,
+  className,
+  children,
+  ...props
+}: SelectProps) {
+  const messages = useMessages();
+  const generatedId = React.useId();
+  if (!options) return <SelectPrimitive.Root {...props}>{children}</SelectPrimitive.Root>;
+
+  const id = idProp ?? generatedId;
+  const errorId = typeof error === "string" ? `${id}-error` : undefined;
+  const helpId = helpText ? `${id}-help` : undefined;
+  return (
+    <div className={cn("flex flex-col", className)}>
+      {label && (
+        <Label htmlFor={id} required={props.required} className="mb-1.5">
+          {label}
+        </Label>
+      )}
+      <SelectPrimitive.Root {...props}>
+        <SelectTrigger
+          id={id}
+          size={size}
+          radius={radius}
+          error={Boolean(error)}
+          aria-label={ariaLabel}
+          aria-describedby={errorId ?? helpId}
+        >
+          <SelectValue placeholder={placeholder ?? messages.select} />
+        </SelectTrigger>
+        <SelectContent>
+          {options.map((entry) =>
+            "options" in entry ? (
+              <SelectGroup key={entry.label}>
+                <SelectLabel>{entry.label}</SelectLabel>
+                {entry.options.map(renderOption)}
+              </SelectGroup>
+            ) : (
+              renderOption(entry)
+            )
+          )}
+        </SelectContent>
+      </SelectPrimitive.Root>
+      {errorId ? (
+        <p id={errorId} role="alert" className="text-destructive mt-1 text-xs">
+          {error}
+        </p>
+      ) : (
+        helpText && (
+          <p id={helpId} className="text-muted-foreground mt-1 text-xs">
+            {helpText}
+          </p>
+        )
+      )}
+    </div>
+  );
+}
 
 export {
   Select,

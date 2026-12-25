@@ -94,7 +94,7 @@ export const Sizes: Story = {
       {(["sm", "md", "lg", "xl"] as const).map((s) => (
         <div key={s} className="space-y-1">
           <p className="text-muted-foreground text-xs">size: {s}</p>
-          <Pagination>
+          <Pagination aria-label={`Pages ${s}`}>
             <PaginationContent>
               <PaginationItem>
                 <PaginationPrevious href="#" size={s} />

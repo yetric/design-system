@@ -32,11 +32,11 @@ export const Simple: Story = {
       px="lg"
       style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
     >
-      <Stack direction="row" align="center" justify="between" wrap="wrap" gap={4}>
+      <Stack direction="row" align="center" justify="between" wrap="wrap" gap="md">
         <Text as="p" size="body-sm" color="muted">
           © 2025 Yetric. All rights reserved.
         </Text>
-        <Stack direction="row" align="center" gap={4} wrap="wrap">
+        <Stack direction="row" align="center" gap="md" wrap="wrap">
           <Anchor href="#" variant="muted">
             Privacy
           </Anchor>
@@ -47,7 +47,7 @@ export const Simple: Story = {
             Contact
           </Anchor>
         </Stack>
-        <Stack direction="row" align="center" gap={2}>
+        <Stack direction="row" align="center" gap="xs">
           {socialLinks.map((item) => (
             <Button key={item.label} variant="ghost" size="icon" aria-label={item.label}>
               {item.icon}
@@ -82,9 +82,9 @@ export const Marketing: Story = {
         px="lg"
         style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
       >
-        <Stack gap={8}>
-          <Grid cols={{ base: 1, md: 2, lg: 4 }} gap={8}>
-            <Stack gap={3}>
+        <Stack gap="xl">
+          <Grid cols={{ base: 1, md: 2, lg: 4 }} gap="xl">
+            <Stack gap="sm">
               <Text as="p" weight="bold" style={{ fontSize: 18, letterSpacing: "-0.02em" }}>
                 Yetric
               </Text>
@@ -94,7 +94,7 @@ export const Marketing: Story = {
               </Text>
             </Stack>
             {columns.map((column) => (
-              <Stack key={column.title} gap={3}>
+              <Stack key={column.title} gap="sm">
                 <Text
                   as="p"
                   size="caption"
@@ -104,7 +104,7 @@ export const Marketing: Story = {
                 >
                   {column.title}
                 </Text>
-                <Stack gap={2}>
+                <Stack gap="xs">
                   {column.links.map((link) => (
                     <Anchor key={link} href="#" variant="muted">
                       {link}
@@ -115,11 +115,11 @@ export const Marketing: Story = {
             ))}
           </Grid>
           <Separator />
-          <Stack direction="row" align="center" justify="between" wrap="wrap" gap={4}>
+          <Stack direction="row" align="center" justify="between" wrap="wrap" gap="md">
             <Text as="p" size="body-sm" color="muted">
               © 2025 Yetric. Built for teams that ship every week.
             </Text>
-            <Stack direction="row" align="center" gap={2}>
+            <Stack direction="row" align="center" gap="xs">
               {socialLinks.map((item) => (
                 <Button key={item.label} variant="ghost" size="icon" aria-label={item.label}>
                   {item.icon}

@@ -77,7 +77,12 @@ const CardImage = React.forwardRef<HTMLDivElement, CardImageProps & { wrapperCla
       ref={ref}
       className={cn("overflow-hidden rounded-t-[inherit]", aspectClass, wrapperClassName)}
     >
-      <img alt={alt} className={cn("h-full w-full object-cover", className)} {...props} />
+      <img
+        alt={alt}
+        loading="lazy"
+        className={cn("h-full w-full object-cover", className)}
+        {...props}
+      />
     </div>
   )
 );

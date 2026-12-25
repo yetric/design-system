@@ -75,7 +75,7 @@ export const HamburgerDrawer: Story = {
           </Button>
         </Box>
         <Box p="lg">
-          <Stack gap={3}>
+          <Stack gap="sm">
             <Text as="p" size="body-sm" color="muted">
               Mobile top bar with a left drawer for full navigation.
             </Text>
@@ -95,7 +95,7 @@ export const HamburgerDrawer: Story = {
             <DrawerTitle>Navigation</DrawerTitle>
           </DrawerHeader>
           <Box p="md" grow style={{ overflowY: "auto" }}>
-            <Stack gap={6}>
+            <Stack gap="lg">
               <NavGroup label="Main">
                 <NavItem icon={<Home size={16} />} label="Home" href="#" active />
                 <NavItem icon={<Search size={16} />} label="Discover" href="#" />
@@ -115,7 +115,7 @@ export const HamburgerDrawer: Story = {
               justify="between"
               style={{ paddingTop: "0.75rem" }}
             >
-              <Stack direction="row" align="center" gap={3}>
+              <Stack direction="row" align="center" gap="sm">
                 <Avatar alt="Taylor Green" fallback="TG" size="sm" />
                 <Box>
                   <Text as="p" size="body-sm" weight="medium">
@@ -154,7 +154,7 @@ export const BottomNav: Story = {
     return (
       <PhoneFrame>
         <Box style={{ height: "100%", padding: "1.5rem 1rem 5.5rem" }}>
-          <Stack gap={4}>
+          <Stack gap="md">
             <Text
               as="p"
               size="caption"
@@ -205,7 +205,7 @@ export const BottomNav: Story = {
               >
                 <Stack
                   direction="column"
-                  gap={1}
+                  gap="2xs"
                   align="center"
                   justify="center"
                   style={{ width: "100%" }}

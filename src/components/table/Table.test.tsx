@@ -172,18 +172,77 @@ describe("Table — data-driven mode", () => {
 
   it("renders select-all checkbox when selectable", () => {
     render(<Table data={data} columns={columns} selectable />);
-    expect(screen.getByRole("checkbox", { name: "Select all" })).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Select all rows" })).toBeInTheDocument();
   });
 
   it("selects rows and updates the selected count", async () => {
     const user = userEvent.setup();
     render(<Table data={data} columns={columns} selectable pageSize={2} />);
 
-    await user.click(screen.getAllByRole("checkbox", { name: "Select row" })[0]);
+    await user.click(screen.getAllByRole("checkbox", { name: /^Select \d/ })[0]);
     expect(screen.getByText("1 selected")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("checkbox", { name: "Select all" }));
+    await user.click(screen.getByRole("checkbox", { name: "Select all rows" }));
     expect(screen.getByText("2 selected")).toBeInTheDocument();
+  });
+
+  it("reports selected rows by id", async () => {
+    const onRowSelectionChange = vi.fn();
+    render(
+      <Table
+        data={data}
+        columns={columns}
+        selectable
+        getRowId={(row) => `id-${row.id}`}
+        getRowLabel={(row) => row.name}
+        rowSelection={{}}
+        onRowSelectionChange={onRowSelectionChange}
+      />
+    );
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select Bob" }));
+    expect(onRowSelectionChange.mock.calls[0][0]({})).toEqual({ "id-1": true });
+  });
+
+  it("tells screen readers how a column is sorted", async () => {
+    render(<Table data={data} columns={columns} defaultSorting={[{ id: "name", desc: false }]} />);
+    const header = screen.getByRole("columnheader", { name: "Name" });
+    expect(header).toHaveAttribute("aria-sort", "ascending");
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(header).toHaveAttribute("aria-sort", "descending");
+  });
+
+  it("leaves sorting and paging to the server when rowCount is set", async () => {
+    const onPaginationChange = vi.fn();
+    render(
+      <Table
+        data={data.slice(0, 2)}
+        columns={columns}
+        rowCount={10}
+        sorting={[{ id: "name", desc: true }]}
+        pagination={{ pageIndex: 0, pageSize: 2 }}
+        onPaginationChange={onPaginationChange}
+      />
+    );
+    expect(getFirstCellValues()).toEqual(["Bob", "Carol"]);
+    expect(screen.getByText("Page 1 of 5")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(onPaginationChange).toHaveBeenCalled();
+  });
+
+  it("filters by a search the app controls, and shows its own empty state", () => {
+    const { rerender } = render(<Table data={data} columns={columns} search="ali" />);
+    expect(getFirstCellValues()).toEqual(["Alice"]);
+    rerender(<Table data={data} columns={columns} search="zzz" emptyState="Nothing here" />);
+    expect(screen.getByText("Nothing here")).toBeInTheDocument();
+  });
+
+  it("closes the columns menu with Escape and returns focus", async () => {
+    render(<Table data={data} columns={columns} />);
+    const button = screen.getByRole("button", { name: /columns/i });
+    await userEvent.click(button);
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("checkbox")).not.toBeInTheDocument();
+    expect(button).toHaveFocus();
   });
 
   it("shows Columns button", () => {
@@ -196,7 +255,7 @@ describe("Table — data-driven mode", () => {
     render(<Table data={data} columns={columns} />);
 
     await user.click(screen.getByRole("button", { name: /columns/i }));
-    await user.click(screen.getByText("role"));
+    await user.click(screen.getByRole("checkbox", { name: "Role" }));
 
     await waitFor(() => {
       expect(screen.queryByRole("button", { name: "Role" })).not.toBeInTheDocument();
@@ -208,11 +267,11 @@ describe("Table — data-driven mode", () => {
     render(<Table data={data} columns={columns} />);
 
     await user.click(screen.getByRole("button", { name: /columns/i }));
-    expect(screen.getByText("joined")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox", { name: "Joined" })).toBeInTheDocument();
 
     fireEvent.mouseDown(document.body);
     await waitFor(() => {
-      expect(screen.queryByText("joined")).not.toBeInTheDocument();
+      expect(screen.queryByRole("checkbox", { name: "Joined" })).not.toBeInTheDocument();
     });
   });
 

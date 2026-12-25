@@ -39,7 +39,7 @@ export const LeftDrawer: Story = {
           <DrawerDescription>Jump between your main destinations.</DrawerDescription>
         </DrawerHeader>
         <Box p="md" style={{ overflowY: "auto" }}>
-          <Stack gap={6}>
+          <Stack gap="lg">
             <NavGroup label="Main">
               <NavItem icon={<User size={16} />} label="Profile" href="#" />
               <NavItem icon={<Bell size={16} />} label="Notifications" href="#" active />
@@ -76,7 +76,7 @@ export const RightDrawer: Story = {
             <DrawerDescription>Review the items ready for checkout.</DrawerDescription>
           </DrawerHeader>
           <Box p="md" grow style={{ overflowY: "auto" }}>
-            <Stack gap={4}>
+            <Stack gap="md">
               {items.map((item) => (
                 <Box
                   key={item.name}
@@ -87,7 +87,7 @@ export const RightDrawer: Story = {
                     background: "hsl(var(--card))",
                   }}
                 >
-                  <Stack direction="row" align="center" gap={4}>
+                  <Stack direction="row" align="center" gap="md">
                     <Box
                       radius="md"
                       style={{
@@ -158,7 +158,7 @@ export const BottomSheet: Story = {
           <DrawerDescription>Choose what you want to do next.</DrawerDescription>
         </DrawerHeader>
         <Box p="md">
-          <Stack gap={3}>
+          <Stack gap="sm">
             <Button variant="outline" fullWidth>
               Share report
             </Button>
@@ -188,7 +188,7 @@ export const AlertDrawer: Story = {
       </DrawerTrigger>
       <DrawerContent side="top" size="sm" showClose>
         <Box p="md" style={{ background: "hsl(var(--accent))" }}>
-          <Stack direction="row" align="center" gap={3}>
+          <Stack direction="row" align="center" gap="sm">
             <Info size={18} />
             <Box grow>
               <Text as="p" size="body-sm" weight="medium">

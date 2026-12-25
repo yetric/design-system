@@ -5,6 +5,7 @@ import { X, CheckCircle2, AlertTriangle, XCircle, Info, AlertCircle } from "luci
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { type Radius, radiusClass } from "../../lib/radius";
 
 const alertVariants = cva("relative flex gap-3 border", {
@@ -78,12 +79,13 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
       icon,
       onDismiss,
       onClose,
-      closeLabel = "Dismiss",
+      closeLabel,
       children,
       ...props
     },
     ref
   ) => {
+    const messages = useMessages();
     const handleDismiss = onDismiss ?? onClose;
     const resolvedIcon = icon === false ? null : (icon ?? defaultIcon[variant ?? "default"]);
     const iconColor = iconColorClass[variant ?? "default"];
@@ -91,7 +93,8 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
     return (
       <div
         ref={ref}
-        role="alert"
+        // Only problems interrupt a screen reader.
+        role={variant === "destructive" || variant === "warning" ? "alert" : undefined}
         className={cn(alertVariants({ variant, size }), radiusClass[radius], className)}
         {...props}
       >
@@ -110,7 +113,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
           <button
             type="button"
             onClick={handleDismiss}
-            aria-label={closeLabel}
+            aria-label={closeLabel ?? messages.dismiss}
             className="focus-visible:ring-ring ml-auto shrink-0 rounded opacity-60 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none"
           >
             <X className="h-4 w-4" aria-hidden="true" />

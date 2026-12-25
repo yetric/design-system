@@ -25,7 +25,7 @@ export const Controlled: Story = {
     const [value, setValue] = useState<string | undefined>("+46701234567");
 
     return (
-      <Stack gap={4} style={{ width: "100%", maxWidth: 420 }}>
+      <Stack gap="md" style={{ width: "100%", maxWidth: 420 }}>
         <PhoneInput value={value} onChange={setValue} defaultCountry="SE" />
         <Text size="body-sm" color="muted">
           Value: {value ?? "—"}

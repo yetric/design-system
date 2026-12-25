@@ -5,10 +5,28 @@
 Before every commit, run all CI checks locally:
 
 ```bash
-npx tsc --noEmit && npm run lint && npm run format:check && npx vitest run --project unit
+npm run check
 ```
 
+It runs the type check, lint, format check and unit tests at the same time. When you change a component, also run `npm run test:storybook`. It opens every story in Chromium and fails on accessibility problems.
+
 If any step fails, fix it before committing.
+
+## What belongs here
+
+- General UI that any Yetric app could use, from the start.
+- Parts of one product, such as a podcast card, only when two apps need them.
+- This library is for new apps. It borrows ideas from Mantine but does not copy its API.
+
+## Rules for components
+
+- **Browsers:** use features that are Baseline Widely available. Newer ones are fine when the component still works without them. No polyfills.
+- **Styling:** see `docs/src/content/docs/getting-started/building-a-page.mdx`. Layout components take spacing names; buttons and fields take no layout props. Utilities must exist in our stylesheet, so apps never need Tailwind.
+- **Text:** every fixed text goes in `src/lib/messages.tsx`, in English and Swedish.
+- **Links:** use `AppLink`, so apps get their own router.
+- **Imports:** a component that needs a large library stays out of `src/index.ts`. `npm run test:size` checks this.
+- **Colors:** `src/styles/tokens.test.ts` keeps text at 4.5:1 or better in both themes.
+- **CSS:** `src/styles/layout.css` is generated. Change `src/lib/style-properties.ts` and run `node scripts/layout-css.mjs`.
 
 ## Release Process
 

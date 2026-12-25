@@ -49,7 +49,7 @@ const smallIconStyle = { width: 16, height: 16 };
 
 function WizardTitle({ icon: Icon, children }: { icon: typeof User; children: string }) {
   return (
-    <Stack direction="row" align="center" gap={2}>
+    <Stack direction="row" align="center" gap="xs">
       <Icon style={smallIconStyle} />
       <Heading as="h3" size="h5">
         {children}
@@ -67,7 +67,7 @@ function OnboardingWizard() {
 
   return (
     <Box style={{ width: "100%", maxWidth: 480 }}>
-      <Stack gap={6}>
+      <Stack gap="lg">
         <Stepper steps={steps} activeStep={active} />
 
         {active === 0 && (
@@ -77,22 +77,22 @@ function OnboardingWizard() {
               <CardDescription>Create your login credentials.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Stack gap={4}>
-                <Stack gap={2} style={fieldGapStyle}>
+              <Stack gap="md">
+                <Stack gap="xs" style={fieldGapStyle}>
                   <Label htmlFor="ob-email">Email address</Label>
                   <Input id="ob-email" type="email" placeholder="you@example.com" />
                 </Stack>
-                <Grid cols={{ base: 1, sm: 2 }} gap={3}>
-                  <Stack gap={2} style={fieldGapStyle}>
+                <Grid cols={{ base: 1, sm: 2 }} gap="sm">
+                  <Stack gap="xs" style={fieldGapStyle}>
                     <Label htmlFor="ob-pw">Password</Label>
                     <Input id="ob-pw" type="password" placeholder="Min 8 characters" />
                   </Stack>
-                  <Stack gap={2} style={fieldGapStyle}>
+                  <Stack gap="xs" style={fieldGapStyle}>
                     <Label htmlFor="ob-pw2">Confirm</Label>
                     <Input id="ob-pw2" type="password" placeholder="Repeat password" />
                   </Stack>
                 </Grid>
-                <Stack direction="row" align="center" gap={2}>
+                <Stack direction="row" align="center" gap="xs">
                   <Checkbox id="ob-terms" />
                   <Label htmlFor="ob-terms" style={{ fontWeight: 400 }}>
                     I agree to the terms of service
@@ -110,18 +110,18 @@ function OnboardingWizard() {
               <CardDescription>Help us personalise your experience.</CardDescription>
             </CardHeader>
             <CardContent>
-              <Stack gap={4}>
-                <Grid cols={{ base: 1, sm: 2 }} gap={3}>
-                  <Stack gap={2} style={fieldGapStyle}>
+              <Stack gap="md">
+                <Grid cols={{ base: 1, sm: 2 }} gap="sm">
+                  <Stack gap="xs" style={fieldGapStyle}>
                     <Label htmlFor="ob-fname">First name</Label>
                     <Input id="ob-fname" placeholder="Alice" />
                   </Stack>
-                  <Stack gap={2} style={fieldGapStyle}>
+                  <Stack gap="xs" style={fieldGapStyle}>
                     <Label htmlFor="ob-lname">Last name</Label>
                     <Input id="ob-lname" placeholder="Smith" />
                   </Stack>
                 </Grid>
-                <Stack gap={2} style={fieldGapStyle}>
+                <Stack gap="xs" style={fieldGapStyle}>
                   <Label htmlFor="ob-role">Role</Label>
                   <Select>
                     <SelectTrigger id="ob-role">
@@ -135,7 +135,7 @@ function OnboardingWizard() {
                     </SelectContent>
                   </Select>
                 </Stack>
-                <Stack gap={2} style={fieldGapStyle}>
+                <Stack gap="xs" style={fieldGapStyle}>
                   <Label htmlFor="ob-company">Company (optional)</Label>
                   <Input id="ob-company" placeholder="Acme Inc." />
                 </Stack>
@@ -152,7 +152,7 @@ function OnboardingWizard() {
             </CardHeader>
             <CardContent>
               <RadioGroup value={plan} onValueChange={setPlan}>
-                <Stack gap={3}>
+                <Stack gap="sm">
                   {[
                     {
                       value: "free",
@@ -214,7 +214,7 @@ function OnboardingWizard() {
         {active === 3 && (
           <Card>
             <CardHeader>
-              <Stack direction="row" align="center" gap={2}>
+              <Stack direction="row" align="center" gap="xs">
                 <CheckCircle2 style={{ width: 20, height: 20, color: "hsl(var(--success))" }} />
                 <Heading as="h3" size="h5">
                   You&apos;re all set!

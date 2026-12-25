@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 
 export interface AIModel {
   id: string;
@@ -20,6 +21,9 @@ export interface ModelSelectorProps {
   placeholder?: string;
   disabled?: boolean;
   className?: string;
+  /** Name for screen readers. Not needed when a label points to `id`. */
+  "aria-label"?: string;
+  id?: string;
 }
 
 const formatModelOption = ({ name, badge, description }: AIModel) => {
@@ -51,10 +55,13 @@ const ModelSelector = ({
   models,
   value,
   onChange,
-  placeholder = "Select a model",
+  placeholder,
   disabled = false,
   className,
+  id,
+  "aria-label": ariaLabel,
 }: ModelSelectorProps) => {
+  const messages = useMessages();
   const isControlled = value !== undefined;
   const [internalValue, setInternalValue] = React.useState(value ?? "");
   const selectValue = isControlled ? value : internalValue;
@@ -69,6 +76,8 @@ const ModelSelector = ({
   return (
     <div className={cn("relative", className)}>
       <select
+        id={id}
+        aria-label={ariaLabel ?? (id ? undefined : messages.model)}
         value={selectValue}
         onChange={handleChange}
         disabled={disabled}
@@ -80,7 +89,7 @@ const ModelSelector = ({
         )}
       >
         <option value="" disabled>
-          {placeholder}
+          {placeholder ?? messages.selectModel}
         </option>
         {groupedModels.ungrouped.map((model) => (
           <option key={model.id} value={model.id}>

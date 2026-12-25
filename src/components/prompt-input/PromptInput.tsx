@@ -4,8 +4,12 @@ import * as React from "react";
 import { ArrowUp, Loader2 } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { isSubmitEnter } from "../../lib/keyboard";
+import { useMessages } from "../../lib/messages";
 
 export interface PromptInputProps {
+  /** Name for screen readers. Defaults to the placeholder, or "Message". */
+  "aria-label"?: string;
   value?: string;
   onChange?: (value: string) => void;
   onSubmit?: (value: string) => void;
@@ -29,9 +33,11 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
       maxRows = 8,
       className,
       actions,
+      "aria-label": ariaLabel,
     },
     ref
   ) => {
+    const messages = useMessages();
     const textareaRef = React.useRef<HTMLTextAreaElement | null>(null);
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = React.useState(value ?? "");
@@ -102,7 +108,7 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
     }, [canSubmit, currentValue, onSubmit]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-      if (event.key === "Enter" && !event.shiftKey) {
+      if (isSubmitEnter(event)) {
         event.preventDefault();
         handleSubmit();
       }
@@ -121,6 +127,7 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
           ref={setRefs}
           value={currentValue}
           placeholder={placeholder}
+          aria-label={ariaLabel ?? placeholder ?? messages.message}
           disabled={isDisabled}
           rows={1}
           onChange={handleChange}
@@ -136,7 +143,7 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
             type="button"
             onClick={handleSubmit}
             disabled={!canSubmit}
-            aria-label={loading ? "Loading" : "Send prompt"}
+            aria-label={loading ? messages.loading : messages.send}
             className={cn(
               "bg-primary text-primary-foreground inline-flex size-9 items-center justify-center rounded-full transition-colors",
               "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",

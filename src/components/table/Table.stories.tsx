@@ -164,8 +164,8 @@ export const StripedGrid: Story = {
 
 export const StickyHeader: Story = {
   render: () => (
-    <div className="border-border h-48 overflow-auto rounded-md border">
-      <Table stickyHeader>
+    <div className="border-border rounded-md border">
+      <Table stickyHeader maxHeight="12rem">
         <TableHeader>
           <InvoiceHeaders />
         </TableHeader>

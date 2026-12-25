@@ -4,7 +4,6 @@ import * as React from "react";
 import { format as formatDate } from "date-fns";
 import { CalendarDays } from "lucide-react";
 import { DayPicker, getDefaultClassNames, type Matcher } from "react-day-picker";
-import "react-day-picker/style.css";
 
 import { cn } from "../../lib/cn";
 import { Button } from "../button/Button";

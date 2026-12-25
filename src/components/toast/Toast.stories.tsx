@@ -2,17 +2,17 @@ import type { Meta, StoryObj } from "@storybook/react";
 import { toast as sonnerToast } from "sonner";
 import { Button } from "../button/Button";
 import { Toaster } from "./Toast";
-import { toast } from "./toast";
+import { toast } from "./notify";
 
 const meta: Meta<typeof Toaster> = {
   title: "Components/Toast",
   component: Toaster,
   tags: ["autodocs"],
   decorators: [
-    (Story) => (
+    (Story, { parameters }) => (
       <div>
         <Story />
-        <Toaster />
+        {!parameters.ownToaster && <Toaster />}
       </div>
     ),
   ],
@@ -160,6 +160,7 @@ export const Programmatic: Story = {
 };
 
 export const PositionTopRight: Story = {
+  parameters: { ownToaster: true },
   name: "Position: Top Right",
   render: () => (
     <>
@@ -170,6 +171,7 @@ export const PositionTopRight: Story = {
 };
 
 export const CloseButton: Story = {
+  parameters: { ownToaster: true },
   name: "With Close Button",
   render: () => (
     <>

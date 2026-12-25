@@ -18,7 +18,7 @@ Each token stores an HSL triplet (without `hsl()`) so you can compose opacity va
 
 ```css
 :root {
-  --primary: 208 88% 43%; /* hsl(208 88% 43%) = #0d74ce, Radix blue-11 */
+  --primary: 208 88% 40.9%; /* used as hsl(var(--primary)) */
 }
 ```
 
@@ -36,7 +36,7 @@ So `bg-primary` in your JSX always resolves to the current `--primary` token val
 
 ### Colors
 
-Values are steps of the [Radix color scales](https://www.radix-ui.com/colors), taken from the light and dark version of each scale.
+Values start from the [Radix color scales](https://www.radix-ui.com/colors), from the light and dark version of each scale. Some light colors are a little darker, so they reach 4.5:1 on every surface.
 
 | Token | Light | Dark | Usage |
 |-------|-------|------|-------|

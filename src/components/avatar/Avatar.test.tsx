@@ -54,13 +54,14 @@ describe("Avatar", () => {
 
   it("renders status indicator when status is provided", () => {
     render(<Avatar fallback="AB" status="online" />);
-    const dot = screen.getByLabelText("online");
-    expect(dot).toBeInTheDocument();
-    expect(dot).toHaveClass("bg-success");
+    const avatar = screen.getByRole("img", { name: "AB, online" });
+    expect(avatar.nextElementSibling).toHaveClass("bg-success");
   });
 
   it("renders correct status color for busy", () => {
     render(<Avatar fallback="AB" status="busy" />);
-    expect(screen.getByLabelText("busy")).toHaveClass("bg-destructive");
+    expect(screen.getByRole("img", { name: "AB, busy" }).nextElementSibling).toHaveClass(
+      "bg-destructive"
+    );
   });
 });

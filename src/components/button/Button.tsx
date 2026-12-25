@@ -1,10 +1,12 @@
 "use client";
 
 import * as React from "react";
-import { Slot } from "@radix-ui/react-slot";
+import { Slot, Slottable } from "@radix-ui/react-slot";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
+import { softClass, type Appearance } from "../../lib/variant";
 import { Loader2 } from "lucide-react";
 
 const buttonVariants = cva(
@@ -49,9 +51,20 @@ const buttonVariants = cva(
   }
 );
 
+const softButtonClass: Partial<Record<string, string>> = {
+  primary: `${softClass.primary} hover:bg-primary-soft-hover`,
+  destructive: `${softClass.destructive} hover:bg-destructive-soft-hover`,
+  warning: `${softClass.warning} hover:bg-warning-soft-hover`,
+  success: `${softClass.success} hover:bg-success-soft-hover`,
+  info: `${softClass.info} hover:bg-info-soft-hover`,
+};
+
 export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>, VariantProps<typeof buttonVariants> {
+  /** Style the child element instead, such as a router link. */
   asChild?: boolean;
+  /** "soft" gives a tinted background. Works with every colored variant. Defaults to "solid". */
+  appearance?: Appearance;
   /** Shows a spinner and disables the button during async operations. */
   isLoading?: boolean;
   /** Label read by screen readers when isLoading is true. Defaults to "Loading". */
@@ -73,9 +86,11 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
       radius,
       fullWidth,
       asChild = false,
+      appearance = "solid",
+      type,
       disabled,
       isLoading = false,
-      loadingText = "Loading",
+      loadingText,
       leftIcon,
       rightIcon,
       children,
@@ -83,12 +98,29 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
+    const messages = useMessages();
     const Comp = asChild ? Slot : "button";
     const isDisabled = disabled || isLoading;
-    const content = asChild ? (
-      children
-    ) : (
-      <>
+    return (
+      <Comp
+        className={cn(
+          buttonVariants({ variant, size, radius }),
+          appearance === "soft" && softButtonClass[variant ?? "primary"],
+          fullWidth && "w-full",
+          className
+        )}
+        ref={ref}
+        aria-disabled={isDisabled || undefined}
+        aria-busy={isLoading || undefined}
+        data-disabled={isDisabled ? "" : undefined}
+        data-loading={isLoading ? "" : undefined}
+        {...(asChild
+          ? isDisabled
+            ? { tabIndex: -1 }
+            : {}
+          : { type: type ?? "button", disabled: isDisabled })}
+        {...props}
+      >
         {isLoading ? (
           <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
         ) : leftIcon ? (
@@ -96,27 +128,13 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
             {leftIcon}
           </span>
         ) : null}
-        {isLoading && <span className="sr-only">{loadingText}</span>}
-        {children}
-        {rightIcon && !isLoading && (
+        {isLoading ? <span className="sr-only">{loadingText ?? messages.loading}</span> : null}
+        <Slottable>{children}</Slottable>
+        {rightIcon && !isLoading ? (
           <span className="ml-2 inline-flex shrink-0 items-center" aria-hidden="true">
             {rightIcon}
           </span>
-        )}
-      </>
-    );
-    return (
-      <Comp
-        className={cn(buttonVariants({ variant, size, radius, className }), fullWidth && "w-full")}
-        ref={ref}
-        aria-disabled={isDisabled || undefined}
-        aria-busy={isLoading || undefined}
-        data-disabled={isDisabled ? "" : undefined}
-        data-loading={isLoading ? "" : undefined}
-        {...(asChild ? {} : { disabled: isDisabled })}
-        {...props}
-      >
-        {content}
+        ) : null}
       </Comp>
     );
   }

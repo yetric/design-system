@@ -51,7 +51,7 @@ function SidebarFooter() {
     <Box p="md">
       <Separator />
       <Stack direction="row" align="center" justify="between" style={{ marginTop: "1rem" }}>
-        <Stack direction="row" align="center" gap={3}>
+        <Stack direction="row" align="center" gap="sm">
           <Avatar alt="Maya Chen" fallback="MC" size="sm" />
           <Box>
             <Text as="p" size="body-sm" weight="medium">
@@ -79,7 +79,7 @@ function DefaultSidebarContent() {
         </Text>
       </Box>
       <Box grow p="sm" style={{ overflowY: "auto" }}>
-        <Stack gap={6}>
+        <Stack gap="lg">
           <NavGroup label="Main">
             <NavItem icon={<LayoutDashboard size={16} />} label="Dashboard" href="#" active />
             <NavItem icon={<Users size={16} />} label="Customers" href="#" />
@@ -115,7 +115,7 @@ export const WithSubItems: Story = {
         </Text>
       </Box>
       <Box grow p="sm" style={{ overflowY: "auto" }}>
-        <Stack gap={6}>
+        <Stack gap="lg">
           <NavGroup label="Main">
             <NavItem icon={<LayoutDashboard size={16} />} label="Overview" href="#" />
             <NavItem icon={<Users size={16} />} label="Team" defaultOpen>
@@ -187,7 +187,7 @@ export const Compact: Story = {
 
     return (
       <SidebarShell width={64}>
-        <Stack align="center" gap={4} style={{ padding: "1rem 0" }}>
+        <Stack align="center" gap="md" style={{ padding: "1rem 0" }}>
           <Box
             style={{
               width: 36,
@@ -205,7 +205,7 @@ export const Compact: Story = {
           </Box>
         </Stack>
         <Box grow>
-          <Stack align="center" gap={2}>
+          <Stack align="center" gap="xs">
             {items.map((item) => (
               <CompactItem
                 key={item.key}
@@ -217,7 +217,7 @@ export const Compact: Story = {
             ))}
           </Stack>
         </Box>
-        <Stack align="center" gap={2} style={{ padding: "1rem 0" }}>
+        <Stack align="center" gap="xs" style={{ padding: "1rem 0" }}>
           <CompactItem
             label="Support"
             icon={<HelpCircle size={16} />}

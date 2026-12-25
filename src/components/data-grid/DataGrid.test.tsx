@@ -70,4 +70,22 @@ describe("DataGrid", () => {
 
     expect(onRowClick).toHaveBeenCalledWith(data[1]);
   });
+
+  it("opens a row with the mouse or keyboard, once per action", async () => {
+    const onRowClick = vi.fn();
+    render(<DataGrid data={data} columns={columns} height={240} onRowClick={onRowClick} />);
+    await userEvent.click(screen.getByText("Editor"));
+    expect(onRowClick).toHaveBeenLastCalledWith(data[0]);
+    screen.getByRole("button", { name: "Alice" }).focus();
+    await userEvent.keyboard("{Enter}");
+    expect(onRowClick).toHaveBeenLastCalledWith(data[1]);
+    expect(onRowClick).toHaveBeenCalledTimes(2);
+  });
+
+  it("never renders every row of a large list", () => {
+    const many = Array.from({ length: 10_000 }, (_, i) => ({ ...data[0], id: String(i) }));
+    render(<DataGrid data={many} columns={columns} height={400} />);
+    expect(screen.getAllByRole("row").length).toBeLessThan(40);
+    expect(screen.getByRole("table")).toHaveAttribute("aria-rowcount", "10001");
+  });
 });

@@ -35,16 +35,16 @@ export const WithFallback: Story = {
 
 export const AspectRatios: Story = {
   render: () => (
-    <Stack direction="row" gap={4} wrap="wrap">
-      <Stack gap={2}>
+    <Stack direction="row" gap="md" wrap="wrap">
+      <Stack gap="xs">
         <Text size="body-sm">Square</Text>
         <Image src={src} alt="Square crop" aspectRatio="square" className="w-48" />
       </Stack>
-      <Stack gap={2}>
+      <Stack gap="xs">
         <Text size="body-sm">Video</Text>
         <Image src={src} alt="Video crop" aspectRatio="video" className="w-64" />
       </Stack>
-      <Stack gap={2}>
+      <Stack gap="xs">
         <Text size="body-sm">Auto</Text>
         <Image src={src} alt="Auto crop" aspectRatio="auto" className="w-48" />
       </Stack>
@@ -60,7 +60,7 @@ export const Rounded: Story = {
 
 export const ObjectFit: Story = {
   render: () => (
-    <Stack direction="row" gap={4} wrap="wrap">
+    <Stack direction="row" gap="md" wrap="wrap">
       <Image src={src} alt="Cover fit" fit="cover" aspectRatio="square" className="w-48" />
       <Image
         src={src}
