@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.8.4](https://github.com/yetric/design-system/compare/v0.8.3...v0.8.4) (2026-12-25)
+
+
+### ✨ Features
+
+* move to pnpm, oxlint, oxfmt and TypeScript 7 ([#59](https://github.com/yetric/design-system/issues/59)) ([546e8b9](https://github.com/yetric/design-system/commit/546e8b9cda07854fa46904c6ef671cf3cb5b3022))
+* publish a demo of the starter app ([#56](https://github.com/yetric/design-system/issues/56)) ([2edfc0d](https://github.com/yetric/design-system/commit/2edfc0d9b1f797fbbd72f8d06d6a4d99b111220a))
+
+
+### 🐛 Bug Fixes
+
+* **deps:** update packages, and give RichTextEditor a name for screen readers ([#58](https://github.com/yetric/design-system/issues/58)) ([ee3aeec](https://github.com/yetric/design-system/commit/ee3aeece782048338d6a1d5e1d003c8b2e2c763b))
+
 ## [0.8.3](https://github.com/yetric/design-system/compare/v0.8.2...v0.8.3) (2026-12-25)
 
 
