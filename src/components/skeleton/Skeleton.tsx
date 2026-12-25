@@ -5,7 +5,7 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 import { radiusClass, type Radius } from "../../lib/radius";
 
-const presetClass: Record<string, string> = {
+const presetClass = {
   default: "",
   text: "h-4 w-full",
   heading: "h-6 w-3/4",
@@ -15,7 +15,9 @@ const presetClass: Record<string, string> = {
   badge: "h-5 w-16",
 };
 
-const presetRadius: Record<string, Radius> = {
+type SkeletonPreset = keyof typeof presetClass;
+
+const presetRadius: Record<SkeletonPreset, Radius> = {
   default: "md",
   text: "sm",
   heading: "sm",
@@ -24,8 +26,6 @@ const presetRadius: Record<string, Radius> = {
   card: "lg",
   badge: "full",
 };
-
-type SkeletonPreset = keyof typeof presetClass;
 
 export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   radius?: Radius;

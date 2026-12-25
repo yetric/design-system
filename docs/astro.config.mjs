@@ -29,6 +29,7 @@ export default defineConfig({
           label: "Getting started",
           items: [
             { label: "Introduction", slug: "getting-started/introduction" },
+            { label: "New app", slug: "getting-started/new-app" },
             { label: "Installation", slug: "getting-started/installation" },
             { label: "Next.js", slug: "getting-started/nextjs" },
             { label: "Vite", slug: "getting-started/vite" },

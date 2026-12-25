@@ -1,0 +1,52 @@
+#!/usr/bin/env node
+// Creates a new app: npx @yetric/ui my-app
+import { execSync } from "node:child_process";
+import fs from "node:fs";
+import path from "node:path";
+
+const args = process.argv.slice(2);
+const target = args.find((arg) => !arg.startsWith("-"));
+const fail = (message) => {
+  console.error(message);
+  process.exit(1);
+};
+
+if (!target) fail("Give the app a name: npx @yetric/ui my-app");
+const root = path.resolve(target);
+const id = path
+  .basename(root)
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "");
+if (!id) fail(`"${target}" cannot be used as a name. Use letters and numbers.`);
+if (fs.existsSync(root) && fs.readdirSync(root).length > 0) fail(`${root} is not empty.`);
+
+const here = import.meta.dirname;
+const { version } = JSON.parse(fs.readFileSync(path.join(here, "../package.json"), "utf8"));
+const words = id.replaceAll("-", " ");
+const name = words[0].toUpperCase() + words.slice(1);
+
+fs.cpSync(path.join(here, "template"), root, { recursive: true });
+// npm never publishes a file called .gitignore.
+fs.renameSync(path.join(root, "gitignore"), path.join(root, ".gitignore"));
+for (const file of [
+  "package.json",
+  "index.html",
+  "README.md",
+  "src/brand.ts",
+  "tests/pages.spec.ts",
+]) {
+  const full = path.join(root, file);
+  const text = fs.readFileSync(full, "utf8");
+  fs.writeFileSync(
+    full,
+    text.replaceAll("app-id", id).replaceAll("App name", name).replaceAll("0.0.0-ui", version)
+  );
+}
+
+const shown = path.relative(process.cwd(), root) || ".";
+const folder = shown.includes(" ") ? `"${shown}"` : shown;
+console.log(`Created ${name} in ${shown}`);
+const install = !args.includes("--no-install");
+if (install) execSync("npm install --no-audit --no-fund", { cwd: root, stdio: "inherit" });
+console.log(`\nStart it:\n  cd ${folder}\n${install ? "" : "  npm install\n"}  npm run dev`);

@@ -1,0 +1,30 @@
+---
+title: New app
+description: Start a new app with the header, menu, brand and tests already in place.
+---
+
+```bash
+npx @yetric/ui my-app
+cd my-app
+npm run dev
+```
+
+This creates a React app with Vite. Besides React and `@yetric/ui` it only uses [wouter](https://github.com/molefrog/wouter), a small router, and icons. `npm run build` gives static files that any web server can host.
+
+## What you get
+
+- Header, menu and footer, with a menu along the bottom on phones
+- Light and dark mode
+- One [brand file](/theming/custom-theme/) for name, colors, corners and fonts
+- An example page: a table with search, filters and details in a drawer that has its own address
+- Pages for errors and wrong addresses
+- Tests that open every page in a real browser, in light and dark mode, and check accessibility
+- A GitHub workflow that runs the tests
+
+Texts are in Swedish. To change that, edit the texts, `lang` in `index.html` and `locale` in `src/main.tsx`.
+
+## Make it yours
+
+1. Choose your name and color in `src/brand.ts`.
+2. Replace the example data in `src/orders.ts` with a call to your API.
+3. Add pages in `src/pages`, and list them in `src/App.tsx` and `src/Shell.tsx`.

@@ -1,0 +1,75 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test } from "@playwright/test";
+
+const pages = {
+  "/": "App name",
+  "/ordrar": "Ordrar · App name",
+  "/ordrar?order=1004": "Ordrar · App name",
+  "/finns-inte": "Sidan finns inte · App name",
+};
+
+for (const [path, title] of Object.entries(pages)) {
+  test(`${path} works and has no accessibility problems`, async ({ page }) => {
+    const errors: string[] = [];
+    page.on("console", (message) => message.type() === "error" && errors.push(message.text()));
+    page.on("pageerror", (error) => errors.push(error.message));
+
+    await page.goto(path);
+    await expect(page.getByRole("heading").first()).toBeVisible();
+    await expect(page).toHaveTitle(title);
+    // Colors cannot be checked while a drawer is still sliding in.
+    await page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished)));
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("finds an order, opens it and goes back", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "Ordrar" }).click();
+  await page.getByRole("searchbox", { name: "Sök" }).fill("test");
+  await expect(page.getByRole("status")).toHaveText("1 av 6 ordrar");
+
+  await page.getByRole("link", { name: "1004" }).click();
+  const details = page.getByRole("dialog", { name: "Order 1004" });
+  await expect(details).toContainText("Test & Son");
+  await expect(page).toHaveURL(/\?order=1004$/);
+
+  await page.keyboard.press("Escape");
+  await expect(details).toBeHidden();
+  await expect(page.getByRole("link", { name: "1004" })).toBeFocused();
+  await expect(page.getByRole("status")).toHaveText("1 av 6 ordrar");
+});
+
+test("starts new pages at the top and keeps the place when going back", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 320 });
+  await page.goto("/ordrar");
+  const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
+  await page.getByRole("link", { name: "1001" }).scrollIntoViewIfNeeded();
+  // Hovering can scroll too, so do it before the place is noted.
+  await page.getByRole("link", { name: "Start" }).hover();
+  const place = await scrolled();
+  expect(place).toBeGreaterThan(0);
+
+  await page.getByRole("link", { name: "Start" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("App name");
+  expect(await scrolled()).toBe(0);
+  await page.goBack();
+  await expect.poll(scrolled).toBe(place);
+});
+
+test("shows a page when something fails, and the menu still works", async ({ page }) => {
+  await page.route("**/assets/Orders-*.js", (route) => route.abort());
+  await page.goto("/ordrar");
+  await expect(page.getByText("Sidan kunde inte visas.")).toBeVisible();
+  await page.getByRole("link", { name: "Start" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("App name");
+});
+
+test("remembers dark mode", async ({ page }) => {
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Växla mellan ljust och mörkt läge" }).click();
+  await page.reload();
+  await expect(page.locator("html")).toHaveClass("dark");
+});

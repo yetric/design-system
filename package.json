@@ -25,8 +25,12 @@
       "default": "./dist/components/*/index.js"
     }
   },
+  "bin": {
+    "ui": "starter/create.mjs"
+  },
   "files": [
-    "dist"
+    "dist",
+    "starter"
   ],
   "type": "module",
   "sideEffects": [
@@ -41,12 +45,13 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
-    "format": "prettier --write \"src/**/*.{ts,tsx}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx}\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx}\" starter",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx}\" starter",
     "test:package": "node scripts/check-package.mjs && publint --strict && attw --pack . --profile esm-only --exclude-entrypoints styles tailwind.css",
     "check": "node scripts/check.mjs",
     "test:storybook": "vitest run --project storybook",
-    "test:size": "node scripts/check-size.mjs"
+    "test:size": "node scripts/check-size.mjs",
+    "test:starter": "node scripts/check-starter.mjs"
   },
   "repository": {
     "type": "git",

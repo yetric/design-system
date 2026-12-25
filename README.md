@@ -4,7 +4,15 @@ A practical React component library for modern and AI-native applications.
 
 Accessible, composable components — from everyday form elements to streaming chat UI, data grids, rich text editors, and maps. Provider-agnostic by design.
 
-## Install
+## Start a new app
+
+```bash
+npx @yetric/ui my-app
+```
+
+Creates an app with Vite and React: header, menu, brand file, light and dark mode, an example page and tests.
+
+## Install in an existing app
 
 ```bash
 npm install @yetric/ui
