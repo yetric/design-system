@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrast } from "../lib/color";
-import { NEUTRALS, neutralTokens } from "../lib/neutral";
+import { NEUTRALS, neutralTokens, STATUS_COLORS } from "../lib/neutral";
 import { COLOR_PALETTES } from "../lib/theme";
 
 const css = readFileSync("src/styles/tokens.css", "utf8");
@@ -73,6 +73,10 @@ describe.each([
     for (const [name, value] of Object.entries(neutralTokens("slate", mode))) {
       expect(contrast(value, tokens[name]), name).toBeLessThan(1.03);
     }
+  });
+
+  it("has the same status colors in TypeScript", () => {
+    expect(tokens).toMatchObject(STATUS_COLORS[mode]);
   });
 
   it("uses the blue palette as the default primary", () => {

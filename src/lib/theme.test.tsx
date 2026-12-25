@@ -195,6 +195,33 @@ describe("themeConfigCss", () => {
     }
   );
 
+  it.each(["#ffd400", "#1a7f4b", "#e6007e", "#1e3a8a", "#ff0000", "#00ffff"] as const)(
+    "keeps text readable on backgrounds and a header with %s",
+    (primaryColor) => {
+      const css = themeConfigCss({ primaryColor, tint: true, header: "brand" });
+      const [light, dark, header] = css
+        .split("}")
+        .map((rule) =>
+          Object.fromEntries([...rule.matchAll(/--([\w-]+):([^;]+)/g)].map((m) => [m[1], m[2]]))
+        );
+      for (const tokens of [light, dark]) {
+        for (const surface of [tokens.background, tokens.card, tokens.muted]) {
+          for (const name of [
+            ...["foreground", "muted-foreground", "primary"],
+            ...["destructive", "warning", "success", "info"],
+          ]) {
+            expect(contrast(tokens[name], surface), name).toBeGreaterThanOrEqual(4.5);
+          }
+        }
+        expect(contrast(tokens["accent-foreground"], tokens.accent)).toBeGreaterThanOrEqual(4.5);
+        expect(contrast(tokens.input, tokens.background)).toBeGreaterThanOrEqual(3);
+      }
+      expect(contrast(header.card, hexToHsl(primaryColor))).toBeLessThan(1.2);
+      expect(contrast(header.foreground, header.card)).toBeGreaterThanOrEqual(4.5);
+      expect(contrast(header["accent-foreground"], header.accent)).toBeGreaterThanOrEqual(4.5);
+    }
+  );
+
   it("leaves a hex color alone when it is readable already", () => {
     expect(themeConfigCss({ primaryColor: "#1a5c38" })).toContain(
       `--primary:${hexToHsl("#1a5c38")}`

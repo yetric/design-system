@@ -1,4 +1,4 @@
-import { hexToHsl } from "./color";
+import { hexToHsl, makeReadable } from "./color";
 
 /** Gray tones for backgrounds, text and borders. Slate is cool, gray is plain and sand is warm. */
 export const NEUTRALS = ["slate", "gray", "mauve", "sage", "olive", "sand"] as const;
@@ -53,4 +53,57 @@ export function neutralTokens(neutral: Neutral, mode: "light" | "dark"): Record<
     border,
     input,
   };
+}
+
+/** Lightness and highest saturation of the tinted tokens. */
+const TINTED = {
+  light: {
+    background: [94, 60],
+    secondary: [90, 45],
+    muted: [90, 45],
+    accent: [85, 45],
+    border: [78, 35],
+  },
+  dark: {
+    background: [8, 35],
+    card: [12, 30],
+    popover: [12, 30],
+    secondary: [18, 28],
+    muted: [15, 28],
+    accent: [20, 28],
+    border: [27, 25],
+  },
+} as const;
+
+/** Status colors, the same as in tokens.css. */
+export const STATUS_COLORS = {
+  light: {
+    destructive: "358 65% 49%",
+    warning: "35.1 100% 31.3%",
+    success: "154 60% 30.4%",
+    info: "192 81% 31.5%",
+  },
+  dark: {
+    destructive: "1.7 100% 78.6%",
+    warning: "46.4 100% 54.3%",
+    success: "151 65% 54%",
+    info: "190 75% 60%",
+  },
+} as const;
+
+/** Colors the backgrounds and borders with a tint, and keeps text and field borders readable on them. */
+export function tintedTokens(neutral: Neutral, mode: "light" | "dark", tint: string) {
+  const [hue, saturation] = tint.split(" ");
+  const tokens = neutralTokens(neutral, mode);
+  for (const [name, [lightness, most]] of Object.entries(TINTED[mode])) {
+    tokens[name] = `${hue} ${Math.min(parseFloat(saturation), most)}% ${lightness}%`;
+  }
+  const surfaces = [tokens.background, tokens.card, tokens.muted];
+  const direction = mode === "light" ? "darker" : "lighter";
+  tokens.input = makeReadable(tokens.input, [tokens.background, tokens.card], direction, 3);
+  tokens["muted-foreground"] = makeReadable(tokens["muted-foreground"], surfaces, direction);
+  for (const [name, color] of Object.entries(STATUS_COLORS[mode])) {
+    tokens[name] = makeReadable(color, surfaces, direction);
+  }
+  return tokens;
 }

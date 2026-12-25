@@ -2,19 +2,37 @@ import type { Look } from "../src/lib/brand";
 
 /** Example brands, for the Brand menu in the toolbar and the stories about brands. */
 export const brands = {
-  Forest: { name: "Forest", primaryColor: "#1a7f4b", neutral: "sage", radius: "lg" },
+  Forest: {
+    name: "Forest",
+    primaryColor: "#1a7f4b",
+    neutral: "sage",
+    tint: true,
+    header: "brand",
+    radius: "lg",
+  },
   Sunny: {
     name: "Sunny",
     primaryColor: "#ffd400",
     neutral: "sand",
-    radius: "sm",
+    tint: true,
+    header: "brand",
+    radius: "xl",
     controlRadius: "full",
   },
   Editorial: {
     name: "Editorial",
-    primaryColor: { light: "#111111", dark: "#ffffff" },
-    neutral: "gray",
+    primaryColor: "#a3151c",
+    neutral: "sand",
+    tint: "#c9a227",
     radius: "none",
-    fontHeading: "Georgia, serif",
+    fontSans: "Georgia, Charter, serif",
+  },
+  Terminal: {
+    name: "Terminal",
+    primaryColor: { light: "#111111", dark: "#4ade80" },
+    neutral: "gray",
+    header: "brand",
+    radius: "none",
+    fontSans: '"Atkinson Hyperlegible Mono", ui-monospace, monospace',
   },
 } satisfies Record<string, Look>;

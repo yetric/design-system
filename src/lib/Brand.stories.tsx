@@ -59,3 +59,5 @@ export const Forest: Story = { args: { brand: brands.Forest } };
 export const Sunny: Story = { args: { brand: brands.Sunny } };
 
 export const Editorial: Story = { args: { brand: brands.Editorial } };
+
+export const Terminal: Story = { args: { brand: brands.Terminal } };

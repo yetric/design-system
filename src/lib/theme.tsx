@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { hexToHsl, makeReadable } from "./color";
-import { neutralTokens, type Neutral } from "./neutral";
+import { contrast, hexToHsl, makeReadable } from "./color";
+import { neutralTokens, tintedTokens, type Neutral } from "./neutral";
 import { readChoice, subscribeToChoices, writeChoice } from "./stored-choice";
 import type { Spacing } from "./style-props";
 
@@ -127,28 +127,57 @@ export const RADIUS_VALUES: Record<RadiusPreset, string> = {
 
 export type HexColor = `#${string}`;
 
-/** The colors that `primaryColor` leads to, readable on the gray tone. */
-export function resolvePalette(
-  color: NonNullable<ThemeConfig["primaryColor"]>,
-  neutral: Neutral = "slate"
-): ColorPaletteEntry {
-  const stop = (mode: "light" | "dark"): ColorStop => {
-    const value = typeof color === "string" ? color : color[mode];
-    if (typeof value === "object") return value;
-    const isHex = value.startsWith("#");
-    const start = isHex ? hexToHsl(value) : COLOR_PALETTES[value as PrimaryColor][mode].primary;
-    const foreground = mode === "light" ? WHITE : DARK;
-    const { background, card, muted } = neutralTokens(neutral, mode);
-    return {
-      primary: makeReadable(
-        start,
-        [foreground, background, card, muted],
-        mode === "light" ? "darker" : "lighter"
-      ),
-      foreground,
-    };
+type Mode = "light" | "dark";
+
+/** The brand color as given, before it is made readable. */
+function givenColor(color: ThemeConfig["primaryColor"] = "blue", mode: Mode): string {
+  const value = typeof color === "string" ? color : color[mode];
+  if (typeof value === "object") return value.primary;
+  return value.startsWith("#")
+    ? hexToHsl(value)
+    : COLOR_PALETTES[value as PrimaryColor][mode].primary;
+}
+
+function surfaceTokens({ neutral = "slate", tint, primaryColor }: ThemeConfig, mode: Mode) {
+  if (!tint) return neutralTokens(neutral, mode);
+  const color = tint === true ? givenColor(primaryColor, "light") : hexToHsl(tint);
+  return tintedTokens(neutral, mode, color);
+}
+
+/** The brand color for one mode, readable on the config's backgrounds. */
+export function resolvePrimary(config: ThemeConfig, mode: Mode): ColorStop {
+  const { primaryColor } = config;
+  const own = typeof primaryColor === "object" ? primaryColor[mode] : undefined;
+  if (typeof own === "object") return own;
+  const foreground = mode === "light" ? WHITE : DARK;
+  const { background, card, muted } = surfaceTokens(config, mode);
+  return {
+    primary: makeReadable(
+      givenColor(primaryColor, mode),
+      [foreground, background, card, muted],
+      mode === "light" ? "darker" : "lighter"
+    ),
+    foreground,
   };
-  return { light: stop("light"), dark: stop("dark") };
+}
+
+/** Tokens inside a header in the brand color. The same in both modes, like a logo. */
+function headerTokens(config: ThemeConfig): string[] {
+  const given = givenColor(config.primaryColor, "light");
+  // White looks right on most brand colors, so a color that nearly allows it is made slightly darker.
+  const text = contrast(given, WHITE) >= 3.9 ? WHITE : DARK;
+  const color = makeReadable(given, [text], text === WHITE ? "darker" : "lighter");
+  const [h, s, l] = color.split(" ");
+  const lightness = parseFloat(l);
+  // The selected page: away from the text color, except when there is no room left.
+  const shift = text === WHITE && lightness > 20 ? -9 : 14;
+  const selected = `${h} ${s} ${Math.min(96, lightness + shift)}%`;
+  return [
+    `--card:${color}`,
+    `--border:${color}`,
+    `--accent:${selected}`,
+    ...["foreground", "muted-foreground", "accent-foreground", "ring"].map((n) => `--${n}:${text}`),
+  ];
 }
 
 // ─── ThemeConfig ──────────────────────────────────────────────────────────────
@@ -162,6 +191,13 @@ export interface ThemeConfig {
   primaryColor?: PrimaryColor | HexColor | { light: HexColor; dark: HexColor } | ColorPaletteEntry;
   /** Tone of the grays in backgrounds, text and borders. Defaults to "slate". */
   neutral?: Neutral;
+  /**
+   * Colors backgrounds and borders with a light touch of the brand color, or of another color.
+   * Text stays readable on them.
+   */
+  tint?: boolean | HexColor;
+  /** "brand" gives the header of `AppShell` the brand color. Defaults to "plain". */
+  header?: "plain" | "brand";
   /**
    * Base border radius: sets --radius (which --radius-control follows) and --radius-card.
    * When omitted, the base is 0.5rem and cards are 1rem.
@@ -188,23 +224,22 @@ export interface ThemeConfig {
 export function themeConfigCss(config: ThemeConfig, scope = ""): string {
   const root: string[] = [];
   const dark: string[] = [];
-  const { neutral } = config;
-  if (neutral && neutral !== "slate") {
-    const tokens = (mode: "light" | "dark") =>
-      Object.entries(neutralTokens(neutral, mode)).map(([name, value]) => `--${name}:${value}`);
+  const { neutral = "slate", tint, primaryColor, header } = config;
+  if (neutral !== "slate" || tint) {
+    const tokens = (mode: Mode) =>
+      Object.entries(surfaceTokens(config, mode)).map(([name, value]) => `--${name}:${value}`);
     root.push(...tokens("light"));
     dark.push(...tokens("dark"));
   }
 
-  const palette = config.primaryColor && resolvePalette(config.primaryColor, neutral);
-  if (palette) {
+  if (primaryColor || tint) {
     const colors = ({ primary, foreground }: ColorStop) => [
       `--primary:${primary}`,
       `--primary-foreground:${foreground}`,
       `--ring:${primary}`,
     ];
-    root.push(...colors(palette.light));
-    dark.push(...colors(palette.dark));
+    root.push(...colors(resolvePrimary(config, "light")));
+    dark.push(...colors(resolvePrimary(config, "dark")));
   }
   const { radius, controlRadius, cardRadius = radius } = config;
   if (radius) root.push(`--radius:${RADIUS_VALUES[radius]}`);
@@ -220,7 +255,10 @@ export function themeConfigCss(config: ThemeConfig, scope = ""): string {
 
   const css =
     (root.length ? `:root${scope}{${root.join(";")}}` : "") +
-    (dark.length ? `.dark${scope}{${dark.join(";")}}` : "");
+    (dark.length ? `.dark${scope}{${dark.join(";")}}` : "") +
+    (header === "brand"
+      ? `:root${scope} [data-app-header]{${headerTokens(config).join(";")}}`
+      : "");
   // Keep a value from closing the style element.
   return css.replace(/</g, "\\3c ");
 }

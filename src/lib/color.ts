@@ -39,13 +39,18 @@ export function contrast(a: string, b: string): number {
   return (high + 0.05) / (low + 0.05);
 }
 
-/** Makes a color darker or lighter, only as much as needed to reach 4.5:1 against all the others. */
-export function makeReadable(hsl: string, against: string[], direction: "darker" | "lighter") {
+/** Makes a color darker or lighter, only as much as needed to reach `min` against all the others. */
+export function makeReadable(
+  hsl: string,
+  against: string[],
+  direction: "darker" | "lighter",
+  min = 4.5
+) {
   const [h, s, l] = hsl.split(" ");
   const [step, end] = direction === "darker" ? [-0.5, 0] : [0.5, 100];
   let lightness = parseFloat(l);
   let color = hsl;
-  while (lightness !== end && against.some((other) => contrast(color, other) < 4.5)) {
+  while (lightness !== end && against.some((other) => contrast(color, other) < min)) {
     lightness = Math.min(100, Math.max(0, round(lightness + step)));
     color = `${h} ${s} ${lightness}%`;
   }

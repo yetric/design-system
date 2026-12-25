@@ -66,7 +66,10 @@ function AppShell({
   return (
     <div className="flex min-h-dvh flex-col" data-app-shell={hasTabs ? "tabs" : ""}>
       <SkipLink />
-      <header className="bg-card border-border sticky top-0 z-40 border-b">
+      <header
+        data-app-header=""
+        className="bg-card text-foreground border-border sticky top-0 z-40 border-b"
+      >
         <Container size={isSide ? "full" : size} className="flex h-14 items-center gap-4">
           {nav.length > 0 && !hasTabs && (
             <IconButton
