@@ -6,6 +6,7 @@ import { X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
+import { useReturnFocus } from "../../lib/use-return-focus";
 
 export type DrawerSide = "left" | "right" | "top" | "bottom";
 export type DrawerSize = "sm" | "md" | "lg" | "xl" | "full";
@@ -71,6 +72,7 @@ const DrawerContent = React.forwardRef<
   DrawerContentProps
 >(({ className, children, side = "right", size = "md", showClose = true, ...props }, ref) => {
   const messages = useMessages();
+  const returnFocus = useReturnFocus(props);
   const isVertical = side === "left" || side === "right";
 
   return (
@@ -87,6 +89,7 @@ const DrawerContent = React.forwardRef<
           className
         )}
         {...props}
+        {...returnFocus}
       >
         {showClose && (
           <DialogPrimitive.Close className="focus-visible:ring-ring absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none">

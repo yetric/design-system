@@ -28,6 +28,25 @@ export default function Page() {
 }
 ```
 
+## Sidebar and details
+
+`AppShell` is the frame of the whole app. `PageLayout` adds a sidebar to one page, such as filters, and a drawer with details about the selected row.
+
+```tsx
+<PageLayout
+  sidebarLabel="Filters"
+  sidebar={<Filters />}
+  aside={order && <OrderDetails order={order} />}
+  asideLabel={order?.name}
+  onAsideClose={() => setOrder(undefined)}
+>
+  <SidebarTrigger />
+  <OrderTable />
+</PageLayout>
+```
+
+The details slide in from the right, on top of the page. On smaller screens the sidebar is a drawer too: `SidebarTrigger` is the button for it, and only shows when it is needed. Use `size="full"` on `AppShell` to give the page room, and `mobileNav="tabs"` for a menu along the bottom on phones.
+
 ## Spacing
 
 `gap`, padding (`p`, `px`, `pt` …) and margin (`m`, `my`, `mb` …) take names, so pages stay consistent:

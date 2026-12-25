@@ -29,19 +29,25 @@ export interface AppShellProps {
   actions?: React.ReactNode;
   /** "top" suits content sites, "side" suits admin tools with many pages. Defaults to "top". */
   navPosition?: "top" | "side";
+  /**
+   * The menu on small screens: "drawer" behind a button, or "tabs" along the bottom.
+   * Tabs suit two to five pages, each with an icon. Defaults to "drawer".
+   */
+  mobileNav?: "drawer" | "tabs";
   /** Width of header, content and footer. */
   size?: ContainerProps["size"];
   footer?: React.ReactNode;
   children: React.ReactNode;
 }
 
-/** Header, menu, main area and footer for a whole app. On small screens the menu moves to a drawer. */
+/** Header, menu, main area and footer for a whole app. On small screens the menu moves to a drawer or to tabs. */
 function AppShell({
   brand,
   brandHref = "/",
   nav = [],
   actions,
   navPosition = "top",
+  mobileNav = "drawer",
   size = "lg",
   footer,
   children,
@@ -49,16 +55,17 @@ function AppShell({
   const messages = useMessages();
   const [open, setOpen] = React.useState(false);
   const isSide = navPosition === "side";
+  const hasTabs = mobileNav === "tabs" && nav.length > 0;
 
   const items = (onNavigate?: () => void) =>
     nav.map((item) => <NavItem key={item.href} onClick={onNavigate} {...item} />);
 
   return (
-    <div className="flex min-h-dvh flex-col">
+    <div className="flex min-h-dvh flex-col" data-app-shell={hasTabs ? "tabs" : ""}>
       <SkipLink />
       <header className="bg-card border-border sticky top-0 z-40 border-b">
         <Container size={isSide ? "full" : size} className="flex h-14 items-center gap-4">
-          {nav.length > 0 && (
+          {nav.length > 0 && !hasTabs && (
             <IconButton
               aria-label={messages.openMenu}
               aria-haspopup="dialog"
@@ -106,6 +113,35 @@ function AppShell({
             {footer}
           </Container>
         </footer>
+      )}
+
+      {hasTabs && (
+        <nav
+          aria-label={messages.mainNavigation}
+          className="bg-card border-border sticky bottom-0 z-40 flex border-t pb-[env(safe-area-inset-bottom)] md:hidden"
+        >
+          {nav.map(({ label, href, icon, active, badge }) => (
+            <AppLink
+              key={href}
+              href={href}
+              aria-current={active ? "page" : undefined}
+              className={cn(
+                "focus-visible:ring-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+                active ? "text-primary" : "text-muted-foreground"
+              )}
+            >
+              {icon && (
+                <span className="flex h-5 w-5 items-center justify-center" aria-hidden="true">
+                  {icon}
+                </span>
+              )}
+              <span className="max-w-full truncate">
+                {label}
+                {badge !== undefined && ` ${badge}`}
+              </span>
+            </AppLink>
+          ))}
+        </nav>
       )}
 
       <Drawer open={open} onOpenChange={setOpen}>
