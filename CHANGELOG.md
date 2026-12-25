@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.1](https://github.com/yetric/design-system/compare/v0.8.0...v0.8.1) (2026-12-25)
+
+
+### ✨ Features
+
+* add PageLayout, and tabs for phones in AppShell ([#50](https://github.com/yetric/design-system/issues/50)) ([e1bcf23](https://github.com/yetric/design-system/commit/e1bcf23b588ad90dddfb0f8ba1212b921fc9aaab))
+
 ## [0.8.0](https://github.com/yetric/design-system/compare/v0.7.0...v0.8.0) (2026-12-25)
 
 
