@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.3](https://github.com/yetric/design-system/compare/v0.8.2...v0.8.3) (2026-12-25)
+
+
+### ✨ Features
+
+* add a starter app, created with npx @yetric/ui ([#54](https://github.com/yetric/design-system/issues/54)) ([a192066](https://github.com/yetric/design-system/commit/a192066644e34ec350660b23106bba7058aa7cfc))
+
 ## [0.8.2](https://github.com/yetric/design-system/compare/v0.8.1...v0.8.2) (2026-12-25)
 
 
