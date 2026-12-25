@@ -34,7 +34,7 @@ jobs:
 
   storybook:
     name: Browser and accessibility tests (${{ matrix.shard }}/3)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # our Playwright version cannot install Chromium on 26.04
     strategy:
       fail-fast: false
       matrix:
