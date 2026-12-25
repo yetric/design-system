@@ -7,7 +7,7 @@ import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 import { Button, type ButtonProps } from "../button/Button";
 import { Drawer, DrawerBody, DrawerContent, DrawerHeader, DrawerTitle } from "../drawer/Drawer";
-import { IconButton } from "../icon-button/IconButton";
+import { drawerCloseClass, drawerTitleClass } from "../drawer/styles";
 
 export interface PageLayoutProps {
   /** Left column, such as filters. Below 1024 px it moves to a drawer, opened by `SidebarTrigger`. */
@@ -75,8 +75,8 @@ function PageLayout({
         className={cn(
           "grid grid-cols-[minmax(0,1fr)] items-start gap-6",
           sidebar && "lg:grid-cols-[14rem_minmax(0,1fr)]",
-          aside && !sidebar && "xl:grid-cols-[minmax(0,1fr)_24rem]",
-          aside && sidebar && "xl:grid-cols-[14rem_minmax(0,1fr)_24rem]"
+          aside && !sidebar && "xl:grid-cols-[minmax(0,1fr)_28rem]",
+          aside && sidebar && "xl:grid-cols-[14rem_minmax(0,1fr)_28rem]"
         )}
       >
         {sidebar && (
@@ -94,27 +94,21 @@ function PageLayout({
             onKeyDown={(event) => {
               if (event.key === "Escape" && !event.defaultPrevented) onAsideClose?.();
             }}
-            className={cn(
-              column,
-              "bg-card text-card-foreground border-border rounded-card focus-visible:ring-ring hidden border p-4 focus-visible:ring-2 focus-visible:outline-none xl:block"
-            )}
+            // Looks like Drawer. The margins undo the page padding, to reach the header and the edge.
+            className="bg-card text-card-foreground border-border focus-visible:ring-ring sticky top-14 -my-8 -mr-6 hidden h-[calc(100dvh-3.5rem)] flex-col border-l shadow-lg focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset xl:flex"
           >
-            <div className="mb-4 flex items-start justify-between gap-2">
-              <h2 id={titleId} className="min-w-0 text-lg font-semibold wrap-anywhere">
+            <DrawerHeader className="pr-12">
+              <h2 id={titleId} className={cn(drawerTitleClass, "wrap-anywhere")}>
                 {asideLabel}
               </h2>
-              {onAsideClose && (
-                <IconButton
-                  size="sm"
-                  aria-label={messages.close}
-                  onClick={onAsideClose}
-                  className="-mt-1 -mr-1"
-                >
-                  <X aria-hidden="true" />
-                </IconButton>
-              )}
-            </div>
-            {aside}
+            </DrawerHeader>
+            <DrawerBody>{aside}</DrawerBody>
+            {onAsideClose && (
+              <button type="button" onClick={onAsideClose} className={drawerCloseClass}>
+                <X className="h-4 w-4" aria-hidden="true" />
+                <span className="sr-only">{messages.close}</span>
+              </button>
+            )}
           </aside>
         )}
       </div>
