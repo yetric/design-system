@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.7.0](https://github.com/yetric/design-system/compare/v0.6.4...v0.7.0) (2026-12-25)
+
+
+### ⚠ BREAKING CHANGES
+
+* the default font, colors, corner radii and card shadows have changed.
+
+### ✨ Features
+
+* align the default look with the Yetric sites ([#44](https://github.com/yetric/design-system/issues/44)) ([41fb2f5](https://github.com/yetric/design-system/commit/41fb2f544195d8af3ba3ad92161f72f8953e3e3e))
+
 ## [0.6.4](https://github.com/yetric/design-system/compare/v0.6.3...v0.6.4) (2026-12-25)
 
 
