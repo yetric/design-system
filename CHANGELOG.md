@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.4](https://github.com/yetric/design-system/compare/v0.6.3...v0.6.4) (2026-12-25)
+
+
+### 🔧 CI
+
+* publish to npm with trusted publishing ([#42](https://github.com/yetric/design-system/issues/42)) ([d4d5d1e](https://github.com/yetric/design-system/commit/d4d5d1e862e52922c8780230626cf0c546658458))
+
 ## [0.6.3](https://github.com/yetric/design-system/compare/v0.6.2...v0.6.3) (2026-12-25)
 
 
