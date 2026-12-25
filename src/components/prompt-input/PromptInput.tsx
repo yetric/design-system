@@ -117,7 +117,7 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
     return (
       <div
         className={cn(
-          "border-input bg-background flex w-full items-end gap-2 rounded-xl border p-3",
+          "border-input bg-card flex w-full items-end gap-2 rounded-xl border p-3",
           "duration-base focus-within:ring-ring focus-within:ring-offset-background transition-colors focus-within:ring-2 focus-within:ring-offset-2",
           isDisabled && "cursor-not-allowed opacity-50",
           className

@@ -49,16 +49,18 @@ function PageLayout({
       <div
         className={cn(
           "grid grid-cols-[minmax(0,1fr)] items-start gap-6",
-          sidebar && "lg:grid-cols-[14rem_minmax(0,1fr)]"
+          sidebar && "lg:grid-cols-[17rem_minmax(0,1fr)]"
         )}
       >
         {sidebar && (
-          // Below the sticky header of AppShell. The padding keeps focus rings from being cut off.
+          // A panel from the header to the footer. The margins undo the page padding of AppShell.
           <section
             aria-label={sidebarLabel}
-            className="sticky top-20 -m-1 hidden max-h-[calc(100dvh-6rem)] overflow-y-auto p-1 lg:block"
+            className="border-border bg-muted -my-8 -ml-6 hidden self-stretch border-r lg:block"
           >
-            {sidebar}
+            <div className="sticky top-14 max-h-[calc(100dvh-3.5rem)] min-h-[calc(100dvh-3.5rem)] overflow-y-auto p-6">
+              {sidebar}
+            </div>
           </section>
         )}
         <div className="min-w-0">{children}</div>

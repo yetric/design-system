@@ -196,7 +196,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
               else show();
             }}
             className={cn(
-              "bg-background flex w-full cursor-text flex-wrap items-center border transition-colors",
+              "bg-card flex w-full cursor-text flex-wrap items-center border transition-colors",
               "focus-within:ring-ring focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2",
               controlSizeClass[size],
               radiusClass[radius],

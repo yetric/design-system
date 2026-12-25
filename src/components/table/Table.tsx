@@ -224,8 +224,8 @@ const TableHeader = React.forwardRef<
     <thead
       ref={ref}
       className={cn(
-        borders !== "none" && "[&_tr]:border-b",
-        stickyHeader && "bg-card sticky top-0 z-10",
+        borders !== "none" && "bg-muted [&_tr]:border-b",
+        stickyHeader && "bg-muted sticky top-0 z-10",
         className
       )}
       {...props}
@@ -712,7 +712,12 @@ function DataMode<TData>({
       )}
 
       {/* Table */}
-      <div className={cn("rounded-md", borders !== "none" && "border-border border")}>
+      <div
+        className={cn(
+          "rounded-lg",
+          borders !== "none" && "border-border bg-card overflow-clip border"
+        )}
+      >
         <TableContext.Provider value={{ density, borders, striped, stickyHeader }}>
           <TableScroller
             label={ariaLabel}

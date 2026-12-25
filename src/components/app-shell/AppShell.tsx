@@ -101,7 +101,7 @@ function AppShell({
         {isSide && nav.length > 0 && (
           <nav
             aria-label={messages.mainNavigation}
-            className="border-border sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-1 overflow-y-auto border-r p-3 md:flex"
+            className="border-border bg-muted sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-1 overflow-y-auto border-r p-3 md:flex"
           >
             {items()}
           </nav>
@@ -114,7 +114,7 @@ function AppShell({
       </div>
 
       {footer && (
-        <footer className="border-border text-muted-foreground border-t text-sm">
+        <footer className="border-border bg-muted text-muted-foreground border-t text-sm">
           <Container size={isSide ? "full" : size} py="lg">
             {footer}
           </Container>

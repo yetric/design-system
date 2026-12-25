@@ -79,7 +79,7 @@ function SegmentedControl({
             key={opt.value}
             className={cn(
               "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors",
-              "text-muted-foreground has-checked:bg-background has-checked:text-foreground has-checked:shadow-sm",
+              "text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm",
               "has-focus-visible:ring-ring has-focus-visible:ring-2",
               segmentedPaddingClass[size],
               radiusClass[radius],

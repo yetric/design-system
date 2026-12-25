@@ -150,7 +150,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
 
         <div
           className={cn(
-            "bg-background duration-base inline-flex items-center border transition-colors",
+            "bg-card duration-base inline-flex items-center border transition-colors",
             "focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2 focus-within:outline-none",
             borderColor,
             ringColor,

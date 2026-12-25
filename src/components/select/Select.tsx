@@ -37,7 +37,7 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     aria-invalid={error || undefined}
     className={cn(
-      "border-input bg-background flex w-full items-center justify-between border",
+      "border-input bg-card flex w-full items-center justify-between border",
       "ring-offset-background transition-colors",
       "placeholder:text-muted-foreground",
       "focus:ring-ring focus:ring-2 focus:ring-offset-2 focus:outline-none",

@@ -149,7 +149,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
           variant="outline"
           disabled={disabled}
           className={cn(
-            "bg-background justify-start text-left font-normal",
+            "bg-card justify-start text-left font-normal",
             !displayValue && "text-muted-foreground",
             className
           )}

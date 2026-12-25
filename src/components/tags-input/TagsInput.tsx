@@ -79,7 +79,7 @@ function TagsInput({
   return (
     <div
       className={cn(
-        "border-input bg-background flex cursor-text flex-wrap items-center gap-1.5 border",
+        "border-input bg-card flex cursor-text flex-wrap items-center gap-1.5 border",
         inputSizeClass[size],
         radiusClass[radius],
         disabled && "cursor-not-allowed opacity-50",

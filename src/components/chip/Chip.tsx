@@ -19,7 +19,7 @@ const chipVariants = cva(
       },
       checked: {
         true: "border-primary bg-primary text-primary-foreground",
-        false: "border-border bg-background text-foreground hover:bg-muted",
+        false: "border-border bg-card text-foreground hover:bg-muted",
       },
     },
     defaultVariants: { size: "md", checked: false },
