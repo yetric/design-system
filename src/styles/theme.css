@@ -30,6 +30,13 @@
   --color-input:                  hsl(var(--input));
   --color-ring:                   hsl(var(--ring));
 
+  /* Hover moves towards the text color, so the label gets easier to read and not harder */
+  --color-primary-hover: color-mix(in srgb, hsl(var(--primary)) 88%, hsl(var(--foreground)));
+  --color-destructive-hover: color-mix(in srgb, hsl(var(--destructive)) 88%, hsl(var(--foreground)));
+  --color-warning-hover: color-mix(in srgb, hsl(var(--warning)) 88%, hsl(var(--foreground)));
+  --color-success-hover: color-mix(in srgb, hsl(var(--success)) 88%, hsl(var(--foreground)));
+  --color-info-hover: color-mix(in srgb, hsl(var(--info)) 88%, hsl(var(--foreground)));
+
   /* Soft colors: a tint, and a text color that reaches 4.5:1 on it */
   --color-primary-soft: color-mix(in srgb, hsl(var(--primary)) 12%, transparent);
   --color-primary-soft-hover: color-mix(in srgb, hsl(var(--primary)) 18%, transparent);

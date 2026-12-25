@@ -83,6 +83,8 @@ export * from "./lib/radius";
 export * from "./lib/size";
 export * from "./lib/breakpoints";
 export * from "./lib/theme";
+export { useBrand, type Brand } from "./lib/brand";
+export { NEUTRALS, type Neutral } from "./lib/neutral";
 export * from "./lib/messages";
 export * from "./lib/link";
 export * from "./lib/provider";

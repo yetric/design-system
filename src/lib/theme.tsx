@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { hexToHsl, makeReadable } from "./color";
+import { neutralTokens, type Neutral } from "./neutral";
 import type { Spacing } from "./style-props";
 
 // ─── Light / dark mode ────────────────────────────────────────────────────────
@@ -66,7 +68,7 @@ export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
     dark: { primary: "253 100% 82.7%", foreground: DARK },
   },
   green: {
-    light: { primary: "154 60% 30.5%", foreground: WHITE },
+    light: { primary: "154 60% 30.4%", foreground: WHITE },
     dark: { primary: "151 65% 54%", foreground: DARK },
   },
   red: {
@@ -122,26 +124,58 @@ export const RADIUS_VALUES: Record<RadiusPreset, string> = {
   full: "9999px",
 };
 
+export type HexColor = `#${string}`;
+
+function resolvePalette(
+  color: ThemeConfig["primaryColor"],
+  neutral: Neutral = "slate"
+): ColorPaletteEntry | undefined {
+  if (!color) return undefined;
+  const stop = (mode: "light" | "dark"): ColorStop => {
+    const value = typeof color === "string" ? color : color[mode];
+    if (typeof value === "object") return value;
+    const isHex = value.startsWith("#");
+    const start = isHex ? hexToHsl(value) : COLOR_PALETTES[value as PrimaryColor][mode].primary;
+    const foreground = mode === "light" ? WHITE : DARK;
+    const { background, card, muted } = neutralTokens(neutral, mode);
+    return {
+      primary: makeReadable(
+        start,
+        [foreground, background, card, muted],
+        mode === "light" ? "darker" : "lighter"
+      ),
+      foreground,
+    };
+  };
+  return { light: stop("light"), dark: stop("dark") };
+}
+
 // ─── ThemeConfig ──────────────────────────────────────────────────────────────
 
 export interface ThemeConfig {
   /**
-   * The brand color: one of the ready-made palettes, or your own values for light and dark mode.
-   * Defaults to blue. Check that the foreground reaches 4.5:1 on the color.
-   *
-   * @example
-   * { light: { primary: "262 60% 45%", foreground: "0 0% 100%" }, dark: { … } }
+   * The brand color: a hex color such as "#1a7f4b", one per mode, or a ready-made palette. Hex colors
+   * are made darker in light mode and lighter in dark mode, until text in and on them reaches 4.5:1.
+   * Values for both color and foreground are used as they are. Defaults to "blue".
    */
-  primaryColor?: PrimaryColor | ColorPaletteEntry;
+  primaryColor?: PrimaryColor | HexColor | { light: HexColor; dark: HexColor } | ColorPaletteEntry;
+  /** Tone of the grays in backgrounds, text and borders. Defaults to "slate". */
+  neutral?: Neutral;
   /**
    * Base border radius: sets --radius (which --radius-control follows) and --radius-card.
    * When omitted, the base is 0.5rem and cards are 1rem.
    */
   radius?: RadiusPreset;
+  /** Radius of buttons and fields, when it differs from `radius`. "full" gives pills. */
+  controlRadius?: RadiusPreset;
+  /** Radius of cards and dialogs, when it differs from `radius`. */
+  cardRadius?: RadiusPreset;
   /** CSS font-family string for body text. E.g. `'"Inter", sans-serif'` */
   fontSans?: string;
-  /** CSS font-family string for headings. E.g. `'"Cal Sans", sans-serif'` */
+  /** CSS font-family string for headings. Defaults to `fontSans`. */
   fontHeading?: string;
+  /** CSS font-family string for code. */
+  fontMono?: string;
   /** Change steps of the spacing scale used by the layout props. */
   spacing?: Partial<Record<Exclude<Spacing, "none">, string>>;
 }
@@ -150,11 +184,15 @@ export interface ThemeConfig {
 export function themeConfigCss(config: ThemeConfig): string {
   const root: string[] = [];
   const dark: string[] = [];
-  const palette =
-    typeof config.primaryColor === "string"
-      ? COLOR_PALETTES[config.primaryColor]
-      : config.primaryColor;
+  const { neutral } = config;
+  if (neutral && neutral !== "slate") {
+    const tokens = (mode: "light" | "dark") =>
+      Object.entries(neutralTokens(neutral, mode)).map(([name, value]) => `--${name}:${value}`);
+    root.push(...tokens("light"));
+    dark.push(...tokens("dark"));
+  }
 
+  const palette = resolvePalette(config.primaryColor, neutral);
   if (palette) {
     const colors = ({ primary, foreground }: ColorStop) => [
       `--primary:${primary}`,
@@ -164,12 +202,14 @@ export function themeConfigCss(config: ThemeConfig): string {
     root.push(...colors(palette.light));
     dark.push(...colors(palette.dark));
   }
-  if (config.radius) {
-    root.push(`--radius:${RADIUS_VALUES[config.radius]}`);
-    root.push(`--radius-card:${RADIUS_VALUES[config.radius]}`);
-  }
+  const { radius, controlRadius, cardRadius = radius } = config;
+  if (radius) root.push(`--radius:${RADIUS_VALUES[radius]}`);
+  if (controlRadius) root.push(`--radius-control:${RADIUS_VALUES[controlRadius]}`);
+  if (cardRadius) root.push(`--radius-card:${RADIUS_VALUES[cardRadius]}`);
   if (config.fontSans) root.push(`--font-sans:${config.fontSans}`);
-  if (config.fontHeading) root.push(`--font-heading:${config.fontHeading}`);
+  const fontHeading = config.fontHeading ?? config.fontSans;
+  if (fontHeading) root.push(`--font-heading:${fontHeading}`);
+  if (config.fontMono) root.push(`--font-mono:${config.fontMono}`);
   for (const [name, value] of Object.entries(config.spacing ?? {})) {
     root.push(`--space-${name}:${value}`);
   }

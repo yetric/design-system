@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Menu } from "lucide-react";
+import { useBrand } from "../../lib/brand";
 import { cn } from "../../lib/cn";
 import { AppLink } from "../../lib/link";
 import { useMessages } from "../../lib/messages";
@@ -20,8 +21,8 @@ export interface AppShellNavItem {
 }
 
 export interface AppShellProps {
-  /** Name or logo of the product, linked to the start page. */
-  brand: React.ReactNode;
+  /** Name or logo, linked to the start page. Defaults to the brand given to `YetricProvider`. */
+  brand?: React.ReactNode;
   /** Defaults to "/". */
   brandHref?: string;
   nav?: AppShellNavItem[];
@@ -42,7 +43,7 @@ export interface AppShellProps {
 
 /** Header, menu, main area and footer for a whole app. On small screens the menu moves to a drawer or to tabs. */
 function AppShell({
-  brand,
+  brand: ownBrand,
   brandHref = "/",
   nav = [],
   actions,
@@ -53,6 +54,8 @@ function AppShell({
   children,
 }: AppShellProps) {
   const messages = useMessages();
+  const appBrand = useBrand();
+  const brand = ownBrand ?? appBrand?.logo ?? appBrand?.name;
   const [open, setOpen] = React.useState(false);
   const isSide = navPosition === "side";
   const hasTabs = mobileNav === "tabs" && nav.length > 0;

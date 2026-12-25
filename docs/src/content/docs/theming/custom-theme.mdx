@@ -3,21 +3,44 @@ title: Custom theme
 description: Override @yetric/ui color tokens with your own brand.
 ---
 
-All design tokens are CSS custom properties on `:root`. Set the common ones with `config`, which works in both light and dark mode:
+Give each app one brand file, with everything that makes it look like itself:
 
 ```tsx
-<YetricProvider
-  config={{
-    primaryColor: {
-      light: { primary: "262 60% 45%", foreground: "0 0% 100%" },
-      dark: { primary: "262 90% 80%", foreground: "240 6% 7%" },
-    },
-    radius: "lg",
-  }}
->
+// brand.tsx
+import type { Brand } from "@yetric/ui";
+
+export const brand: Brand = {
+  name: "Orders",
+  logo: <img src="/logo.svg" alt="Orders" height={24} />,
+  primaryColor: "#1a7f4b",
+  neutral: "sage",
+  radius: "lg",
+};
 ```
 
-`primaryColor` also takes a ready-made name: `blue`, `violet`, `green`, `red`, `orange`, `teal`, `pink`, `grape`, `indigo`, `cyan`, `lime` or `yellow`.
+```tsx
+<YetricProvider brand={brand}>
+```
+
+Only `name` is required. `AppShell` shows the logo, or the name when there is no logo.
+
+| Setting | Values | Default |
+|---------|--------|---------|
+| `primaryColor` | A hex color, `{ light, dark }`, or a ready-made name | `blue` |
+| `neutral` | `slate` (cool), `gray`, `mauve`, `sage`, `olive`, `sand` (warm) | `slate` |
+| `radius` | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full` | 8 px, cards 16 px |
+| `controlRadius` | The same, for buttons and fields. `full` gives pills | follows `radius` |
+| `cardRadius` | The same, for cards and dialogs | follows `radius` |
+| `fontSans`, `fontHeading`, `fontMono` | CSS font families. Headings follow `fontSans` | Atkinson Hyperlegible |
+| `spacing` | New sizes for steps such as `md` | see [Building a page](/getting-started/building-a-page/) |
+
+## Colors are kept readable
+
+A hex color is made darker in light mode and lighter in dark mode, only as much as needed for 4.5:1 contrast. A bright yellow therefore becomes a dark yellow on a light page. Use the exact color in your logo instead.
+
+The ready-made names are `blue`, `violet`, `green`, `red`, `orange`, `teal`, `pink`, `grape`, `indigo`, `cyan`, `lime` and `yellow`. To choose both colors yourself, give `{ light: { primary, foreground }, dark: { … } }` in the format below. Those are used as they are, so check the contrast.
+
+## Overriding tokens
 
 For anything else, override the tokens in a global stylesheet imported after `@yetric/ui/styles`.
 
@@ -77,7 +100,7 @@ Tokens use space-separated HSL components — **not** `hsl(...)`. This lets Tail
 - `rounded-md` → `calc(var(--radius) - 2px)`
 - `rounded-sm` → `calc(var(--radius) - 4px)`
 
-`ThemeProvider`'s `config.radius` sets `--radius` and `--radius-card`.
+`radius` in the brand file sets `--radius` and `--radius-card`.
 
 ## Changing the font
 
@@ -88,7 +111,7 @@ Tokens use space-separated HSL components — **not** `hsl(...)`. This lets Tail
 }
 ```
 
-Load your font however you normally would (Google Fonts `<link>`, `next/font`, etc.) and reference it here.
+Load your font however you normally would, such as with `next/font`, and reference it here or in `fontSans`.
 
 ## Common brand palettes
 

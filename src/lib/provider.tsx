@@ -1,11 +1,14 @@
 "use client";
 
 import * as React from "react";
+import { BrandProvider, type Brand } from "./brand";
 import { LinkProvider, type LinkComponent } from "./link";
 import { LocaleProvider, type Locale, type Messages } from "./messages";
 import { ThemeProvider, type ThemeProviderProps } from "./theme";
 
 export interface YetricProviderProps extends ThemeProviderProps {
+  /** The app's name, logo, colors, fonts and shape. */
+  brand?: Brand;
   /** Language of the library's own texts. Defaults to "en". */
   locale?: Locale;
   messages?: Partial<Messages>;
@@ -16,8 +19,9 @@ export interface YetricProviderProps extends ThemeProviderProps {
   link?: LinkComponent;
 }
 
-/** Everything an app sets once: theme, language and router links. Wrap the whole app in it. */
+/** Everything an app sets once: brand, theme, language and router links. Wrap the whole app in it. */
 export function YetricProvider({
+  brand,
   locale,
   messages,
   link = "a",
@@ -25,10 +29,12 @@ export function YetricProvider({
   ...theme
 }: YetricProviderProps) {
   return (
-    <ThemeProvider {...theme}>
-      <LocaleProvider locale={locale} messages={messages}>
-        <LinkProvider component={link}>{children}</LinkProvider>
-      </LocaleProvider>
+    <ThemeProvider {...theme} config={{ ...brand, ...theme.config }}>
+      <BrandProvider value={brand}>
+        <LocaleProvider locale={locale} messages={messages}>
+          <LinkProvider component={link}>{children}</LinkProvider>
+        </LocaleProvider>
+      </BrandProvider>
     </ThemeProvider>
   );
 }
