@@ -29,8 +29,8 @@ export function YetricProvider({
   ...theme
 }: YetricProviderProps) {
   return (
-    <ThemeProvider {...theme} config={{ ...brand, ...theme.config }}>
-      <BrandProvider value={brand}>
+    <ThemeProvider {...theme} config={brand?.looks ? theme.config : { ...brand, ...theme.config }}>
+      <BrandProvider brand={brand} nonce={theme.nonce}>
         <LocaleProvider locale={locale} messages={messages}>
           <LinkProvider component={link}>{children}</LinkProvider>
         </LocaleProvider>

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { brands } from "../../.storybook/brands";
 import { Anchor } from "../components/anchor/Anchor";
 import { AppShell } from "../components/app-shell/AppShell";
 import { Badge } from "../components/badge/Badge";
@@ -52,31 +53,9 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-export const Forest: Story = {
-  args: { brand: { name: "Forest", primaryColor: "#1a7f4b", neutral: "sage", radius: "lg" } },
-};
+export const Forest: Story = { args: { brand: brands.Forest } };
 
 /** Yellow cannot be read on white, so it becomes darker in light mode. */
-export const Sunny: Story = {
-  args: {
-    brand: {
-      name: "Sunny",
-      primaryColor: "#ffd400",
-      neutral: "sand",
-      radius: "sm",
-      controlRadius: "full",
-    },
-  },
-};
+export const Sunny: Story = { args: { brand: brands.Sunny } };
 
-export const Editorial: Story = {
-  args: {
-    brand: {
-      name: "Editorial",
-      primaryColor: { light: "#111111", dark: "#ffffff" },
-      neutral: "gray",
-      radius: "none",
-      fontHeading: "Georgia, serif",
-    },
-  },
-};
+export const Editorial: Story = { args: { brand: brands.Editorial } };

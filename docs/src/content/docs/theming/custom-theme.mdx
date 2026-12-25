@@ -34,6 +34,26 @@ Only `name` is required. `AppShell` shows the logo, or the name when there is no
 | `fontSans`, `fontHeading`, `fontMono` | CSS font families. Headings follow `fontSans` | Atkinson Hyperlegible |
 | `spacing` | New sizes for steps such as `md` | see [Building a page](/getting-started/building-a-page/) |
 
+## Let people choose a look
+
+Add `looks` to the brand, and `LookSwitcher` to the header. The name and logo stay the same.
+
+```tsx
+export const brand: Brand = {
+  name: "Orders",
+  looks: [
+    { name: "Forest", primaryColor: "#1a7f4b", neutral: "sage" },
+    { name: "Editorial", primaryColor: { light: "#111111", dark: "#ffffff" }, neutral: "gray" },
+  ],
+};
+```
+
+```tsx
+<AppShell actions={<><LookSwitcher /><ThemeToggle /></>}>
+```
+
+The first look is the default. Settings outside `looks` apply to all of them. The choice is kept in the browser, and `ThemeScript` applies it before the page shows. For your own control, use the `useLook` hook.
+
 ## Colors are kept readable
 
 A hex color is made darker in light mode and lighter in dark mode, only as much as needed for 4.5:1 contrast. A bright yellow therefore becomes a dark yellow on a light page. Use the exact color in your logo instead.

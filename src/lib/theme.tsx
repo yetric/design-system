@@ -3,6 +3,7 @@
 import * as React from "react";
 import { hexToHsl, makeReadable } from "./color";
 import { neutralTokens, type Neutral } from "./neutral";
+import { readChoice, subscribeToChoices, writeChoice } from "./stored-choice";
 import type { Spacing } from "./style-props";
 
 // ─── Light / dark mode ────────────────────────────────────────────────────────
@@ -126,11 +127,11 @@ export const RADIUS_VALUES: Record<RadiusPreset, string> = {
 
 export type HexColor = `#${string}`;
 
-function resolvePalette(
-  color: ThemeConfig["primaryColor"],
+/** The colors that `primaryColor` leads to, readable on the gray tone. */
+export function resolvePalette(
+  color: NonNullable<ThemeConfig["primaryColor"]>,
   neutral: Neutral = "slate"
-): ColorPaletteEntry | undefined {
-  if (!color) return undefined;
+): ColorPaletteEntry {
   const stop = (mode: "light" | "dark"): ColorStop => {
     const value = typeof color === "string" ? color : color[mode];
     if (typeof value === "object") return value;
@@ -180,8 +181,11 @@ export interface ThemeConfig {
   spacing?: Partial<Record<Exclude<Spacing, "none">, string>>;
 }
 
-/** The CSS for a theme config. ThemeProvider renders it, so it is in place on the first paint. */
-export function themeConfigCss(config: ThemeConfig): string {
+/**
+ * The CSS for a theme config. ThemeProvider renders it, so it is in place on the first paint.
+ * `scope` is a selector that <html> must also match.
+ */
+export function themeConfigCss(config: ThemeConfig, scope = ""): string {
   const root: string[] = [];
   const dark: string[] = [];
   const { neutral } = config;
@@ -192,7 +196,7 @@ export function themeConfigCss(config: ThemeConfig): string {
     dark.push(...tokens("dark"));
   }
 
-  const palette = resolvePalette(config.primaryColor, neutral);
+  const palette = config.primaryColor && resolvePalette(config.primaryColor, neutral);
   if (palette) {
     const colors = ({ primary, foreground }: ColorStop) => [
       `--primary:${primary}`,
@@ -215,8 +219,8 @@ export function themeConfigCss(config: ThemeConfig): string {
   }
 
   const css =
-    (root.length ? `:root{${root.join(";")}}` : "") +
-    (dark.length ? `.dark{${dark.join(";")}}` : "");
+    (root.length ? `:root${scope}{${root.join(";")}}` : "") +
+    (dark.length ? `.dark${scope}{${dark.join(";")}}` : "");
   // Keep a value from closing the style element.
   return css.replace(/</g, "\\3c ");
 }
@@ -227,36 +231,9 @@ const STORAGE_KEY = "yetric-ui-theme";
 const isTheme = (value: unknown): value is Theme =>
   value === "light" || value === "dark" || value === "system";
 
-/** Holds the choice when the browser blocks storage. */
-const memory = new Map<string, Theme>();
-const listeners = new Set<() => void>();
-
 function readTheme(key: string): Theme | undefined {
-  try {
-    const stored = window.localStorage.getItem(key);
-    if (isTheme(stored)) return stored;
-    return undefined;
-  } catch {
-    return memory.get(key);
-  }
-}
-
-function writeTheme(key: string, theme: Theme) {
-  try {
-    window.localStorage.setItem(key, theme);
-  } catch {
-    memory.set(key, theme);
-  }
-  listeners.forEach((listener) => listener());
-}
-
-function subscribeToTheme(listener: () => void) {
-  listeners.add(listener);
-  window.addEventListener("storage", listener);
-  return () => {
-    listeners.delete(listener);
-    window.removeEventListener("storage", listener);
-  };
+  const stored = readChoice(key);
+  return isTheme(stored) ? stored : undefined;
 }
 
 function subscribeToSystem(listener: () => void) {
@@ -296,7 +273,7 @@ export function ThemeProvider({
   nonce,
 }: ThemeProviderProps) {
   const theme = React.useSyncExternalStore(
-    subscribeToTheme,
+    subscribeToChoices,
     () => readTheme(storageKey) ?? defaultTheme,
     () => defaultTheme
   );
@@ -313,7 +290,7 @@ export function ThemeProvider({
     applyTheme(current === "system" ? getSystemTheme() : current);
   }, [resolvedTheme, storageKey, defaultTheme]);
 
-  const setTheme = React.useCallback((next: Theme) => writeTheme(storageKey, next), [storageKey]);
+  const setTheme = React.useCallback((next: Theme) => writeChoice(storageKey, next), [storageKey]);
 
   const value = React.useMemo(
     () => ({ theme, resolvedTheme, setTheme }),
