@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.3](https://github.com/yetric/design-system/compare/v0.6.2...v0.6.3) (2026-12-25)
+
+
+### 🐛 Bug Fixes
+
+* use a separate token for release-please so CI and npm publish run ([#21](https://github.com/yetric/design-system/issues/21)) ([a7d6e11](https://github.com/yetric/design-system/commit/a7d6e1128ca8f4fe8c69fb158471dbe271fe3778))
+
 ## [0.6.2](https://github.com/yetric/design-system/compare/ui-v0.6.1...ui-v0.6.2) (2026-06-09)
 
 
