@@ -36,14 +36,14 @@ describe("CommandPalette", () => {
     const user = userEvent.setup();
     render(<CommandPalette items={createItems()} />);
 
-    expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole("dialog", { name: /command menu/i })).not.toBeInTheDocument();
 
     await user.keyboard("{Control>}k{/Control}");
-    expect(screen.getByRole("dialog", { name: /command palette/i })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: /command menu/i })).toBeInTheDocument();
 
     await user.keyboard("{Control>}k{/Control}");
     await waitFor(() => {
-      expect(screen.queryByRole("dialog", { name: /command palette/i })).not.toBeInTheDocument();
+      expect(screen.queryByRole("dialog", { name: /command menu/i })).not.toBeInTheDocument();
     });
   });
 
@@ -66,10 +66,8 @@ describe("CommandPalette", () => {
     await user.click(screen.getByRole("button", { name: /open palette/i }));
     await user.type(screen.getByPlaceholderText(/search commands/i), "billing");
 
-    expect(screen.getByText("No results found")).toBeInTheDocument();
-    expect(
-      screen.getByText(/try a different search term or browse another command group/i)
-    ).toBeInTheDocument();
+    expect(screen.getByText("No results.")).toBeInTheDocument();
+    expect(screen.getByText(/try another word/i)).toBeInTheDocument();
   });
 
   it("supports controlled usage and closes after selection", async () => {

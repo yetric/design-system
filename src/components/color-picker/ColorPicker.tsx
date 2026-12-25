@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
 import { Input } from "../input/Input";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
@@ -80,6 +81,7 @@ export interface ColorPickerProps {
 
 const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
   ({ value = "#3b82f6", onChange, swatches = SWATCHES, disabled = false, className }, ref) => {
+    const messages = useMessages();
     const [open, setOpen] = React.useState(false);
     const [hexInput, setHexInput] = React.useState(value);
     const [hsl, setHsl] = React.useState(() => hexToHsl(value));
@@ -202,7 +204,7 @@ const ColorPicker = React.forwardRef<HTMLDivElement, ColorPickerProps>(
               <Input
                 value={hexInput}
                 onChange={handleHexInput}
-                aria-label="Hex color value"
+                aria-label={messages.color}
                 style={{ fontFamily: "monospace", fontSize: "0.875rem" }}
                 error={!isValidHex(hexInput)}
               />

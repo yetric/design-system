@@ -6,6 +6,9 @@ import { CalendarDays } from "lucide-react";
 import { DayPicker, getDefaultClassNames, type Matcher } from "react-day-picker";
 
 import { cn } from "../../lib/cn";
+import { DateField, type DateFieldProps } from "../../lib/date-field";
+import { useDateLocale } from "../../lib/date-locale";
+import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 
@@ -44,7 +47,7 @@ const calendarStyles = {
   "--rdp-day_button-border": "1px solid transparent",
 } as React.CSSProperties;
 
-export interface DatePickerProps {
+export interface DatePickerProps extends DateFieldProps {
   value?: Date;
   onChange?: (date: Date | undefined) => void;
   placeholder?: string;
@@ -59,13 +62,23 @@ export function DatePicker(props: DatePickerProps) {
   const {
     value,
     onChange,
-    placeholder = "Pick a date",
+    placeholder,
     format = "PPP",
     disabled = false,
     minDate,
     maxDate,
+    label,
+    helpText,
+    error,
+    required,
+    id: idProp,
     className,
   } = props;
+  const messages = useMessages();
+  const locale = useDateLocale();
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
+  const noteId = typeof error === "string" || helpText ? `${id}-note` : undefined;
   const [open, setOpen] = React.useState(false);
   const [internalValue, setInternalValue] = React.useState<Date | undefined>(value);
   const isControlled = Object.prototype.hasOwnProperty.call(props, "value");
@@ -100,27 +113,37 @@ export function DatePicker(props: DatePickerProps) {
     [isControlled, onChange]
   );
 
-  return (
+  const picker = (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
+          // The label alone would hide the chosen date from screen readers.
+          aria-labelledby={label ? `${id}-label ${id}-value` : undefined}
+          aria-describedby={noteId}
           variant="outline"
           disabled={disabled}
           className={cn(
             "bg-card justify-start text-left font-normal",
             !selectedValue && "text-muted-foreground",
+            error ? "border-destructive" : "border-input",
             className
           )}
           leftIcon={<CalendarDays className="h-4 w-4" />}
         >
-          {selectedValue ? formatDate(selectedValue, format) : placeholder}
+          <span id={`${id}-value`}>
+            {selectedValue
+              ? formatDate(selectedValue, format, { locale })
+              : (placeholder ?? messages.pickDate)}
+          </span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-0">
         <DayPicker
           autoFocus
           mode="single"
+          locale={locale}
           selected={selectedValue}
           onSelect={handleSelect}
           disabled={disabledDays}
@@ -132,5 +155,11 @@ export function DatePicker(props: DatePickerProps) {
         />
       </PopoverContent>
     </Popover>
+  );
+
+  return (
+    <DateField id={id} label={label} helpText={helpText} error={error} required={required}>
+      {picker}
+    </DateField>
   );
 }

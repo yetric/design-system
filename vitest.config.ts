@@ -33,6 +33,8 @@ export default defineConfig({
             tags: { exclude: ["no-vitest"] },
           })
         ],
+        // Found late by Vite, which would reload the page in the middle of a test.
+        optimizeDeps: { include: ["react-day-picker/locale"] },
         test: {
           name: "storybook",
           browser: {

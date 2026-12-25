@@ -58,6 +58,17 @@ const en = {
   selected: (count: number) => `${count} selected`,
   skipToContent: "Skip to content",
   toggleTheme: "Switch between light and dark mode",
+  color: "Color as hex code",
+  commandHint: "Search and press Enter to open.",
+  commandSearch: "Search commands…",
+  noResultsHint: "Try another word.",
+  pickDate: "Pick a date",
+  pickDateRange: "Pick a date range",
+  rating: "Rating",
+  timeline: "Timeline",
+  askAnything: "Ask anything…",
+  chatEmpty: "Start a conversation",
+  chatEmptyHint: "Ask a question or choose a suggestion.",
 };
 
 export type Messages = typeof en;
@@ -117,6 +128,17 @@ const sv: Messages = {
   selected: (count) => `${count} markerade`,
   skipToContent: "Hoppa till innehållet",
   toggleTheme: "Växla mellan ljust och mörkt läge",
+  color: "Färg som hex-kod",
+  commandHint: "Sök och tryck Enter för att öppna.",
+  commandSearch: "Sök…",
+  noResultsHint: "Prova ett annat ord.",
+  pickDate: "Välj datum",
+  pickDateRange: "Välj period",
+  rating: "Betyg",
+  timeline: "Tidslinje",
+  askAnything: "Fråga vad som helst…",
+  chatEmpty: "Starta en konversation",
+  chatEmptyHint: "Ställ en fråga eller välj ett förslag.",
 };
 
 const MESSAGES = { en, sv };

@@ -5,7 +5,7 @@ import { Bot, SendHorizontal, Sparkles } from "lucide-react";
 
 import { cn } from "../../lib/cn";
 import { isSubmitEnter } from "../../lib/keyboard";
-import { useMessages } from "../../lib/messages";
+import { useLocale, useMessages } from "../../lib/messages";
 
 export interface ChatMessage {
   id: string;
@@ -44,12 +44,12 @@ interface PromptComposerProps {
   onSubmit: () => void | Promise<void>;
 }
 
-const formatTimestamp = (timestamp?: Date) => {
+const formatTimestamp = (locale: string, timestamp?: Date) => {
   if (!timestamp) {
     return null;
   }
 
-  return new Intl.DateTimeFormat(undefined, {
+  return new Intl.DateTimeFormat(locale, {
     hour: "numeric",
     minute: "2-digit",
   }).format(timestamp);
@@ -57,6 +57,7 @@ const formatTimestamp = (timestamp?: Date) => {
 
 const MessageBubble = React.memo(({ message }: MessageBubbleProps) => {
   const text = useMessages();
+  const locale = useLocale();
   if (message.role === "system") {
     return (
       <div className="flex justify-center px-4">
@@ -68,7 +69,7 @@ const MessageBubble = React.memo(({ message }: MessageBubbleProps) => {
   }
 
   const isUser = message.role === "user";
-  const timestamp = formatTimestamp(message.timestamp);
+  const timestamp = formatTimestamp(locale, message.timestamp);
 
   return (
     <div className={cn("flex px-4", isUser ? "justify-end" : "justify-start")}>
@@ -77,8 +78,7 @@ const MessageBubble = React.memo(({ message }: MessageBubbleProps) => {
           "max-w-[85%] rounded-2xl px-4 py-3 text-sm shadow-sm",
           isUser
             ? "bg-primary text-primary-foreground rounded-br-md"
-            : "border-border bg-muted text-foreground rounded-bl-md border",
-          message.isStreaming && "animate-pulse"
+            : "border-border bg-muted text-foreground rounded-bl-md border"
         )}
       >
         <span className="sr-only">{isUser ? text.you : text.assistant}: </span>
@@ -142,11 +142,10 @@ const PromptComposer = ({
           onKeyDown={handleKeyDown}
           placeholder={placeholder}
           aria-label={placeholder}
-          disabled={disabled}
           rows={1}
           className={cn(
             "text-foreground max-h-40 min-h-[44px] flex-1 resize-none bg-transparent px-1 py-2 text-sm outline-none",
-            "placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+            "placeholder:text-muted-foreground"
           )}
         />
         <button
@@ -168,17 +167,18 @@ const PromptComposer = ({
   );
 };
 
-const defaultEmptyState = (
-  <div className="flex h-full flex-col items-center justify-center px-6 text-center">
-    <div className="bg-primary/10 text-primary mb-4 flex h-14 w-14 items-center justify-center rounded-full">
-      <Sparkles className="h-6 w-6" />
+const DefaultEmptyState = () => {
+  const messages = useMessages();
+  return (
+    <div className="flex h-full flex-col items-center justify-center px-6 text-center">
+      <div className="bg-primary/10 text-primary mb-4 flex h-14 w-14 items-center justify-center rounded-full">
+        <Sparkles className="h-6 w-6" />
+      </div>
+      <h3 className="text-foreground text-lg font-semibold">{messages.chatEmpty}</h3>
+      <p className="text-muted-foreground mt-2 max-w-sm text-sm">{messages.chatEmptyHint}</p>
     </div>
-    <h3 className="text-foreground text-lg font-semibold">Start a conversation</h3>
-    <p className="text-muted-foreground mt-2 max-w-sm text-sm">
-      Ask a question, provide context, or use a suggestion to begin chatting with your AI.
-    </p>
-  </div>
-);
+  );
+};
 
 const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
   (
@@ -186,7 +186,7 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
       messages = [],
       onSend,
       isLoading = false,
-      placeholder = "Ask anything…",
+      placeholder,
       title,
       emptyState,
       className,
@@ -200,6 +200,7 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
     const text = useMessages();
     // Read out a reply once, when it is finished.
     const last = messages[messages.length - 1];
+    const isAnswering = Boolean(last?.isStreaming && last.content);
     const finished = last?.role === "assistant" && !last.isStreaming ? last.content : "";
     const announceRef = React.useRef<HTMLParagraphElement>(null);
     const announced = React.useRef(finished);
@@ -265,13 +266,15 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
             className="focus-visible:ring-ring flex-1 overflow-y-auto py-4 focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
           >
             {messages.length === 0 ? (
-              (emptyState ?? defaultEmptyState)
+              (emptyState ?? <DefaultEmptyState />)
             ) : (
               <div className="space-y-4">
-                {messages.map((message) => (
-                  <MessageBubble key={message.id} message={message} />
-                ))}
-                {isLoading && <ThinkingIndicator />}
+                {messages
+                  .filter((message) => message.content || !message.isStreaming)
+                  .map((message) => (
+                    <MessageBubble key={message.id} message={message} />
+                  ))}
+                {isLoading && !isAnswering && <ThinkingIndicator />}
               </div>
             )}
             {messages.length === 0 && isLoading && (
@@ -302,7 +305,7 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
 
             <PromptComposer
               value={draft}
-              placeholder={placeholder}
+              placeholder={placeholder ?? text.askAnything}
               disabled={isLoading}
               onChange={setDraft}
               onSubmit={handleSend}

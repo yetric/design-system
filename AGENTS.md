@@ -12,6 +12,8 @@ It runs the type check, lint, format check and unit tests at the same time. When
 
 If any step fails, fix it before committing.
 
+When you change `starter/` or something it uses, run `npm run build && npm run test:starter`. It creates an app from the packed library and tests it in a browser. If the browser is missing, run `npx playwright install chromium` in the created app.
+
 ## What belongs here
 
 - General UI that any Yetric app could use, from the start.
@@ -25,6 +27,7 @@ If any step fails, fix it before committing.
 - **Text:** every fixed text goes in `src/lib/messages.tsx`, in English and Swedish.
 - **Links:** use `AppLink`, so apps get their own router.
 - **Imports:** a component that needs a large library stays out of `src/index.ts`. `npm run test:size` checks this.
+- **Starter app:** few dependencies: Vite, React, a small router and this library. No Next.js.
 - **Colors:** `src/styles/tokens.test.ts` keeps text at 4.5:1 or better in both themes.
 - **CSS:** `src/styles/layout.css` is generated. Change `src/lib/style-properties.ts` and run `node scripts/layout-css.mjs`.
 

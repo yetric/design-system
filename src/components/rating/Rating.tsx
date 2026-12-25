@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Star } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
 
 const starSizeClass: Record<Size, string> = {
@@ -37,6 +38,7 @@ function Rating({
   readOnly = false,
   ...props
 }: RatingProps) {
+  const messages = useMessages();
   const [hovered, setHovered] = React.useState<number | null>(null);
 
   const displayed = hovered ?? value;
@@ -44,7 +46,7 @@ function Rating({
   return (
     <div
       role={readOnly ? undefined : "radiogroup"}
-      aria-label="Rating"
+      aria-label={messages.rating}
       className={cn("inline-flex items-center gap-0.5", className)}
       {...props}
     >

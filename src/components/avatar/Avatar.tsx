@@ -56,6 +56,7 @@ const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
       : alt
         ? alt
             .split(" ")
+            .filter((w) => /^[\p{L}\p{N}]/u.test(w))
             .map((w) => w[0])
             .slice(0, 2)
             .join("")

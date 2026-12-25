@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { format as formatDate } from "date-fns";
+import { format as formatDate, type Locale } from "date-fns";
 import { CalendarDays } from "lucide-react";
 import {
   DayPicker,
@@ -11,6 +11,9 @@ import {
 } from "react-day-picker";
 
 import { cn } from "../../lib/cn";
+import { DateField, type DateFieldProps } from "../../lib/date-field";
+import { useDateLocale } from "../../lib/date-locale";
+import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 
@@ -54,7 +57,7 @@ export interface DateRange {
   to?: Date;
 }
 
-export interface DateRangePickerProps {
+export interface DateRangePickerProps extends DateFieldProps {
   value?: DateRange;
   onChange?: (range: DateRange | undefined) => void;
   placeholder?: string;
@@ -65,13 +68,13 @@ export interface DateRangePickerProps {
   className?: string;
 }
 
-function formatRangeValue(value: DateRange | undefined, displayFormat: string) {
+function formatRangeValue(value: DateRange | undefined, displayFormat: string, locale: Locale) {
   if (value?.from && value.to) {
-    return `${formatDate(value.from, displayFormat)} – ${formatDate(value.to, displayFormat)}`;
+    return `${formatDate(value.from, displayFormat, { locale })} – ${formatDate(value.to, displayFormat, { locale })}`;
   }
 
   if (value?.from) {
-    return `${formatDate(value.from, displayFormat)} –`;
+    return `${formatDate(value.from, displayFormat, { locale })} –`;
   }
 
   return undefined;
@@ -81,13 +84,23 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const {
     value,
     onChange,
-    placeholder = "Pick a date range",
+    placeholder,
     format = "PP",
     disabled = false,
     minDate,
     maxDate,
+    label,
+    helpText,
+    error,
+    required,
+    id: idProp,
     className,
   } = props;
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
+  const noteId = typeof error === "string" || helpText ? `${id}-note` : undefined;
+  const messages = useMessages();
+  const locale = useDateLocale();
   const [open, setOpen] = React.useState(false);
   const [internalValue, setInternalValue] = React.useState<DateRange | undefined>(value);
   const isControlled = Object.prototype.hasOwnProperty.call(props, "value");
@@ -136,32 +149,38 @@ export function DateRangePicker(props: DateRangePickerProps) {
     [isControlled, onChange]
   );
 
-  const displayValue = formatRangeValue(selectedValue, format);
+  const displayValue = formatRangeValue(selectedValue, format, locale);
   const selectedRange = selectedValue?.from
     ? { from: selectedValue.from, to: selectedValue.to }
     : undefined;
 
-  return (
+  const picker = (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
+          // The label alone would hide the chosen dates from screen readers.
+          aria-labelledby={label ? `${id}-label ${id}-value` : undefined}
+          aria-describedby={noteId}
           variant="outline"
           disabled={disabled}
           className={cn(
             "bg-card justify-start text-left font-normal",
             !displayValue && "text-muted-foreground",
+            error ? "border-destructive" : "border-input",
             className
           )}
           leftIcon={<CalendarDays className="h-4 w-4" />}
         >
-          {displayValue ?? placeholder}
+          <span id={`${id}-value`}>{displayValue ?? placeholder ?? messages.pickDateRange}</span>
         </Button>
       </PopoverTrigger>
       <PopoverContent align="start" className="w-auto p-0">
         <DayPicker
           autoFocus
           mode="range"
+          locale={locale}
           selected={selectedRange}
           onSelect={handleSelect}
           disabled={disabledDays}
@@ -173,5 +192,11 @@ export function DateRangePicker(props: DateRangePickerProps) {
         />
       </PopoverContent>
     </Popover>
+  );
+
+  return (
+    <DateField id={id} label={label} helpText={helpText} error={error} required={required}>
+      {picker}
+    </DateField>
   );
 }
