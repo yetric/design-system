@@ -6,8 +6,10 @@ updates:
       interval: weekly
       day: monday
     open-pull-requests-limit: 10
-    # A package belongs to the first group that matches. Major versions outside "test-tools" get a
-    # pull request each.
+    cooldown:
+      default-days: 3 # pnpm refuses versions less than a day old
+    # Major versions outside "test-tools" get a pull request each. Dependabot prefers a group with
+    # only a type over one with a pattern such as "@radix-ui/*", so the last two need exceptions.
     groups:
       radix:
         patterns: ["@radix-ui/*"]
@@ -27,9 +29,11 @@ updates:
           - playwright
       runtime:
         dependency-type: production
+        exclude-patterns: ["@radix-ui/*", "@tiptap/*"]
         update-types: [minor, patch]
       development:
         dependency-type: development
+        exclude-patterns: ["@storybook/*", "@vitest/*", "@testing-library/*"]
         update-types: [minor, patch]
     ignore:
       # Version 9 changes how apps define columns. Plan it as a breaking change.
