@@ -1,5 +1,6 @@
 import { render, screen } from "@testing-library/react";
 
+import { LocaleProvider } from "../../lib/messages";
 import { AIMessage } from "./AIMessage";
 
 describe("AIMessage", () => {
@@ -34,8 +35,12 @@ describe("AIMessage", () => {
     expect(screen.queryByTestId("ai-message-cursor")).not.toBeInTheDocument();
   });
 
-  it("formats the timestamp as HH:mm", () => {
-    render(<AIMessage role="assistant" content="At time" timestamp={new Date(2024, 0, 1, 9, 5)} />);
+  it("writes the time in the language of the app", () => {
+    render(
+      <LocaleProvider locale="sv">
+        <AIMessage role="assistant" content="At time" timestamp={new Date(2024, 0, 1, 9, 5)} />
+      </LocaleProvider>
+    );
 
     expect(screen.getByText("09:05")).toBeInTheDocument();
   });

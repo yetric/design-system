@@ -25,9 +25,9 @@ describe("Textarea", () => {
     expect(screen.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
   });
 
-  it("hides helper text when error is shown", () => {
+  it("keeps helper text when error is shown", () => {
     render(<Textarea helpText="Help" error="Bad" />);
-    expect(screen.queryByText("Help")).not.toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription("Bad Help");
   });
 
   it("accepts typed input", async () => {

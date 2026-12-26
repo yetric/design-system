@@ -4,7 +4,8 @@ import { Link, useLocation, useSearchParams } from "wouter";
 import {
   Anchor,
   Button,
-  ConfirmDialog,
+  CopyButton,
+  DescriptionList,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -22,9 +23,11 @@ import {
   Stack,
   Table,
   Text,
+  Time,
   Timeline,
   TimelineItem,
   toast,
+  useConfirm,
   type ColumnDef,
 } from "@yetric/ui";
 import {
@@ -57,11 +60,7 @@ const columns: ColumnDef<Order>[] = [
   {
     accessorKey: "date",
     header: "Datum",
-    cell: ({ row }) => (
-      <Text as="span" size="body-sm" truncate>
-        {row.original.date}
-      </Text>
-    ),
+    cell: ({ row }) => <Time value={row.original.date} />,
   },
   {
     accessorKey: "total",
@@ -165,6 +164,7 @@ export default function Orders() {
             columns={columns}
             getRowId={(order) => order.id}
             columnMenu={false}
+            narrow="cards"
             pageSize={25}
             emptyState={
               <EmptyState
@@ -188,6 +188,21 @@ export default function Orders() {
 }
 
 function OrderDetails({ order, onRemoved }: { order: Order; onRemoved: () => void }) {
+  const confirm = useConfirm();
+
+  async function remove() {
+    const isSure = await confirm({
+      title: `Ta bort order ${order.id}?`,
+      description: "Det går inte att ångra.",
+      confirmLabel: "Ta bort",
+      variant: "destructive",
+    });
+    if (!isSure) return;
+    await removeOrder(order.id);
+    onRemoved();
+    toast.success(`Order ${order.id} är borttagen`);
+  }
+
   return (
     <Stack gap="lg">
       <Select
@@ -199,11 +214,22 @@ function OrderDetails({ order, onRemoved }: { order: Order; onRemoved: () => voi
         }}
         options={STATUSES.map((value) => ({ value, label: value }))}
       />
-      <Stack gap="xs">
-        <Text>Kund: {order.customer}</Text>
-        <Text>Summa: {formatKronor(order.total)}</Text>
-        {order.note && <Text>Anteckning: {order.note}</Text>}
-      </Stack>
+      <DescriptionList
+        items={[
+          {
+            label: "Order",
+            value: (
+              <Stack direction="row" align="center" gap="2xs">
+                {order.id}
+                <CopyButton value={order.id} size="xs" />
+              </Stack>
+            ),
+          },
+          { label: "Kund", value: order.customer },
+          { label: "Summa", value: formatKronor(order.total) },
+          { label: "Anteckning", value: order.note },
+        ]}
+      />
       <Stack gap="sm">
         <Heading as="h3" size="h5">
           Händelser
@@ -213,27 +239,15 @@ function OrderDetails({ order, onRemoved }: { order: Order; onRemoved: () => voi
             <TimelineItem
               key={status}
               title={events[status]}
-              time={index === 0 ? order.date : undefined}
+              time={index === 0 ? <Time value={order.date} /> : undefined}
               last={status === order.status}
             />
           ))}
         </Timeline>
       </Stack>
-      <ConfirmDialog
-        trigger={
-          <Button variant="outline" leftIcon={<Trash2 size={16} />}>
-            Ta bort ordern
-          </Button>
-        }
-        title={`Ta bort order ${order.id}?`}
-        description="Det går inte att ångra."
-        confirmLabel="Ta bort"
-        onConfirm={async () => {
-          await removeOrder(order.id);
-          onRemoved();
-          toast.success(`Order ${order.id} är borttagen`);
-        }}
-      />
+      <Button variant="outline" leftIcon={<Trash2 size={16} />} onClick={remove}>
+        Ta bort ordern
+      </Button>
     </Stack>
   );
 }

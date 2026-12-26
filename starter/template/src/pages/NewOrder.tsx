@@ -9,11 +9,11 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
   Button,
+  Combobox,
   DatePicker,
   NumberInput,
   PageHeader,
   Paper,
-  Select,
   Stack,
   Textarea,
   toast,
@@ -26,7 +26,7 @@ const customers = ["Björk & Co", "Exempel AB", "Provbutiken", "Test & Son"];
 export default function NewOrder() {
   useTitle("Ny order");
   const [, navigate] = useLocation();
-  const [customer, setCustomer] = useState("");
+  const [customer, setCustomer] = useState<string | null>(null);
   const [date, setDate] = useState<Date | undefined>(() => new Date());
   const [total, setTotal] = useState<number>();
   const [note, setNote] = useState("");
@@ -83,11 +83,12 @@ export default function NewOrder() {
         <Paper p="lg">
           <form onSubmit={save} noValidate>
             <Stack gap="md">
-              <Select
+              <Combobox
                 label="Kund"
+                placeholder="Sök kund"
                 required
                 value={customer}
-                onValueChange={setCustomer}
+                onChange={setCustomer}
                 options={customers.map((name) => ({ value: name, label: name }))}
                 error={tried && !customer && "Välj en kund"}
               />

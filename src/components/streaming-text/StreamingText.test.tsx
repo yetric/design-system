@@ -13,7 +13,8 @@ describe("StreamingText", () => {
 
     render(<StreamingText text="Hello" speed={50} cursor={false} />);
 
-    expect(screen.getByText("", { selector: "span" })).toHaveTextContent("");
+    // All of it at once for screen readers, and nothing yet for the eyes.
+    expect(screen.getAllByText("Hello")).toHaveLength(1);
   });
 
   it("streams all characters", async () => {
@@ -25,7 +26,7 @@ describe("StreamingText", () => {
       await vi.advanceTimersByTimeAsync(100);
     });
 
-    expect(screen.getByText("Hello")).toBeInTheDocument();
+    expect(screen.getAllByText("Hello")).toHaveLength(2);
   });
 
   it("calls onComplete when streaming finishes", async () => {

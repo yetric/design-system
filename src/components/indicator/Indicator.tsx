@@ -3,17 +3,27 @@
 import * as React from "react";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
 
 export type IndicatorPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
 export type IndicatorColor = "default" | "primary" | "success" | "warning" | "destructive" | "info";
 
-const indicatorSizeClass: Record<Size, string> = {
-  xs: "h-1.5 w-1.5 text-[8px] min-w-[0.375rem]",
-  sm: "h-2 w-2 text-[9px] min-w-[0.5rem]",
-  md: "h-3 w-3 text-[10px] min-w-[0.75rem]",
-  lg: "h-4 w-4 text-xs min-w-[1rem]",
-  xl: "h-5 w-5 text-xs min-w-[1.25rem]",
+const dotSizeClass: Record<Size, string> = {
+  xs: "size-1.5",
+  sm: "size-2",
+  md: "size-2.5",
+  lg: "size-3.5",
+  xl: "size-4",
+};
+
+/** Grows sideways, so "99+" fits. Never smaller text than 12 px. */
+const countSizeClass: Record<Size, string> = {
+  xs: "h-4 min-w-4 px-1 text-xs",
+  sm: "h-4 min-w-4 px-1 text-xs",
+  md: "h-4.5 min-w-4.5 px-1 text-xs",
+  lg: "h-5 min-w-5 px-1.5 text-xs",
+  xl: "h-6 min-w-6 px-1.5 text-sm",
 };
 
 const indicatorPositionClass: Record<IndicatorPosition, string> = {
@@ -45,7 +55,7 @@ export interface IndicatorProps {
   color?: IndicatorColor;
   size?: Size;
   position?: IndicatorPosition;
-  /** Accessible label for the indicator */
+  /** What the mark means, such as "3 unread messages". Defaults to "3 notifications". */
   label?: string;
   className?: string;
   indicatorClassName?: string;
@@ -64,6 +74,7 @@ function Indicator({
   className,
   indicatorClassName,
 }: IndicatorProps) {
+  const messages = useMessages();
   const hasCount = count !== undefined;
   const visible = dot || (hasCount && (count > 0 || showZero));
   if (!visible && !dot) {
@@ -73,21 +84,22 @@ function Indicator({
   const displayCount =
     !dot && hasCount ? (count > overflowCount ? `${overflowCount}+` : String(count)) : undefined;
 
+  const name = label ?? (displayCount ? messages.notifications(displayCount) : undefined);
+
   return (
     <span className={cn("relative inline-flex shrink-0", className)}>
       {children}
       <span
-        aria-label={label ?? (displayCount ? `${displayCount} notifications` : undefined)}
-        role={label || displayCount ? "status" : undefined}
         className={cn(
-          "ring-background absolute flex items-center justify-center rounded-full font-medium ring-2",
-          indicatorSizeClass[size],
+          "ring-background absolute flex items-center justify-center rounded-full leading-none font-medium tabular-nums ring-2",
+          displayCount ? countSizeClass[size] : dotSizeClass[size],
           indicatorColorClass[color],
           indicatorPositionClass[position],
           indicatorClassName
         )}
       >
-        {displayCount}
+        {displayCount && <span aria-hidden="true">{displayCount}</span>}
+        {name && <span className="sr-only">{name}</span>}
       </span>
     </span>
   );

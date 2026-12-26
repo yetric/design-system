@@ -52,9 +52,11 @@ const helperSizeClass: Record<Size, string> = {
 
 export interface NumberInputProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "size" | "type" | "value" | "onChange"
+  "size" | "type" | "value" | "defaultValue" | "onChange"
 > {
   value?: number;
+  /** The first number, when the field keeps track of its own. */
+  defaultValue?: number;
   /** Called while typing and when stepping. `undefined` means the field was cleared. */
   onChange?: (value: number | undefined) => void;
   min?: number;
@@ -84,8 +86,9 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       required,
       size = "md",
       radius = "control",
-      value,
-      onChange,
+      value: valueProp,
+      defaultValue,
+      onChange: onChangeProp,
       min,
       max,
       step = 1,
@@ -98,6 +101,15 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     ref
   ) => {
     const messages = useMessages();
+    // undefined means both "not controlled" and "cleared", so remember whether a value was ever given.
+    const [own, setOwn] = React.useState(defaultValue);
+    const [isControlled, setIsControlled] = React.useState(valueProp !== undefined);
+    if (valueProp !== undefined && !isControlled) setIsControlled(true);
+    const value = isControlled ? valueProp : own;
+    const onChange = (next: number | undefined) => {
+      setOwn(next);
+      onChangeProp?.(next);
+    };
     // Holds what is being typed, so "-", "1." and an out-of-range start such as "1" of "15" survive.
     const [draft, setDraft] = React.useState<string | null>(null);
     const generatedId = useId();
@@ -105,7 +117,8 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const helpTextId = helpText ? `${id}-help` : undefined;
     const errorId = typeof error === "string" ? `${id}-error` : undefined;
     const hasError = Boolean(error);
-    const describedBy = errorId ?? helpTextId;
+    const describedBy =
+      [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
 
     const clamp = (v: number) => {
       if (min !== undefined && v < min) return min;
@@ -119,18 +132,18 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
       setDraft(null);
       const base = value ?? 0;
       const precision = Math.max(decimals, (String(base).split(".")[1] ?? "").length);
-      onChange?.(clamp(Number((base + amount).toFixed(precision))));
+      onChange(clamp(Number((base + amount).toFixed(precision))));
     };
 
     const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
       setDraft(e.target.value);
       const parsed = e.target.valueAsNumber;
-      onChange?.(Number.isNaN(parsed) ? undefined : parsed);
+      onChange(Number.isNaN(parsed) ? undefined : parsed);
     };
 
     const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
       setDraft(null);
-      if (value !== undefined && clamp(value) !== value) onChange?.(clamp(value));
+      if (value !== undefined && clamp(value) !== value) onChange(clamp(value));
       onBlur?.(e);
     };
 
@@ -138,7 +151,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
     const canIncrement = !disabled && (max === undefined || (value ?? 0) < max);
 
     const borderColor = hasError ? "border-destructive" : "border-input";
-    const ringColor = hasError ? "focus-within:ring-destructive" : "focus-within:ring-ring";
+    const ringColor = hasError ? "outline-destructive" : "outline-ring";
 
     return (
       <div className={cn("flex flex-col", wrapperClassName)}>
@@ -151,7 +164,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
         <div
           className={cn(
             "bg-card duration-base inline-flex items-center border transition-colors",
-            "focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2 focus-within:outline-none",
+            "overflow-hidden has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
             borderColor,
             ringColor,
             radiusClass[radius],
@@ -161,14 +174,14 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           {/* Decrement */}
           <button
             type="button"
-            aria-label={messages.decrease}
+            aria-label={label ? messages.decreaseField(label) : messages.decrease}
             tabIndex={-1}
             onClick={() => stepBy(-step)}
             disabled={!canDecrement}
             className={cn(
               "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
-              "hover:text-foreground focus-visible:outline-none",
-              "disabled:pointer-events-none disabled:opacity-40",
+              "hover:text-foreground hover:bg-muted active:bg-accent",
+              "disabled:pointer-events-none disabled:opacity-50",
               stepBtnSizeClass[size]
             )}
           >
@@ -180,6 +193,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             ref={ref}
             id={id}
             type="number"
+            inputMode={decimals > 0 ? "decimal" : (min ?? -1) < 0 ? undefined : "numeric"}
             value={draft ?? value ?? ""}
             onChange={handleInputChange}
             onBlur={handleBlur}
@@ -188,29 +202,29 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
             max={max}
             step={step}
             disabled={disabled}
-            aria-invalid={hasError || undefined}
-            aria-describedby={describedBy}
             className={cn(
-              "min-w-0 flex-1 bg-transparent text-center focus-visible:outline-none",
+              "min-w-0 flex-1 bg-transparent text-center tabular-nums outline-none",
               "placeholder:text-muted-foreground",
               "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
               numberInputSizeClass[size],
               className
             )}
             {...props}
+            aria-invalid={hasError || props["aria-invalid"]}
+            aria-describedby={describedBy}
           />
 
           {/* Increment */}
           <button
             type="button"
-            aria-label={messages.increase}
+            aria-label={label ? messages.increaseField(label) : messages.increase}
             tabIndex={-1}
             onClick={() => stepBy(step)}
             disabled={!canIncrement}
             className={cn(
               "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
-              "hover:text-foreground focus-visible:outline-none",
-              "disabled:pointer-events-none disabled:opacity-40",
+              "hover:text-foreground hover:bg-muted active:bg-accent",
+              "disabled:pointer-events-none disabled:opacity-50",
               stepBtnSizeClass[size]
             )}
           >
@@ -218,7 +232,7 @@ const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
           </button>
         </div>
 
-        {helpText && !errorId && (
+        {helpText && (
           <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
             {helpText}
           </p>

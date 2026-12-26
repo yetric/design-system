@@ -53,8 +53,7 @@ const Card = React.forwardRef<HTMLDivElement, CardProps>(
           cardVariants({ variant }),
           radiusClass[radius],
           shadowClass[resolvedShadow],
-          interactive &&
-            "focus-visible:ring-ring cursor-pointer hover:-translate-y-0.5 hover:shadow-md focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+          interactive && "focus-ring cursor-pointer hover:-translate-y-0.5 hover:shadow-md",
           className
         )}
         {...props}

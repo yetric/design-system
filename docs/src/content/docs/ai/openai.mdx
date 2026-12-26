@@ -68,9 +68,10 @@ import { Steps } from "@astrojs/starlight/components";
 
    export function OpenAIChat() {
      const { messages, send, isLoading } = useChat({
-       onRequest: async (messages) => {
+       onRequest: async (messages, { signal }) => {
          const res = await fetch("/api/chat", {
            method: "POST",
+           signal,
            headers: { "Content-Type": "application/json" },
            body: JSON.stringify({ messages }),
          });

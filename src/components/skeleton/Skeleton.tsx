@@ -41,7 +41,7 @@ const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
         ref={ref}
         aria-hidden="true"
         className={cn(
-          "bg-muted animate-pulse",
+          "bg-foreground/10 animate-pulse",
           presetClass[preset],
           radiusClass[resolvedRadius],
           className

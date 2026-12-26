@@ -24,9 +24,12 @@ describe("InputField — input", () => {
     expect(screen.getByText("Used for login")).toBeInTheDocument();
   });
 
-  it("hides helpText when error is shown", () => {
+  it("keeps helpText when error is shown", () => {
     render(<InputField label="Email" helpText="We respect your privacy" error="Invalid email" />);
-    expect(screen.queryByText("We respect your privacy")).not.toBeInTheDocument();
+    expect(screen.getByText("We respect your privacy")).toBeInTheDocument();
+    expect(screen.getByRole("textbox")).toHaveAccessibleDescription(
+      "Invalid email We respect your privacy"
+    );
     expect(screen.getByText("Invalid email")).toBeInTheDocument();
   });
 

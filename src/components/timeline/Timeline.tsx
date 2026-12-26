@@ -9,7 +9,8 @@ export interface TimelineItemProps extends React.HTMLAttributes<HTMLLIElement> {
   bullet?: React.ReactNode;
   title?: string;
   description?: string;
-  time?: string;
+  /** When it happened: text, or `Time`. */
+  time?: React.ReactNode;
   /** Hide the connector line after this item. */
   last?: boolean;
 }
@@ -38,7 +39,7 @@ function TimelineItem({
       <div className="flex-1 pb-8">
         <div className="flex items-start justify-between gap-2">
           {title && <p className="text-foreground text-sm leading-tight font-medium">{title}</p>}
-          {time && <time className="text-muted-foreground shrink-0 text-xs">{time}</time>}
+          {time && <span className="text-muted-foreground shrink-0 text-xs">{time}</span>}
         </div>
         {description && <p className="text-muted-foreground mt-0.5 text-sm">{description}</p>}
         {children}

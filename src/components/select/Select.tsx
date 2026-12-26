@@ -37,15 +37,15 @@ const SelectTrigger = React.forwardRef<
     ref={ref}
     aria-invalid={error || undefined}
     className={cn(
-      "border-input bg-card flex w-full items-center justify-between border",
+      "border-input bg-card data-[placeholder]:text-muted-foreground flex w-full items-center justify-between border text-left",
       "ring-offset-background transition-colors",
       "placeholder:text-muted-foreground",
-      "focus:ring-ring focus:ring-2 focus:ring-offset-2 focus:outline-none",
+      "focus-ring",
       "disabled:cursor-not-allowed disabled:opacity-50",
       "[&>span]:line-clamp-1",
       triggerSizeClass[size],
       radiusClass[radius],
-      error && "border-destructive focus:ring-destructive",
+      error && "border-destructive",
       className
     )}
     {...props}
@@ -53,7 +53,8 @@ const SelectTrigger = React.forwardRef<
     {children}
     <SelectPrimitive.Icon asChild>
       <svg
-        className="ml-2 h-4 w-4 shrink-0 opacity-50"
+        aria-hidden="true"
+        className="text-muted-foreground ml-2 h-4 w-4 shrink-0"
         viewBox="0 0 16 16"
         fill="none"
         stroke="currentColor"
@@ -76,8 +77,8 @@ const SelectContent = React.forwardRef<
     <SelectPrimitive.Content
       ref={ref}
       className={cn(
-        "border-border relative z-[var(--z-dropdown)] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-md border",
-        "bg-popover text-popover-foreground shadow-md",
+        "border-border relative z-[var(--z-dropdown)] max-h-[var(--radix-select-content-available-height)] min-w-[8rem] overflow-hidden rounded-lg border",
+        "bg-popover text-popover-foreground shadow-lg",
         "data-[state=open]:animate-in data-[state=closed]:animate-out",
         "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
         "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
@@ -120,9 +121,9 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex w-full cursor-default items-center rounded-sm py-1.5 pr-2 pl-8 text-sm select-none",
+      "relative flex w-full cursor-default items-center rounded-md py-2 pr-2 pl-8 text-sm select-none",
       "transition-colors outline-none",
-      "focus:bg-accent focus:text-accent-foreground",
+      "focus:bg-accent focus:text-accent-foreground forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText]",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}
@@ -231,7 +232,7 @@ function Select({
           radius={radius}
           error={Boolean(error)}
           aria-label={ariaLabel}
-          aria-describedby={errorId ?? helpId}
+          aria-describedby={[errorId, helpId].filter(Boolean).join(" ") || undefined}
         >
           <SelectValue placeholder={placeholder ?? messages.select} />
         </SelectTrigger>
@@ -248,16 +249,15 @@ function Select({
           )}
         </SelectContent>
       </SelectPrimitive.Root>
-      {errorId ? (
+      {errorId && (
         <p id={errorId} role="alert" className="text-destructive mt-1 text-xs">
           {error}
         </p>
-      ) : (
-        helpText && (
-          <p id={helpId} className="text-muted-foreground mt-1 text-xs">
-            {helpText}
-          </p>
-        )
+      )}
+      {helpText && (
+        <p id={helpId} className="text-muted-foreground mt-1 text-xs">
+          {helpText}
+        </p>
       )}
     </div>
   );

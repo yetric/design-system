@@ -6,7 +6,13 @@ const meta: Meta<typeof Slider> = {
   title: "Components/Slider",
   component: Slider,
   tags: ["autodocs"],
-  parameters: { layout: "centered" },
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-full max-w-md">
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {
     size: { control: "select", options: ["sm", "md", "lg"] },
     disabled: { control: "boolean" },

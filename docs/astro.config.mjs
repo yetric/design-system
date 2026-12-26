@@ -32,6 +32,7 @@ export default defineConfig({
             { label: "Next.js", slug: "getting-started/nextjs" },
             { label: "Vite", slug: "getting-started/vite" },
             { label: "Building a page", slug: "getting-started/building-a-page" },
+            { label: "Upgrading to 0.9", slug: "getting-started/upgrading-0-9" },
             { label: "Upgrading to 0.8", slug: "getting-started/upgrading" },
           ],
         },
@@ -46,6 +47,7 @@ export default defineConfig({
         {
           label: "Components",
           items: [
+            { label: "Choosing a component", slug: "components/choosing" },
             { label: "Component reference", slug: "components/reference" },
             {
               label: "AI components",

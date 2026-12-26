@@ -1,2 +1,6 @@
 @import "tailwindcss" source(none);
 @import "./tailwind.css";
+
+/* Stories are left out, so their classes do not ship. */
+@source not "../**/*.stories.tsx";
+@source not "../**/*.test.tsx";

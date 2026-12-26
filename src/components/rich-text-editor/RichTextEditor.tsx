@@ -4,7 +4,7 @@ import * as React from "react";
 import Link from "@tiptap/extension-link";
 import Placeholder from "@tiptap/extension-placeholder";
 import StarterKit from "@tiptap/starter-kit";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import {
   Bold,
   Code2,
@@ -16,12 +16,17 @@ import {
   List,
   ListOrdered,
   Quote,
+  Redo2,
   Strikethrough,
+  Undo2,
 } from "lucide-react";
 
 import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
+import { InputField } from "../input-field/InputField";
+import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
+import { Toolbar, ToolbarButton, ToolbarSeparator } from "../toolbar/Toolbar";
 
 export interface RichTextEditorProps {
   value?: string;
@@ -35,18 +40,212 @@ export interface RichTextEditorProps {
   "aria-label"?: string;
 }
 
-interface ToolbarAction {
-  label: string;
-  icon: React.ReactNode;
-  onClick: () => void;
-  isActive?: boolean;
-  canRun?: boolean;
+/** Turns "example.com" into an address, and refuses what could run code. */
+function toUrl(text: string) {
+  const value = text.trim();
+  if (/^(https?:\/\/|mailto:|tel:|\/|#)/i.test(value)) return value;
+  if (/^[^\s:/]+\.[^\s]{2,}$/.test(value)) return `https://${value}`;
+  return undefined;
+}
+
+function LinkControl({
+  editor,
+  active,
+  disabled,
+}: {
+  editor: Editor;
+  active: boolean;
+  disabled: boolean;
+}) {
+  const messages = useMessages();
+  const [open, setOpen] = React.useState(false);
+  const [address, setAddress] = React.useState("");
+  const [isWrong, setIsWrong] = React.useState(false);
+
+  const save = () => {
+    const href = toUrl(address);
+    if (!href) return setIsWrong(true);
+    setOpen(false);
+    const chain = editor.chain().focus().extendMarkRange("link");
+    // Nothing selected: write the address itself.
+    if (editor.state.selection.empty && !active) {
+      chain
+        .insertContent({
+          type: "text",
+          text: address.trim(),
+          marks: [{ type: "link", attrs: { href } }],
+        })
+        .run();
+    } else chain.setLink({ href }).run();
+  };
+
+  return (
+    <Popover
+      open={open}
+      onOpenChange={(next) => {
+        setOpen(next);
+        setIsWrong(false);
+        if (next) setAddress((editor.getAttributes("link").href as string | undefined) ?? "");
+      }}
+    >
+      <PopoverTrigger asChild>
+        <ToolbarButton
+          type="button"
+          aria-label={messages.link}
+          title={messages.link}
+          data-active={active || undefined}
+          className={buttonClass}
+          disabled={disabled}
+        >
+          <LinkIcon aria-hidden="true" />
+        </ToolbarButton>
+      </PopoverTrigger>
+      <PopoverContent
+        aria-label={messages.link}
+        align="start"
+        className="w-80 max-w-[calc(100vw-2rem)]"
+      >
+        <form
+          className="space-y-3"
+          noValidate
+          onSubmit={(event) => {
+            event.preventDefault();
+            event.stopPropagation(); // The editor is often inside a form.
+            save();
+          }}
+        >
+          <InputField
+            label={messages.linkAddress}
+            type="url"
+            size="sm"
+            autoFocus
+            placeholder="https://"
+            value={address}
+            onChange={(event) => setAddress(event.target.value)}
+            error={isWrong ? messages.linkInvalid : undefined}
+          />
+          <div className="flex justify-end gap-2">
+            {active && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setOpen(false);
+                  editor.chain().focus().extendMarkRange("link").unsetLink().run();
+                }}
+              >
+                {messages.removeLink}
+              </Button>
+            )}
+            <Button type="submit" size="sm">
+              {messages.save}
+            </Button>
+          </div>
+        </form>
+      </PopoverContent>
+    </Popover>
+  );
+}
+
+const buttonClass =
+  "size-8 [&_svg]:size-4 aria-pressed:bg-primary-soft aria-pressed:text-primary-soft-foreground data-[active]:bg-primary-soft data-[active]:text-primary-soft-foreground";
+
+/** One tab stop. The arrow keys move between the buttons. */
+function Controls({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+  const messages = useMessages();
+  // Follows the cursor, so the buttons always show what it stands in.
+  const state = useEditorState({
+    editor,
+    selector: ({ editor: current }) => ({
+      bold: current.isActive("bold"),
+      italic: current.isActive("italic"),
+      strike: current.isActive("strike"),
+      heading1: current.isActive("heading", { level: 1 }),
+      heading2: current.isActive("heading", { level: 2 }),
+      heading3: current.isActive("heading", { level: 3 }),
+      bulletList: current.isActive("bulletList"),
+      orderedList: current.isActive("orderedList"),
+      blockquote: current.isActive("blockquote"),
+      codeBlock: current.isActive("codeBlock"),
+      link: current.isActive("link"),
+      canBold: current.can().toggleBold(),
+      canUndo: current.can().undo(),
+      canRedo: current.can().redo(),
+    }),
+  });
+
+  const button = (
+    label: string,
+    icon: React.ReactNode,
+    run: () => void,
+    { pressed, enabled = true }: { pressed?: boolean; enabled?: boolean } = {}
+  ) => (
+    <ToolbarButton
+      key={label}
+      type="button"
+      aria-label={label}
+      title={label}
+      aria-pressed={pressed}
+      disabled={disabled || !enabled}
+      onClick={run}
+      className={buttonClass}
+    >
+      {icon}
+    </ToolbarButton>
+  );
+  const chain = () => editor.chain().focus();
+  // Text in a code block has no formatting.
+  const mark = (pressed: boolean) => ({ pressed, enabled: state.canBold });
+
+  return (
+    <Toolbar
+      aria-label={messages.textFormatting}
+      className="border-border h-auto min-h-10 flex-wrap rounded-none border-0 border-b bg-transparent p-1"
+    >
+      {button(messages.bold, <Bold />, () => chain().toggleBold().run(), mark(state.bold))}
+      {button(messages.italic, <Italic />, () => chain().toggleItalic().run(), mark(state.italic))}
+      {button(
+        messages.strikethrough,
+        <Strikethrough />,
+        () => chain().toggleStrike().run(),
+        mark(state.strike)
+      )}
+      <LinkControl editor={editor} active={state.link} disabled={disabled} />
+      <ToolbarSeparator />
+      {button(messages.heading(1), <Heading1 />, () => chain().toggleHeading({ level: 1 }).run(), {
+        pressed: state.heading1,
+      })}
+      {button(messages.heading(2), <Heading2 />, () => chain().toggleHeading({ level: 2 }).run(), {
+        pressed: state.heading2,
+      })}
+      {button(messages.heading(3), <Heading3 />, () => chain().toggleHeading({ level: 3 }).run(), {
+        pressed: state.heading3,
+      })}
+      <ToolbarSeparator />
+      {button(messages.bulletList, <List />, () => chain().toggleBulletList().run(), {
+        pressed: state.bulletList,
+      })}
+      {button(messages.numberedList, <ListOrdered />, () => chain().toggleOrderedList().run(), {
+        pressed: state.orderedList,
+      })}
+      {button(messages.quote, <Quote />, () => chain().toggleBlockquote().run(), {
+        pressed: state.blockquote,
+      })}
+      {button(messages.codeBlock, <Code2 />, () => chain().toggleCodeBlock().run(), {
+        pressed: state.codeBlock,
+      })}
+      <ToolbarSeparator />
+      {button(messages.undo, <Undo2 />, () => chain().undo().run(), { enabled: state.canUndo })}
+      {button(messages.redo, <Redo2 />, () => chain().redo().run(), { enabled: state.canRedo })}
+    </Toolbar>
+  );
 }
 
 export function RichTextEditor({
   value,
   onChange,
-  placeholder = "Start writing…",
+  placeholder: placeholderProp,
   disabled = false,
   className,
   toolbar = true,
@@ -54,6 +253,7 @@ export function RichTextEditor({
   "aria-label": ariaLabel,
 }: RichTextEditorProps) {
   const messages = useMessages();
+  const placeholder = placeholderProp ?? messages.startWriting;
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -78,9 +278,10 @@ export function RichTextEditor({
       attributes: {
         "aria-label": ariaLabel ?? messages.textEditor,
         "aria-multiline": "true",
+        "aria-disabled": String(disabled),
         class: cn(
-          "ProseMirror min-h-full p-4 text-sm text-foreground focus:outline-none",
-          disabled && "cursor-not-allowed opacity-70"
+          "ProseMirror min-h-full p-4 text-sm text-foreground outline-none",
+          disabled && "cursor-not-allowed opacity-50"
         ),
       },
     },
@@ -105,123 +306,12 @@ export function RichTextEditor({
     }
   }, [editor, value]);
 
-  const handleLink = React.useCallback(() => {
-    if (!editor) {
-      return;
-    }
-
-    if (editor.isActive("link")) {
-      editor.chain().focus().unsetLink().run();
-      return;
-    }
-
-    const url = window.prompt("Enter a URL", "https://");
-    if (!url) {
-      return;
-    }
-
-    editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
-  }, [editor]);
-
-  const toolbarSections = React.useMemo<ToolbarAction[][]>(() => {
-    if (!editor) {
-      return [];
-    }
-
-    return [
-      [
-        {
-          label: "Bold",
-          icon: <Bold className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleBold().run(),
-          isActive: editor.isActive("bold"),
-          canRun: editor.can().chain().focus().toggleBold().run(),
-        },
-        {
-          label: "Italic",
-          icon: <Italic className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleItalic().run(),
-          isActive: editor.isActive("italic"),
-          canRun: editor.can().chain().focus().toggleItalic().run(),
-        },
-        {
-          label: "Strikethrough",
-          icon: <Strikethrough className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleStrike().run(),
-          isActive: editor.isActive("strike"),
-          canRun: editor.can().chain().focus().toggleStrike().run(),
-        },
-      ],
-      [
-        {
-          label: "Heading 1",
-          icon: <Heading1 className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleHeading({ level: 1 }).run(),
-          isActive: editor.isActive("heading", { level: 1 }),
-          canRun: editor.can().chain().focus().toggleHeading({ level: 1 }).run(),
-        },
-        {
-          label: "Heading 2",
-          icon: <Heading2 className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleHeading({ level: 2 }).run(),
-          isActive: editor.isActive("heading", { level: 2 }),
-          canRun: editor.can().chain().focus().toggleHeading({ level: 2 }).run(),
-        },
-        {
-          label: "Heading 3",
-          icon: <Heading3 className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleHeading({ level: 3 }).run(),
-          isActive: editor.isActive("heading", { level: 3 }),
-          canRun: editor.can().chain().focus().toggleHeading({ level: 3 }).run(),
-        },
-      ],
-      [
-        {
-          label: "Bullet list",
-          icon: <List className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleBulletList().run(),
-          isActive: editor.isActive("bulletList"),
-          canRun: editor.can().chain().focus().toggleBulletList().run(),
-        },
-        {
-          label: "Ordered list",
-          icon: <ListOrdered className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleOrderedList().run(),
-          isActive: editor.isActive("orderedList"),
-          canRun: editor.can().chain().focus().toggleOrderedList().run(),
-        },
-      ],
-      [
-        {
-          label: "Blockquote",
-          icon: <Quote className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleBlockquote().run(),
-          isActive: editor.isActive("blockquote"),
-          canRun: editor.can().chain().focus().toggleBlockquote().run(),
-        },
-        {
-          label: "Code block",
-          icon: <Code2 className="h-4 w-4" aria-hidden="true" />,
-          onClick: () => editor.chain().focus().toggleCodeBlock().run(),
-          isActive: editor.isActive("codeBlock"),
-          canRun: editor.can().chain().focus().toggleCodeBlock().run(),
-        },
-      ],
-      [
-        {
-          label: "Link",
-          icon: <LinkIcon className="h-4 w-4" aria-hidden="true" />,
-          onClick: handleLink,
-          isActive: editor.isActive("link"),
-          canRun: true,
-        },
-      ],
-    ];
-  }, [editor, handleLink]);
-
   return (
     <div
-      className={cn("yetric-rich-text-editor border-border bg-card rounded-lg border", className)}
+      className={cn(
+        "yetric-rich-text-editor border-input bg-card rounded-control outline-ring border has-[.ProseMirror:focus-visible]:outline-2 has-[.ProseMirror:focus-visible]:outline-offset-2",
+        className
+      )}
     >
       <style>{`
         .yetric-rich-text-editor .ProseMirror p.is-editor-empty:first-child::before {
@@ -237,6 +327,18 @@ export function RichTextEditor({
           text-decoration: underline;
         }
 
+        .yetric-rich-text-editor .ProseMirror > * + * { margin-top: 0.75em; }
+        .yetric-rich-text-editor .ProseMirror :is(h1, h2, h3) {
+          font-family: var(--font-heading);
+          font-weight: 600;
+          line-height: 1.25;
+        }
+        .yetric-rich-text-editor .ProseMirror h1 { font-size: 1.5rem; }
+        .yetric-rich-text-editor .ProseMirror h2 { font-size: 1.25rem; }
+        .yetric-rich-text-editor .ProseMirror h3 { font-size: 1.0625rem; }
+        .yetric-rich-text-editor .ProseMirror :is(ul, ol) { padding-left: 1.25rem; }
+        .yetric-rich-text-editor .ProseMirror ul { list-style: disc; }
+        .yetric-rich-text-editor .ProseMirror ol { list-style: decimal; }
         .yetric-rich-text-editor .ProseMirror blockquote {
           border-left: 2px solid hsl(var(--border));
           margin: 0;
@@ -249,31 +351,7 @@ export function RichTextEditor({
           padding: 0.75rem 1rem;
         }
       `}</style>
-      {toolbar && editor ? (
-        <div className="border-border flex flex-wrap items-center gap-2 border-b p-2">
-          {toolbarSections.map((section, sectionIndex) => (
-            <React.Fragment key={section[0]?.label ?? sectionIndex}>
-              {sectionIndex > 0 ? (
-                <span className="bg-border mx-1 h-6 w-px" aria-hidden="true" />
-              ) : null}
-              {section.map((action) => (
-                <Button
-                  key={action.label}
-                  type="button"
-                  size="sm"
-                  variant={action.isActive ? "secondary" : "ghost"}
-                  disabled={disabled || action.canRun === false}
-                  aria-label={action.label}
-                  title={action.label}
-                  onClick={action.onClick}
-                >
-                  {action.icon}
-                </Button>
-              ))}
-            </React.Fragment>
-          ))}
-        </div>
-      ) : null}
+      {toolbar && editor && <Controls editor={editor} disabled={disabled} />}
       <EditorContent
         editor={editor}
         className="[&_.ProseMirror]:min-h-[var(--rich-text-editor-min-height)]"

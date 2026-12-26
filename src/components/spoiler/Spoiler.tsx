@@ -51,7 +51,7 @@ function Spoiler({
         <button
           type="button"
           onClick={() => setExpanded((p) => !p)}
-          className="text-primary focus-visible:ring-ring mt-2 text-sm font-medium underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
+          className="text-primary focus-ring mt-2 text-sm font-medium underline-offset-4 hover:underline"
         >
           {expanded ? hideLabel : showLabel}
         </button>

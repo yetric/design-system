@@ -49,7 +49,7 @@ function LoginForm() {
   return (
     <>
       <Toaster />
-      <Card className="w-[380px]">
+      <Card className="w-[min(380px,calc(100vw-2rem))]">
         <CardHeader>
           <CardTitle>Sign in</CardTitle>
           <CardDescription>Enter your credentials to continue</CardDescription>
@@ -124,7 +124,7 @@ function RegistrationForm() {
   return (
     <>
       <Toaster />
-      <Card className="w-[420px]">
+      <Card className="w-[min(420px,calc(100vw-2rem))]">
         <CardHeader>
           <CardTitle>Create account</CardTitle>
           <CardDescription>Fill in your details to get started</CardDescription>
@@ -209,7 +209,7 @@ function SelectForm() {
   return (
     <>
       <Toaster />
-      <Card className="w-[420px]">
+      <Card className="w-[min(420px,calc(100vw-2rem))]">
         <CardHeader>
           <CardTitle>Location settings</CardTitle>
           <CardDescription>Choose your country and timezone</CardDescription>
@@ -317,7 +317,7 @@ function CheckboxForm() {
   return (
     <>
       <Toaster />
-      <Card className="w-[420px]">
+      <Card className="w-[min(420px,calc(100vw-2rem))]">
         <CardHeader>
           <CardTitle>Notification preferences</CardTitle>
           <CardDescription>Choose how you want to be notified</CardDescription>
@@ -402,7 +402,7 @@ function RadioForm() {
   return (
     <>
       <Toaster />
-      <Card className="w-[420px]">
+      <Card className="w-[min(420px,calc(100vw-2rem))]">
         <CardHeader>
           <CardTitle>Choose a plan</CardTitle>
           <CardDescription>Select the plan that works best for you</CardDescription>
@@ -414,13 +414,13 @@ function RadioForm() {
                 control={form.control}
                 name="plan"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
+                  <FormItem>
                     <FormLabel>Plan</FormLabel>
                     <FormControl>
                       <RadioGroup
                         onValueChange={field.onChange}
                         defaultValue={field.value}
-                        className="flex flex-col space-y-1"
+                        className="gap-3"
                       >
                         <RadioGroupItem value="free" label="Free — up to 3 projects" />
                         <RadioGroupItem value="pro" label="Pro — unlimited projects, $12/mo" />
@@ -435,7 +435,7 @@ function RadioForm() {
                 control={form.control}
                 name="billing"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
+                  <FormItem>
                     <FormLabel>Billing cycle</FormLabel>
                     <FormControl>
                       <RadioGroup
@@ -492,7 +492,7 @@ function ProfileForm() {
   return (
     <>
       <Toaster />
-      <Card className="w-[480px]">
+      <Card className="w-[min(480px,calc(100vw-2rem))]">
         <CardHeader>
           <CardTitle>Profile</CardTitle>
           <CardDescription>All field types in one form</CardDescription>
@@ -555,7 +555,7 @@ function ProfileForm() {
                 control={form.control}
                 name="role"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
+                  <FormItem>
                     <FormLabel>Role</FormLabel>
                     <FormControl>
                       <RadioGroup

@@ -60,11 +60,18 @@ describe("PromptInput", () => {
 
   it("shows loading state", () => {
     render(<PromptInput loading value="Hello" />);
-
-    expect(screen.getByRole("textbox")).toBeDisabled();
+    // The next message can be written while the answer arrives.
+    expect(screen.getByRole("textbox")).toBeEnabled();
     expect(screen.getByRole("button", { name: /loading/i })).toBeDisabled();
     expect(
       screen.getByRole("button", { name: /loading/i }).querySelector("svg")
     ).toBeInTheDocument();
+  });
+
+  it("can stop an answer", async () => {
+    const onStop = vi.fn();
+    render(<PromptInput loading onStop={onStop} />);
+    await userEvent.click(screen.getByRole("button", { name: "Stop" }));
+    expect(onStop).toHaveBeenCalled();
   });
 });

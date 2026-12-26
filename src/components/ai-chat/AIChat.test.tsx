@@ -91,4 +91,18 @@ describe("AIChat", () => {
     expect(screen.queryByText(/assistant is thinking/i)).not.toBeInTheDocument();
     expect(screen.getByText("Hello")).toBeInTheDocument();
   });
+
+  it("keeps what is being written when a suggestion is sent", async () => {
+    const onSend = vi.fn();
+    const { rerender } = render(<AIChat suggestions={["Sales today"]} onSend={onSend} />);
+    await userEvent.type(screen.getByRole("textbox"), "Half a");
+    await userEvent.click(screen.getByRole("button", { name: "Sales today" }));
+    expect(onSend).toHaveBeenCalledWith("Sales today");
+    expect(screen.getByRole("textbox")).toHaveValue("Half a");
+    rerender(<AIChat isLoading suggestions={["Sales today"]} onSend={onSend} />);
+    expect(screen.getByRole("button", { name: "Sales today" })).toHaveAttribute(
+      "aria-disabled",
+      "true"
+    );
+  });
 });

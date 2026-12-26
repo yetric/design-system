@@ -22,7 +22,9 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
+import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, ListFilter, Search } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useCloseOnEscape } from "../../lib/keyboard";
 import { useMessages } from "../../lib/messages";
 import { useOverflows } from "../../lib/use-overflows";
 import { Button } from "../button/Button";
@@ -37,6 +39,11 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     filterType?: "text" | "number" | "select" | "date";
     filterOptions?: string[];
+    /**
+     * The place in a card, with `narrow="cards"`. "corner" is for a small button, such as a star.
+     * The title is the first column that is not in the corner, unless another one says "title".
+     */
+    card?: "title" | "corner";
     /** Lines up the header and cells. Use "end" for numbers. */
     align?: "start" | "center" | "end";
     /** Name in the column menu, when the header is not plain text. */
@@ -88,8 +95,17 @@ type TableDataModeProps<TData> = TableVisualProps & {
   getRowId?: (row: TData, index: number) => string;
   /** What to call a row when screen readers read its checkbox. Defaults to the row id. */
   getRowLabel?: (row: TData) => string;
-  /** Shown instead of rows when there are none. */
+  /** Shown when there is no data at all. A search with no hits gets its own text. */
   emptyState?: React.ReactNode;
+  /**
+   * Buttons for the selected rows, such as "Delete". They take the place of the toolbar. With
+   * `rowCount`, `rows` holds the ones that have been on screen, and `ids` every selected row.
+   */
+  bulkActions?: (rows: TData[], clear: () => void, ids: string[]) => React.ReactNode;
+  /** Opens a row. The first cell becomes the button for keyboards and screen readers. */
+  onRowClick?: (row: TData) => void;
+  /** "cards" shows each row as a card when there is little room. Defaults to scrolling sideways. */
+  narrow?: "scroll" | "cards";
   /** Your own controls, such as filters, at the start of the toolbar. */
   toolbar?: React.ReactNode;
   /** Shows the menu for hiding columns. Defaults to true. */
@@ -137,11 +153,15 @@ function useControllable<T>(
   initial: T,
   onChange?: OnChangeFn<T>
 ): [T, OnChangeFn<T>] {
+  const [first] = useState(initial);
   const [inner, setInner] = useState(initial);
+  // An app may reset to undefined, so remember whether a value was ever given.
+  const [isControlled, setIsControlled] = useState(value !== undefined);
+  if (value !== undefined && !isControlled) setIsControlled(true);
   return [
-    value === undefined ? inner : value,
+    value !== undefined ? value : isControlled ? first : inner,
     (updater) => {
-      if (value === undefined) setInner(updater);
+      if (!isControlled) setInner(updater);
       onChange?.(updater);
     },
   ];
@@ -176,7 +196,7 @@ function TableScroller({
     <div
       ref={ref}
       style={{ maxHeight }}
-      className="focus-visible:ring-ring relative w-full overflow-auto focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+      className="focus-ring-inset relative w-full overflow-auto"
       {...(scrolls && {
         tabIndex: 0,
         role: "group",
@@ -292,7 +312,7 @@ const TableHead = React.forwardRef<
       ref={ref}
       scope="col"
       className={cn(
-        "text-muted-foreground align-middle text-xs font-medium",
+        "text-muted-foreground align-middle text-xs font-medium whitespace-nowrap",
         alignClass[align],
         "[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
         headPadding[density],
@@ -337,27 +357,15 @@ TableCaption.displayName = "TableCaption";
 // ─── Data-mode internals ─────────────────────────────────────────────────────
 
 function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }) {
+  const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ChevronsUpDown;
   return (
-    <svg
-      className={cn("ml-1.5 h-3.5 w-3.5 shrink-0", sorted ? "opacity-80" : "opacity-30")}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {sorted === "asc" ? (
-        <path d="M4 10l4-4 4 4" />
-      ) : sorted === "desc" ? (
-        <path d="M4 6l4 4 4-4" />
-      ) : (
-        <>
-          <path d="M4 6l4-3 4 3" />
-          <path d="M4 10l4 3 4-3" />
-        </>
+    <Icon
+      aria-hidden="true"
+      className={cn(
+        "ml-1.5 size-3.5 shrink-0 transition-opacity",
+        sorted ? "text-foreground" : "opacity-40 group-hover/sort:opacity-100"
       )}
-    </svg>
+    />
   );
 }
 
@@ -367,14 +375,14 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
   if (!filterType) return null;
 
   const filterValue = column.getFilterValue();
-
+  const name = columnName(column as Column<TData, unknown>);
   if (filterType === "text") {
     return (
       <Input
         value={(filterValue as string) ?? ""}
         onChange={(e) => column.setFilterValue(e.target.value || undefined)}
         placeholder={messages.filter}
-        aria-label={columnName(column as Column<TData, unknown>)}
+        aria-label={name}
         className="h-7 text-xs"
       />
     );
@@ -391,7 +399,8 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
             const v = e.target.value === "" ? undefined : Number(e.target.value);
             column.setFilterValue((prev: [number?, number?]) => [v, prev?.[1]]);
           }}
-          placeholder="Min"
+          placeholder={messages.lowest}
+          aria-label={`${name}, ${messages.lowest}`}
           className="h-7 w-16 text-xs"
         />
         <Input
@@ -401,7 +410,8 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
             const v = e.target.value === "" ? undefined : Number(e.target.value);
             column.setFilterValue((prev: [number?, number?]) => [prev?.[0], v]);
           }}
-          placeholder="Max"
+          placeholder={messages.highest}
+          aria-label={`${name}, ${messages.highest}`}
           className="h-7 w-16 text-xs"
         />
       </div>
@@ -416,7 +426,7 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
         value={selected}
         onValueChange={(v) => column.setFilterValue(v === "__all__" ? undefined : v)}
       >
-        <SelectTrigger size="sm" className="h-7 text-xs">
+        <SelectTrigger size="xs" aria-label={name}>
           <SelectValue placeholder={messages.optionAll} />
         </SelectTrigger>
         <SelectContent>
@@ -437,6 +447,7 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
       <div className="flex flex-col gap-1">
         <Input
           type="date"
+          aria-label={`${name}, ${messages.from}`}
           value={from}
           onChange={(e) =>
             column.setFilterValue((prev: [string, string]) => [e.target.value, prev?.[1] ?? ""])
@@ -445,6 +456,7 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
         />
         <Input
           type="date"
+          aria-label={`${name}, ${messages.to}`}
           value={to}
           onChange={(e) =>
             column.setFilterValue((prev: [string, string]) => [prev?.[0] ?? "", e.target.value])
@@ -475,6 +487,9 @@ function DataMode<TData>({
   getRowId,
   getRowLabel,
   emptyState,
+  bulkActions,
+  onRowClick,
+  narrow = "scroll",
   toolbar,
   columnMenu = true,
   isLoading = false,
@@ -528,18 +543,13 @@ function DataMode<TData>({
         setColMenuOpen(false);
       }
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setColMenuOpen(false);
-      colMenuRef.current?.querySelector("button")?.focus();
-    };
     document.addEventListener("mousedown", handler);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handler);
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("mousedown", handler);
   }, [colMenuOpen]);
+  useCloseOnEscape(colMenuOpen, () => {
+    setColMenuOpen(false);
+    colMenuRef.current?.querySelector("button")?.focus();
+  });
 
   const hasFilterableColumns = useMemo(
     () => columns.some((col) => col.meta?.filterType),
@@ -597,6 +607,10 @@ function DataMode<TData>({
     });
   }, [allColumns]);
 
+  const [seenRows, setSeenRows] = useState<Record<string, TData>>({});
+  const rowsById = (rows: TData[]) =>
+    Object.fromEntries(rows.map((row, index) => [getRowId?.(row, index) ?? String(index), row]));
+
   const table = useReactTable({
     data,
     columns: processedColumns,
@@ -607,7 +621,11 @@ function DataMode<TData>({
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: (updater) => {
+      // A server only sends one page at a time, so keep the rows that were selected on others.
+      if (isServerSide) setSeenRows((seen) => ({ ...seen, ...rowsById(data) }));
+      setRowSelection(updater);
+    },
     onPaginationChange: setPagination,
     manualSorting: isServerSide,
     manualFiltering: isServerSide,
@@ -621,26 +639,73 @@ function DataMode<TData>({
     autoResetPageIndex: !isServerSide,
   });
 
-  const selectedCount = Object.values(rowSelection).filter(Boolean).length;
+  const isCards = narrow === "cards";
+  // The layout of cards removes the meaning of table elements, so it is written out.
+  const role = (name: string) => (isCards ? { role: name } : {});
+  const isFiltered = globalFilter !== "" || columnFilters.length > 0;
+  const clearFilters = () => {
+    setGlobalFilter("");
+    setColumnFilters([]);
+  };
+  const clearSelection = () => setRowSelection({});
+  const selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
+  const selectedCount = selectedIds.length;
+  const getSelectedRows = () => {
+    if (!isServerSide) return table.getSelectedRowModel().flatRows.map((row) => row.original);
+    const known = { ...seenRows, ...rowsById(data) };
+    return selectedIds.filter((id) => id in known).map((id) => known[id]);
+  };
   const isPaged = pageSize !== undefined || controlled.pagination !== undefined;
   const hideable = table.getAllLeafColumns().filter((col) => col.getCanHide());
   const activeFilterCount = columnFilters.length;
+  const sortable = table.getVisibleLeafColumns().filter((col) => col.getCanSort());
+  const sorted = sorting[0];
+  const cardColumns = table.getVisibleLeafColumns().filter((col) => col.id !== "select");
+  const inCard = (place: "title" | "corner") =>
+    cardColumns.find((col) => col.columnDef.meta?.card === place);
+  const corner = inCard("corner");
+  const title = inCard("title") ?? cardColumns.find((col) => col !== corner);
+
+  // The last row of the last page may be deleted. Go to the page that is now the last.
+  const pageCount = table.getPageCount();
+  const isPastEnd = isPaged && !isLoading && pageCount > 0 && pagination.pageIndex >= pageCount;
+  const goToLastPage = useRef(() => {});
+  useEffect(() => {
+    goToLastPage.current = () => table.setPageIndex(pageCount - 1);
+  });
+  useEffect(() => {
+    if (isPastEnd) goToLastPage.current();
+  }, [isPastEnd]);
   const leafHeaders = table.getHeaderGroups().slice(-1)[0]?.headers ?? [];
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("@container space-y-3", className)}>
       {/* Toolbar */}
       {(searchable || toolbar || selectable || hasFilterableColumns || columnMenu) && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex min-h-8 flex-wrap items-center gap-2">
+          {bulkActions && selectedCount > 0 && (
+            <div className="bg-primary-soft text-primary-soft-foreground animate-in fade-in-0 absolute -inset-1 z-1 flex items-center gap-2 rounded-lg px-3 text-sm">
+              <span className="font-medium tabular-nums">{messages.selected(selectedCount)}</span>
+              <div className="ml-auto flex items-center gap-2">
+                {bulkActions(getSelectedRows(), clearSelection, selectedIds)}
+                <Button variant="ghost" size="sm" onClick={clearSelection}>
+                  {messages.clear}
+                </Button>
+              </div>
+            </div>
+          )}
           {searchable && (
-            <Input
-              type="search"
-              aria-label={messages.search}
-              placeholder={messages.search}
-              value={globalFilter}
-              onChange={(e) => setGlobalFilter(e.target.value)}
-              className="h-8 max-w-xs text-sm"
-            />
+            <div className="w-full @md:max-w-xs">
+              <Input
+                type="search"
+                size="sm"
+                leftIcon={<Search />}
+                aria-label={messages.search}
+                placeholder={messages.search}
+                value={globalFilter}
+                onChange={(e) => setGlobalFilter(e.target.value)}
+              />
+            </div>
           )}
           {toolbar}
           {selectable && (
@@ -654,8 +719,10 @@ function DataMode<TData>({
                 <Button
                   variant={showFilters ? "secondary" : "outline"}
                   size="sm"
+                  aria-expanded={showFilters}
                   onClick={() => setShowFilters((v) => !v)}
                 >
+                  <ListFilter className="mr-1.5 size-3.5" aria-hidden="true" />
                   {messages.filters}
                   {activeFilterCount > 0 && ` (${activeFilterCount})`}
                 </Button>
@@ -674,25 +741,15 @@ function DataMode<TData>({
                   aria-expanded={colMenuOpen}
                   onClick={() => setColMenuOpen((v) => !v)}
                 >
+                  <Columns3 className="mr-1.5 size-3.5" aria-hidden="true" />
                   {messages.columns}
-                  <svg
-                    className="ml-1.5 h-3.5 w-3.5 opacity-60"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M4 6l4 4 4-4" />
-                  </svg>
                 </Button>
                 {colMenuOpen && (
-                  <div className="border-border bg-card absolute top-full right-0 z-[var(--z-dropdown)] mt-1 min-w-[160px] rounded-md border p-1 shadow-md">
+                  <div className="border-border bg-card animate-in fade-in-0 slide-in-from-top-1 absolute top-full right-0 z-[var(--z-dropdown)] mt-1 min-w-44 rounded-lg border p-1 shadow-lg">
                     {hideable.map((col) => (
                       <label
                         key={col.id}
-                        className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+                        className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm"
                       >
                         <Checkbox
                           size="sm"
@@ -710,10 +767,79 @@ function DataMode<TData>({
         </div>
       )}
 
+      {/* Cards have no header row, so what it can do is here. */}
+      {isCards && (selectable || sortable.length > 0 || showFilters) && (
+        <div className="space-y-3 @lg:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {selectable && (
+              <label className="flex min-h-8 items-center gap-2 text-sm">
+                <Checkbox
+                  size="sm"
+                  checked={
+                    table.getIsAllPageRowsSelected() ||
+                    (table.getIsSomePageRowsSelected() && "indeterminate")
+                  }
+                  onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+                />
+                {messages.selectAllRows}
+              </label>
+            )}
+            {sortable.length > 0 && (
+              <div className="flex items-center gap-1">
+                <Select
+                  value={sorted?.id ?? ""}
+                  onValueChange={(id) => setSorting([{ id, desc: false }])}
+                >
+                  <SelectTrigger size="sm" aria-label={messages.sortBy}>
+                    <SelectValue placeholder={messages.sortBy} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sortable.map((col) => (
+                      <SelectItem key={col.id} value={col.id}>
+                        {columnName(col)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {sorted && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-8 shrink-0 px-0"
+                    aria-label={sorted.desc ? messages.descending : messages.ascending}
+                    onClick={() => setSorting([{ id: sorted.id, desc: !sorted.desc }])}
+                  >
+                    {sorted.desc ? (
+                      <ArrowDown className="size-4" aria-hidden="true" />
+                    ) : (
+                      <ArrowUp className="size-4" aria-hidden="true" />
+                    )}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+          {showFilters && (
+            <div className="border-border bg-card rounded-card space-y-3 border p-4">
+              {leafHeaders
+                .filter((header) => header.column.columnDef.meta?.filterType)
+                .map((header) => (
+                  <div key={header.id} className="space-y-1">
+                    <p aria-hidden="true" className="text-muted-foreground text-xs">
+                      {columnName(header.column)}
+                    </p>
+                    <ColumnFilter column={header.column} />
+                  </div>
+                ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Table */}
       <div
         className={cn(
-          "rounded-lg",
+          "rounded-card",
           borders !== "none" && "border-border bg-card overflow-clip border"
         )}
       >
@@ -723,11 +849,12 @@ function DataMode<TData>({
             maxHeight={maxHeight ?? (stickyHeader ? "70dvh" : undefined)}
           >
             <table
+              {...role("table")}
               aria-label={ariaLabel}
               aria-busy={isLoading || undefined}
-              className="w-full caption-bottom text-sm"
+              className={cn("w-full caption-bottom text-sm", isCards && "@max-lg:block")}
             >
-              <TableHeader>
+              <TableHeader className={cn(isCards && "@max-lg:hidden")}>
                 {table.getHeaderGroups().map((hg) => (
                   <TableRow key={hg.id} className="hover:bg-transparent">
                     {hg.headers.map((header) => (
@@ -743,7 +870,7 @@ function DataMode<TData>({
                         {header.isPlaceholder ? null : header.column.getCanSort() ? (
                           <button
                             type="button"
-                            className="hover:text-foreground focus-visible:ring-ring inline-flex items-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                            className="hover:text-foreground focus-ring group/sort inline-flex items-center rounded-sm transition-colors"
                             onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
@@ -766,12 +893,20 @@ function DataMode<TData>({
                   </TableRow>
                 )}
               </TableHeader>
-              <TableBody>
+              <TableBody {...role("rowgroup")} className={cn(isCards && "@max-lg:block")}>
                 {isLoading ? (
                   Array.from({ length: loadingRows }).map((_, i) => (
-                    <TableRow key={`skeleton-${i}`}>
+                    <TableRow
+                      key={`skeleton-${i}`}
+                      {...role("row")}
+                      className={cn(isCards && "@max-lg:block @max-lg:space-y-3 @max-lg:p-4")}
+                    >
                       {processedColumns.map((_, j) => (
-                        <TableCell key={j}>
+                        <TableCell
+                          key={j}
+                          {...role("cell")}
+                          className={cn(isCards && "@max-lg:block @max-lg:p-0")}
+                        >
                           <Skeleton className="h-4 w-full" />
                         </TableCell>
                       ))}
@@ -779,27 +914,106 @@ function DataMode<TData>({
                   ))
                 ) : table.getRowModel().rows.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id} data-selected={row.getIsSelected() || undefined}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          className={cn(
-                            alignClass[cell.column.columnDef.meta?.align ?? "start"],
-                            cell.column.columnDef.meta?.align === "end" && "tabular-nums"
-                          )}
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
+                    <TableRow
+                      key={row.id}
+                      {...role("row")}
+                      data-selected={row.getIsSelected() || undefined}
+                      onClick={
+                        onRowClick &&
+                        ((event) => {
+                          // Links, buttons and checkboxes in the row do their own thing.
+                          // So do menus and dialogs opened from it, which are elsewhere on the page.
+                          const target = event.target as Element;
+                          if (!event.currentTarget.contains(target)) return;
+                          const control = target.closest(
+                            "a, button, input, label, select, textarea, summary, [role=button], [role=option]"
+                          );
+                          if (!control || control.hasAttribute("data-row-button")) {
+                            onRowClick(row.original);
+                          }
+                        })
+                      }
+                      className={cn(
+                        onRowClick && "cursor-pointer",
+                        isCards && "@max-lg:relative @max-lg:block @max-lg:space-y-1.5 @max-lg:p-4"
+                      )}
+                    >
+                      {row.getVisibleCells().map((cell) => {
+                        const isSelect = cell.column.id === "select";
+                        const isCorner = cell.column === corner;
+                        const isTitle = cell.column === title;
+                        const isValue = !isSelect && !isCorner && !isTitle;
+                        const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+                        return (
+                          <TableCell
+                            key={cell.id}
+                            {...role("cell")}
+                            align={cell.column.columnDef.meta?.align}
+                            className={cn(
+                              isCards && "@max-lg:block @max-lg:p-0",
+                              isCards &&
+                                isSelect &&
+                                "@max-lg:absolute @max-lg:top-4 @max-lg:right-4 @max-lg:w-auto!",
+                              isCards &&
+                                isCorner &&
+                                "@max-lg:absolute @max-lg:top-2 @max-lg:right-2 @max-lg:w-auto!",
+                              isCards && isCorner && selectable && "@max-lg:right-10",
+                              isCards &&
+                                isTitle &&
+                                "@max-lg:pr-10 @max-lg:text-start @max-lg:text-base @max-lg:font-medium",
+                              isCards && isTitle && corner && selectable && "@max-lg:pr-20",
+                              isCards &&
+                                isValue &&
+                                "@max-lg:flex @max-lg:items-center @max-lg:justify-between @max-lg:gap-4 @max-lg:text-end"
+                            )}
+                          >
+                            {isCards && isValue && (
+                              <span className="text-muted-foreground @lg:hidden">
+                                {columnName(cell.column)}
+                              </span>
+                            )}
+                            {onRowClick && isTitle ? (
+                              <button
+                                type="button"
+                                data-row-button=""
+                                className="focus-ring rounded-sm text-start font-medium underline-offset-4 hover:underline"
+                              >
+                                {content}
+                              </button>
+                            ) : isCards && isValue ? (
+                              // One element, so a value in two parts stays together.
+                              <div className="min-w-0">{content}</div>
+                            ) : (
+                              content
+                            )}
+                          </TableCell>
+                        );
+                      })}
                     </TableRow>
                   ))
                 ) : (
-                  <TableRow>
+                  <TableRow {...role("row")} className={cn(isCards && "@max-lg:block")}>
                     <TableCell
+                      {...role("cell")}
                       colSpan={table.getVisibleLeafColumns().length}
-                      className="text-muted-foreground h-24 text-center"
+                      className={cn(
+                        "text-muted-foreground h-32 text-center",
+                        isCards && "@max-lg:flex @max-lg:items-center @max-lg:justify-center"
+                      )}
                     >
-                      {emptyState ?? messages.noResults}
+                      {/* As wide as what is on screen, also when the table scrolls sideways. */}
+                      <div className="sticky start-4 w-full max-w-[calc(100cqi-2rem-2px)]">
+                        {isFiltered ? (
+                          <div className="flex flex-col items-center gap-3">
+                            <p role="status">{messages.noResults}</p>
+                            <Button variant="outline" size="sm" onClick={clearFilters}>
+                              {messages.clearFilters}
+                            </Button>
+                          </div>
+                        ) : (
+                          (emptyState ?? messages.noResults)
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 )}
@@ -810,10 +1024,10 @@ function DataMode<TData>({
       </div>
 
       {/* Pagination */}
-      {isPaged && (
+      {isPaged && (pageCount > 1 || pagination.pageIndex > 0) && (
         <div className="flex items-center justify-between">
-          <span className="text-muted-foreground text-sm">
-            {messages.page(pagination.pageIndex + 1, Math.max(1, table.getPageCount()))}
+          <span role="status" className="text-muted-foreground text-sm tabular-nums">
+            {messages.page(pagination.pageIndex + 1, Math.max(pagination.pageIndex + 1, pageCount))}
           </span>
           <div className="flex gap-2">
             <Button

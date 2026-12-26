@@ -1,4 +1,4 @@
-@import "../src/styles/globals.css";
-
-/* Classes that only stories use. */
+/* Not globals.css, which leaves out the classes that only stories use. */
+@import "tailwindcss" source(none);
+@import "../src/styles/tailwind.css";
 @source "../src";

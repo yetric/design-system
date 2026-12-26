@@ -33,6 +33,15 @@
   --border:                 240 10.1% 86.5%;     /* slate-6 #d9d9e0 */
   --input:                  231 6% 57%;          /* slate-9 #8b8d98 */
   --ring:                   208 88% 40.9%;
+  --overlay:                rgb(15 18 22 / 0.45); /* behind dialogs and drawers */
+
+  /* Series in charts, in this order. Checked together for color blindness, so change them together. */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
+  --chart-4: #f2a600;
+  --chart-5: #ee7fac;
+  --chart-6: #008a17;
 
   /* Border radius */
   --radius: 0.5rem;                            /* base: menus, alerts */
@@ -58,10 +67,10 @@
   /* Motion */
   --duration-fast: 100ms;
   --duration-base: 150ms;
-  --duration-slow: 300ms;
+  --duration-slow: 240ms;
   --ease-default: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-in: cubic-bezier(0.4, 0, 1, 1);
-  --ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 
   /* Z-index scale */
   --z-overlay: 200;
@@ -100,6 +109,14 @@
   --border:                 213 8% 23%;          /* slate-6 #363a3f */
   --input:                  219 6% 44%;          /* slate-9 #696e77 */
   --ring:                   210 100% 72%;        /* blue-11 #70b8ff */
+  --overlay:                rgb(0 0 0 / 0.65);
+
+  --chart-1: #338ced;
+  --chart-2: #e76624;
+  --chart-3: #00a888;
+  --chart-4: #d28e05;
+  --chart-5: #e24d8b;
+  --chart-6: #0aac23;
 
   /* Shadows — deeper in dark mode */
   --shadow-color: 240 6% 3%;

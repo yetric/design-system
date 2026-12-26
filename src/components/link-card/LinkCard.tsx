@@ -7,6 +7,8 @@ export interface LinkCardProps extends Omit<PaperProps, "title"> {
   href: string;
   /** The link text. It names the card for screen readers. */
   title: React.ReactNode;
+  /** A line below the title. */
+  description?: React.ReactNode;
   /** Heading level for the title. Defaults to 3. */
   level?: 2 | 3 | 4;
 }
@@ -16,13 +18,13 @@ export interface LinkCardProps extends Omit<PaperProps, "title"> {
  * `className="relative"` or wrap them in `<Box style={{ position: "relative" }}>`.
  */
 const LinkCard = React.forwardRef<HTMLElement, LinkCardProps>(
-  ({ href, title, level = 3, className, children, ...props }, ref) => {
+  ({ href, title, description, level = 3, className, children, ...props }, ref) => {
     const Title: React.ElementType = `h${level}`;
     return (
       <Paper
         ref={ref}
         className={cn(
-          "hover:border-primary focus-within:ring-ring relative transition-colors focus-within:ring-2",
+          "hover:border-primary outline-ring relative transition-[border-color,box-shadow] hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2",
           className
         )}
         {...props}
@@ -32,6 +34,7 @@ const LinkCard = React.forwardRef<HTMLElement, LinkCardProps>(
             {title}
           </AppLink>
         </Title>
+        {description && <p className="text-muted-foreground mt-1 text-sm">{description}</p>}
         {children}
       </Paper>
     );

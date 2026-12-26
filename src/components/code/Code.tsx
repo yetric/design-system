@@ -58,7 +58,7 @@ const Code = React.forwardRef<HTMLElement, CodeProps>(
                 type="button"
                 onClick={handleCopy}
                 aria-label={copied ? "Copied!" : "Copy code"}
-                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring flex items-center gap-1 rounded text-xs transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                className="text-muted-foreground hover:text-foreground focus-ring flex items-center gap-1 rounded text-xs transition-colors"
               >
                 {copied ? (
                   <>

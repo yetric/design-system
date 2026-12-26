@@ -1,7 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, screen, waitFor } from "storybook/test";
+import { Star } from "lucide-react";
 import { useState } from "react";
 
 import { Badge } from "../badge/Badge";
+import { IconButton } from "../icon-button/IconButton";
 import {
   Table,
   TableBody,
@@ -44,7 +47,7 @@ function InvoiceRows() {
           <TableCell className="font-medium">{inv.id}</TableCell>
           <TableCell>{inv.client}</TableCell>
           <TableCell>
-            <Badge variant={statusVariant[inv.status]} size="sm">
+            <Badge appearance="soft" variant={statusVariant[inv.status]} size="sm">
               {inv.status}
             </Badge>
           </TableCell>
@@ -180,7 +183,11 @@ export const StickyHeader: Story = {
               <TableCell className="font-medium">{inv.id}</TableCell>
               <TableCell>{inv.client}</TableCell>
               <TableCell>
-                <Badge variant={statusVariant[inv.status as keyof typeof statusVariant]} size="sm">
+                <Badge
+                  appearance="soft"
+                  variant={statusVariant[inv.status as keyof typeof statusVariant]}
+                  size="sm"
+                >
                   {inv.status}
                 </Badge>
               </TableCell>
@@ -216,4 +223,111 @@ function LoadingStory() {
 export const Loading: Story = {
   name: "Loading State",
   render: () => <LoadingStory />,
+};
+
+/** Sorting, filters and "select all" have no header row to live in, so they sit above the cards. */
+export const NarrowCards: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Table
+        aria-label="Invoices"
+        data={invoices}
+        narrow="cards"
+        selectable
+        getRowId={(invoice) => invoice.id}
+        columns={[
+          { accessorKey: "client", header: "Client", meta: { filterType: "text" } },
+          { accessorKey: "amount", header: "Amount", meta: { align: "end" } },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Client" }), "corp");
+    await expect(canvas.queryByText("Initech")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select all rows" }));
+    await expect(canvas.getByRole("status")).toHaveTextContent("2 selected");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Sort by" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Amount" }));
+    // The page is hidden from roles until the list has closed.
+    await waitFor(() => expect(canvas.getAllByRole("row")[0]).toHaveTextContent("Weyland"));
+    await userEvent.click(canvas.getByRole("button", { name: "Ascending" }));
+    await expect(canvas.getAllByRole("row")[0]).toHaveTextContent("Acme");
+  },
+};
+
+const favorites = [
+  { id: "1", domain: "logik.se", release: "2027-01-14", note: "In 19 days" },
+  { id: "2", domain: "pund.se", release: "2027-01-18", note: "In 23 days" },
+];
+
+/** `meta: { card: "corner" }` puts a small button in the corner, so the name is the title. */
+export const CardsWithCorner: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Table
+        aria-label="Domains"
+        data={favorites}
+        narrow="cards"
+        getRowId={(row) => row.id}
+        columns={[
+          {
+            id: "save",
+            header: "",
+            meta: { card: "corner", label: "Save" },
+            cell: ({ row }) => (
+              <IconButton size="sm" aria-label={`Save ${row.original.domain}`}>
+                <Star className="size-4" />
+              </IconButton>
+            ),
+          },
+          { accessorKey: "domain", header: "Domain" },
+          {
+            accessorKey: "release",
+            header: "Release",
+            cell: ({ row }) => (
+              <>
+                <div>{row.original.release}</div>
+                <div>{row.original.note}</div>
+              </>
+            ),
+          },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const card = canvas.getAllByRole("row")[0].getBoundingClientRect();
+    const star = canvas.getByRole("button", { name: "Save logik.se" }).getBoundingClientRect();
+    await expect(star.right).toBeGreaterThan(card.right - 40);
+    await expect(canvas.getByText("logik.se").getBoundingClientRect().top).toBeLessThan(
+      star.bottom
+    );
+    const date = canvas.getByText("2027-01-14").getBoundingClientRect();
+    await expect(canvas.getByText("In 19 days").getBoundingClientRect().right).toBe(date.right);
+  },
+};
+
+const manyColumns = ["Name", "Address", "Postcode", "City", "Country", "Phone", "Email", "Website"];
+
+/** The text for no rows stays on screen, also when the columns do not fit. */
+export const EmptyAndNarrow: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Table
+        aria-label="Customers"
+        data={[] as Record<string, string>[]}
+        columns={manyColumns.map((name) => ({ accessorKey: name, header: name }))}
+        emptyState="No customers yet"
+      />
+    </div>
+  ),
+  play: async ({ canvas }) => {
+    const box = canvas.getByRole("table").parentElement!.getBoundingClientRect();
+    const text = document.createRange();
+    text.selectNodeContents(canvas.getByText("No customers yet"));
+    const { left, right } = text.getBoundingClientRect();
+    await expect(Math.abs(left + right - box.left - box.right)).toBeLessThan(12);
+  },
 };

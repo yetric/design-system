@@ -3,6 +3,12 @@ import userEvent from "@testing-library/user-event";
 import type { ColumnDef } from "@tanstack/react-table";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../dropdown-menu/DropdownMenu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
 
 // ─── Children mode ───────────────────────────────────────────────────────────
@@ -211,6 +217,11 @@ describe("Table — data-driven mode", () => {
     expect(header).toHaveAttribute("aria-sort", "descending");
   });
 
+  it("shows no page buttons when everything fits on one page", () => {
+    render(<Table data={[{ name: "Kim" }]} columns={[{ accessorKey: "name" }]} pageSize={10} />);
+    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+  });
+
   it("leaves sorting and paging to the server when rowCount is set", async () => {
     const onPaginationChange = vi.fn();
     render(
@@ -229,11 +240,37 @@ describe("Table — data-driven mode", () => {
     expect(onPaginationChange).toHaveBeenCalled();
   });
 
-  it("filters by a search the app controls, and shows its own empty state", () => {
+  it("filters by a search the app controls, and tells no hits from no data", () => {
     const { rerender } = render(<Table data={data} columns={columns} search="ali" />);
     expect(getFirstCellValues()).toEqual(["Alice"]);
     rerender(<Table data={data} columns={columns} search="zzz" emptyState="Nothing here" />);
+    expect(screen.getByText("No results.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear search and filters" })).toBeInTheDocument();
+    rerender(<Table data={[]} columns={columns} emptyState="Nothing here" />);
     expect(screen.getByText("Nothing here")).toBeInTheDocument();
+  });
+
+  it("offers actions for the selected rows, and opens a row", async () => {
+    const onRemove = vi.fn();
+    const onRowClick = vi.fn();
+    render(
+      <Table
+        data={data}
+        columns={columns}
+        selectable
+        onRowClick={onRowClick}
+        bulkActions={(rows, clear) => (
+          <button onClick={() => (onRemove(rows), clear())}>Remove</button>
+        )}
+      />
+    );
+    await userEvent.click(screen.getAllByRole("checkbox")[1]);
+    expect(onRowClick).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(onRemove).toHaveBeenCalledWith([data[0]]);
+    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Alice" }));
+    expect(onRowClick).toHaveBeenCalledTimes(1);
   });
 
   it("closes the columns menu with Escape and returns focus", async () => {
@@ -301,8 +338,8 @@ describe("Table — data-driven mode", () => {
     render(<Table data={data} columns={columns} />);
 
     await user.click(screen.getByRole("button", { name: /filters/i }));
-    await user.type(screen.getByPlaceholderText("Min"), "30");
-    await user.type(screen.getByPlaceholderText("Max"), "40");
+    await user.type(screen.getByPlaceholderText("Lowest"), "30");
+    await user.type(screen.getByPlaceholderText("Highest"), "40");
 
     await waitFor(() => {
       expect(screen.getByText("Carol")).toBeInTheDocument();
@@ -401,5 +438,98 @@ describe("Table — data-driven mode", () => {
 
     expect(screen.getByRole("button", { name: "Name" }).closest("th")).toHaveClass("h-9", "px-3");
     expect(screen.getByText("Bob").closest("td")).toHaveClass("px-3", "py-1.5");
+  });
+});
+
+describe("Table — rows, pages and cards", () => {
+  type Row = { id: string };
+  const columns: ColumnDef<Row>[] = [
+    { accessorKey: "id", header: "Id", meta: { filterType: "text" } },
+  ];
+
+  it("does not open the row when a menu item from it is chosen", async () => {
+    const onRowClick = vi.fn();
+    const onDelete = vi.fn();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    render(
+      <Table
+        data={[{ id: "1" }]}
+        onRowClick={onRowClick}
+        columns={[
+          ...columns,
+          {
+            id: "menu",
+            header: "",
+            cell: () => (
+              <DropdownMenu>
+                <DropdownMenuTrigger>More</DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onSelect={onDelete}>Delete</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ),
+          },
+        ]}
+      />
+    );
+    await user.click(screen.getByText("More"));
+    await user.click(await screen.findByText("Delete"));
+    expect(onDelete).toHaveBeenCalled();
+    expect(onRowClick).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "1" }));
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives bulk actions the rows selected on other pages from a server", async () => {
+    const bulkActions = vi.fn((_rows: Row[], _clear: () => void, _ids: string[]) => null);
+    const table = (id: string) => (
+      <Table
+        data={[{ id }]}
+        columns={columns}
+        rowCount={2}
+        pageSize={1}
+        selectable
+        getRowId={(row) => row.id}
+        bulkActions={bulkActions}
+      />
+    );
+    const { rerender } = render(table("a"));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select a" }));
+    rerender(table("b"));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select b" }));
+    const [rows, , ids] = bulkActions.mock.lastCall!;
+    expect(rows).toEqual([{ id: "a" }, { id: "b" }]);
+    expect(ids).toEqual(["a", "b"]);
+  });
+
+  it("goes back when the last page disappears", async () => {
+    const onPaginationChange = vi.fn();
+    const table = (rowCount: number, data: Row[]) => (
+      <Table
+        data={data}
+        columns={columns}
+        rowCount={rowCount}
+        pageSize={1}
+        onPaginationChange={onPaginationChange}
+      />
+    );
+    const { rerender } = render(table(3, [{ id: "a" }]));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
+    onPaginationChange.mockClear();
+    rerender(table(2, []));
+    expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+    expect(onPaginationChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the way back when there is nothing left", async () => {
+    const table = (rowCount: number, data: Row[]) => (
+      <Table data={data} columns={columns} rowCount={rowCount} pageSize={1} />
+    );
+    const { rerender } = render(table(2, [{ id: "a" }]));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    rerender(table(0, []));
+    expect(screen.getByRole("button", { name: "Previous" })).toBeEnabled();
   });
 });

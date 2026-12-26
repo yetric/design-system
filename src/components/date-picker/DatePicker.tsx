@@ -29,7 +29,7 @@ const calendarClassNames = {
   ),
   day_button: cn(
     defaultClassNames.day_button,
-    "rounded-md text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    "rounded-md text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-ring"
   ),
 };
 
@@ -122,6 +122,8 @@ export function DatePicker(props: DatePickerProps) {
           // The label alone would hide the chosen date from screen readers.
           aria-labelledby={label ? `${id}-label ${id}-value` : undefined}
           aria-describedby={noteId}
+          // A button cannot be aria-invalid. This is for finding the first field with an error.
+          data-error={Boolean(error) || undefined}
           variant="outline"
           disabled={disabled}
           className={cn(

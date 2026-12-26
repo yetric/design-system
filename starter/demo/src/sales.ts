@@ -27,7 +27,7 @@ export const sales: Sale[] = Array.from({ length: 365 }, (_, index) => {
     // Grows slowly over the year, with calmer weekends and some variation.
     const variation = 1 + 0.35 * Math.sin(index * 1.7 + number * 2.1) * Math.cos(index * 0.6);
     const orders = Math.round(
-      (9 - number * 2) * (0.7 + index / 900) * variation * (weekend ? 0.5 : 1)
+      (9 - number * 2) * (0.4 + index / 400) * variation * (weekend ? 0.5 : 1)
     );
     return { date: toKey(date), category, orders, total: orders * (420 + number * 140) };
   });

@@ -20,16 +20,20 @@ describe("Rating", () => {
     expect(onChange).toHaveBeenCalledWith(3);
   });
 
-  it("does not call onChange when readOnly", () => {
-    const onChange = vi.fn();
-    render(<Rating count={5} readOnly onChange={onChange} />);
-    screen.getAllByRole("radio").forEach((btn) => {
-      expect(btn).toBeDisabled();
-    });
+  it("is one picture with the value as its name when read-only", () => {
+    render(<Rating value={4.3} readOnly />);
+    expect(screen.getByRole("img", { name: "4.3 out of 5" })).toBeInTheDocument();
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  });
+
+  it("keeps track of its own value", () => {
+    render(<Rating defaultValue={2} />);
+    fireEvent.click(screen.getByRole("radio", { name: "4 out of 5" }));
+    expect(screen.getByRole("radio", { name: "4 out of 5" })).toBeChecked();
   });
 
   it("marks checked star", () => {
     render(<Rating value={3} count={5} />);
-    expect(screen.getAllByRole("radio")[2]).toHaveAttribute("aria-checked", "true");
+    expect(screen.getAllByRole("radio")[2]).toBeChecked();
   });
 });

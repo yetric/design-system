@@ -1,16 +1,17 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { Activity, DollarSign, ShoppingCart, TrendingDown, TrendingUp, Users } from "lucide-react";
+import { useState } from "react";
 
 import { Avatar } from "../components/avatar/Avatar";
-import { Badge } from "../components/badge/Badge";
-import { Box } from "../components/box/Box";
-import { Card, CardContent, CardDescription, CardHeader } from "../components/card/Card";
+import { AreaChart, PieChart } from "../components/charts";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "../components/card/Card";
 import { Grid } from "../components/grid/Grid";
+import { PageHeader } from "../components/page-header/PageHeader";
 import { Progress } from "../components/progress/Progress";
-import { Separator } from "../components/separator/Separator";
+import { SegmentedControl } from "../components/segmented-control/SegmentedControl";
+import { Sparkline } from "../components/sparkline/Sparkline";
 import { Stack } from "../components/stack/Stack";
-import { Heading, Text } from "../components/text/Text";
-import { Timeline, TimelineItem } from "../components/timeline/Timeline";
+import { StatCard } from "../components/stat-card/StatCard";
+import { FormattedNumber, Time } from "../components/time/Time";
 
 const meta = {
   title: "Patterns/Dashboard Overview",
@@ -20,138 +21,126 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-const stats = [
-  {
-    label: "Total Revenue",
-    value: "$84,250",
-    delta: "+12.5%",
-    up: true,
-    icon: DollarSign,
-    variant: "success" as const,
-  },
-  {
-    label: "Active Users",
-    value: "3,847",
-    delta: "+8.2%",
-    up: true,
-    icon: Users,
-    variant: "info" as const,
-  },
-  {
-    label: "New Orders",
-    value: "1,204",
-    delta: "-3.1%",
-    up: false,
-    icon: ShoppingCart,
-    variant: "destructive" as const,
-  },
-  {
-    label: "Uptime",
-    value: "99.97%",
-    delta: "stable",
-    up: true,
-    icon: Activity,
-    variant: "success" as const,
-  },
+const revenue = [
+  { name: "Jan", shop: 31200, subscriptions: 18400 },
+  { name: "Feb", shop: 28900, subscriptions: 20100 },
+  { name: "Mar", shop: 36500, subscriptions: 23800 },
+  { name: "Apr", shop: 34100, subscriptions: 27200 },
+  { name: "May", shop: 42800, subscriptions: 31500 },
+  { name: "Jun", shop: 45300, subscriptions: 38950 },
 ];
-
+const channels = [
+  { name: "Search", value: 540 },
+  { name: "Newsletter", value: 380 },
+  { name: "Social", value: 284 },
+];
 const goals = [
-  { label: "Monthly revenue", current: 84250, target: 100000, variant: "default" as const },
-  { label: "User signups", current: 3847, target: 5000, variant: "info" as const },
-  { label: "Support tickets", current: 12, target: 50, variant: "warning" as const },
-  { label: "Bug resolution", current: 38, target: 40, variant: "success" as const },
+  { label: "Monthly revenue", current: 84250, target: 100000 },
+  { label: "New customers", current: 384, target: 500 },
+  { label: "Bugs fixed", current: 38, target: 40 },
 ];
-
-const teamActivity = [
-  {
-    id: 1,
-    src: "https://i.pravatar.cc/150?img=1",
-    name: "Alice",
-    action: "deployed v2.4.1 to production",
-    time: "5 min ago",
-  },
-  {
-    id: 2,
-    src: "https://i.pravatar.cc/150?img=2",
-    name: "Bob",
-    action: "merged PR #284 — Add dark mode",
-    time: "42 min ago",
-  },
-  {
-    id: 3,
-    src: "https://i.pravatar.cc/150?img=3",
-    name: "Carol",
-    action: "closed 6 support tickets",
-    time: "2 hr ago",
-  },
-  {
-    id: 4,
-    src: "https://i.pravatar.cc/150?img=4",
-    name: "David",
-    action: "created milestone Q3 goals",
-    time: "Yesterday",
-  },
+const minutes = 60 * 1000;
+const activity = [
+  { name: "Alice Berg", action: "published version 2.4.1", at: 5 * minutes },
+  { name: "Bo Dahl", action: "changed the price of three products", at: 42 * minutes },
+  { name: "Carin Ek", action: "answered six customers", at: 130 * minutes },
+  { name: "David Falk", action: "set the goals for July", at: 26 * 60 * minutes },
 ];
-
-const iconStyle = { width: 16, height: 16, color: "hsl(var(--muted-foreground))" };
-const badgeIconStyle = { width: 12, height: 12, marginRight: 4 };
 
 export const Default: Story = {
-  render: () => (
-    <Box width="full" maxWidth="3xl">
-      <Stack gap="lg">
+  render: function Render() {
+    const [period, setPeriod] = useState("month");
+    return (
+      <Stack gap="lg" className="mx-auto max-w-5xl">
+        <PageHeader
+          title="Overview"
+          description="How the shop is doing."
+          actions={
+            <SegmentedControl
+              size="sm"
+              aria-label="Period"
+              value={period}
+              onChange={setPeriod}
+              options={[
+                { value: "week", label: "Week" },
+                { value: "month", label: "Month" },
+                { value: "year", label: "Year" },
+              ]}
+            />
+          }
+        />
+
         <Grid cols={{ base: 1, sm: 2, lg: 4 }} gap="md">
-          {stats.map(({ label, value, delta, up, icon: Icon, variant }) => (
-            <Card key={label} variant="outlined">
-              <CardHeader>
-                <Box
-                  style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}
-                >
-                  <CardDescription>{label}</CardDescription>
-                  <Icon style={iconStyle} />
-                </Box>
-                <Heading as="h4" size="h3" style={{ marginTop: "0.25rem" }}>
-                  {value}
-                </Heading>
-              </CardHeader>
-              <CardContent>
-                <Badge variant={variant} size="xs">
-                  {up ? (
-                    <TrendingUp style={badgeIconStyle} />
-                  ) : (
-                    <TrendingDown style={badgeIconStyle} />
-                  )}
-                  {delta}
-                </Badge>
-              </CardContent>
-            </Card>
-          ))}
+          <StatCard
+            label="Revenue"
+            value={<FormattedNumber value={84250} currency="USD" />}
+            change={12.5}
+            note="since May"
+            aside={<Sparkline data={[50, 49, 60, 61, 74, 84]} className="hidden w-14 xl:block" />}
+          />
+          <StatCard label="Customers" value="3,847" change={8.2} note="since May" />
+          <StatCard label="Orders" value="1,204" change={-3.1} note="since May" />
+          <StatCard
+            label="Answer time"
+            value="18 min"
+            change={-14}
+            goodDirection="down"
+            note="since May"
+          />
         </Grid>
 
-        <Grid cols={{ base: 1, lg: 2 }} gap="lg">
-          <Card variant="outlined">
+        <Grid cols={{ base: 1, lg: 3 }} gap="md">
+          <Card className="lg:col-span-2">
             <CardHeader>
-              <Heading as="h4" size="h5">
-                Goals this month
-              </Heading>
-              <CardDescription>Progress towards key targets.</CardDescription>
+              <CardTitle as="h2">Revenue</CardTitle>
+              <CardDescription>Subscriptions grow every month.</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <AreaChart
+                bare
+                stacked
+                label="Revenue per month"
+                data={revenue}
+                series={[
+                  { key: "shop", label: "Shop" },
+                  { key: "subscriptions", label: "Subscriptions" },
+                ]}
+                height={260}
+              />
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader>
+              <CardTitle as="h2">Where orders come from</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <PieChart bare donut label="Orders per channel" data={channels} height={260}>
+                <FormattedNumber value={1204} className="text-2xl font-semibold" />
+                <span className="text-muted-foreground text-xs">orders</span>
+              </PieChart>
+            </CardContent>
+          </Card>
+        </Grid>
+
+        <Grid cols={{ base: 1, lg: 2 }} gap="md">
+          <Card>
+            <CardHeader>
+              <CardTitle as="h2">Goals this month</CardTitle>
             </CardHeader>
             <CardContent>
               <Stack gap="md">
-                {goals.map(({ label, current, target, variant }) => (
-                  <Stack key={label} gap="xs" style={{ gap: "0.375rem" }}>
-                    <Stack direction="row" align="center" justify="between">
-                      <Text as="span" size="body-sm">
-                        {label}
-                      </Text>
-                      <Text as="span" size="caption" color="muted">
-                        {current.toLocaleString()} / {target.toLocaleString()}
-                      </Text>
+                {goals.map(({ label, current, target }) => (
+                  <Stack key={label} gap="xs">
+                    <Stack direction="row" justify="between" className="text-sm">
+                      <span className="font-medium">{label}</span>
+                      <span className="text-muted-foreground">
+                        <FormattedNumber value={current} /> of <FormattedNumber value={target} />
+                      </span>
                     </Stack>
                     <Progress
                       aria-label={label}
                       value={Math.round((current / target) * 100)}
-                      variant={variant}
+                      variant={current / target > 0.9 ? "success" : "default"}
                       size="sm"
                     />
                   </Stack>
@@ -159,83 +148,30 @@ export const Default: Story = {
               </Stack>
             </CardContent>
           </Card>
-
-          <Card variant="outlined">
+          <Card>
             <CardHeader>
-              <Heading as="h4" size="h5">
-                Recent activity
-              </Heading>
-              <CardDescription>Latest team actions.</CardDescription>
+              <CardTitle as="h2">Latest</CardTitle>
             </CardHeader>
             <CardContent>
-              <Stack gap="none">
-                {teamActivity.map((item, i) => (
-                  <div key={item.id}>
-                    <Stack direction="row" gap="sm" style={{ padding: "0.625rem 0" }}>
-                      <Box shrink={false} style={{ marginTop: "0.125rem" }}>
-                        <Avatar src={item.src} alt={item.name} size="xs" fallback={item.name[0]} />
-                      </Box>
-                      <Box grow style={{ minWidth: 0 }}>
-                        <Text as="p" size="caption" style={{ lineHeight: 1.35 }}>
-                          <Text as="span" size="caption" weight="medium">
-                            {item.name}
-                          </Text>{" "}
-                          <Text as="span" size="caption" color="muted">
-                            {item.action}
-                          </Text>
-                        </Text>
-                        <Text
-                          as="p"
-                          size="caption"
-                          color="muted"
-                          style={{ fontSize: 11, marginTop: "0.125rem" }}
-                        >
-                          {item.time}
-                        </Text>
-                      </Box>
-                    </Stack>
-                    {i < teamActivity.length - 1 && <Separator />}
-                  </div>
+              <ul className="divide-border divide-y">
+                {activity.map(({ name, action, at }) => (
+                  <li key={name} className="flex items-center gap-3 py-2.5 first:pt-0 last:pb-0">
+                    <Avatar alt={name} size="sm" />
+                    <p className="min-w-0 flex-1 text-sm">
+                      <span className="font-medium">{name}</span> {action}
+                    </p>
+                    <Time
+                      value={Date.now() - at}
+                      format="relative"
+                      className="text-muted-foreground shrink-0 text-xs"
+                    />
+                  </li>
                 ))}
-              </Stack>
+              </ul>
             </CardContent>
           </Card>
         </Grid>
-
-        <Card variant="outlined">
-          <CardHeader>
-            <Heading as="h4" size="h5">
-              Release history
-            </Heading>
-            <CardDescription>Milestones reached this quarter.</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <Timeline>
-              <TimelineItem
-                title="v2.4.1 — Hotfix"
-                time="Today"
-                description="Fixed crash on Safari mobile."
-              />
-              <TimelineItem
-                title="v2.4.0 — Dark mode"
-                time="3 days ago"
-                description="Full dark mode support across all pages."
-              />
-              <TimelineItem
-                title="v2.3.0 — Design system"
-                time="2 weeks ago"
-                description="Migrated to new component library."
-              />
-              <TimelineItem
-                title="v2.0.0 — Relaunch"
-                time="6 weeks ago"
-                description="Major rewrite with new architecture."
-                last
-              />
-            </Timeline>
-          </CardContent>
-        </Card>
       </Stack>
-    </Box>
-  ),
+    );
+  },
 };

@@ -244,7 +244,7 @@ const FileUpload = React.forwardRef<HTMLDivElement, FileUploadProps>(
                 </div>
                 <button
                   type="button"
-                  className="text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-ring inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none disabled:pointer-events-none"
+                  className="text-muted-foreground hover:bg-accent hover:text-foreground focus-ring inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:pointer-events-none"
                   aria-label={messages.remove(item.file.name)}
                   onClick={() => handleRemove(item.id)}
                   disabled={disabled}

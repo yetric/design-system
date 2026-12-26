@@ -10,7 +10,7 @@ const kbdVariants = cva(
   {
     variants: {
       size: {
-        xs: "min-w-[1.25rem] h-5 px-1 text-[10px] rounded",
+        xs: "min-w-[1.25rem] h-5 px-1 text-xs rounded",
         sm: "min-w-[1.5rem] h-6 px-1.5 text-xs rounded",
         md: "min-w-[1.75rem] h-7 px-2 text-xs rounded-md",
         lg: "min-w-[2rem] h-8 px-2.5 text-sm rounded-md",

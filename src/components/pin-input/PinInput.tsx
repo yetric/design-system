@@ -99,7 +99,7 @@ const PinInput = React.forwardRef<HTMLInputElement, PinInputProps>(
                 radiusClass[radius],
                 hasError ? "border-destructive" : "border-input",
                 index === activeIndex &&
-                  "group-focus-within:ring-ring ring-offset-background group-focus-within:ring-2 group-focus-within:ring-offset-2"
+                  "group-focus-within:ring-ring group-focus-within:ring-2 group-focus-within:ring-offset-2"
               )}
             >
               {value[index] ? (mask ? "•" : value[index]) : ""}

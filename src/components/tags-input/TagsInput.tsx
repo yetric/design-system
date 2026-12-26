@@ -7,13 +7,14 @@ import { isComposing } from "../../lib/keyboard";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
+import { useControlled } from "../../lib/use-controlled";
 
 const inputSizeClass: Record<Size, string> = {
-  xs: "text-xs px-2 py-0.5 min-h-6",
+  xs: "text-xs px-2 py-0.5 min-h-7",
   sm: "text-sm px-2.5 py-1 min-h-8",
-  md: "text-sm px-3 py-1.5 min-h-9",
-  lg: "text-base px-3.5 py-2 min-h-10",
-  xl: "text-base px-4 py-2.5 min-h-11",
+  md: "text-sm px-3 py-1.5 min-h-10",
+  lg: "text-base px-3.5 py-2 min-h-12",
+  xl: "text-base px-4 py-2.5 min-h-14",
 };
 
 const tagSizeClass: Record<Size, string> = {
@@ -26,42 +27,56 @@ const tagSizeClass: Record<Size, string> = {
 
 export interface TagsInputProps extends Omit<
   React.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "onChange" | "size"
+  "value" | "defaultValue" | "onChange" | "size" | "name"
 > {
   value?: string[];
+  /** The first tags, when the field keeps track of its own. */
+  defaultValue?: string[];
   onChange?: (value: string[]) => void;
   placeholder?: string;
   size?: Size;
   radius?: Radius;
   /** Maximum number of tags allowed. */
   max?: number;
+  /** Marks the field as wrong. */
+  error?: boolean;
+  /** Form field name. Each tag is sent as one value. */
+  name?: string;
 }
 
-function TagsInput({
-  className,
-  value = [],
-  onChange,
-  placeholder: placeholderProp,
-  size = "md",
-  radius = "control",
-  max,
-  disabled,
-  ...props
-}: TagsInputProps) {
+const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(function TagsInput(
+  {
+    className,
+    value: valueProp,
+    defaultValue = [],
+    onChange,
+    error,
+    name,
+    placeholder: placeholderProp,
+    size = "md",
+    radius = "control",
+    max,
+    disabled,
+    ...props
+  },
+  ref
+) {
   const messages = useMessages();
   const placeholder = placeholderProp ?? messages.addTag;
   const [input, setInput] = React.useState("");
   const inputRef = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
 
   const addTag = (tag: string) => {
     const trimmed = tag.trim();
     if (!trimmed || value.includes(trimmed)) return;
     if (max !== undefined && value.length >= max) return;
-    onChange?.([...value, trimmed]);
+    setValue([...value, trimmed]);
   };
 
   const removeTag = (tag: string) => {
-    onChange?.(value.filter((t) => t !== tag));
+    setValue(value.filter((t) => t !== tag));
   };
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
@@ -83,7 +98,8 @@ function TagsInput({
         inputSizeClass[size],
         radiusClass[radius],
         disabled && "cursor-not-allowed opacity-50",
-        "focus-within:ring-ring focus-within:ring-2 focus-within:ring-offset-2",
+        "has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
+        error && "border-destructive has-[input:focus-visible]:outline-destructive",
         className
       )}
       onClick={() => inputRef.current?.focus()}
@@ -107,7 +123,7 @@ function TagsInput({
                 // The button is gone with its tag, so give focus a new place.
                 inputRef.current?.focus();
               }}
-              className="text-muted-foreground hover:text-foreground focus-visible:ring-ring -my-1 -mr-1.5 inline-flex size-6 items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:outline-none"
+              className="text-muted-foreground hover:text-foreground focus-ring -my-1 -mr-1.5 inline-flex size-6 items-center justify-center rounded-full transition-colors"
             >
               <X className="h-3 w-3" aria-hidden="true" />
             </button>
@@ -128,11 +144,13 @@ function TagsInput({
         placeholder={value.length === 0 ? placeholder : ""}
         disabled={disabled}
         className="text-foreground placeholder:text-muted-foreground min-w-[80px] flex-1 bg-transparent text-sm outline-none"
-        aria-label={placeholder}
+        aria-label={props.id ? undefined : placeholder}
+        aria-invalid={error || undefined}
         {...props}
       />
+      {name && value.map((tag) => <input key={tag} type="hidden" name={name} value={tag} />)}
     </div>
   );
-}
+});
 
 export { TagsInput };

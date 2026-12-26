@@ -17,7 +17,7 @@ const drawerSideClass: Record<DrawerSide, string> = {
     "inset-y-0 right-0 h-full border-l data-[state=closed]:slide-out-to-right data-[state=open]:slide-in-from-right",
   top: "inset-x-0 top-0 w-full border-b data-[state=closed]:slide-out-to-top data-[state=open]:slide-in-from-top",
   bottom:
-    "inset-x-0 bottom-0 w-full border-t data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
+    "inset-x-0 bottom-0 w-full rounded-t-card border-t pb-[env(safe-area-inset-bottom)] data-[state=closed]:slide-out-to-bottom data-[state=open]:slide-in-from-bottom",
 };
 
 const drawerSizeWidthClass: Record<DrawerSize, string> = {
@@ -31,8 +31,8 @@ const drawerSizeWidthClass: Record<DrawerSize, string> = {
 const drawerSizeHeightClass: Record<DrawerSize, string> = {
   sm: "max-h-64",
   md: "max-h-80",
-  lg: "max-h-[50vh]",
-  xl: "max-h-[75vh]",
+  lg: "max-h-[50dvh]",
+  xl: "max-h-[75dvh]",
   full: "max-h-none",
 };
 
@@ -48,7 +48,7 @@ const DrawerOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "z-modal fixed inset-0 bg-black/50",
+      "z-modal fixed inset-0 bg-overlay",
       "data-[state=open]:animate-in data-[state=closed]:animate-out",
       "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
@@ -81,8 +81,8 @@ const DrawerContent = React.forwardRef<
       <DialogPrimitive.Content
         ref={ref}
         className={cn(
-          "z-modal bg-card text-card-foreground fixed flex flex-col overflow-y-auto shadow-lg",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out transition ease-in-out data-[state=closed]:duration-300 data-[state=open]:duration-300",
+          "z-modal bg-card text-card-foreground fixed flex flex-col overflow-y-auto overscroll-contain shadow-xl",
+          "data-[state=open]:animate-in data-[state=closed]:animate-out ease-out duration-slow",
           drawerSideClass[side],
           isVertical ? drawerSizeWidthClass[size] : drawerSizeHeightClass[size],
           isVertical ? "w-full" : "",
@@ -92,7 +92,7 @@ const DrawerContent = React.forwardRef<
         {...returnFocus}
       >
         {showClose && (
-          <DialogPrimitive.Close className="focus-visible:ring-ring absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none">
+          <DialogPrimitive.Close className="focus-ring text-muted-foreground hover:bg-accent hover:text-foreground absolute top-3 right-3 z-1 flex size-9 items-center justify-center rounded-md transition-colors">
             <X className="h-4 w-4" aria-hidden="true" />
             <span className="sr-only">{messages.close}</span>
           </DialogPrimitive.Close>

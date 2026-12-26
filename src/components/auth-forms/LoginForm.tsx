@@ -1,52 +1,21 @@
 "use client";
 
-import * as React from "react";
-
-import { Button } from "../button/Button";
-import { Input } from "../input/Input";
-import { Label } from "../label/Label";
 import { cn } from "../../lib/cn";
-
-interface LoginFormValues {
-  email: string;
-  password: string;
-}
-
-interface LoginFormErrors {
-  email?: string;
-  password?: string;
-}
+import { useMessages } from "../../lib/messages";
+import { Alert } from "../alert/Alert";
+import { Button } from "../button/Button";
+import { InputField } from "../input-field/InputField";
+import { PasswordInput } from "../password-input/PasswordInput";
+import { emailError, useAuthForm } from "./use-auth-form";
 
 export interface LoginFormProps {
-  onSubmit: (values: LoginFormValues) => void | Promise<void>;
+  onSubmit: (values: { email: string; password: string }) => void | Promise<void>;
   onForgotPassword?: () => void;
   onSignupClick?: () => void;
   loading?: boolean;
   error?: string;
   className?: string;
 }
-
-const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
-const validateLoginValues = (values: LoginFormValues): LoginFormErrors => {
-  const errors: LoginFormErrors = {};
-
-  if (!values.email.trim()) {
-    errors.email = "Email is required.";
-  } else if (!emailPattern.test(values.email)) {
-    errors.email = "Enter a valid email address.";
-  }
-
-  if (!values.password) {
-    errors.password = "Password is required.";
-  } else if (values.password.length < 8) {
-    errors.password = "Password must be at least 8 characters.";
-  }
-
-  return errors;
-};
-
-const hasErrors = (errors: LoginFormErrors) => Object.values(errors).some(Boolean);
 
 const LoginForm = ({
   onSubmit,
@@ -56,44 +25,16 @@ const LoginForm = ({
   error,
   className,
 }: LoginFormProps) => {
-  const [values, setValues] = React.useState<LoginFormValues>({ email: "", password: "" });
-  const [errors, setErrors] = React.useState<LoginFormErrors>({});
-  const [touched, setTouched] = React.useState<Partial<Record<keyof LoginFormValues, boolean>>>({});
-  const baseId = React.useId();
-
-  const emailId = `${baseId}-email`;
-  const passwordId = `${baseId}-password`;
-  const emailErrorId = `${emailId}-error`;
-  const passwordErrorId = `${passwordId}-error`;
-
-  const updateField =
-    (field: keyof LoginFormValues) => (event: React.ChangeEvent<HTMLInputElement>) => {
-      const nextValues = { ...values, [field]: event.target.value };
-      setValues(nextValues);
-
-      if (touched[field] || errors[field]) {
-        setErrors(validateLoginValues(nextValues));
-      }
-    };
-
-  const handleBlur = (field: keyof LoginFormValues) => () => {
-    setTouched((current) => ({ ...current, [field]: true }));
-    setErrors(validateLoginValues(values));
-  };
-
-  const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-
-    const nextErrors = validateLoginValues(values);
-    setTouched({ email: true, password: true });
-    setErrors(nextErrors);
-
-    if (hasErrors(nextErrors)) {
-      return;
-    }
-
-    await Promise.resolve(onSubmit(values));
-  };
+  const messages = useMessages();
+  const { field, handleSubmit } = useAuthForm(
+    { email: "", password: "" },
+    (values) => ({
+      email: emailError(values.email, messages),
+      // No rule about length: an old account may have a shorter password.
+      password: values.password ? undefined : messages.passwordRequired,
+    }),
+    onSubmit
+  );
 
   return (
     <form
@@ -101,65 +42,21 @@ const LoginForm = ({
       noValidate
       onSubmit={handleSubmit}
     >
-      {error && (
-        <div
-          role="alert"
-          className="border-destructive/20 bg-destructive/5 text-destructive rounded-md border px-3 py-2 text-sm"
-        >
-          {error}
-        </div>
-      )}
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={emailId} required>
-          Email
-        </Label>
-        <Input
-          id={emailId}
-          type="email"
-          value={values.email}
-          onChange={updateField("email")}
-          onBlur={handleBlur("email")}
-          placeholder="you@example.com"
-          autoComplete="email"
-          disabled={loading}
-          error={Boolean(errors.email)}
-          aria-describedby={errors.email ? emailErrorId : undefined}
-        />
-        {errors.email && (
-          <p id={emailErrorId} role="alert" className="text-destructive text-sm">
-            {errors.email}
-          </p>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-2">
-        <Label htmlFor={passwordId} required>
-          Password
-        </Label>
-        <Input
-          id={passwordId}
-          type="password"
-          value={values.password}
-          onChange={updateField("password")}
-          onBlur={handleBlur("password")}
-          placeholder="Enter your password"
-          autoComplete="current-password"
-          disabled={loading}
-          error={Boolean(errors.password)}
-          aria-describedby={errors.password ? passwordErrorId : undefined}
-        />
-        {errors.password && (
-          <p id={passwordErrorId} role="alert" className="text-destructive text-sm">
-            {errors.password}
-          </p>
-        )}
-      </div>
-
-      <Button type="submit" fullWidth isLoading={loading} loadingText="Logging in">
-        Log in
+      {error && <Alert variant="destructive">{error}</Alert>}
+      <InputField
+        {...field("email")}
+        label={messages.email}
+        type="email"
+        placeholder={messages.emailPlaceholder}
+        // "username" is what password managers look for beside a password.
+        autoComplete="username"
+        disabled={loading}
+        required
+      />
+      <PasswordInput {...field("password")} label={messages.password} disabled={loading} required />
+      <Button type="submit" fullWidth isLoading={loading} loadingText={messages.loggingIn}>
+        {messages.logIn}
       </Button>
-
       {(onForgotPassword || onSignupClick) && (
         <div className="flex flex-wrap items-center justify-between gap-2">
           {onForgotPassword ? (
@@ -170,7 +67,7 @@ const LoginForm = ({
               onClick={onForgotPassword}
               disabled={loading}
             >
-              Forgot password?
+              {messages.forgotPassword}
             </Button>
           ) : (
             <span />
@@ -183,7 +80,7 @@ const LoginForm = ({
               onClick={onSignupClick}
               disabled={loading}
             >
-              Create account
+              {messages.createAccount}
             </Button>
           )}
         </div>

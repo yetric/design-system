@@ -5,20 +5,21 @@ import { Check } from "lucide-react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/cn";
+import { useControlled } from "../../lib/use-controlled";
 
 const chipVariants = cva(
-  "inline-flex cursor-pointer select-none items-center gap-1.5 border font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2",
+  "inline-flex cursor-pointer select-none items-center gap-1.5 border font-medium transition-[color,background-color,border-color,scale] focus-ring press",
   {
     variants: {
       size: {
-        xs: "h-5 px-2 text-[11px] rounded-full",
+        xs: "h-5 px-2 text-xs rounded-full",
         sm: "h-6 px-2.5 text-xs rounded-full",
         md: "h-7 px-3 text-xs rounded-full",
         lg: "h-8 px-4 text-sm rounded-full",
         xl: "h-9 px-5 text-sm rounded-full",
       },
       checked: {
-        true: "border-primary bg-primary text-primary-foreground",
+        true: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
         false: "border-border bg-card text-foreground hover:bg-muted",
       },
     },
@@ -31,6 +32,8 @@ export interface ChipProps
     Omit<React.ButtonHTMLAttributes<HTMLButtonElement>, "onChange">,
     Omit<VariantProps<typeof chipVariants>, "checked"> {
   checked?: boolean;
+  /** Chosen from the start, when the chip keeps track of itself. */
+  defaultChecked?: boolean;
   onChange?: (checked: boolean) => void;
   /** Icon rendered at the leading edge */
   icon?: React.ReactNode;
@@ -43,7 +46,8 @@ const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     {
       className,
       size,
-      checked = false,
+      checked: checkedProp,
+      defaultChecked = false,
       onChange,
       onClick,
       icon,
@@ -54,9 +58,10 @@ const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
     },
     ref
   ) => {
+    const [checked, setChecked] = useControlled(checkedProp, defaultChecked, onChange);
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(e);
-      onChange?.(!checked);
+      setChecked(!checked);
     };
 
     return (

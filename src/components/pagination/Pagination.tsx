@@ -9,28 +9,150 @@ import { useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
 
 const paginationItemSizeClass: Record<Size, string> = {
-  xs: "h-6 w-6 text-xs",
-  sm: "h-8 w-8 text-sm",
-  md: "h-9 w-9 text-sm",
-  lg: "h-10 w-10 text-base",
-  xl: "h-11 w-11 text-base",
+  xs: "h-7 min-w-7 px-1 text-xs",
+  sm: "h-8 min-w-8 px-1.5 text-sm",
+  md: "h-10 min-w-10 px-2 text-sm",
+  lg: "h-11 min-w-11 px-2 text-base",
+  xl: "h-12 min-w-12 px-2.5 text-base",
 };
 
-const PaginationRoot = ({ className, ...props }: React.ComponentProps<"nav">) => {
+/** The pages to show: first, last, and those around the current. Always equally many. */
+function pagesToShow(page: number, total: number): (number | "gap")[] {
+  if (total <= 7) return Array.from({ length: total }, (_, index) => index + 1);
+  if (page <= 4) return [1, 2, 3, 4, 5, "gap", total];
+  if (page >= total - 3) return [1, "gap", ...[4, 3, 2, 1, 0].map((back) => total - back)];
+  return [1, "gap", page - 1, page, page + 1, "gap", total];
+}
+
+export interface PaginationProps extends Omit<React.ComponentProps<"nav">, "onChange"> {
+  /** The current page, from 1. With `total`, the whole control is drawn for you. */
+  page?: number;
+  /** Number of pages. */
+  total?: number;
+  onChange?: (page: number) => void;
+  /** Gives each page an address, so it can be opened in a new tab and found by search engines. */
+  getHref?: (page: number) => string;
+  size?: Size;
+}
+
+function Pages({
+  page,
+  total,
+  onChange,
+  getHref,
+  size = "md",
+}: Required<Pick<PaginationProps, "page" | "total">> & PaginationProps) {
+  const messages = useMessages();
+  const control = (target: number, children: React.ReactNode, label?: string) => {
+    const isStep = label === undefined;
+    const isActive = !isStep && target === page;
+    const disabled = target < 1 || target > total;
+    const shared = {
+      "aria-label": label,
+      "aria-current": isActive ? ("page" as const) : undefined,
+      className: cn(
+        buttonVariants({ variant: isActive ? "outline" : "ghost" }),
+        "tabular-nums",
+        paginationItemSizeClass[size],
+        isStep && "gap-1 @lg:px-3",
+        isActive && "border-primary text-primary"
+      ),
+    };
+    if (getHref) {
+      return (
+        <AppLink
+          {...shared}
+          href={disabled ? undefined : getHref(target)}
+          aria-disabled={disabled || undefined}
+          className={cn(shared.className, disabled && "pointer-events-none opacity-50")}
+          onClick={() => onChange?.(target)}
+        >
+          {children}
+        </AppLink>
+      );
+    }
+    return (
+      <button type="button" {...shared} disabled={disabled} onClick={() => onChange?.(target)}>
+        {children}
+      </button>
+    );
+  };
+
+  return (
+    <PaginationContent>
+      <PaginationItem>
+        {control(
+          page - 1,
+          <>
+            <ChevronLeft className="size-4" aria-hidden="true" />
+            <span className="@max-lg:sr-only">{messages.previous}</span>
+          </>
+        )}
+      </PaginationItem>
+      {/* Little room: "Page 3 of 12" instead of a row of numbers. */}
+      <PaginationItem className="text-muted-foreground px-2 text-sm tabular-nums @md:hidden">
+        {messages.page(page, total)}
+      </PaginationItem>
+      {pagesToShow(page, total).map((item, index) => (
+        <PaginationItem key={item === "gap" ? `gap-${index}` : item} className="@max-md:hidden">
+          {item === "gap" ? (
+            <PaginationEllipsis size={size} />
+          ) : (
+            control(item, item, messages.goToPage(item))
+          )}
+        </PaginationItem>
+      ))}
+      <PaginationItem>
+        {control(
+          page + 1,
+          <>
+            <span className="@max-lg:sr-only">{messages.next}</span>
+            <ChevronRight className="size-4" aria-hidden="true" />
+          </>
+        )}
+      </PaginationItem>
+    </PaginationContent>
+  );
+}
+
+/**
+ * Page numbers. Give it `page`, `total` and `onChange` or `getHref`, or put the parts together
+ * yourself.
+ */
+const PaginationRoot = ({
+  className,
+  page,
+  total,
+  onChange,
+  getHref,
+  size,
+  children,
+  ...props
+}: PaginationProps) => {
   const messages = useMessages();
   return (
     <nav
       aria-label={messages.pagination}
-      className={cn("mx-auto flex w-full justify-center", className)}
+      className={cn("@container mx-auto flex w-full justify-center", className)}
       {...props}
-    />
+    >
+      {total === undefined ? (
+        children
+      ) : (
+        <Pages page={page ?? 1} total={total} onChange={onChange} getHref={getHref} size={size} />
+      )}
+    </nav>
   );
 };
 PaginationRoot.displayName = "Pagination";
 
 const PaginationContent = React.forwardRef<HTMLUListElement, React.ComponentProps<"ul">>(
   ({ className, ...props }, ref) => (
-    <ul ref={ref} className={cn("flex flex-row items-center gap-1", className)} {...props} />
+    <ul
+      ref={ref}
+      className={cn("flex flex-row flex-wrap items-center justify-center gap-1", className)}
+      {...props}
+    />
   )
 );
 PaginationContent.displayName = "PaginationContent";
@@ -50,7 +172,7 @@ const PaginationLink = ({ className, isActive, size = "md", ...props }: Paginati
     aria-current={isActive ? "page" : undefined}
     className={cn(
       buttonVariants({ variant: isActive ? "outline" : "ghost" }),
-      "p-0",
+      "tabular-nums",
       paginationItemSizeClass[size],
       isActive && "border-primary text-primary",
       className
@@ -126,4 +248,3 @@ export {
   PaginationNext,
   PaginationEllipsis,
 };
-export type PaginationProps = React.ComponentPropsWithoutRef<typeof PaginationRoot>;

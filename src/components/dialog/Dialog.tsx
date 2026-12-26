@@ -21,7 +21,7 @@ const DialogOverlay = React.forwardRef<
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
-      "z-modal fixed inset-0 bg-black/50",
+      "z-modal fixed inset-0 bg-overlay",
       "data-[state=open]:animate-in data-[state=closed]:animate-out",
       "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
       className
@@ -42,6 +42,8 @@ const dialogSizeClass: Record<string, string> = {
 export type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content> & {
   radius?: Radius;
   size?: "sm" | "md" | "lg" | "xl" | "full";
+  /** "sheet" slides up from the bottom edge on phones, close to the thumb. */
+  mobile?: "center" | "sheet";
   /** Shows a close (×) button in the top right corner. Defaults to true. */
   showClose?: boolean;
 };
@@ -49,38 +51,53 @@ export type DialogContentProps = React.ComponentPropsWithoutRef<typeof DialogPri
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   DialogContentProps
->(({ className, children, radius = "card", size = "md", showClose = true, ...props }, ref) => {
-  const messages = useMessages();
-  const returnFocus = useReturnFocus(props);
-  return (
-    <DialogPortal>
-      <DialogOverlay />
-      <DialogPrimitive.Content
-        ref={ref}
-        className={cn(
-          "z-modal bg-card text-card-foreground fixed top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto border p-6 shadow-lg",
-          "data-[state=open]:animate-in data-[state=closed]:animate-out",
-          "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-          "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-          "duration-200",
-          dialogSizeClass[size],
-          radiusClass[radius],
-          className
-        )}
-        {...props}
-        {...returnFocus}
-      >
-        {children}
-        {showClose && (
-          <DialogPrimitive.Close className="focus-visible:ring-ring absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded opacity-70 transition-opacity hover:opacity-100 focus-visible:ring-2 focus-visible:outline-none">
-            <X className="h-4 w-4" aria-hidden="true" />
-            <span className="sr-only">{messages.close}</span>
-          </DialogPrimitive.Close>
-        )}
-      </DialogPrimitive.Content>
-    </DialogPortal>
-  );
-});
+>(
+  (
+    {
+      className,
+      children,
+      radius = "card",
+      size = "md",
+      mobile = "center",
+      showClose = true,
+      ...props
+    },
+    ref
+  ) => {
+    const messages = useMessages();
+    const returnFocus = useReturnFocus(props);
+    return (
+      <DialogPortal>
+        <DialogOverlay />
+        <DialogPrimitive.Content
+          ref={ref}
+          className={cn(
+            "z-modal bg-card text-card-foreground fixed top-1/2 left-1/2 max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] -translate-x-1/2 -translate-y-1/2 overflow-y-auto border p-6 shadow-xl overscroll-contain",
+            "data-[state=open]:animate-in data-[state=closed]:animate-out",
+            "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+            "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+            "duration-slow ease-out",
+            dialogSizeClass[size],
+            radiusClass[radius],
+            mobile === "sheet" &&
+              "max-sm:data-[state=closed]:slide-out-to-bottom max-sm:data-[state=open]:slide-in-from-bottom max-sm:data-[state=closed]:zoom-out-100 max-sm:data-[state=open]:zoom-in-100 max-sm:top-auto max-sm:bottom-0 max-sm:w-full max-sm:max-w-none max-sm:translate-y-0 max-sm:rounded-b-none max-sm:pb-[max(1.5rem,env(safe-area-inset-bottom))]",
+            className
+          )}
+          {...props}
+          {...returnFocus}
+        >
+          {children}
+          {showClose && (
+            <DialogPrimitive.Close className="focus-ring text-muted-foreground hover:bg-accent hover:text-foreground absolute top-3 right-3 flex size-9 items-center justify-center rounded-md transition-colors">
+              <X className="h-4 w-4" aria-hidden="true" />
+              <span className="sr-only">{messages.close}</span>
+            </DialogPrimitive.Close>
+          )}
+        </DialogPrimitive.Content>
+      </DialogPortal>
+    );
+  }
+);
 DialogContent.displayName = DialogPrimitive.Content.displayName;
 
 const DialogHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
@@ -102,7 +119,7 @@ const DialogTitle = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <DialogPrimitive.Title
     ref={ref}
-    className={cn("text-lg leading-none font-semibold tracking-tight", className)}
+    className={cn("text-lg leading-tight font-semibold tracking-tight", className)}
     {...props}
   />
 ));

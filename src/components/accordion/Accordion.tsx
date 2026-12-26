@@ -117,7 +117,7 @@ const AccordionTrigger = React.forwardRef<
     <ChevronDown
       aria-hidden="true"
       className={cn(
-        "text-muted-foreground h-4 w-4 shrink-0 transition-transform duration-200",
+        "text-muted-foreground h-4 w-4 shrink-0 transition-transform duration-slow",
         chevronPosition === "left" && "mr-2",
         chevronPosition === "right" && "ml-auto"
       )}
@@ -129,7 +129,7 @@ const AccordionTrigger = React.forwardRef<
       <AccordionPrimitive.Trigger
         ref={ref}
         className={cn(
-          "focus-visible:ring-ring flex flex-1 items-center rounded-sm py-4 text-left text-sm font-medium transition-colors hover:underline focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+          "focus-ring-inset flex flex-1 items-center rounded-sm py-4 text-left text-sm font-medium transition-colors hover:text-primary",
           "[&[data-state=open]>svg]:rotate-180",
           variantTriggerClass[variant],
           className

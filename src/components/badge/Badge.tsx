@@ -92,7 +92,7 @@ function Badge({
           type="button"
           onClick={onDismiss}
           aria-label={dismissLabel ?? messages.dismiss}
-          className="ml-0.5 shrink-0 rounded-full opacity-70 hover:opacity-100 focus-visible:ring-1 focus-visible:ring-current focus-visible:outline-none"
+          className="focus-ring ml-0.5 shrink-0 rounded-full opacity-70 hover:opacity-100"
         >
           <X className="h-3 w-3" aria-hidden="true" />
         </button>

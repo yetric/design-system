@@ -1,11 +1,11 @@
 import { useState } from "react";
 import {
-  Badge,
   DateRangePicker,
   Grid,
   PageHeader,
   SectionHeader,
   SegmentedControl,
+  Sparkline,
   Stack,
   StatCard,
   type DateRange,
@@ -54,9 +54,20 @@ export default function Statistics() {
   const totalBefore = sum(previous, "total");
   const averageBefore = ordersBefore > 0 ? totalBefore / ordersBefore : 0;
 
-  const trend = groupBy(current, ({ date }) =>
-    days > 92 ? date.slice(0, 7) : `${Number(date.slice(8))}/${Number(date.slice(5, 7))}`
+  const nameOf = ({ date }: Sale) =>
+    days > 92 ? date.slice(0, 7) : `${Number(date.slice(8))}/${Number(date.slice(5, 7))}`;
+  const trend = groupBy(current, nameOf);
+  // One number per category for each day, so the chart shows what the total is made of.
+  const byCategory = CATEGORIES.map((category) =>
+    groupBy(
+      current.filter((sale) => sale.category === category),
+      nameOf
+    )
   );
+  const stacked = trend.map(({ name }, index) => ({
+    name,
+    ...Object.fromEntries(CATEGORIES.map((key, i) => [key, byCategory[i][index]?.Kronor ?? 0])),
+  }));
   const weekdays = groupBy(current, ({ date }) => WEEKDAYS[new Date(`${date}T12:00`).getDay()]);
   // Monday first.
   const order = [...WEEKDAYS.slice(1), WEEKDAYS[0]];
@@ -65,9 +76,7 @@ export default function Statistics() {
   const preset = toKey(to) === toKey(today) ? String(days) : "";
   const note = canCompare ? `Mot ${days} dagar innan` : "Hela perioden";
   const change = (now: number, before: number) =>
-    canCompare && before > 0 ? (
-      <Change percent={Math.round((now / before - 1) * 100)} />
-    ) : undefined;
+    canCompare && before > 0 ? Math.round((now / before - 1) * 100) : undefined;
 
   return (
     <Stack gap="lg">
@@ -96,29 +105,41 @@ export default function Statistics() {
           label="Försäljning"
           value={formatKronor(total)}
           note={note}
-          aside={change(total, totalBefore)}
+          change={change(total, totalBefore)}
+          aside={<Sparkline data={trend.map((day) => day.Kronor)} />}
         />
         <StatCard
           label="Ordrar"
           value={orders.toLocaleString("sv-SE")}
           note={note}
-          aside={change(orders, ordersBefore)}
+          change={change(orders, ordersBefore)}
         />
         <StatCard
           label="Snittorder"
           value={formatKronor(average)}
           note={note}
-          aside={change(average, averageBefore)}
+          change={change(average, averageBefore)}
         />
       </Grid>
       <Stack gap="sm">
         <SectionHeader title={days > 92 ? "Försäljning per månad" : "Försäljning per dag"} />
-        <AreaChart label="Försäljning över tid" data={trend} dataKey="Kronor" />
+        <AreaChart
+          label="Försäljning över tid"
+          data={stacked}
+          series={CATEGORIES.map((key) => ({ key }))}
+          stacked
+          formatValue={formatKronor}
+        />
       </Stack>
       <Grid cols={{ base: 1, lg: 2 }} gap="md">
         <Stack gap="sm">
           <SectionHeader title="Försäljning per veckodag" />
-          <BarChart label="Försäljning per veckodag" data={weekdays} dataKey="Kronor" />
+          <BarChart
+            label="Försäljning per veckodag"
+            data={weekdays}
+            dataKey="Kronor"
+            formatValue={formatKronor}
+          />
         </Stack>
         <Stack gap="sm">
           <SectionHeader title="Försäljning per kategori" />
@@ -131,20 +152,11 @@ export default function Statistics() {
                 "total"
               ),
             }))}
-            showLegend
+            formatValue={formatKronor}
+            donut
           />
         </Stack>
       </Grid>
     </Stack>
-  );
-}
-
-function Change({ percent }: { percent: number }) {
-  const variant = percent > 0 ? "success" : percent < 0 ? "destructive" : "secondary";
-  return (
-    <Badge variant={variant} appearance="soft">
-      {percent > 0 && "+"}
-      {percent.toLocaleString("sv-SE")} %
-    </Badge>
   );
 }

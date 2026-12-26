@@ -15,7 +15,7 @@ describe("Loader", () => {
 
   it("has default aria-label", () => {
     const { container } = render(<Loader />);
-    expect(container.querySelector("svg")).toHaveAttribute("aria-label", "Loading…");
+    expect(container.querySelector("svg")).toHaveAttribute("aria-label", "Loading");
   });
 
   it("accepts custom label", () => {

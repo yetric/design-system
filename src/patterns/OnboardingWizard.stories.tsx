@@ -31,7 +31,7 @@ import { Heading, Text } from "../components/text/Text";
 const meta = {
   title: "Patterns/Onboarding Wizard",
   tags: ["autodocs"],
-  parameters: { layout: "centered" },
+  parameters: { layout: "padded" },
 } satisfies Meta;
 
 export default meta;

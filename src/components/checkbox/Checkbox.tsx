@@ -56,13 +56,12 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
         aria-invalid={hasError || undefined}
         aria-describedby={[describedBy, errorId].filter(Boolean).join(" ") || undefined}
         className={cn(
-          "peer border-input bg-card ring-offset-background shrink-0 border",
-          "transition-colors focus-visible:ring-2 focus-visible:outline-none",
-          "focus-visible:ring-ring focus-visible:ring-offset-2",
+          "peer border-input bg-card hit-area shrink-0 border",
+          "transition-colors focus-ring",
           "disabled:cursor-not-allowed disabled:opacity-50",
           "data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground",
           "data-[state=indeterminate]:border-primary data-[state=indeterminate]:bg-primary data-[state=indeterminate]:text-primary-foreground",
-          hasError && "border-destructive focus-visible:ring-destructive",
+          hasError && "border-destructive",
           radiusClass[radius],
           box,
           className
@@ -105,7 +104,7 @@ const Checkbox = React.forwardRef<React.ElementRef<typeof CheckboxPrimitive.Root
           {label && (
             <label
               htmlFor={checkboxId}
-              className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+              className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
             >
               {label}
             </label>

@@ -33,7 +33,7 @@ import { AIChat, useChat } from "@yetric/ui";
 
 export function Assistant() {
   const { messages, send, isLoading } = useChat({
-    onRequest: async (messages) => {
+    onRequest: async (messages, { signal }) => {
       const res = await fetch("/api/chat", {
         method: "POST",
         body: JSON.stringify({ messages }),

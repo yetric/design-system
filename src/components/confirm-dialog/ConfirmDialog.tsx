@@ -28,6 +28,8 @@ export interface ConfirmDialogProps {
   onCancel?: () => void;
   /** Disables the confirm button (e.g. while loading or waiting for typed confirmation) */
   confirmDisabled?: boolean;
+  /** Color of the confirm button. "primary" when nothing is lost. Defaults to "destructive". */
+  variant?: "destructive" | "primary";
   /** Controlled open state */
   open?: boolean;
   onOpenChange?: (open: boolean) => void;
@@ -43,6 +45,7 @@ const ConfirmDialog = ({
   onConfirm,
   onCancel,
   confirmDisabled,
+  variant,
   open,
   onOpenChange,
   children,
@@ -59,7 +62,7 @@ const ConfirmDialog = ({
         {children}
         <AlertDialogFooter>
           <AlertDialogCancel onClick={onCancel}>{cancelLabel ?? messages.cancel}</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm} disabled={confirmDisabled}>
+          <AlertDialogAction onClick={onConfirm} disabled={confirmDisabled} variant={variant}>
             {confirmLabel ?? messages.confirm}
           </AlertDialogAction>
         </AlertDialogFooter>

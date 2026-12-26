@@ -38,9 +38,9 @@ test("creates an order, changes its status and removes it", async ({ page }) => 
   await expect(page.getByText("Välj en kund")).toBeVisible();
   await expect(page.getByRole("combobox", { name: "Kund" })).toBeFocused();
 
-  await page.getByRole("combobox", { name: "Kund" }).click();
+  await page.getByRole("combobox", { name: "Kund" }).fill("prov");
   await page.getByRole("option", { name: "Provbutiken" }).click();
-  await page.getByLabel("Summa i kronor").fill("1500");
+  await page.getByRole("spinbutton", { name: "Summa i kronor" }).fill("1500");
   await page.getByRole("button", { name: "Skapa order" }).click();
   await expect(page.getByText("Order 1011 är skapad")).toBeVisible();
 
@@ -69,16 +69,20 @@ test("starts new pages at the top and keeps the place when going back", async ({
   await page.goto("/ordrar");
   const scrolled = () => page.evaluate(() => Math.round(window.scrollY));
   await page.getByRole("link", { name: "1001" }).scrollIntoViewIfNeeded();
-  // Hovering can scroll too, so do it before the place is noted.
-  await page.getByRole("link", { name: "Översikt" }).hover();
-  const place = await scrolled();
-  expect(place).toBeGreaterThan(0);
+  // The click can scroll too, so note the place when it happens.
+  const place = page.evaluate(
+    () =>
+      new Promise<number>((resolve) =>
+        addEventListener("click", () => resolve(Math.round(window.scrollY)), { capture: true })
+      )
+  );
 
   await page.getByRole("link", { name: "Översikt" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Översikt");
+  expect(await place).toBeGreaterThan(0);
   expect(await scrolled()).toBe(0);
   await page.goBack();
-  await expect.poll(scrolled).toBe(place);
+  await expect.poll(scrolled).toBe(await place);
 });
 
 test("shows a page when something fails, and the menu still works", async ({ page }) => {

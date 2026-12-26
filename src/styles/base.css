@@ -10,6 +10,18 @@
     background-color: hsl(var(--background));
     color: hsl(var(--foreground));
     font-family: var(--font-sans);
+    accent-color: hsl(var(--primary));
+    scrollbar-color: hsl(var(--input)) transparent;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  ::selection {
+    background-color: color-mix(in srgb, hsl(var(--primary)) 25%, transparent);
+  }
+
+  /* Quicker taps on phones: no waiting for a possible double tap. */
+  a, button, label, summary, [role="button"], [role="tab"] {
+    touch-action: manipulation;
   }
 
   /* Keeps the focused element clear of the sticky bars in AppShell. */
@@ -24,6 +36,7 @@
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-heading);
+    text-wrap: balance; /* no single word left on the last line */
   }
 }
 
