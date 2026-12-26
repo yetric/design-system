@@ -1,0 +1,15 @@
+---
+title: Upgrading to 0.10
+description: What changed, and how to update an app.
+---
+
+`Table` and `DataGrid` now use TanStack Table 9. Columns are written the same way as before, so most apps have nothing to do.
+
+| If your app | Do this |
+| --- | --- |
+| Imports `ColumnDef` from `@tanstack/react-table` | Import it from `@yetric/ui` |
+| Has its own component around `Table` with a type parameter, `<T>` | Write `<T extends RowData>`. `RowData` comes from `@yetric/ui` |
+| Has a table where each row is a plain string or number | Make each row an object |
+| Sets `sortingFn` on a column | Rename it to `sortFn`. The names are `alphanumeric`, `basic`, `datetime` and `text` |
+| Sets `filterFn` on a column by name | The names are `arrIncludes`, `dateRange`, `equals`, `includesString`, `inNumberRange` and `weakEquals`. Pass a function for anything else |
+| Has its own keys in `meta`, with `declare module "@tanstack/react-table"` | Keep them outside the column. `meta` only takes what `Table` uses |
