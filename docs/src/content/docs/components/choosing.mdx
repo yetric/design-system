@@ -16,6 +16,13 @@ description: Which one to use, when several look right.
 | On or off, at once | `Switch` |
 | On or off, saved with a form | `Checkbox` |
 
+## Parts of a page
+
+| Situation | Use |
+| --- | --- |
+| Each part has its own address | `NavTabs`, with a `NavTab` for each |
+| The parts are on the same page, and switching changes no address | `Tabs` |
+
 ## Something on top of the page
 
 | Situation | Use |
@@ -65,7 +72,8 @@ if (await confirm({ title: "Delete the order?", confirmLabel: "Delete", variant:
 | The direction, at a glance | `Sparkline` |
 | Change over time | `LineChart`, or `AreaChart` with `stacked` for parts of a total |
 | Compare a few things | `BarChart` |
-| Parts of a whole, five at most | `PieChart` with `donut` |
+| A ranked list, such as sales by store | `BarList` |
+| Parts of a whole, six at most | `SegmentBar`. `PieChart` with `donut` when there is room, five at most |
 | What is known about one thing | `DescriptionList` |
 | A list to search and sort | `Table`. `narrow="cards"` for phones |
 | Thousands of rows | `DataGrid` |

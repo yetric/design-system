@@ -20,6 +20,7 @@ import {
 import { useReducedMotion } from "../../hooks";
 import { cn } from "../../lib/cn";
 import { useLocale, useMessages } from "../../lib/messages";
+import { seriesColors, Swatch } from "../../lib/series";
 
 interface ChartData {
   [key: string]: string | number;
@@ -73,9 +74,6 @@ export interface PieChartProps extends SharedProps {
   children?: React.ReactNode;
 }
 
-/** Works on any brand. A single series uses the color of the brand instead. */
-const seriesColors = [1, 2, 3, 4, 5, 6].map((slot) => `var(--chart-${slot})`);
-
 interface ResolvedSeries {
   key: string;
   label: string;
@@ -105,17 +103,6 @@ function useFormat(formatValue?: (value: number) => string) {
       : typeof value === "string"
         ? value
         : "";
-}
-
-/** The color is in the square. Colored text can be too weak to read. */
-function Swatch({ color }: { color: string }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="size-2.5 shrink-0 rounded-xs forced-color-adjust-none"
-      style={{ backgroundColor: color }}
-    />
-  );
 }
 
 interface TooltipItem {

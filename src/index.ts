@@ -120,3 +120,6 @@ export * from "./components/password-input";
 export * from "./components/combobox";
 export * from "./components/banner";
 export * from "./components/list";
+export * from "./components/nav-tabs";
+export * from "./components/bar-list";
+export * from "./components/segment-bar";
