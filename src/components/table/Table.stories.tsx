@@ -331,3 +331,99 @@ export const EmptyAndNarrow: Story = {
     await expect(Math.abs(left + right - box.left - box.right)).toBeLessThan(12);
   },
 };
+
+const standings = ["Lund", "Malmö", "Visby", "Umeå", "Kalmar"].map((team, index) => ({
+  place: index + 1,
+  team,
+  played: 20,
+  won: 14 - index * 2,
+  drawn: 3,
+  lost: 3 + index * 2,
+  scored: 61 - index * 6,
+  conceded: 24 + index * 5,
+  points: 45 - index * 6,
+}));
+const number = (key: keyof (typeof standings)[number], header: string, help: string) => ({
+  accessorKey: key,
+  header,
+  meta: { align: "end" as const, help },
+});
+
+/**
+ * For wide tables of numbers. Scroll sideways: the team stays. The buttons in the header explain it,
+ * and the rows have a tone. `aria-current` marks the row that is open or yours.
+ */
+export const PinnedColumn: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Table
+        aria-label="Standings"
+        density="compact"
+        columnMenu={false}
+        data={standings}
+        getRowId={(row) => row.team}
+        getRowProps={(row) => ({
+          tone: row.place === 1 ? "success" : row.place === 5 ? "destructive" : undefined,
+          "aria-current": row.team === "Visby" || undefined,
+        })}
+        columns={[
+          { accessorKey: "place", header: "#", meta: { align: "end", label: "Place" } },
+          { accessorKey: "team", header: "Team", meta: { pinned: true } },
+          number("played", "GP", "Games played"),
+          number("won", "W", "Won"),
+          number("drawn", "D", "Drawn"),
+          number("lost", "L", "Lost"),
+          number("scored", "GF", "Goals for"),
+          number("conceded", "GA", "Goals against"),
+          number("points", "P", "Points: three for a win, one for a draw"),
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const scroller = canvas.getByRole("group", { name: "Standings" });
+    scroller.scrollLeft = 200;
+    const left = scroller.getBoundingClientRect().left;
+    await waitFor(() =>
+      expect(
+        Math.abs(canvas.getByRole("cell", { name: "Lund" }).getBoundingClientRect().left - left)
+      ).toBeLessThan(1)
+    );
+    await expect(scroller).toHaveAttribute("data-scrolled");
+    await userEvent.click(canvas.getByRole("button", { name: "Explain GF" }));
+    await waitFor(() => expect(screen.getByText("Goals for")).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+  },
+};
+
+/** The same with rows you write yourself, right on the page. */
+export const PinnedByHand: Story = {
+  render: () => (
+    <div className="max-w-60">
+      <Table aria-label="Standings" striped>
+        <TableHeader>
+          <TableRow>
+            <TableHead pinned>Team</TableHead>
+            <TableHead align="end" help="Goals for">
+              GF
+            </TableHead>
+            <TableHead align="end" help="Goals against">
+              GA
+            </TableHead>
+            <TableHead align="end">Points</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {standings.map((row) => (
+            <TableRow key={row.team} tone={row.place === 1 ? "success" : undefined}>
+              <TableCell pinned>{row.team}</TableCell>
+              <TableCell align="end">{row.scored}</TableCell>
+              <TableCell align="end">{row.conceded}</TableCell>
+              <TableCell align="end">{row.points}</TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  ),
+};

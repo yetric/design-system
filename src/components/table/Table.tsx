@@ -22,7 +22,15 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
-import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, ListFilter, Search } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  ChevronsUpDown,
+  CircleHelp,
+  Columns3,
+  ListFilter,
+  Search,
+} from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useCloseOnEscape } from "../../lib/keyboard";
 import { useMessages } from "../../lib/messages";
@@ -30,6 +38,7 @@ import { useOverflows } from "../../lib/use-overflows";
 import { Button } from "../button/Button";
 import { Checkbox } from "../checkbox/Checkbox";
 import { Input } from "../input/Input";
+import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 import { Skeleton } from "../skeleton/Skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select/Select";
 
@@ -48,6 +57,13 @@ declare module "@tanstack/react-table" {
     align?: "start" | "center" | "end";
     /** Name in the column menu, when the header is not plain text. */
     label?: string;
+    /** Keeps the column in place when the table scrolls sideways. For one column, such as the name. */
+    pinned?: boolean;
+    /**
+     * Explains a short header such as "GP", from a button next to it. Cards have no headers, so
+     * give `label` the full name there.
+     */
+    help?: React.ReactNode;
   }
   interface FilterFns {
     dateRange: FilterFn<unknown>;
@@ -104,6 +120,8 @@ type TableDataModeProps<TData> = TableVisualProps & {
   bulkActions?: (rows: TData[], clear: () => void, ids: string[]) => React.ReactNode;
   /** Opens a row. The first cell becomes the button for keyboards and screen readers. */
   onRowClick?: (row: TData) => void;
+  /** Marks a row, for example `{ tone: "success" }`, or `{ "aria-current": true }` for the open one. */
+  getRowProps?: (row: TData, index: number) => Omit<TableRowProps, "onClick" | "children">;
   /** "cards" shows each row as a card when there is little room. Defaults to scrolling sideways. */
   narrow?: "scroll" | "cards";
   /** Your own controls, such as filters, at the start of the toolbar. */
@@ -196,7 +214,11 @@ function TableScroller({
     <div
       ref={ref}
       style={{ maxHeight }}
-      className="focus-ring-inset relative w-full overflow-auto"
+      // The pinned column gets a line only while something is behind it.
+      onScroll={({ currentTarget }) =>
+        currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollLeft > 0)
+      }
+      className="focus-ring-inset group/scroller relative w-full overflow-auto"
       {...(scrolls && {
         tabIndex: 0,
         role: "group",
@@ -273,8 +295,22 @@ const TableFooter = React.forwardRef<
 ));
 TableFooter.displayName = "TableFooter";
 
-const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTMLTableRowElement>>(
-  ({ className, ...props }, ref) => {
+const toneClass = {
+  primary: "[--row-edge:hsl(var(--primary))]",
+  success: "[--row-edge:hsl(var(--success))]",
+  warning: "[--row-edge:hsl(var(--warning))]",
+  destructive: "[--row-edge:hsl(var(--destructive))]",
+  info: "[--row-edge:hsl(var(--info))]",
+} as const;
+
+export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
+  /** A colored edge. Say what it means in text too, since not everyone sees the color. */
+  tone?: keyof typeof toneClass;
+}
+
+/** Give the row that is open or yours `aria-current`, and it stands out. */
+const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
+  ({ className, tone, ...props }, ref) => {
     const { borders, striped } = useTableContext();
     return (
       <tr
@@ -285,6 +321,14 @@ const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttributes<HTML
           "hover:bg-muted/50",
           striped && "even:bg-muted/30",
           "data-[selected]:bg-muted data-[selected]:hover:bg-muted",
+          "[&[aria-current]]:bg-primary-soft [&[aria-current]]:hover:bg-primary-soft-hover",
+          // The same again for a pinned cell, which has to cover what scrolls behind it.
+          "[--row-color:hsl(var(--muted))] [--row-share:0%] hover:[--row-share:50%]",
+          striped && "even:[--row-share:30%] even:hover:[--row-share:50%]",
+          "data-[selected]:[--row-share:100%] data-[selected]:hover:[--row-share:100%]",
+          "[&[aria-current]]:[--row-color:hsl(var(--primary))] [&[aria-current]]:[--row-share:12%] [&[aria-current]]:hover:[--row-share:18%]",
+          tone && toneClass[tone],
+          tone && "[&>:first-child]:shadow-[inset_3px_0_0_var(--row-edge)]",
           className
         )}
         {...props}
@@ -302,48 +346,112 @@ const alignClass: Record<CellAlign, string> = {
   end: "text-end tabular-nums",
 };
 
-const TableHead = React.forwardRef<
-  HTMLTableCellElement,
-  Omit<React.ThHTMLAttributes<HTMLTableCellElement>, "align"> & { align?: CellAlign }
->(({ className, align = "start", ...props }, ref) => {
-  const { density, borders } = useTableContext();
+/** The line at its end is only there while the table is scrolled. */
+const pinnedClass =
+  "sticky left-0 z-1 bg-clip-padding after:absolute after:inset-y-0 after:right-0 after:w-px after:bg-border after:opacity-0 group-data-[scrolled]/scroller:after:opacity-100";
+
+/** A button and not a tooltip, so that it works with a keyboard and by touch too. */
+function HeadHelp({ labelId, children }: { labelId: string; children: React.ReactNode }) {
+  const messages = useMessages();
+  const id = React.useId();
   return (
-    <th
-      ref={ref}
-      scope="col"
-      className={cn(
-        "text-muted-foreground align-middle text-xs font-medium whitespace-nowrap",
-        alignClass[align],
-        "[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
-        headPadding[density],
-        borders === "grid" && "border-r last:border-r-0",
-        className
-      )}
-      {...props}
-    />
+    <Popover>
+      <PopoverTrigger asChild>
+        <button
+          type="button"
+          id={id}
+          aria-label={messages.explain}
+          aria-labelledby={`${id} ${labelId}`}
+          className="hover:text-foreground focus-ring -my-1 inline-flex size-6 shrink-0 items-center justify-center rounded-sm align-middle opacity-70 transition-colors hover:opacity-100"
+        >
+          <CircleHelp aria-hidden="true" className="size-3.5" />
+        </button>
+      </PopoverTrigger>
+      <PopoverContent aria-labelledby={labelId} className="w-auto max-w-64 px-3 py-2 text-sm">
+        {children}
+      </PopoverContent>
+    </Popover>
   );
-});
+}
+
+export interface TableHeadProps extends Omit<
+  React.ThHTMLAttributes<HTMLTableCellElement>,
+  "align"
+> {
+  align?: CellAlign;
+  /** Keeps the column in place when the table scrolls sideways. Set it on its cells too. */
+  pinned?: boolean;
+  /** Explains a short header such as "GP", from a button next to it. */
+  help?: React.ReactNode;
+}
+
+const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
+  ({ className, align = "start", pinned, help, children, ...props }, ref) => {
+    const { density, borders } = useTableContext();
+    const labelId = React.useId();
+    return (
+      <th
+        ref={ref}
+        scope="col"
+        className={cn(
+          "text-muted-foreground align-middle text-xs font-medium whitespace-nowrap",
+          alignClass[align],
+          "[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
+          headPadding[density],
+          borders === "grid" && "border-r last:border-r-0",
+          pinned && pinnedClass,
+          pinned &&
+            (borders === "none" ? "bg-[var(--table-surface,hsl(var(--background)))]" : "bg-muted"),
+          className
+        )}
+        // Without this, the button would be part of the name that is read with every cell.
+        aria-labelledby={help ? labelId : undefined}
+        {...props}
+      >
+        {help ? (
+          <>
+            <span id={labelId}>{children}</span>
+            <HeadHelp labelId={labelId}>{help}</HeadHelp>
+          </>
+        ) : (
+          children
+        )}
+      </th>
+    );
+  }
+);
 TableHead.displayName = "TableHead";
 
-const TableCell = React.forwardRef<
-  HTMLTableCellElement,
-  Omit<React.TdHTMLAttributes<HTMLTableCellElement>, "align"> & { align?: CellAlign }
->(({ className, align = "start", ...props }, ref) => {
-  const { density, borders } = useTableContext();
-  return (
-    <td
-      ref={ref}
-      className={cn(
-        "align-middle [&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
-        alignClass[align],
-        cellPadding[density],
-        borders === "grid" && "border-r last:border-r-0",
-        className
-      )}
-      {...props}
-    />
-  );
-});
+export interface TableCellProps extends Omit<
+  React.TdHTMLAttributes<HTMLTableCellElement>,
+  "align"
+> {
+  align?: CellAlign;
+  /** Keeps the column in place when the table scrolls sideways. Set it on its header too. */
+  pinned?: boolean;
+}
+
+const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
+  ({ className, align = "start", pinned, ...props }, ref) => {
+    const { density, borders } = useTableContext();
+    return (
+      <td
+        ref={ref}
+        className={cn(
+          "align-middle [&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
+          alignClass[align],
+          cellPadding[density],
+          borders === "grid" && "border-r last:border-r-0",
+          pinned && pinnedClass,
+          pinned &&
+            "bg-[color-mix(in_srgb,var(--row-color)_var(--row-share),var(--table-surface,hsl(var(--background))))] transition-colors",
+          className
+        )}
+        {...props}
+      />
+    );
+  }
+);
 TableCell.displayName = "TableCell";
 
 const TableCaption = React.forwardRef<
@@ -489,6 +597,7 @@ function DataMode<TData>({
   emptyState,
   bulkActions,
   onRowClick,
+  getRowProps,
   narrow = "scroll",
   toolbar,
   columnMenu = true,
@@ -865,7 +974,9 @@ function DataMode<TData>({
                             ? ariaSort[header.column.getIsSorted() as "asc" | "desc"]
                             : undefined
                         }
-                        className={cn(alignClass[header.column.columnDef.meta?.align ?? "start"])}
+                        align={header.column.columnDef.meta?.align}
+                        pinned={header.column.columnDef.meta?.pinned}
+                        help={header.isPlaceholder ? undefined : header.column.columnDef.meta?.help}
                       >
                         {header.isPlaceholder ? null : header.column.getCanSort() ? (
                           <button
@@ -886,7 +997,11 @@ function DataMode<TData>({
                 {showFilters && (
                   <TableRow className="hover:bg-transparent">
                     {leafHeaders.map((header: Header<TData, unknown>) => (
-                      <TableHead key={header.id} className="py-2">
+                      <TableHead
+                        key={header.id}
+                        className="py-2"
+                        pinned={header.column.columnDef.meta?.pinned}
+                      >
                         <ColumnFilter column={header.column} />
                       </TableHead>
                     ))}
@@ -913,84 +1028,96 @@ function DataMode<TData>({
                     </TableRow>
                   ))
                 ) : table.getRowModel().rows.length ? (
-                  table.getRowModel().rows.map((row) => (
-                    <TableRow
-                      key={row.id}
-                      {...role("row")}
-                      data-selected={row.getIsSelected() || undefined}
-                      onClick={
-                        onRowClick &&
-                        ((event) => {
-                          // Links, buttons and checkboxes in the row do their own thing.
-                          // So do menus and dialogs opened from it, which are elsewhere on the page.
-                          const target = event.target as Element;
-                          if (!event.currentTarget.contains(target)) return;
-                          const control = target.closest(
-                            "a, button, input, label, select, textarea, summary, [role=button], [role=option]"
+                  table.getRowModel().rows.map((row) => {
+                    const { className: rowClassName, ...rowProps } =
+                      getRowProps?.(row.original, row.index) ?? {};
+                    return (
+                      <TableRow
+                        key={row.id}
+                        {...rowProps}
+                        {...role("row")}
+                        data-selected={row.getIsSelected() || undefined}
+                        onClick={
+                          onRowClick &&
+                          ((event) => {
+                            // Links, buttons and checkboxes in the row do their own thing.
+                            // So do menus and dialogs opened from it, which are elsewhere on the page.
+                            const target = event.target as Element;
+                            if (!event.currentTarget.contains(target)) return;
+                            const control = target.closest(
+                              "a, button, input, label, select, textarea, summary, [role=button], [role=option]"
+                            );
+                            if (!control || control.hasAttribute("data-row-button")) {
+                              onRowClick(row.original);
+                            }
+                          })
+                        }
+                        className={cn(
+                          onRowClick && "cursor-pointer",
+                          isCards &&
+                            "@max-lg:relative @max-lg:block @max-lg:space-y-1.5 @max-lg:p-4",
+                          // A card has its edge on the outside, not on its first value.
+                          isCards &&
+                            rowProps.tone &&
+                            "@max-lg:shadow-[inset_3px_0_0_var(--row-edge)] @max-lg:[&>:first-child]:shadow-none",
+                          rowClassName
+                        )}
+                      >
+                        {row.getVisibleCells().map((cell) => {
+                          const isSelect = cell.column.id === "select";
+                          const isCorner = cell.column === corner;
+                          const isTitle = cell.column === title;
+                          const isValue = !isSelect && !isCorner && !isTitle;
+                          const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+                          return (
+                            <TableCell
+                              key={cell.id}
+                              {...role("cell")}
+                              align={cell.column.columnDef.meta?.align}
+                              pinned={cell.column.columnDef.meta?.pinned}
+                              className={cn(
+                                isCards && "@max-lg:static @max-lg:block @max-lg:p-0",
+                                isCards &&
+                                  isSelect &&
+                                  "@max-lg:absolute @max-lg:top-4 @max-lg:right-4 @max-lg:w-auto!",
+                                isCards &&
+                                  isCorner &&
+                                  "@max-lg:absolute @max-lg:top-2 @max-lg:right-2 @max-lg:w-auto!",
+                                isCards && isCorner && selectable && "@max-lg:right-10",
+                                isCards &&
+                                  isTitle &&
+                                  "@max-lg:pr-10 @max-lg:text-start @max-lg:text-base @max-lg:font-medium",
+                                isCards && isTitle && corner && selectable && "@max-lg:pr-20",
+                                isCards &&
+                                  isValue &&
+                                  "@max-lg:flex @max-lg:items-center @max-lg:justify-between @max-lg:gap-4 @max-lg:text-end"
+                              )}
+                            >
+                              {isCards && isValue && (
+                                <span className="text-muted-foreground @lg:hidden">
+                                  {columnName(cell.column)}
+                                </span>
+                              )}
+                              {onRowClick && isTitle ? (
+                                <button
+                                  type="button"
+                                  data-row-button=""
+                                  className="focus-ring rounded-sm text-start font-medium underline-offset-4 hover:underline"
+                                >
+                                  {content}
+                                </button>
+                              ) : isCards && isValue ? (
+                                // One element, so a value in two parts stays together.
+                                <div className="min-w-0">{content}</div>
+                              ) : (
+                                content
+                              )}
+                            </TableCell>
                           );
-                          if (!control || control.hasAttribute("data-row-button")) {
-                            onRowClick(row.original);
-                          }
-                        })
-                      }
-                      className={cn(
-                        onRowClick && "cursor-pointer",
-                        isCards && "@max-lg:relative @max-lg:block @max-lg:space-y-1.5 @max-lg:p-4"
-                      )}
-                    >
-                      {row.getVisibleCells().map((cell) => {
-                        const isSelect = cell.column.id === "select";
-                        const isCorner = cell.column === corner;
-                        const isTitle = cell.column === title;
-                        const isValue = !isSelect && !isCorner && !isTitle;
-                        const content = flexRender(cell.column.columnDef.cell, cell.getContext());
-                        return (
-                          <TableCell
-                            key={cell.id}
-                            {...role("cell")}
-                            align={cell.column.columnDef.meta?.align}
-                            className={cn(
-                              isCards && "@max-lg:block @max-lg:p-0",
-                              isCards &&
-                                isSelect &&
-                                "@max-lg:absolute @max-lg:top-4 @max-lg:right-4 @max-lg:w-auto!",
-                              isCards &&
-                                isCorner &&
-                                "@max-lg:absolute @max-lg:top-2 @max-lg:right-2 @max-lg:w-auto!",
-                              isCards && isCorner && selectable && "@max-lg:right-10",
-                              isCards &&
-                                isTitle &&
-                                "@max-lg:pr-10 @max-lg:text-start @max-lg:text-base @max-lg:font-medium",
-                              isCards && isTitle && corner && selectable && "@max-lg:pr-20",
-                              isCards &&
-                                isValue &&
-                                "@max-lg:flex @max-lg:items-center @max-lg:justify-between @max-lg:gap-4 @max-lg:text-end"
-                            )}
-                          >
-                            {isCards && isValue && (
-                              <span className="text-muted-foreground @lg:hidden">
-                                {columnName(cell.column)}
-                              </span>
-                            )}
-                            {onRowClick && isTitle ? (
-                              <button
-                                type="button"
-                                data-row-button=""
-                                className="focus-ring rounded-sm text-start font-medium underline-offset-4 hover:underline"
-                              >
-                                {content}
-                              </button>
-                            ) : isCards && isValue ? (
-                              // One element, so a value in two parts stays together.
-                              <div className="min-w-0">{content}</div>
-                            ) : (
-                              content
-                            )}
-                          </TableCell>
-                        );
-                      })}
-                    </TableRow>
-                  ))
+                        })}
+                      </TableRow>
+                    );
+                  })
                 ) : (
                   <TableRow {...role("row")} className={cn(isCards && "@max-lg:block")}>
                     <TableCell

@@ -533,3 +533,73 @@ describe("Table — rows, pages and cards", () => {
     expect(screen.getByRole("button", { name: "Previous" })).toBeEnabled();
   });
 });
+
+describe("Table — pinned column, marked rows and explained headers", () => {
+  const rows = [
+    { id: "1", team: "Lund", played: 20 },
+    { id: "2", team: "Malmö", played: 21 },
+  ];
+  const columns: ColumnDef<(typeof rows)[number]>[] = [
+    { accessorKey: "team", header: "Team", meta: { pinned: true } },
+    { accessorKey: "played", header: "GP", meta: { align: "end", help: "Games played" } },
+  ];
+
+  it("pins the header and the cells of the column", () => {
+    render(<Table data={rows} columns={columns} />);
+    expect(screen.getByRole("columnheader", { name: "Team" })).toHaveClass("sticky");
+    expect(screen.getByRole("cell", { name: "Lund" })).toHaveClass("sticky");
+    expect(screen.getByRole("cell", { name: "20" })).not.toHaveClass("sticky");
+  });
+
+  it("explains a header without changing its name, and can still sort by it", async () => {
+    render(<Table data={rows} columns={columns} />);
+    const header = screen.getByRole("columnheader", { name: "GP" });
+    await userEvent.click(screen.getByRole("button", { name: "Explain GP" }));
+    expect(screen.getByRole("dialog", { name: "GP" })).toHaveTextContent("Games played");
+    expect(header).not.toHaveAttribute("aria-sort");
+    await userEvent.keyboard("{Escape}");
+    await userEvent.click(screen.getByRole("button", { name: "GP" }));
+    expect(header).toHaveAttribute("aria-sort");
+  });
+
+  it("marks rows, and keeps its own classes", () => {
+    render(
+      <Table
+        data={rows}
+        columns={columns}
+        onRowClick={vi.fn()}
+        getRowProps={(row) =>
+          row.id === "1" ? { tone: "success", className: "mine", "aria-current": true } : {}
+        }
+      />
+    );
+    const [, first, second] = screen.getAllByRole("row");
+    expect(first).toHaveClass("mine", "cursor-pointer");
+    expect(first).toHaveAttribute("aria-current", "true");
+    expect(first.className).toContain("--row-edge");
+    expect(second).not.toHaveAttribute("aria-current");
+    expect(second.className).not.toContain("--row-edge");
+  });
+
+  it("does the same for rows written by hand", async () => {
+    render(
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead pinned>Team</TableHead>
+            <TableHead help="Games played">GP</TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          <TableRow tone="warning">
+            <TableCell pinned>Lund</TableCell>
+            <TableCell>20</TableCell>
+          </TableRow>
+        </TableBody>
+      </Table>
+    );
+    expect(screen.getByRole("cell", { name: "Lund" })).toHaveClass("sticky");
+    await userEvent.click(screen.getByRole("button", { name: "Explain GP" }));
+    expect(screen.getByText("Games played")).toBeInTheDocument();
+  });
+});
