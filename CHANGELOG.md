@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.5](https://github.com/yetric/design-system/compare/v0.9.4...v0.9.5) (2026-12-26)
+
+
+### ✨ Features
+
+* search results, links and a / shortcut in CommandPalette ([#101](https://github.com/yetric/design-system/issues/101)) ([98fb1c2](https://github.com/yetric/design-system/commit/98fb1c2a70d1a297dc30b69b990c51a3dc4f5c23))
+
 ## [0.9.4](https://github.com/yetric/design-system/compare/v0.9.3...v0.9.4) (2026-12-26)
 
 
