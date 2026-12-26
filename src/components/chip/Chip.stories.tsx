@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { Circle, Triangle } from "lucide-react";
 import { Chip } from "./Chip";
 
 const meta = {
@@ -34,6 +35,20 @@ export const ToggleGroup: Story = {
       </div>
     );
   },
+};
+
+/** With `showCheck={false}` the icon stays, so it can explain a mark on a map or in a chart. */
+export const IconWithoutCheck: Story = {
+  render: () => (
+    <div className="flex gap-2">
+      <Chip defaultChecked showCheck={false} icon={<Circle className="size-3" />}>
+        Goals
+      </Chip>
+      <Chip showCheck={false} icon={<Triangle className="size-3" />}>
+        Saves
+      </Chip>
+    </div>
+  ),
 };
 
 export const Sizes: Story = {

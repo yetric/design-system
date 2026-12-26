@@ -60,6 +60,21 @@ export const WithLabel: Story = {
   ),
 };
 
+/** An option with the value `""` is the choice for no filter. The handler gets `""`. */
+export const AllAsAChoice: Story = {
+  render: () => (
+    <Select
+      label="Team"
+      className="w-48"
+      options={[
+        { value: "", label: "All teams" },
+        { value: "design", label: "Design" },
+        { value: "support", label: "Support" },
+      ]}
+    />
+  ),
+};
+
 export const WithGroups: Story = {
   render: () => (
     <Select>

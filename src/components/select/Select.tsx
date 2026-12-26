@@ -163,6 +163,7 @@ SelectSeparator.displayName = SelectPrimitive.Separator.displayName;
 // ─── Select ───────────────────────────────────────────────────────────────────
 
 export interface SelectOption {
+  /** Use "" for a choice that means no choice, such as "All teams". It is chosen from the start. */
   value: string;
   label: string;
   disabled?: boolean;
@@ -218,6 +219,9 @@ function Select({
   const id = idProp ?? generatedId;
   const errorId = typeof error === "string" ? `${id}-error` : undefined;
   const helpId = helpText ? `${id}-help` : undefined;
+  const emptyOption = options
+    .flatMap((entry) => ("options" in entry ? entry.options : [entry]))
+    .find(({ value }) => value === "");
   return (
     <div className={cn("flex flex-col", className)}>
       {label && (
@@ -225,7 +229,10 @@ function Select({
           {label}
         </Label>
       )}
-      <SelectPrimitive.Root {...props}>
+      <SelectPrimitive.Root
+        {...props}
+        defaultValue={props.defaultValue ?? (emptyOption ? "" : undefined)}
+      >
         <SelectTrigger
           id={id}
           size={size}
@@ -233,8 +240,10 @@ function Select({
           error={Boolean(error)}
           aria-label={ariaLabel}
           aria-describedby={[errorId, helpId].filter(Boolean).join(" ") || undefined}
+          // Radix shows the placeholder for "", but here it is a choice like the others.
+          className={emptyOption && "data-[placeholder]:text-foreground"}
         >
-          <SelectValue placeholder={placeholder ?? messages.select} />
+          <SelectValue placeholder={emptyOption?.label ?? placeholder ?? messages.select} />
         </SelectTrigger>
         <SelectContent>
           {options.map((entry) =>

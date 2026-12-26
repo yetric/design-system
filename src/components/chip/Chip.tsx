@@ -35,7 +35,7 @@ export interface ChipProps
   /** Chosen from the start, when the chip keeps track of itself. */
   defaultChecked?: boolean;
   onChange?: (checked: boolean) => void;
-  /** Icon rendered at the leading edge */
+  /** Icon rendered at the leading edge. The check mark takes its place, unless `showCheck` is false. */
   icon?: React.ReactNode;
   /** Show checkmark when checked */
   showCheck?: boolean;
@@ -79,11 +79,14 @@ const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
         )}
         {...props}
       >
-        {checked && showCheck && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
-        {!checked && icon && (
-          <span className="shrink-0" aria-hidden="true">
-            {icon}
-          </span>
+        {checked && showCheck ? (
+          <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+        ) : (
+          icon && (
+            <span className="shrink-0" aria-hidden="true">
+              {icon}
+            </span>
+          )
         )}
         {children}
       </button>

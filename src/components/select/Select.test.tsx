@@ -45,3 +45,49 @@ describe("Select", () => {
     expect(screen.getByText("Cherry")).toBeInTheDocument();
   });
 });
+
+describe("Select with an option for no choice", () => {
+  const options = [
+    { value: "", label: "All teams" },
+    { value: "design", label: "Design" },
+  ];
+  const trigger = () => screen.getByRole("combobox", { name: "Team" });
+
+  it("has it chosen from the start", async () => {
+    render(<Select label="Team" placeholder="Pick a team" options={options} />);
+    expect(trigger()).toHaveTextContent("All teams");
+    await userEvent.click(trigger());
+    expect(screen.getByRole("option", { name: "All teams" })).toHaveAttribute(
+      "aria-selected",
+      "true"
+    );
+  });
+
+  it("gives the handler an empty string", async () => {
+    const handler = vi.fn();
+    render(<Select label="Team" value="design" onValueChange={handler} options={options} />);
+    expect(trigger()).toHaveTextContent("Design");
+    await userEvent.click(trigger());
+    await userEvent.click(screen.getByRole("option", { name: "All teams" }));
+    expect(handler).toHaveBeenCalledExactlyOnceWith("");
+  });
+
+  it("can go back to it, and sends an empty value with a form", async () => {
+    render(
+      <form data-testid="form">
+        <Select label="Team" name="team" defaultValue="design" options={options} />
+      </form>
+    );
+    const sent = () => new FormData(screen.getByTestId<HTMLFormElement>("form")).get("team");
+    expect(sent()).toBe("design");
+    await userEvent.click(trigger());
+    await userEvent.click(screen.getByRole("option", { name: "All teams" }));
+    expect(trigger()).toHaveTextContent("All teams");
+    expect(sent()).toBe("");
+  });
+
+  it("still shows the placeholder without such an option", () => {
+    render(<Select label="Team" placeholder="Pick a team" options={options.slice(1)} />);
+    expect(trigger()).toHaveTextContent("Pick a team");
+  });
+});
