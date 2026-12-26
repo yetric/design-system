@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.4](https://github.com/yetric/design-system/compare/v0.9.3...v0.9.4) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* keep links readable in the current row of a Table ([#99](https://github.com/yetric/design-system/issues/99)) ([258e280](https://github.com/yetric/design-system/commit/258e28079b6c9ea2f0392d65be4857dfdde1aa48))
+
 ## [0.9.3](https://github.com/yetric/design-system/compare/v0.9.2...v0.9.3) (2026-12-26)
 
 
