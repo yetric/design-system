@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { ArrowUp, Loader2 } from "lucide-react";
+import { ArrowUp, Loader2, Square } from "lucide-react";
 
 import { cn } from "../../lib/cn";
 import { isSubmitEnter } from "../../lib/keyboard";
@@ -16,6 +16,8 @@ export interface PromptInputProps {
   placeholder?: string;
   disabled?: boolean;
   loading?: boolean;
+  /** With this, the send button turns into a stop button while loading. */
+  onStop?: () => void;
   maxRows?: number;
   className?: string;
   actions?: React.ReactNode;
@@ -30,6 +32,7 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
       placeholder,
       disabled = false,
       loading = false,
+      onStop,
       maxRows = 8,
       className,
       actions,
@@ -42,8 +45,9 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
     const isControlled = value !== undefined;
     const [uncontrolledValue, setUncontrolledValue] = React.useState(value ?? "");
     const currentValue = isControlled ? value : uncontrolledValue;
-    const isDisabled = disabled || loading;
-    const canSubmit = currentValue.trim().length > 0 && !isDisabled;
+    // The next message can be written while the answer arrives.
+    const canSubmit = currentValue.trim().length > 0 && !disabled && !loading;
+    const canStop = loading && Boolean(onStop);
 
     const setRefs = React.useCallback(
       (node: HTMLTextAreaElement | null) => {
@@ -70,7 +74,7 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
 
       const computedStyle = window.getComputedStyle(textarea);
       const lineHeight = Number.parseFloat(computedStyle.lineHeight) || 24;
-      const maxHeight = lineHeight * maxRows;
+      const maxHeight = lineHeight * maxRows + 16; // The padding
       const nextHeight = Math.min(textarea.scrollHeight, maxHeight);
 
       textarea.style.height = `${Math.max(nextHeight, lineHeight)}px`;
@@ -105,7 +109,8 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
       }
 
       onSubmit?.(currentValue);
-    }, [canSubmit, currentValue, onSubmit]);
+      if (!isControlled) setUncontrolledValue("");
+    }, [canSubmit, currentValue, isControlled, onSubmit]);
 
     const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
       if (isSubmitEnter(event)) {
@@ -117,9 +122,9 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
     return (
       <div
         className={cn(
-          "border-input bg-card flex w-full items-end gap-2 rounded-xl border p-3",
-          "duration-base focus-within:ring-ring focus-within:ring-offset-background transition-colors focus-within:ring-2 focus-within:ring-offset-2",
-          isDisabled && "cursor-not-allowed opacity-50",
+          "border-input bg-card flex w-full items-end gap-2 rounded-xl border p-2",
+          "duration-base outline-ring transition-colors has-[textarea:focus-visible]:outline-2 has-[textarea:focus-visible]:outline-offset-2",
+          disabled && "cursor-not-allowed opacity-50",
           className
         )}
       >
@@ -128,12 +133,12 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
           value={currentValue}
           placeholder={placeholder}
           aria-label={ariaLabel ?? placeholder ?? messages.message}
-          disabled={isDisabled}
+          disabled={disabled}
           rows={1}
           onChange={handleChange}
           onKeyDown={handleKeyDown}
           className={cn(
-            "text-foreground min-h-6 flex-1 resize-none bg-transparent text-sm outline-none",
+            "text-foreground min-h-9 flex-1 resize-none bg-transparent px-1 py-2 text-sm outline-none",
             "placeholder:text-muted-foreground"
           )}
         />
@@ -141,16 +146,18 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
           {actions}
           <button
             type="button"
-            onClick={handleSubmit}
-            disabled={!canSubmit}
-            aria-label={loading ? messages.loading : messages.send}
+            onClick={canStop ? onStop : handleSubmit}
+            disabled={!canSubmit && !canStop}
+            aria-label={canStop ? messages.stop : loading ? messages.loading : messages.send}
             className={cn(
-              "bg-primary text-primary-foreground inline-flex size-9 items-center justify-center rounded-full transition-colors",
-              "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+              "bg-primary text-primary-foreground inline-flex size-9 items-center justify-center rounded-full transition-colors press hover:bg-primary-hover",
+              "focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50"
             )}
           >
-            {loading ? (
+            {canStop ? (
+              <Square className="size-3.5 fill-current" aria-hidden="true" />
+            ) : loading ? (
               <Loader2 className="size-4 animate-spin" aria-hidden="true" />
             ) : (
               <ArrowUp className="size-4" aria-hidden="true" />

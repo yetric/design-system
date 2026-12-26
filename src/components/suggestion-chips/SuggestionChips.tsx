@@ -47,7 +47,7 @@ const SuggestionChips = ({
                 "border-border bg-muted/50 inline-flex items-center gap-2 rounded-full border px-3 py-1.5",
                 "text-muted-foreground text-sm transition-colors",
                 "hover:bg-muted hover:text-foreground",
-                "focus:ring-ring focus:ring-2 focus:ring-offset-2 focus:outline-none",
+                "focus-ring",
                 "disabled:cursor-not-allowed disabled:opacity-50"
               )}
             >
@@ -65,7 +65,7 @@ const SuggestionChips = ({
               "border-border inline-flex items-center rounded-full border border-dashed px-3 py-1.5",
               "text-muted-foreground text-sm transition-colors",
               "hover:bg-accent hover:text-accent-foreground",
-              "focus:ring-ring focus:ring-2 focus:ring-offset-2 focus:outline-none",
+              "focus-ring",
               "disabled:cursor-not-allowed disabled:opacity-50"
             )}
           >

@@ -8,7 +8,7 @@ import { cn } from "../../lib/cn";
 import { radiusClass, type Radius } from "../../lib/radius";
 
 const toggleVariants = cva(
-  "inline-flex items-center justify-center gap-2 text-sm font-medium ring-offset-background transition-colors hover:bg-muted hover:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 text-sm font-medium focus-ring press transition-[color,background-color,scale] hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-50 data-[state=on]:bg-accent data-[state=on]:text-accent-foreground forced-colors:data-[state=on]:bg-[Highlight] forced-colors:data-[state=on]:text-[HighlightText] [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -17,8 +17,8 @@ const toggleVariants = cva(
       },
       size: {
         sm: "h-8 px-2.5 text-xs [&_svg]:size-3.5",
-        md: "h-9 px-3 [&_svg]:size-4",
-        lg: "h-10 px-4 [&_svg]:size-4",
+        md: "h-10 px-3 [&_svg]:size-4",
+        lg: "h-12 px-5 [&_svg]:size-4",
       },
     },
     defaultVariants: { variant: "default", size: "md" },

@@ -132,7 +132,9 @@ const StreamingText = ({
 
   return (
     <span className={cn("inline whitespace-pre-wrap", className)}>
-      {content}
+      {/* Letter by letter is unbearable to listen to, so screen readers get the whole text. */}
+      {!stream && <span className="sr-only">{resolvedText}</span>}
+      <span aria-hidden={stream ? undefined : true}>{content}</span>
       {cursor && (
         <span data-testid="streaming-text-cursor" aria-hidden="true" className="animate-pulse">
           |

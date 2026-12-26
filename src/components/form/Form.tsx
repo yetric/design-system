@@ -73,7 +73,14 @@ export const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HT
     const id = React.useId();
     return (
       <FormItemContext.Provider value={{ id }}>
-        <div ref={ref} className={cn("space-y-1.5", className)} {...props} />
+        <div
+          ref={ref}
+          className={cn(
+            "flex flex-col gap-1.5 has-[>[role=checkbox]]:flex-row has-[>[role=checkbox]]:flex-wrap has-[>[role=checkbox]]:items-center has-[>[role=checkbox]]:gap-2 has-[>[role=switch]]:flex-row has-[>[role=switch]]:flex-wrap has-[>[role=switch]]:items-center has-[>[role=switch]]:gap-2",
+            className
+          )}
+          {...props}
+        />
       </FormItemContext.Provider>
     );
   }

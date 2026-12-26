@@ -93,7 +93,7 @@ function TopBarFrame({ children }: { children: React.ReactNode }) {
         align="center"
         justify="between"
         width="full"
-        style={{ height: "100%", padding: "0 1.5rem" }}
+        style={{ height: "100%", padding: "0 1rem" }}
       >
         {children}
       </Stack>
@@ -106,7 +106,7 @@ export const Default: Story = {
     <TopBarFrame>
       <Stack direction="row" align="center" gap="xl">
         <Logo />
-        <Stack direction="row" align="center" gap="lg" as="nav">
+        <Stack direction="row" align="center" gap="lg" as="nav" className="max-md:hidden">
           {links.map((link) => (
             <Anchor key={link} href="#" underline="never" variant="muted">
               {link}
@@ -125,10 +125,10 @@ export const WithSearch: Story = {
 
     return (
       <TopBarFrame>
-        <Stack direction="row" align="center" gap="xl" style={{ minWidth: 0, flex: 1 }}>
+        <Stack direction="row" align="center" gap="lg" style={{ minWidth: 0, flex: 1 }}>
           <Stack direction="row" align="center" gap="md" style={{ flexShrink: 0 }}>
             <Logo />
-            <Stack direction="row" align="center" gap="md" as="nav">
+            <Stack direction="row" align="center" gap="md" as="nav" className="max-md:hidden">
               {links.slice(0, 3).map((link) => (
                 <Anchor key={link} href="#" underline="never" variant="muted">
                   {link}
@@ -141,7 +141,8 @@ export const WithSearch: Story = {
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                placeholder="Search navigation, docs, or teams"
+                placeholder="Search"
+                aria-label="Search"
                 leftIcon={<Search size={16} />}
               />
             </Box>
@@ -161,7 +162,7 @@ export const WithActions: Story = {
       <TopBarFrame>
         <Stack direction="row" align="center" gap="xl">
           <Logo />
-          <Stack direction="row" align="center" gap="lg" as="nav">
+          <Stack direction="row" align="center" gap="lg" as="nav" className="max-md:hidden">
             {links.map((link) => (
               <Anchor key={link} href="#" underline="never" variant="muted">
                 {link}

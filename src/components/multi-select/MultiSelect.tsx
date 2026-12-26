@@ -171,7 +171,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     };
 
     const errorId = typeof error === "string" ? `${id}-error` : undefined;
-    const helpId = helpText && !errorId ? `${id}-help` : undefined;
+    const helpId = helpText ? `${id}-help` : undefined;
 
     return (
       <div
@@ -197,10 +197,10 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
             }}
             className={cn(
               "bg-card flex w-full cursor-text flex-wrap items-center border transition-colors",
-              "focus-within:ring-ring focus-within:ring-offset-background focus-within:ring-2 focus-within:ring-offset-2",
+              "outline-ring has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
               controlSizeClass[size],
               radiusClass[radius],
-              error ? "border-destructive focus-within:ring-destructive" : "border-input",
+              error ? "border-destructive outline-destructive" : "border-input",
               disabled && "cursor-not-allowed opacity-50"
             )}
           >
@@ -217,7 +217,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
                       disabled={disabled}
                       onClick={() => remove(value.filter((entry) => entry !== option.value))}
                       aria-label={messages.remove(option.label)}
-                      className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-6 shrink-0 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                      className="text-muted-foreground hover:text-foreground focus-ring inline-flex size-6 shrink-0 items-center justify-center rounded-full"
                     >
                       <X className="size-3" aria-hidden="true" />
                     </button>
@@ -237,7 +237,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
               aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
               aria-invalid={error ? true : undefined}
               aria-required={required || undefined}
-              aria-describedby={errorId ?? helpId}
+              aria-describedby={[errorId, helpId].filter(Boolean).join(" ") || undefined}
               {...inputProps}
               value={search}
               readOnly={!searchable}
@@ -263,7 +263,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
                 type="button"
                 onClick={() => remove([])}
                 aria-label={messages.clearAll}
-                className="text-muted-foreground hover:text-foreground focus-visible:ring-ring inline-flex size-6 items-center justify-center rounded-full focus-visible:ring-2 focus-visible:outline-none"
+                className="text-muted-foreground hover:text-foreground focus-ring inline-flex size-6 items-center justify-center rounded-full"
               >
                 <X className="size-3.5" aria-hidden="true" />
               </button>
@@ -281,14 +281,14 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
             <div
               // Keeps focus in the field while the list is clicked or scrolled.
               onMouseDown={(event) => event.preventDefault()}
-              className="bg-popover text-popover-foreground border-border z-dropdown absolute top-full mt-1 w-full overflow-hidden rounded-md border shadow-md"
+              className="bg-popover text-popover-foreground border-border z-dropdown absolute top-full mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
             >
               <ul
                 id={listId}
                 role="listbox"
                 aria-multiselectable="true"
                 aria-label={label ?? inputProps["aria-label"] ?? messages.select}
-                className="max-h-60 overflow-y-auto py-1"
+                className="max-h-60 overflow-y-auto overscroll-contain p-1"
               >
                 {visible.map((option, index) => {
                   const isSelected = value.includes(option.value);
@@ -302,7 +302,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
                       onClick={() => toggle(option)}
                       onMouseMove={() => active !== index && setActive(index)}
                       className={cn(
-                        "flex cursor-pointer items-center gap-2 px-3 py-1.5 text-sm",
+                        "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
                         index === active && "bg-accent text-accent-foreground",
                         isSelected && "font-medium",
                         isBlocked(option) && "cursor-not-allowed opacity-50"

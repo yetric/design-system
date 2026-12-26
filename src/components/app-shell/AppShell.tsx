@@ -82,10 +82,7 @@ function AppShell({
               <Menu aria-hidden="true" />
             </IconButton>
           )}
-          <AppLink
-            href={brandHref}
-            className="focus-visible:ring-ring truncate rounded font-semibold focus-visible:ring-2 focus-visible:outline-none"
-          >
+          <AppLink href={brandHref} className="focus-ring truncate rounded font-semibold">
             {brand}
           </AppLink>
           {!isSide && nav.length > 0 && (
@@ -132,7 +129,7 @@ function AppShell({
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "focus-visible:ring-ring flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs font-medium focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset",
+                "focus-ring-inset flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs font-medium",
                 active ? "text-primary" : "text-muted-foreground"
               )}
             >

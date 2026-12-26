@@ -1,6 +1,7 @@
 "use client";
 
 import * as React from "react";
+import { ConfirmProvider } from "../components/confirm-dialog/confirm";
 import { BrandProvider, type Brand } from "./brand";
 import { LinkProvider, type LinkComponent } from "./link";
 import { LocaleProvider, type Locale, type Messages } from "./messages";
@@ -32,7 +33,9 @@ export function YetricProvider({
     <ThemeProvider {...theme} config={brand?.looks ? theme.config : { ...brand, ...theme.config }}>
       <BrandProvider brand={brand} nonce={theme.nonce}>
         <LocaleProvider locale={locale} messages={messages}>
-          <LinkProvider component={link}>{children}</LinkProvider>
+          <LinkProvider component={link}>
+            <ConfirmProvider>{children}</ConfirmProvider>
+          </LinkProvider>
         </LocaleProvider>
       </BrandProvider>
     </ThemeProvider>

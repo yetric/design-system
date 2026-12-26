@@ -32,7 +32,7 @@ export interface NavItemProps extends Omit<
 }
 
 const itemBase =
-  "group flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+  "group flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors focus-ring";
 
 const itemVariants = {
   default: "text-muted-foreground hover:bg-accent hover:text-accent-foreground",

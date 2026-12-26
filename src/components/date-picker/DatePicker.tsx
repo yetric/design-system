@@ -29,7 +29,7 @@ const calendarClassNames = {
   ),
   day_button: cn(
     defaultClassNames.day_button,
-    "rounded-md text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+    "rounded-md text-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-ring"
   ),
 };
 

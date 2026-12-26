@@ -16,7 +16,7 @@ const sampleMessages: ChatMessage[] = [
     id: "2",
     role: "assistant",
     content:
-      "I can help with a wide range of tasks:\n\n• Writing and editing\n• Answering questions\n• Code review and debugging\n• Summarising documents\n• Brainstorming ideas\n\nWhat would you like to work on?",
+      "I can help with **writing**, `code` and numbers. Last week in short:\n\n| Day | Orders |\n|---|---|\n| Monday | 86 |\n| Tuesday | 104 |\n\nNext steps:\n\n1. Look at the refunds\n2. Answer the [open questions](https://example.com)",
     timestamp: new Date(Date.now() - 90_000),
   },
   {
@@ -62,6 +62,10 @@ export const WithMessages: Story = {
 
 export const Loading: Story = {
   args: { messages: sampleMessages.slice(0, 3), isLoading: true },
+};
+
+export const Failed: Story = {
+  args: { messages: sampleMessages.slice(0, 3), error: new Error("503"), onRetry: () => {} },
 };
 
 export const WithSuggestions: Story = {

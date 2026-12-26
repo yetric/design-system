@@ -22,7 +22,13 @@ function PageHeader({ title, description, actions, breadcrumbs, ...props }: Page
   return (
     <Stack as="header" gap="xs" {...props}>
       {breadcrumbs}
-      <Stack direction="row" justify="between" align="end" wrap="wrap" gap="md">
+      <Stack
+        direction="row"
+        justify="between"
+        align={description ? "start" : "center"}
+        wrap="wrap"
+        gap="md"
+      >
         <Stack gap="2xs" minWidth="0">
           <Heading size="h1">{title}</Heading>
           {description && (

@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import { Stepper } from "./Stepper";
 
 const steps = [
@@ -10,7 +10,7 @@ const steps = [
 describe("Stepper", () => {
   it("renders all step titles", () => {
     render(<Stepper steps={steps} activeStep={0} />);
-    expect(screen.getByText("Account")).toBeInTheDocument();
+    expect(screen.getAllByText("Account")[0]).toBeInTheDocument();
     expect(screen.getByText("Profile")).toBeInTheDocument();
     expect(screen.getByText("Review")).toBeInTheDocument();
   });
@@ -25,6 +25,19 @@ describe("Stepper", () => {
   it("renders step descriptions", () => {
     render(<Stepper steps={steps} activeStep={0} />);
     expect(screen.getByText("Create your account")).toBeInTheDocument();
+  });
+
+  it("lets people go back, but not ahead", () => {
+    const onStepClick = vi.fn();
+    render(<Stepper steps={steps} activeStep={1} onStepClick={onStepClick} />);
+    fireEvent.click(screen.getByRole("button", { name: /Account/ }));
+    expect(onStepClick).toHaveBeenCalledWith(0);
+    expect(screen.queryByRole("button", { name: /Review/ })).not.toBeInTheDocument();
+  });
+
+  it("says when a step needs attention", () => {
+    render(<Stepper steps={[{ title: "Pay", error: true }]} orientation="vertical" />);
+    expect(screen.getByRole("listitem")).toHaveTextContent("Pay (needs attention)");
   });
 
   it("renders nav element", () => {

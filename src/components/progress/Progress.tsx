@@ -6,31 +6,37 @@ import { cva, type VariantProps } from "class-variance-authority";
 import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 
-const progressVariants = cva("relative w-full overflow-hidden rounded-full bg-secondary", {
-  variants: {
-    size: {
-      xs: "h-1",
-      sm: "h-1.5",
-      md: "h-2.5",
-      lg: "h-4",
-      xl: "h-6",
+const progressVariants = cva(
+  "relative w-full overflow-hidden rounded-full bg-foreground/10 forced-colors:border forced-colors:border-[CanvasText]",
+  {
+    variants: {
+      size: {
+        xs: "h-1",
+        sm: "h-1.5",
+        md: "h-2.5",
+        lg: "h-4",
+        xl: "h-6",
+      },
     },
-  },
-  defaultVariants: { size: "md" },
-});
+    defaultVariants: { size: "md" },
+  }
+);
 
-const progressIndicatorVariants = cva("h-full w-full flex-1 transition-transform", {
-  variants: {
-    variant: {
-      default: "bg-primary",
-      success: "bg-success",
-      warning: "bg-warning",
-      destructive: "bg-destructive",
-      info: "bg-info",
+const progressIndicatorVariants = cva(
+  "h-full w-full flex-1 rounded-full transition-transform duration-slow ease-out forced-colors:bg-[Highlight]",
+  {
+    variants: {
+      variant: {
+        default: "bg-primary",
+        success: "bg-success",
+        warning: "bg-warning",
+        destructive: "bg-destructive",
+        info: "bg-info",
+      },
     },
-  },
-  defaultVariants: { variant: "default" },
-});
+    defaultVariants: { variant: "default" },
+  }
+);
 
 export interface ProgressProps
   extends

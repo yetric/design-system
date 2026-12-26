@@ -55,7 +55,7 @@ const metaIconStyle = { width: 14, height: 14, color: "hsl(var(--muted-foregroun
 
 export const Default: Story = {
   render: () => (
-    <Box style={{ width: 640 }}>
+    <Box style={{ maxWidth: 640, margin: "0 auto" }}>
       <Stack gap="lg">
         <Box style={{ position: "relative" }}>
           <Box
@@ -78,7 +78,13 @@ export const Default: Story = {
           </Box>
         </Box>
 
-        <Stack direction="row" align="end" justify="end" gap="xs" style={{ paddingTop: "0.5rem" }}>
+        <Stack
+          direction="row"
+          align="center"
+          justify="end"
+          gap="xs"
+          style={{ paddingTop: "0.5rem" }}
+        >
           <Button variant="ghost" size="icon" aria-label="Settings">
             <Settings style={{ width: 16, height: 16 }} />
           </Button>

@@ -42,6 +42,64 @@ export const PieChartStory: Story = {
   render: () => <PieChart data={pieData} className="mx-auto max-w-3xl" showLegend />,
 };
 
+const channels = [
+  { name: "Jan", web: 420, app: 180, store: 90 },
+  { name: "Feb", web: 380, app: 240, store: 110 },
+  { name: "Mar", web: 510, app: 290, store: 95 },
+  { name: "Apr", web: 470, app: 350, store: 120 },
+  { name: "May", web: 620, app: 410, store: 130 },
+  { name: "Jun", web: 580, app: 520, store: 125 },
+];
+const series = [
+  { key: "web", label: "Website" },
+  { key: "app", label: "App" },
+  { key: "store", label: "Store" },
+];
+
+export const SeveralLines: Story = {
+  render: () => (
+    <LineChart
+      data={channels}
+      series={series}
+      label="Orders per channel"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+};
+
+export const StackedBars: Story = {
+  render: () => (
+    <BarChart
+      data={channels}
+      series={series}
+      stacked
+      label="Orders per channel"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+};
+
+export const StackedAreas: Story = {
+  render: () => (
+    <AreaChart
+      data={channels}
+      series={series}
+      stacked
+      label="Orders per channel"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+};
+
+export const Donut: Story = {
+  render: () => (
+    <PieChart data={pieData} donut label="Income" className="mx-auto max-w-sm">
+      <span className="text-2xl font-semibold tabular-nums">100</span>
+      <span className="text-muted-foreground text-xs">orders</span>
+    </PieChart>
+  ),
+};
+
 export const WithLegend: Story = {
   render: () => (
     <LineChart data={monthlyData} dataKey="value" showLegend className="mx-auto max-w-3xl" />

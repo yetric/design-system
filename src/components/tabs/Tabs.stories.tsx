@@ -6,7 +6,13 @@ const meta: Meta<typeof Tabs> = {
   title: "Components/Tabs",
   component: Tabs,
   tags: ["autodocs"],
-  parameters: { layout: "centered" },
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-full max-w-md">
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {},
 };
 export default meta;

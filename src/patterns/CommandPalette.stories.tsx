@@ -180,7 +180,7 @@ export const Inline: Story = {
   render: () => (
     <Command
       style={{
-        width: 480,
+        width: "min(480px, calc(100vw - 2rem))",
         borderRadius: "0.75rem",
         border: "1px solid hsl(var(--border))",
         boxShadow: "var(--shadow-lg)",

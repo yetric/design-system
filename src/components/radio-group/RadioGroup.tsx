@@ -56,9 +56,8 @@ const RadioGroupItem = React.forwardRef<
         ref={ref}
         id={inputId}
         className={cn(
-          "border-primary bg-card text-primary aspect-square rounded-full border",
-          "ring-offset-background focus:outline-none focus-visible:ring-2",
-          "focus-visible:ring-ring focus-visible:ring-offset-2",
+          "peer border-input data-[state=checked]:border-primary bg-card text-primary hit-area aspect-square shrink-0 rounded-full border",
+          "focus-ring",
           "disabled:cursor-not-allowed disabled:opacity-50",
           radioItemSizeClass[size],
           className
@@ -72,7 +71,7 @@ const RadioGroupItem = React.forwardRef<
       {label && (
         <label
           htmlFor={inputId}
-          className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
+          className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
         >
           {label}
         </label>

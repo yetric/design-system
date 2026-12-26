@@ -57,7 +57,7 @@ const CountrySelect = React.forwardRef<HTMLSelectElement, CountrySelectProps>(
           className={cn(
             "border-input bg-card rounded-control flex h-10 w-full appearance-none items-center border px-3 pr-9 text-sm",
             "duration-base transition-colors",
-            "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+            "focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-50"
           )}
           {...props}

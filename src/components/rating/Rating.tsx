@@ -3,85 +3,135 @@
 import * as React from "react";
 import { Star } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { useMessages } from "../../lib/messages";
+import { useLocale, useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
+import { useControlled } from "../../lib/use-controlled";
 
 const starSizeClass: Record<Size, string> = {
-  xs: "h-3 w-3",
-  sm: "h-4 w-4",
-  md: "h-5 w-5",
-  lg: "h-6 w-6",
-  xl: "h-8 w-8",
+  xs: "size-3",
+  sm: "size-4",
+  md: "size-5",
+  lg: "size-6",
+  xl: "size-8",
 };
 
-export interface RatingProps extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange"> {
-  /** Current rating value. */
+export interface RatingProps extends Omit<
+  React.HTMLAttributes<HTMLDivElement>,
+  "onChange" | "defaultValue"
+> {
+  /** Current rating value. Read-only ratings can be parts of stars, such as 4.3. */
   value?: number;
+  /** The first value, when the rating keeps track of its own. */
+  defaultValue?: number;
   /** Callback when value changes. */
   onChange?: (value: number) => void;
   /** Total number of stars. Defaults to 5. */
   count?: number;
   size?: Size;
-  /** Color of filled stars (Tailwind text class). Defaults to "text-warning". */
+  /** Color of filled stars (a text class). Defaults to gold. */
   color?: string;
   /** Prevents interaction. */
   readOnly?: boolean;
+  /** Form field name. */
+  name?: string;
 }
 
-function Rating({
-  className,
-  value = 0,
-  onChange,
-  count = 5,
-  size = "md",
-  color = "text-warning",
-  readOnly = false,
-  ...props
-}: RatingProps) {
-  const messages = useMessages();
-  const [hovered, setHovered] = React.useState<number | null>(null);
+/** Stars to choose between, or to show a result. Arrow keys change the value. */
+const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
+  (
+    {
+      className,
+      value: valueProp,
+      defaultValue = 0,
+      onChange,
+      count = 5,
+      size = "md",
+      color,
+      readOnly = false,
+      name,
+      ...props
+    },
+    ref
+  ) => {
+    const messages = useMessages();
+    const locale = useLocale();
+    const groupName = React.useId();
+    const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
+    const [hovered, setHovered] = React.useState<number | null>(null);
+    const displayed = hovered ?? value;
 
-  const displayed = hovered ?? value;
-
-  return (
-    <div
-      role={readOnly ? undefined : "radiogroup"}
-      aria-label={messages.rating}
-      className={cn("inline-flex items-center gap-0.5", className)}
-      {...props}
-    >
-      {Array.from({ length: count }, (_, i) => {
-        const starValue = i + 1;
-        const filled = starValue <= displayed;
-        return (
-          <button
-            key={i}
-            type="button"
-            role="radio"
-            aria-checked={starValue === value}
-            aria-label={`${starValue} star${starValue !== 1 ? "s" : ""}`}
-            disabled={readOnly}
-            onClick={() => onChange?.(starValue)}
-            onMouseEnter={() => !readOnly && setHovered(starValue)}
-            onMouseLeave={() => !readOnly && setHovered(null)}
-            className={cn(
-              "focus-visible:ring-ring rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none",
-              readOnly ? "cursor-default" : "cursor-pointer",
-              starSizeClass[size]
-            )}
-          >
+    const star = (index: number) => {
+      const fill = Math.min(Math.max(displayed - index, 0), 1);
+      return (
+        <span className={cn("relative block", starSizeClass[size])}>
+          <Star aria-hidden="true" className="stroke-input size-full fill-none" />
+          {fill > 0 && (
             <Star
               aria-hidden="true"
               className={cn(
-                "h-full w-full transition-colors",
-                filled ? [color, "fill-current"] : "stroke-muted-foreground text-muted fill-none"
+                "absolute inset-0 size-full",
+                // The darker edge makes the gold easy to see on white.
+                color ? ["fill-current", color] : "stroke-warning fill-[var(--chart-4)]"
               )}
+              style={fill < 1 ? { clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` } : undefined}
             />
-          </button>
-        );
-      })}
-    </div>
-  );
-}
+          )}
+        </span>
+      );
+    };
+    const stars = Array.from({ length: count }, (_, index) => index);
+
+    if (readOnly) {
+      return (
+        <div
+          ref={ref}
+          role="img"
+          aria-label={messages.ratingValue(value.toLocaleString(locale), count)}
+          className={cn("inline-flex items-center gap-0.5", className)}
+          {...props}
+        >
+          {stars.map((index) => (
+            <React.Fragment key={index}>{star(index)}</React.Fragment>
+          ))}
+        </div>
+      );
+    }
+
+    return (
+      <div
+        ref={ref}
+        role="radiogroup"
+        aria-label={messages.rating}
+        className={cn("inline-flex items-center", className)}
+        onMouseLeave={() => setHovered(null)}
+        {...props}
+      >
+        {stars.map((index) => (
+          <label
+            key={index}
+            onMouseEnter={() => setHovered(index + 1)}
+            className={cn(
+              "hit-area cursor-pointer rounded-sm px-px transition-transform",
+              "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+              "motion-safe:hover:scale-110 motion-safe:active:scale-95"
+            )}
+          >
+            <input
+              type="radio"
+              name={name ?? groupName}
+              value={index + 1}
+              checked={index + 1 === value}
+              onChange={() => setValue(index + 1)}
+              aria-label={messages.ratingValue(String(index + 1), count)}
+              className="sr-only"
+            />
+            {star(index)}
+          </label>
+        ))}
+      </div>
+    );
+  }
+);
+Rating.displayName = "Rating";
 
 export { Rating };

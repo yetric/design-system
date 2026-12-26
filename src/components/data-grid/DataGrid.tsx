@@ -60,6 +60,12 @@ function renderSortIcon(sortState: false | "asc" | "desc") {
   return <ArrowUpDown className="text-muted-foreground h-4 w-4" aria-hidden="true" />;
 }
 
+/** Grows with the table, never below its own width. Head and rows use the same, so they line up. */
+const cellSize = (column: { getSize: () => number }) => ({
+  flex: `1 0 ${column.getSize()}px`,
+  width: column.getSize(),
+});
+
 export function DataGrid<T>({
   data,
   columns,
@@ -149,7 +155,7 @@ export function DataGrid<T>({
         tabIndex={0}
         role="group"
         aria-label={ariaLabel ?? messages.table}
-        className="border-border bg-card text-card-foreground focus-visible:ring-ring overflow-auto rounded-lg border focus-visible:ring-2 focus-visible:outline-none"
+        className="border-border bg-card text-card-foreground focus-ring rounded-card overflow-auto border"
         style={{ height }}
       >
         {/* The roles are explicit because display: grid and flex remove them. */}
@@ -158,20 +164,14 @@ export function DataGrid<T>({
           aria-label={ariaLabel}
           aria-rowcount={rows.length + 1}
           aria-busy={loading || undefined}
-          className="w-full border-collapse"
+          // Wide enough for its columns, so lines and rows reach the end when it scrolls sideways.
+          className="grid w-full"
+          style={{ minWidth: table.getTotalSize() }}
           data-testid="data-grid"
         >
-          <thead
-            role="rowgroup"
-            className="bg-card sticky top-0 z-10 shadow-[inset_0_-1px_0_hsl(var(--border))]"
-          >
+          <thead role="rowgroup" className="bg-card border-border sticky top-0 z-10 grid border-b">
             {table.getHeaderGroups().map((headerGroup) => (
-              <tr
-                role="row"
-                aria-rowindex={1}
-                key={headerGroup.id}
-                className="border-border border-b"
-              >
+              <tr role="row" aria-rowindex={1} key={headerGroup.id} className="flex w-full">
                 {headerGroup.headers.map((header) => {
                   const canSort = header.column.getCanSort();
                   const sortState = header.column.getIsSorted();
@@ -179,11 +179,8 @@ export function DataGrid<T>({
                     <th
                       key={header.id}
                       role="columnheader"
-                      className="bg-card text-card-foreground px-4 py-3 text-left text-sm font-medium"
-                      style={{
-                        width: header.getSize(),
-                        minWidth: header.column.columnDef.minSize,
-                      }}
+                      className="text-muted-foreground flex min-w-0 items-center px-4 py-3 text-left text-sm font-medium"
+                      style={cellSize(header.column)}
                       aria-sort={
                         sortState === "asc"
                           ? "ascending"
@@ -196,7 +193,7 @@ export function DataGrid<T>({
                       {header.isPlaceholder ? null : canSort ? (
                         <button
                           type="button"
-                          className="hover:text-foreground flex w-full items-center gap-2 transition-colors"
+                          className="hover:text-foreground focus-ring flex w-full items-center gap-2 rounded-sm transition-colors"
                           onClick={header.column.getToggleSortingHandler()}
                         >
                           <span className="truncate">
@@ -218,18 +215,19 @@ export function DataGrid<T>({
           {loading ? (
             <tbody>
               {Array.from({ length: loadingRowCount }).map((_, rowIndex) => (
-                <tr key={`skeleton-${rowIndex}`} data-testid="data-grid-skeleton-row">
+                <tr
+                  role="row"
+                  className="flex"
+                  key={`skeleton-${rowIndex}`}
+                  data-testid="data-grid-skeleton-row"
+                >
                   {table.getAllLeafColumns().map((column) => (
                     <td
                       key={`${column.id}-${rowIndex}`}
-                      className="border-border border-b px-4 py-2"
-                      style={{
-                        height: rowHeight,
-                        width: column.getSize(),
-                        minWidth: column.columnDef.minSize,
-                      }}
+                      className="border-border flex items-center border-b px-4"
+                      style={{ height: rowHeight, ...cellSize(column) }}
                     >
-                      <div className="bg-muted h-4 animate-pulse rounded" />
+                      <div className="bg-foreground/10 h-4 w-3/4 animate-pulse rounded" />
                     </td>
                   ))}
                 </tr>
@@ -241,6 +239,7 @@ export function DataGrid<T>({
                 <td
                   colSpan={table.getAllLeafColumns().length || 1}
                   className="text-muted-foreground px-4 py-10 text-center text-sm"
+                  role="cell"
                 >
                   {emptyMessage}
                 </td>
@@ -277,18 +276,15 @@ export function DataGrid<T>({
                       <td
                         key={cell.id}
                         role="cell"
-                        className="text-card-foreground flex items-center overflow-hidden px-4 text-sm"
-                        style={{
-                          width: cell.column.getSize(),
-                          minWidth: cell.column.columnDef.minSize,
-                        }}
+                        className="text-card-foreground flex items-center overflow-hidden px-4 text-sm tabular-nums"
+                        style={cellSize(cell.column)}
                       >
                         <div className="truncate">
                           {onRowClick && cellIndex === 0 ? (
                             // The click reaches the row, which calls onRowClick once.
                             <button
                               type="button"
-                              className="focus-visible:ring-ring max-w-full truncate rounded-sm text-left underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+                              className="focus-ring-inset max-w-full truncate rounded-sm text-left underline-offset-4 hover:underline"
                             >
                               {flexRender(cell.column.columnDef.cell, cell.getContext())}
                             </button>

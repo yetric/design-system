@@ -41,16 +41,19 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
   ) => (
     <SliderPrimitive.Root
       ref={ref}
-      className={cn("relative flex w-full touch-none items-center select-none", className)}
+      className={cn(
+        "relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50",
+        className
+      )}
       {...props}
     >
       <SliderPrimitive.Track
         className={cn(
-          "bg-secondary relative w-full grow overflow-hidden rounded-full",
+          "bg-foreground/10 forced-colors:bg-[GrayText] relative w-full grow overflow-hidden rounded-full",
           trackClass[size]
         )}
       >
-        <SliderPrimitive.Range className="bg-primary absolute h-full" />
+        <SliderPrimitive.Range className="bg-primary absolute h-full forced-colors:bg-[Highlight]" />
       </SliderPrimitive.Track>
       {(props.defaultValue ?? props.value ?? [0]).map((_, i) => (
         <SliderPrimitive.Thumb
@@ -58,8 +61,8 @@ const Slider = React.forwardRef<React.ElementRef<typeof SliderPrimitive.Root>, S
           aria-label={thumbLabels?.[i] ?? ariaLabel}
           aria-labelledby={ariaLabelledby}
           className={cn(
-            "border-primary/50 bg-background block rounded-full border shadow transition-colors",
-            "focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+            "border-primary bg-card hit-area block cursor-grab rounded-full border-2 shadow-sm transition-[box-shadow,background-color] hover:ring-4 hover:ring-primary/15 active:cursor-grabbing active:ring-6 active:ring-primary/20",
+            "focus-ring",
             "disabled:pointer-events-none disabled:opacity-50",
             thumbClass[size]
           )}

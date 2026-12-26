@@ -83,8 +83,8 @@ const ModelSelector = ({
         disabled={disabled}
         className={cn(
           "border-input bg-card rounded-control flex h-10 w-full appearance-none border px-3 pr-10 text-sm",
-          "text-foreground ring-offset-background transition-colors",
-          "focus:ring-ring focus:ring-2 focus:ring-offset-2 focus:outline-none",
+          "text-foreground transition-colors",
+          "focus-ring",
           "disabled:cursor-not-allowed disabled:opacity-50"
         )}
       >

@@ -5,7 +5,13 @@ const meta: Meta<typeof Progress> = {
   title: "Components/Progress",
   component: Progress,
   tags: ["autodocs"],
-  parameters: { layout: "centered" },
+  decorators: [
+    (Story) => (
+      <div className="mx-auto w-full max-w-md">
+        <Story />
+      </div>
+    ),
+  ],
   argTypes: {
     value: { control: { type: "range", min: 0, max: 100, step: 1 } },
     size: { control: "select", options: ["xs", "sm", "md", "lg", "xl"] },

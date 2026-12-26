@@ -86,14 +86,14 @@ const Input = React.forwardRef<HTMLInputElement, InputProps>(
           "border-input bg-card flex w-full border",
           "placeholder:text-muted-foreground",
           "duration-base transition-colors",
-          "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+          "focus-ring",
           "disabled:cursor-not-allowed disabled:opacity-50",
           "file:border-0 file:bg-transparent file:text-sm file:font-medium",
           inputSizeClass[size],
           radiusClass[radius],
           leftIcon && iconPaddingLeft[size],
           rightIcon && iconPaddingRight[size],
-          error && "border-destructive focus-visible:ring-destructive",
+          error && "border-destructive",
           className
         )}
         {...props}

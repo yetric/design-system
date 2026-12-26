@@ -38,9 +38,9 @@ const ToolbarButton = React.forwardRef<
   <ToolbarPrimitive.Button
     ref={ref}
     className={cn(
-      "text-muted-foreground inline-flex h-7 w-7 items-center justify-center rounded",
+      "text-muted-foreground inline-flex size-8 items-center justify-center rounded-md",
       "hover:bg-accent hover:text-accent-foreground",
-      "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
+      "focus-ring",
       "disabled:pointer-events-none disabled:opacity-50",
       "transition-colors",
       className
@@ -69,10 +69,10 @@ const ToolbarToggleItem = React.forwardRef<
   <ToolbarPrimitive.ToggleItem
     ref={ref}
     className={cn(
-      "text-muted-foreground inline-flex h-7 w-7 items-center justify-center rounded",
+      "text-muted-foreground inline-flex size-8 items-center justify-center rounded-md",
       "hover:bg-accent hover:text-accent-foreground",
       "data-[state=on]:bg-accent data-[state=on]:text-accent-foreground",
-      "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
+      "focus-ring",
       "disabled:pointer-events-none disabled:opacity-50",
       "transition-colors",
       className
@@ -90,7 +90,7 @@ const ToolbarLink = React.forwardRef<
     ref={ref}
     className={cn(
       "text-muted-foreground hover:text-foreground inline-flex items-center px-2 text-sm",
-      "focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
+      "focus-ring",
       className
     )}
     {...props}

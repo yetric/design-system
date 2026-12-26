@@ -17,8 +17,5 @@
 @import "leaflet/dist/leaflet.css" layer(components);
 @import "./layout.css";
 
-/* Stories are left out, so their classes do not ship. */
 @source "../components";
 @source "../lib";
-@source not "../**/*.stories.tsx";
-@source not "../**/*.test.tsx";

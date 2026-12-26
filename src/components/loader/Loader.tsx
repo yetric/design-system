@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
 
 const loaderSizeClass: Record<Size, string> = {
@@ -36,32 +37,35 @@ export interface LoaderProps extends React.SVGAttributes<SVGSVGElement> {
   size?: Size;
   /** Color variant */
   variant?: LoaderVariant;
-  /** Screen-reader label — defaults to "Loading…" */
+  /** Screen-reader label — defaults to "Loading" */
   label?: string;
 }
 
 const Loader = React.forwardRef<SVGSVGElement, LoaderProps>(
-  ({ className, size = "md", variant = "default", label = "Loading…", ...props }, ref) => (
-    <svg
-      ref={ref}
-      xmlns="http://www.w3.org/2000/svg"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      strokeWidth={loaderStrokeWidth[size]}
-      role="status"
-      aria-label={label}
-      className={cn(loaderSizeClass[size], loaderColorClass[variant], "animate-spin", className)}
-      {...props}
-    >
-      {/* Full circle track */}
-      <circle cx="12" cy="12" r="10" className="opacity-20" />
-      {/* Spinning arc ~75% of circle */}
-      <path d="M12 2a10 10 0 0 1 10 10" />
-    </svg>
-  )
+  ({ className, size = "md", variant = "default", label, ...props }, ref) => {
+    const messages = useMessages();
+    return (
+      <svg
+        ref={ref}
+        xmlns="http://www.w3.org/2000/svg"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        strokeWidth={loaderStrokeWidth[size]}
+        role="status"
+        aria-label={label ?? messages.loading}
+        className={cn(loaderSizeClass[size], loaderColorClass[variant], "animate-spin", className)}
+        {...props}
+      >
+        {/* Full circle track */}
+        <circle cx="12" cy="12" r="10" className="opacity-20" />
+        {/* Spinning arc ~75% of circle */}
+        <path d="M12 2a10 10 0 0 1 10 10" />
+      </svg>
+    );
+  }
 );
 Loader.displayName = "Loader";
 

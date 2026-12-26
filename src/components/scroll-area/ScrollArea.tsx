@@ -22,7 +22,7 @@ const ScrollArea = React.forwardRef<
         tabIndex={overflows ? 0 : undefined}
         role={ariaLabel ? "group" : undefined}
         aria-label={ariaLabel}
-        className="focus-visible:ring-ring h-full w-full rounded-[inherit] focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+        className="focus-ring-inset h-full w-full rounded-[inherit]"
       >
         {children}
       </ScrollAreaPrimitive.Viewport>

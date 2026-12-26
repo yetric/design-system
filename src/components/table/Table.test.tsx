@@ -229,11 +229,37 @@ describe("Table — data-driven mode", () => {
     expect(onPaginationChange).toHaveBeenCalled();
   });
 
-  it("filters by a search the app controls, and shows its own empty state", () => {
+  it("filters by a search the app controls, and tells no hits from no data", () => {
     const { rerender } = render(<Table data={data} columns={columns} search="ali" />);
     expect(getFirstCellValues()).toEqual(["Alice"]);
     rerender(<Table data={data} columns={columns} search="zzz" emptyState="Nothing here" />);
+    expect(screen.getByText("No results.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Clear search and filters" })).toBeInTheDocument();
+    rerender(<Table data={[]} columns={columns} emptyState="Nothing here" />);
     expect(screen.getByText("Nothing here")).toBeInTheDocument();
+  });
+
+  it("offers actions for the selected rows, and opens a row", async () => {
+    const onRemove = vi.fn();
+    const onRowClick = vi.fn();
+    render(
+      <Table
+        data={data}
+        columns={columns}
+        selectable
+        onRowClick={onRowClick}
+        bulkActions={(rows, clear) => (
+          <button onClick={() => (onRemove(rows), clear())}>Remove</button>
+        )}
+      />
+    );
+    await userEvent.click(screen.getAllByRole("checkbox")[1]);
+    expect(onRowClick).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Remove" }));
+    expect(onRemove).toHaveBeenCalledWith([data[0]]);
+    expect(screen.queryByRole("button", { name: "Remove" })).not.toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Alice" }));
+    expect(onRowClick).toHaveBeenCalledTimes(1);
   });
 
   it("closes the columns menu with Escape and returns focus", async () => {
@@ -301,8 +327,8 @@ describe("Table — data-driven mode", () => {
     render(<Table data={data} columns={columns} />);
 
     await user.click(screen.getByRole("button", { name: /filters/i }));
-    await user.type(screen.getByPlaceholderText("Min"), "30");
-    await user.type(screen.getByPlaceholderText("Max"), "40");
+    await user.type(screen.getByPlaceholderText("Lowest"), "30");
+    await user.type(screen.getByPlaceholderText("Highest"), "40");
 
     await waitFor(() => {
       expect(screen.getByText("Carol")).toBeInTheDocument();

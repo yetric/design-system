@@ -29,6 +29,7 @@
   --color-border:                 hsl(var(--border));
   --color-input:                  hsl(var(--input));
   --color-ring:                   hsl(var(--ring));
+  --color-overlay:                var(--overlay);
 
   /* Hover moves towards the text color, so the label gets easier to read and not harder */
   --color-primary-hover: color-mix(in srgb, hsl(var(--primary)) 88%, hsl(var(--foreground)));
@@ -100,10 +101,10 @@
   --shadow-xl: var(--shadow-xl);
 
   /* Animations */
-  --animate-accordion-down:   accordion-down 0.2s ease-out;
-  --animate-accordion-up:     accordion-up 0.2s ease-out;
-  --animate-collapsible-down: collapsible-down 0.2s ease-out;
-  --animate-collapsible-up:   collapsible-up 0.2s ease-out;
+  --animate-accordion-down:   accordion-down var(--duration-slow) var(--ease-out);
+  --animate-accordion-up:     accordion-up var(--duration-base) var(--ease-out);
+  --animate-collapsible-down: collapsible-down var(--duration-slow) var(--ease-out);
+  --animate-collapsible-up:   collapsible-up var(--duration-base) var(--ease-out);
   --animate-indeterminate:    indeterminate 1.5s ease-in-out infinite;
 }
 
@@ -132,6 +133,44 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /* ── Utilities ───────────────────────────────────────────────────────────── */
+/* One focus ring for everything. A real outline, since shadows disappear in high contrast mode. */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+  &[aria-invalid="true"]:focus-visible {
+    outline-color: hsl(var(--destructive));
+  }
+}
+/* For things that fill a box with hidden overflow, such as menu items and table rows. */
+@utility focus-ring-inset {
+  &:focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: -2px;
+  }
+}
+/* Something small that is easy to hit: at least 24 px, without changing how it looks. */
+@utility hit-area {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: max(100%, 1.5rem);
+    height: max(100%, 1.5rem);
+    transform: translate(-50%, -50%);
+  }
+}
+/* A button gives way a little when pressed. */
+@utility press {
+  @media (prefers-reduced-motion: no-preference) {
+    &:active:not(:disabled, [aria-disabled="true"]) {
+      scale: 0.98;
+    }
+  }
+}
 @utility z-dropdown {
   z-index: var(--z-dropdown);
 }

@@ -44,7 +44,7 @@ function InvoiceRows() {
           <TableCell className="font-medium">{inv.id}</TableCell>
           <TableCell>{inv.client}</TableCell>
           <TableCell>
-            <Badge variant={statusVariant[inv.status]} size="sm">
+            <Badge appearance="soft" variant={statusVariant[inv.status]} size="sm">
               {inv.status}
             </Badge>
           </TableCell>
@@ -180,7 +180,11 @@ export const StickyHeader: Story = {
               <TableCell className="font-medium">{inv.id}</TableCell>
               <TableCell>{inv.client}</TableCell>
               <TableCell>
-                <Badge variant={statusVariant[inv.status as keyof typeof statusVariant]} size="sm">
+                <Badge
+                  appearance="soft"
+                  variant={statusVariant[inv.status as keyof typeof statusVariant]}
+                  size="sm"
+                >
                   {inv.status}
                 </Badge>
               </TableCell>

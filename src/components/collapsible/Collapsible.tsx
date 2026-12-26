@@ -20,7 +20,7 @@ const CollapsibleTrigger = React.forwardRef<
     className={cn(
       "flex w-full items-center justify-between gap-2 rounded-md p-2",
       "text-sm font-medium transition-colors",
-      "hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 focus-visible:outline-none",
+      "hover:bg-muted focus-ring",
       "disabled:pointer-events-none disabled:opacity-50",
       "[&[data-state=open]>svg]:rotate-180",
       className

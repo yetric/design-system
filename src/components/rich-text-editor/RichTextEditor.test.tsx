@@ -26,6 +26,12 @@ describe("RichTextEditor", () => {
     expect(screen.getByRole("button", { name: "Link" })).toBeInTheDocument();
   });
 
+  it("shows what the cursor stands in", async () => {
+    render(<RichTextEditor value="<h2>Title</h2>" />);
+    const heading = await screen.findByRole("button", { name: "Heading 2" });
+    await waitFor(() => expect(heading).toHaveAttribute("aria-pressed", "true"));
+  });
+
   it("supports disabled and toolbarless modes", async () => {
     const { container, rerender } = render(<RichTextEditor disabled />);
 

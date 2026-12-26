@@ -22,6 +22,7 @@ import {
   useReactTable,
 } from "@tanstack/react-table";
 
+import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, ListFilter, Search } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 import { useOverflows } from "../../lib/use-overflows";
@@ -88,8 +89,14 @@ type TableDataModeProps<TData> = TableVisualProps & {
   getRowId?: (row: TData, index: number) => string;
   /** What to call a row when screen readers read its checkbox. Defaults to the row id. */
   getRowLabel?: (row: TData) => string;
-  /** Shown instead of rows when there are none. */
+  /** Shown when there is no data at all. A search with no hits gets its own text. */
   emptyState?: React.ReactNode;
+  /** Buttons for the selected rows, such as "Delete". They take the place of the toolbar. */
+  bulkActions?: (rows: TData[], clear: () => void) => React.ReactNode;
+  /** Opens a row. The first cell becomes the button for keyboards and screen readers. */
+  onRowClick?: (row: TData) => void;
+  /** "cards" shows each row as a card when there is little room. Defaults to scrolling sideways. */
+  narrow?: "scroll" | "cards";
   /** Your own controls, such as filters, at the start of the toolbar. */
   toolbar?: React.ReactNode;
   /** Shows the menu for hiding columns. Defaults to true. */
@@ -176,7 +183,7 @@ function TableScroller({
     <div
       ref={ref}
       style={{ maxHeight }}
-      className="focus-visible:ring-ring relative w-full overflow-auto focus-visible:ring-2 focus-visible:outline-none focus-visible:ring-inset"
+      className="focus-ring-inset relative w-full overflow-auto"
       {...(scrolls && {
         tabIndex: 0,
         role: "group",
@@ -292,7 +299,7 @@ const TableHead = React.forwardRef<
       ref={ref}
       scope="col"
       className={cn(
-        "text-muted-foreground align-middle text-xs font-medium",
+        "text-muted-foreground align-middle text-xs font-medium whitespace-nowrap",
         alignClass[align],
         "[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
         headPadding[density],
@@ -337,27 +344,15 @@ TableCaption.displayName = "TableCaption";
 // ─── Data-mode internals ─────────────────────────────────────────────────────
 
 function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }) {
+  const Icon = sorted === "asc" ? ArrowUp : sorted === "desc" ? ArrowDown : ChevronsUpDown;
   return (
-    <svg
-      className={cn("ml-1.5 h-3.5 w-3.5 shrink-0", sorted ? "opacity-80" : "opacity-30")}
-      viewBox="0 0 16 16"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={2}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-    >
-      {sorted === "asc" ? (
-        <path d="M4 10l4-4 4 4" />
-      ) : sorted === "desc" ? (
-        <path d="M4 6l4 4 4-4" />
-      ) : (
-        <>
-          <path d="M4 6l4-3 4 3" />
-          <path d="M4 10l4 3 4-3" />
-        </>
+    <Icon
+      aria-hidden="true"
+      className={cn(
+        "ml-1.5 size-3.5 shrink-0 transition-opacity",
+        sorted ? "text-foreground" : "opacity-40 group-hover/sort:opacity-100"
       )}
-    </svg>
+    />
   );
 }
 
@@ -367,14 +362,14 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
   if (!filterType) return null;
 
   const filterValue = column.getFilterValue();
-
+  const name = columnName(column as Column<TData, unknown>);
   if (filterType === "text") {
     return (
       <Input
         value={(filterValue as string) ?? ""}
         onChange={(e) => column.setFilterValue(e.target.value || undefined)}
         placeholder={messages.filter}
-        aria-label={columnName(column as Column<TData, unknown>)}
+        aria-label={name}
         className="h-7 text-xs"
       />
     );
@@ -391,7 +386,8 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
             const v = e.target.value === "" ? undefined : Number(e.target.value);
             column.setFilterValue((prev: [number?, number?]) => [v, prev?.[1]]);
           }}
-          placeholder="Min"
+          placeholder={messages.lowest}
+          aria-label={`${name}, ${messages.lowest}`}
           className="h-7 w-16 text-xs"
         />
         <Input
@@ -401,7 +397,8 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
             const v = e.target.value === "" ? undefined : Number(e.target.value);
             column.setFilterValue((prev: [number?, number?]) => [prev?.[0], v]);
           }}
-          placeholder="Max"
+          placeholder={messages.highest}
+          aria-label={`${name}, ${messages.highest}`}
           className="h-7 w-16 text-xs"
         />
       </div>
@@ -416,7 +413,7 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
         value={selected}
         onValueChange={(v) => column.setFilterValue(v === "__all__" ? undefined : v)}
       >
-        <SelectTrigger size="sm" className="h-7 text-xs">
+        <SelectTrigger size="xs" aria-label={name}>
           <SelectValue placeholder={messages.optionAll} />
         </SelectTrigger>
         <SelectContent>
@@ -437,6 +434,7 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
       <div className="flex flex-col gap-1">
         <Input
           type="date"
+          aria-label={`${name}, ${messages.from}`}
           value={from}
           onChange={(e) =>
             column.setFilterValue((prev: [string, string]) => [e.target.value, prev?.[1] ?? ""])
@@ -445,6 +443,7 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
         />
         <Input
           type="date"
+          aria-label={`${name}, ${messages.to}`}
           value={to}
           onChange={(e) =>
             column.setFilterValue((prev: [string, string]) => [prev?.[0] ?? "", e.target.value])
@@ -475,6 +474,9 @@ function DataMode<TData>({
   getRowId,
   getRowLabel,
   emptyState,
+  bulkActions,
+  onRowClick,
+  narrow = "scroll",
   toolbar,
   columnMenu = true,
   isLoading = false,
@@ -621,6 +623,15 @@ function DataMode<TData>({
     autoResetPageIndex: !isServerSide,
   });
 
+  const isCards = narrow === "cards";
+  // The layout of cards removes the meaning of table elements, so it is written out.
+  const role = (name: string) => (isCards ? { role: name } : {});
+  const isFiltered = globalFilter !== "" || columnFilters.length > 0;
+  const clearFilters = () => {
+    setGlobalFilter("");
+    setColumnFilters([]);
+  };
+  const clearSelection = () => setRowSelection({});
   const selectedCount = Object.values(rowSelection).filter(Boolean).length;
   const isPaged = pageSize !== undefined || controlled.pagination !== undefined;
   const hideable = table.getAllLeafColumns().filter((col) => col.getCanHide());
@@ -628,19 +639,36 @@ function DataMode<TData>({
   const leafHeaders = table.getHeaderGroups().slice(-1)[0]?.headers ?? [];
 
   return (
-    <div className={cn("space-y-3", className)}>
+    <div className={cn("@container space-y-3", className)}>
       {/* Toolbar */}
       {(searchable || toolbar || selectable || hasFilterableColumns || columnMenu) && (
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="relative flex min-h-8 flex-wrap items-center gap-2">
+          {bulkActions && selectedCount > 0 && (
+            <div className="bg-primary-soft text-primary-soft-foreground animate-in fade-in-0 absolute -inset-1 z-1 flex items-center gap-2 rounded-lg px-3 text-sm">
+              <span className="font-medium tabular-nums">{messages.selected(selectedCount)}</span>
+              <div className="ml-auto flex items-center gap-2">
+                {bulkActions(
+                  table.getSelectedRowModel().flatRows.map((row) => row.original),
+                  clearSelection
+                )}
+                <Button variant="ghost" size="sm" onClick={clearSelection}>
+                  {messages.clear}
+                </Button>
+              </div>
+            </div>
+          )}
           {searchable && (
-            <Input
-              type="search"
-              aria-label={messages.search}
-              placeholder={messages.search}
-              value={globalFilter}
-              onChange={(e) => setGlobalFilter(e.target.value)}
-              className="h-8 max-w-xs text-sm"
-            />
+            <div className="w-full @md:max-w-xs">
+              <Input
+                type="search"
+                size="sm"
+                leftIcon={<Search />}
+                aria-label={messages.search}
+                placeholder={messages.search}
+                value={globalFilter}
+                onChange={(e) => setGlobalFilter(e.target.value)}
+              />
+            </div>
           )}
           {toolbar}
           {selectable && (
@@ -654,8 +682,10 @@ function DataMode<TData>({
                 <Button
                   variant={showFilters ? "secondary" : "outline"}
                   size="sm"
+                  aria-expanded={showFilters}
                   onClick={() => setShowFilters((v) => !v)}
                 >
+                  <ListFilter className="mr-1.5 size-3.5" aria-hidden="true" />
                   {messages.filters}
                   {activeFilterCount > 0 && ` (${activeFilterCount})`}
                 </Button>
@@ -674,25 +704,15 @@ function DataMode<TData>({
                   aria-expanded={colMenuOpen}
                   onClick={() => setColMenuOpen((v) => !v)}
                 >
+                  <Columns3 className="mr-1.5 size-3.5" aria-hidden="true" />
                   {messages.columns}
-                  <svg
-                    className="ml-1.5 h-3.5 w-3.5 opacity-60"
-                    viewBox="0 0 16 16"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth={2}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  >
-                    <path d="M4 6l4 4 4-4" />
-                  </svg>
                 </Button>
                 {colMenuOpen && (
-                  <div className="border-border bg-card absolute top-full right-0 z-[var(--z-dropdown)] mt-1 min-w-[160px] rounded-md border p-1 shadow-md">
+                  <div className="border-border bg-card animate-in fade-in-0 slide-in-from-top-1 absolute top-full right-0 z-[var(--z-dropdown)] mt-1 min-w-44 rounded-lg border p-1 shadow-lg">
                     {hideable.map((col) => (
                       <label
                         key={col.id}
-                        className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-sm px-2 py-1.5 text-sm"
+                        className="hover:bg-accent flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm"
                       >
                         <Checkbox
                           size="sm"
@@ -713,7 +733,7 @@ function DataMode<TData>({
       {/* Table */}
       <div
         className={cn(
-          "rounded-lg",
+          "rounded-card",
           borders !== "none" && "border-border bg-card overflow-clip border"
         )}
       >
@@ -723,11 +743,12 @@ function DataMode<TData>({
             maxHeight={maxHeight ?? (stickyHeader ? "70dvh" : undefined)}
           >
             <table
+              {...role("table")}
               aria-label={ariaLabel}
               aria-busy={isLoading || undefined}
-              className="w-full caption-bottom text-sm"
+              className={cn("w-full caption-bottom text-sm", isCards && "@max-lg:block")}
             >
-              <TableHeader>
+              <TableHeader className={cn(isCards && "@max-lg:hidden")}>
                 {table.getHeaderGroups().map((hg) => (
                   <TableRow key={hg.id} className="hover:bg-transparent">
                     {hg.headers.map((header) => (
@@ -743,7 +764,7 @@ function DataMode<TData>({
                         {header.isPlaceholder ? null : header.column.getCanSort() ? (
                           <button
                             type="button"
-                            className="hover:text-foreground focus-visible:ring-ring inline-flex items-center rounded-sm transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                            className="hover:text-foreground focus-ring group/sort inline-flex items-center rounded-sm transition-colors"
                             onClick={header.column.getToggleSortingHandler()}
                           >
                             {flexRender(header.column.columnDef.header, header.getContext())}
@@ -766,7 +787,7 @@ function DataMode<TData>({
                   </TableRow>
                 )}
               </TableHeader>
-              <TableBody>
+              <TableBody {...role("rowgroup")} className={cn(isCards && "@max-lg:block")}>
                 {isLoading ? (
                   Array.from({ length: loadingRows }).map((_, i) => (
                     <TableRow key={`skeleton-${i}`}>
@@ -779,27 +800,90 @@ function DataMode<TData>({
                   ))
                 ) : table.getRowModel().rows.length ? (
                   table.getRowModel().rows.map((row) => (
-                    <TableRow key={row.id} data-selected={row.getIsSelected() || undefined}>
-                      {row.getVisibleCells().map((cell) => (
-                        <TableCell
-                          key={cell.id}
-                          className={cn(
-                            alignClass[cell.column.columnDef.meta?.align ?? "start"],
-                            cell.column.columnDef.meta?.align === "end" && "tabular-nums"
-                          )}
-                        >
-                          {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                        </TableCell>
-                      ))}
+                    <TableRow
+                      key={row.id}
+                      {...role("row")}
+                      data-selected={row.getIsSelected() || undefined}
+                      onClick={
+                        onRowClick &&
+                        ((event) => {
+                          // Links, buttons and checkboxes in the row do their own thing.
+                          const control = (event.target as Element).closest(
+                            "a, button, input, label"
+                          );
+                          if (!control || control.hasAttribute("data-row-button")) {
+                            onRowClick(row.original);
+                          }
+                        })
+                      }
+                      className={cn(
+                        onRowClick && "cursor-pointer",
+                        isCards && "@max-lg:relative @max-lg:block @max-lg:space-y-1.5 @max-lg:p-4"
+                      )}
+                    >
+                      {row.getVisibleCells().map((cell, index) => {
+                        const isSelect = cell.column.id === "select";
+                        const isTitle = index === (selectable ? 1 : 0);
+                        const content = flexRender(cell.column.columnDef.cell, cell.getContext());
+                        return (
+                          <TableCell
+                            key={cell.id}
+                            {...role("cell")}
+                            align={cell.column.columnDef.meta?.align}
+                            className={cn(
+                              isCards && "@max-lg:block @max-lg:p-0",
+                              isCards &&
+                                isSelect &&
+                                "@max-lg:absolute @max-lg:top-4 @max-lg:right-4 @max-lg:w-auto!",
+                              isCards &&
+                                isTitle &&
+                                "@max-lg:pr-10 @max-lg:text-start @max-lg:text-base @max-lg:font-medium",
+                              isCards &&
+                                !isSelect &&
+                                !isTitle &&
+                                "@max-lg:flex @max-lg:items-center @max-lg:justify-between @max-lg:gap-4 @max-lg:text-end"
+                            )}
+                          >
+                            {isCards && !isSelect && !isTitle && (
+                              <span className="text-muted-foreground @lg:hidden">
+                                {columnName(cell.column)}
+                              </span>
+                            )}
+                            {onRowClick && isTitle ? (
+                              <button
+                                type="button"
+                                data-row-button=""
+                                className="focus-ring rounded-sm text-start font-medium underline-offset-4 hover:underline"
+                              >
+                                {content}
+                              </button>
+                            ) : (
+                              content
+                            )}
+                          </TableCell>
+                        );
+                      })}
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
                     <TableCell
                       colSpan={table.getVisibleLeafColumns().length}
-                      className="text-muted-foreground h-24 text-center"
+                      className={cn(
+                        "text-muted-foreground h-32 text-center",
+                        isCards && "@max-lg:flex @max-lg:items-center @max-lg:justify-center"
+                      )}
                     >
-                      {emptyState ?? messages.noResults}
+                      {isFiltered ? (
+                        <div className="flex flex-col items-center gap-3">
+                          <p role="status">{messages.noResults}</p>
+                          <Button variant="outline" size="sm" onClick={clearFilters}>
+                            {messages.clearFilters}
+                          </Button>
+                        </div>
+                      ) : (
+                        (emptyState ?? messages.noResults)
+                      )}
                     </TableCell>
                   </TableRow>
                 )}
@@ -812,7 +896,7 @@ function DataMode<TData>({
       {/* Pagination */}
       {isPaged && (
         <div className="flex items-center justify-between">
-          <span className="text-muted-foreground text-sm">
+          <span role="status" className="text-muted-foreground text-sm tabular-nums">
             {messages.page(pagination.pageIndex + 1, Math.max(1, table.getPageCount()))}
           </span>
           <div className="flex gap-2">

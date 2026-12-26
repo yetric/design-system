@@ -75,7 +75,8 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const helpTextId = helpText ? `${id}-help` : undefined;
     const errorId = typeof error === "string" ? `${id}-error` : undefined;
     const hasError = Boolean(error);
-    const describedBy = errorId ?? helpTextId;
+    const describedBy =
+      [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
 
     const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       if (autoResize) {
@@ -95,25 +96,26 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         <textarea
           ref={ref}
           id={id}
-          aria-invalid={hasError || undefined}
-          aria-describedby={describedBy}
+          required={required}
           onChange={handleChange}
           className={cn(
             "border-input bg-card flex w-full border",
             "placeholder:text-muted-foreground",
             "duration-base transition-colors",
-            "focus-visible:ring-ring focus-visible:ring-offset-background focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none",
+            "focus-ring",
             "disabled:cursor-not-allowed disabled:opacity-50",
             "min-h-[100px]",
             autoResize ? "resize-none overflow-hidden" : "resize-y",
             textareaSizeClass[size],
             radiusClass[radius],
-            hasError && "border-destructive focus-visible:ring-destructive",
+            hasError && "border-destructive",
             className
           )}
           {...props}
+          aria-invalid={hasError || props["aria-invalid"]}
+          aria-describedby={describedBy}
         />
-        {helpText && !errorId && (
+        {helpText && (
           <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
             {helpText}
           </p>
