@@ -94,7 +94,7 @@
     "@radix-ui/react-toggle-group": "^1.2.6",
     "@radix-ui/react-toolbar": "^1.2.6",
     "@radix-ui/react-tooltip": "^1.5.1",
-    "@tanstack/react-table": "^8.21.3",
+    "@tanstack/react-table": "^9.3.8",
     "@tanstack/react-virtual": "^3.15.4",
     "@tiptap/extension-link": "^3.35.3",
     "@tiptap/extension-placeholder": "^3.35.3",

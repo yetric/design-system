@@ -2,12 +2,17 @@
 
 import * as React from "react";
 import {
+  columnSizingFeature,
+  createSortedRowModel,
   flexRender,
-  getCoreRowModel,
-  getSortedRowModel,
-  useReactTable,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  useTable,
   type ColumnDef,
-  type FilterFn,
+  type RowData,
   type SortingState,
 } from "@tanstack/react-table";
 import { useVirtualizer } from "@tanstack/react-virtual";
@@ -17,7 +22,13 @@ import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 
 const DEFAULT_COLUMN_WIDTH = 150;
-const dateRangeFilter: FilterFn<unknown> = () => true;
+
+const features = tableFeatures({
+  columnSizingFeature,
+  rowSortingFeature,
+  sortedRowModel: createSortedRowModel(),
+  sortFns: { alphanumeric: sortFn_alphanumeric, datetime: sortFn_datetime, text: sortFn_text },
+});
 
 export interface DataGridColumn<T> {
   id: string;
@@ -66,7 +77,7 @@ const cellSize = (column: { getSize: () => number }) => ({
   width: column.getSize(),
 });
 
-export function DataGrid<T>({
+export function DataGrid<T extends RowData>({
   data,
   columns,
   rowHeight = 40,
@@ -82,7 +93,7 @@ export function DataGrid<T>({
   const [sorting, setSorting] = React.useState<SortingState>([]);
   const scrollElementRef = React.useRef<HTMLDivElement>(null);
 
-  const tableColumns = React.useMemo<ColumnDef<T>[]>(
+  const tableColumns = React.useMemo<ColumnDef<typeof features, T>[]>(
     () =>
       columns.map((column) => {
         const accessor = column.accessorKey
@@ -106,19 +117,17 @@ export function DataGrid<T>({
           size: column.width ?? DEFAULT_COLUMN_WIDTH,
           minSize: column.minWidth ?? 80,
           ...accessor,
-        } satisfies ColumnDef<T>;
+        } satisfies ColumnDef<typeof features, T>;
       }),
     [columns]
   );
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns: tableColumns,
-    filterFns: { dateRange: dateRangeFilter },
     state: { sorting },
     onSortingChange: setSorting,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
     getRowId: (originalRow, index) => getRowId?.(originalRow) ?? String(index),
     defaultColumn: {
       size: DEFAULT_COLUMN_WIDTH,
@@ -272,7 +281,7 @@ export function DataGrid<T>({
                     }}
                     onClick={() => onRowClick?.(row.original)}
                   >
-                    {row.getVisibleCells().map((cell, cellIndex) => (
+                    {row.getAllCells().map((cell, cellIndex) => (
                       <td
                         key={cell.id}
                         role="cell"
