@@ -34,6 +34,28 @@ describe("Chip", () => {
     expect(onChange).toHaveBeenCalledWith(true);
   });
 
+  it("shows the check mark in place of the icon when checked", () => {
+    const { rerender } = render(<Chip icon={<i data-testid="icon" />}>Goals</Chip>);
+    expect(screen.getByTestId("icon")).toBeInTheDocument();
+    rerender(
+      <Chip checked icon={<i data-testid="icon" />}>
+        Goals
+      </Chip>
+    );
+    expect(screen.queryByTestId("icon")).not.toBeInTheDocument();
+    expect(screen.getByRole("checkbox").querySelector("svg")).toBeInTheDocument();
+  });
+
+  it.each([true, false])("keeps the icon without a check mark, checked: %s", (checked) => {
+    render(
+      <Chip checked={checked} showCheck={false} icon={<i data-testid="icon" />}>
+        Goals
+      </Chip>
+    );
+    expect(screen.getByTestId("icon")).toBeInTheDocument();
+    expect(screen.getByRole("checkbox").querySelector("svg")).not.toBeInTheDocument();
+  });
+
   it("is disabled when disabled prop is set", () => {
     render(<Chip disabled>React</Chip>);
     expect(screen.getByRole("checkbox")).toBeDisabled();

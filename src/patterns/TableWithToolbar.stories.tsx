@@ -74,9 +74,9 @@ const columns: ColumnDef<User>[] = [
 export const Default: Story = {
   render: function Render() {
     const [users, setUsers] = useState(allUsers);
-    const [role, setRole] = useState("all");
+    const [role, setRole] = useState("");
     const visible = useMemo(
-      () => users.filter((user) => role === "all" || user.role === role),
+      () => users.filter((user) => !role || user.role === role),
       [users, role]
     );
     return (
@@ -104,7 +104,7 @@ export const Default: Story = {
               value={role}
               onValueChange={setRole}
               options={[
-                { value: "all", label: "All roles" },
+                { value: "", label: "All roles" },
                 { value: "Admin", label: "Admin" },
                 { value: "Editor", label: "Editor" },
                 { value: "Viewer", label: "Viewer" },
