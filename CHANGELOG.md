@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.1](https://github.com/yetric/design-system/compare/v0.9.0...v0.9.1) (2026-12-26)
+
+
+### ✨ Features
+
+* add NavTabs, BarList and SegmentBar ([#92](https://github.com/yetric/design-system/issues/92)) ([d9e08c9](https://github.com/yetric/design-system/commit/d9e08c9ad0f8cce625cfdaa1ea903b4e61ef82e5))
+
 ## [0.9.0](https://github.com/yetric/design-system/compare/v0.8.4...v0.9.0) (2026-12-26)
 
 
