@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.0](https://github.com/yetric/design-system/compare/v0.8.4...v0.9.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* polish the components, and add the parts apps were missing ([#78](https://github.com/yetric/design-system/issues/78))
+
+### ✨ Features
+
+* polish the components, and add the parts apps were missing ([#78](https://github.com/yetric/design-system/issues/78)) ([bda2d02](https://github.com/yetric/design-system/commit/bda2d02179395f95b148cd91bac88ec2691608c0))
+
 ## [0.8.4](https://github.com/yetric/design-system/compare/v0.8.3...v0.8.4) (2026-12-25)
 
 
