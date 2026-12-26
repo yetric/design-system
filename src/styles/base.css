@@ -24,6 +24,11 @@
     touch-action: manipulation;
   }
 
+  /* What a table lies on, for the background of its pinned column. Set it on your own surfaces too. */
+  .bg-background { --table-surface: hsl(var(--background)); }
+  .bg-card { --table-surface: hsl(var(--card)); }
+  .bg-popover { --table-surface: hsl(var(--popover)); }
+
   /* Keeps the focused element clear of the sticky bars in AppShell. */
   html:has([data-app-shell]) {
     scroll-padding-top: 4.5rem;
