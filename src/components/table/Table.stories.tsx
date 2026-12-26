@@ -3,6 +3,7 @@ import { expect, screen, waitFor } from "storybook/test";
 import { Star } from "lucide-react";
 import { useState } from "react";
 
+import { Anchor } from "../anchor/Anchor";
 import { Badge } from "../badge/Badge";
 import { IconButton } from "../icon-button/IconButton";
 import {
@@ -368,7 +369,12 @@ export const PinnedColumn: Story = {
         })}
         columns={[
           { accessorKey: "place", header: "#", meta: { align: "end", label: "Place" } },
-          { accessorKey: "team", header: "Team", meta: { pinned: true } },
+          {
+            accessorKey: "team",
+            header: "Team",
+            meta: { pinned: true },
+            cell: ({ row }) => <Anchor href="#team">{row.original.team}</Anchor>,
+          },
           number("played", "GP", "Games played"),
           number("won", "W", "Won"),
           number("drawn", "D", "Drawn"),
