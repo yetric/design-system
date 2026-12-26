@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { highlight } from "../../lib/high-contrast";
 import { isComposing, useCloseOnEscape } from "../../lib/keyboard";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
@@ -280,8 +281,7 @@ const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
                     onMouseMove={() => active !== index && !option.disabled && setActive(index)}
                     className={cn(
                       "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
-                      index === active &&
-                        "bg-accent text-accent-foreground forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+                      index === active && ["bg-accent text-accent-foreground", highlight],
                       option.disabled && "cursor-not-allowed opacity-50"
                     )}
                   >

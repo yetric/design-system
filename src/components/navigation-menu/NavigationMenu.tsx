@@ -5,6 +5,7 @@ import * as NavigationMenuPrimitive from "@radix-ui/react-navigation-menu";
 import { ChevronDown } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { highlightOnFocus } from "../../lib/high-contrast";
 
 export type NavigationMenuProps = React.ComponentPropsWithoutRef<
   typeof NavigationMenuPrimitive.Root
@@ -67,6 +68,7 @@ const NavigationMenuTrigger = React.forwardRef<
     ref={ref}
     className={cn(
       "group bg-background inline-flex h-9 w-max items-center justify-center rounded-md px-4 py-2 text-sm font-medium transition-colors",
+      highlightOnFocus,
       "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:outline-none",
       "disabled:pointer-events-none disabled:opacity-50",
       className

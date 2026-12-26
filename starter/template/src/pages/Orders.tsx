@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Download, Ellipsis, Plus, Printer, SearchX, Trash2 } from "lucide-react";
 import { Link, useLocation, useSearchParams } from "wouter";
 import {
   Anchor,
+  Box,
   Button,
   CopyButton,
   DescriptionList,
@@ -88,6 +89,7 @@ export default function Orders() {
   const orders = useOrders();
   const [, navigate] = useLocation();
   const [params] = useSearchParams();
+  const searchField = useRef<HTMLInputElement>(null);
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("alla");
 
@@ -98,6 +100,8 @@ export default function Orders() {
       (status === "alla" || order.status === status) &&
       `${order.id} ${order.customer}`.toLowerCase().includes(query)
   );
+
+  const hits = `${visible.length} av ${orders.length} ordrar`;
 
   return (
     <PageLayout
@@ -113,6 +117,12 @@ export default function Orders() {
               <RadioGroupItem key={value} value={value} label={value} />
             ))}
           </RadioGroup>
+          {/* On a phone the filters cover the page, and the number of hits on it. */}
+          <Box display={{ base: "block", lg: "hidden" }}>
+            <Text role="status" size="body-sm" color="muted">
+              {hits}
+            </Text>
+          </Box>
         </Stack>
       }
       aside={selected && <OrderDetails order={selected} onRemoved={() => navigate("/ordrar")} />}
@@ -148,6 +158,7 @@ export default function Orders() {
         <Stack gap="sm">
           <Stack direction="row" align="end" gap="sm" wrap="wrap">
             <InputField
+              ref={searchField}
               type="search"
               label="Sök"
               value={search}
@@ -155,7 +166,7 @@ export default function Orders() {
             />
             <SidebarTrigger />
             <Text role="status" size="body-sm" color="muted" ml={{ sm: "auto" }}>
-              {visible.length} av {orders.length} ordrar
+              {hits}
             </Text>
           </Stack>
           <Table
@@ -176,6 +187,8 @@ export default function Orders() {
                   onClick: () => {
                     setSearch("");
                     setStatus("alla");
+                    // The button goes away with the empty table, and would take the focus with it.
+                    searchField.current?.focus();
                   },
                 }}
               />

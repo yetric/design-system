@@ -74,4 +74,17 @@ describe("PromptInput", () => {
     await userEvent.click(screen.getByRole("button", { name: "Stop" }));
     expect(onStop).toHaveBeenCalled();
   });
+
+  it("keeps the focus in the field after sending and stopping with the button", async () => {
+    const user = userEvent.setup();
+    const onStop = vi.fn();
+    const { rerender } = render(<PromptInput onStop={onStop} />);
+    await user.type(screen.getByRole("textbox"), "Hello");
+    await user.click(screen.getByRole("button", { name: "Send" }));
+    expect(screen.getByRole("textbox")).toHaveFocus();
+    rerender(<PromptInput onStop={onStop} loading />);
+    await user.click(screen.getByRole("button", { name: "Stop" }));
+    expect(onStop).toHaveBeenCalledOnce();
+    expect(screen.getByRole("textbox")).toHaveFocus();
+  });
 });

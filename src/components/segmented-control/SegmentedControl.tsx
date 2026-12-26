@@ -99,7 +99,7 @@ function SegmentedControl({
               "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors",
               "text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm",
               "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-1",
-              "forced-colors:has-checked:bg-[Highlight] forced-colors:has-checked:text-[HighlightText]",
+              "forced-colors:has-checked:bg-[Highlight] forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none",
               // The inner corner is the outer minus the padding, so the two curves run side by side.
               "[border-radius:max(0px,calc(var(--outer-radius)-3px))]",
               segmentedPaddingClass[size],

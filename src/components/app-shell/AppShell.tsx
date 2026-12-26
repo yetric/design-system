@@ -129,8 +129,11 @@ function AppShell({
               href={href}
               aria-current={active ? "page" : undefined}
               className={cn(
-                "focus-ring-inset flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 text-xs font-medium",
-                active ? "text-primary" : "text-muted-foreground"
+                "focus-ring-inset relative flex min-h-14 min-w-0 flex-1 flex-col items-center justify-center gap-1 px-1 py-2 text-xs font-medium",
+                active
+                  ? // The line is for those who cannot tell the two colors apart.
+                    "text-primary before:bg-primary before:absolute before:inset-x-3 before:top-0 before:h-0.5 before:rounded-full forced-colors:before:bg-[Highlight]"
+                  : "text-muted-foreground"
               )}
             >
               {icon && (
@@ -138,7 +141,8 @@ function AppShell({
                   {icon}
                 </span>
               )}
-              <span className="max-w-full truncate">
+              {/* Wraps rather than being cut off, also when the reader has made the text larger. */}
+              <span className="max-w-full text-center wrap-anywhere hyphens-auto">
                 {label}
                 {badge !== undefined && ` ${badge}`}
               </span>

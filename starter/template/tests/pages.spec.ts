@@ -100,3 +100,30 @@ test("remembers dark mode", async ({ page }) => {
   await page.reload();
   await expect(page.locator("html")).toHaveClass("dark");
 });
+
+test("keeps the focus on something useful", async ({ page }) => {
+  const heading = (name: string) => page.getByRole("heading", { level: 1, name });
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "Visa ordrar" }).press("Enter");
+  await expect(heading("Ordrar")).toBeFocused();
+
+  await page.getByRole("link", { name: "1007" }).press("Enter");
+  await page.getByRole("button", { name: "Ta bort ordern" }).press("Enter");
+  await page.getByRole("button", { name: "Ta bort", exact: true }).press("Enter");
+  await expect(page.getByRole("link", { name: "1007" })).toHaveCount(0);
+  await expect(page.getByRole("main")).toBeFocused();
+
+  await page.getByRole("searchbox", { name: "Sök" }).fill("finns inte");
+  await page.getByRole("button", { name: "Rensa filter" }).press("Enter");
+  await expect(page.getByRole("searchbox", { name: "Sök" })).toBeFocused();
+});
+
+test("says how many orders match, also when the filters cover the page", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 });
+  await page.goto("/ordrar");
+  await page.getByRole("button", { name: "Filter" }).click();
+  const filters = page.getByRole("dialog", { name: "Filter" });
+  await expect(filters.getByRole("status")).toHaveText("10 av 10 ordrar");
+  await filters.getByRole("radio", { name: "Skickad" }).check();
+  await expect(filters.getByRole("status")).not.toHaveText("10 av 10 ordrar");
+});

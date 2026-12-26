@@ -40,31 +40,40 @@ Command.displayName = CommandPrimitive.displayName;
 const CommandInput = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.Input>,
   CommandInputProps
->(({ className, ...props }, ref) => (
-  <div className="border-border flex items-center border-b px-3" cmdk-input-wrapper="">
-    <Search className="text-muted-foreground mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
-    <CommandPrimitive.Input
-      ref={ref}
-      className={cn(
-        "placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50",
-        className
-      )}
-      {...props}
-    />
-  </div>
-));
+>(({ className, ...props }, ref) => {
+  const messages = useMessages();
+  return (
+    <div className="border-border flex items-center border-b px-3" cmdk-input-wrapper="">
+      <Search className="text-muted-foreground mr-2 h-4 w-4 shrink-0" aria-hidden="true" />
+      <CommandPrimitive.Input
+        ref={ref}
+        // A `label` on Command wins over this. Without either, cmdk gives the field an empty name.
+        aria-label={props.placeholder ?? messages.search}
+        className={cn(
+          "placeholder:text-muted-foreground flex h-10 w-full rounded-md bg-transparent py-3 text-sm outline-none disabled:cursor-not-allowed disabled:opacity-50",
+          className
+        )}
+        {...props}
+      />
+    </div>
+  );
+});
 CommandInput.displayName = CommandPrimitive.Input.displayName;
 
 const CommandList = React.forwardRef<
   React.ElementRef<typeof CommandPrimitive.List>,
   CommandListProps
->(({ className, ...props }, ref) => (
-  <CommandPrimitive.List
-    ref={ref}
-    className={cn("max-h-[300px] overflow-x-hidden overflow-y-auto", className)}
-    {...props}
-  />
-));
+>(({ className, ...props }, ref) => {
+  const messages = useMessages();
+  return (
+    <CommandPrimitive.List
+      ref={ref}
+      label={messages.suggestions}
+      className={cn("max-h-[300px] overflow-x-hidden overflow-y-auto", className)}
+      {...props}
+    />
+  );
+});
 CommandList.displayName = CommandPrimitive.List.displayName;
 
 const CommandEmpty = React.forwardRef<
@@ -104,6 +113,7 @@ const CommandItem = React.forwardRef<
     className={cn(
       "relative flex cursor-default items-center gap-2 rounded-sm px-2 py-1.5 text-sm [&_svg]:size-4 [&_svg]:shrink-0 transition-colors outline-none select-none",
       "aria-selected:bg-accent aria-selected:text-accent-foreground",
+      "forced-colors:aria-selected:bg-[Highlight] forced-colors:aria-selected:text-[HighlightText] forced-colors:aria-selected:forced-color-adjust-none forced-colors:aria-selected:**:text-[HighlightText]",
       "data-[disabled=true]:pointer-events-none data-[disabled=true]:opacity-50",
       className
     )}
@@ -140,7 +150,10 @@ const CommandDialog = ({ children, title, ...props }: CommandDialogProps) => {
     <Dialog {...props}>
       <DialogContent className="overflow-hidden p-0" showClose={false} aria-describedby={undefined}>
         <DialogTitle className="sr-only">{title ?? messages.commandMenu}</DialogTitle>
-        <Command className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:shrink-0">
+        <Command
+          label={title ?? messages.commandSearch}
+          className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-item]]:gap-2 [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:shrink-0"
+        >
           {children}
         </Command>
       </DialogContent>

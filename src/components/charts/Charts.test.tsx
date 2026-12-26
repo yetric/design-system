@@ -1,4 +1,5 @@
 import { render, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { AreaChart, BarChart, LineChart, PieChart } from "./Charts";
 
@@ -27,5 +28,17 @@ describe("Charts", () => {
   it("PieChart renders without crashing", () => {
     render(<PieChart data={data} />);
     expect(screen.getByTestId("pie-chart")).toBeInTheDocument();
+  });
+
+  it("shows the numbers instead of the chart, with the keyboard", async () => {
+    const user = userEvent.setup();
+    render(<BarChart data={[{ name: "May", value: 1200 }]} label="Sales" />);
+    await user.tab();
+    expect(screen.getByRole("button", { name: "Show the numbers" })).toHaveFocus();
+    await user.keyboard("{Enter}");
+    expect(screen.getByRole("group", { name: "Sales" })).toHaveTextContent("1,200");
+    await user.keyboard("{Enter}");
+    expect(screen.queryByRole("group", { name: "Sales" })).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Show the numbers" })).toHaveFocus();
   });
 });

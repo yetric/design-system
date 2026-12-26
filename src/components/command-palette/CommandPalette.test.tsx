@@ -6,6 +6,7 @@ import { describe, expect, it, vi } from "vitest";
 import { useState } from "react";
 
 import { LinkProvider } from "../../lib/link";
+import { LocaleProvider } from "../../lib/messages";
 import { Button } from "../button/Button";
 import { CommandPalette, type CommandPaletteItem } from "./CommandPalette";
 
@@ -351,5 +352,37 @@ describe("CommandPalette", () => {
     await waitFor(() => expect(onOpenChange.mock.calls).toEqual([[false]]));
     await user.keyboard("{Enter}");
     expect(onSelect).toHaveBeenCalledTimes(2);
+  });
+
+  it("names the field and the list in the language of the app", () => {
+    const { unmount } = render(
+      <LocaleProvider locale="sv">
+        <CommandPalette open items={createItems()} />
+      </LocaleProvider>
+    );
+    expect(screen.getByRole("combobox", { name: "Sök…" })).toBeInTheDocument();
+    expect(screen.getByRole("listbox", { name: "Förslag" })).toBeInTheDocument();
+    unmount();
+    render(<CommandPalette open items={createItems()} placeholder="Find a page" />);
+    expect(screen.getByRole("combobox", { name: "Find a page" })).toBeInTheDocument();
+  });
+
+  it("moves focus to the content after following a link, and back to the button otherwise", async () => {
+    const user = userEvent.setup();
+    render(
+      <>
+        <CommandPalette
+          trigger={<Button>Find</Button>}
+          items={[{ id: "a", label: "Orders", href: "#orders" }]}
+        />
+        <main tabIndex={-1}>Content</main>
+      </>
+    );
+    await user.click(screen.getByRole("button", { name: "Find" }));
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(screen.getByRole("button", { name: "Find" })).toHaveFocus());
+    await user.keyboard("{Enter}");
+    await user.click(screen.getByRole("option", { name: "Orders" }));
+    await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
   });
 });

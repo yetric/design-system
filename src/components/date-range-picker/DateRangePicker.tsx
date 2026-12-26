@@ -11,7 +11,7 @@ import {
 } from "react-day-picker";
 
 import { cn } from "../../lib/cn";
-import { DateField, type DateFieldProps } from "../../lib/date-field";
+import { dateButtonName, DateField, type DateFieldProps } from "../../lib/date-field";
 import { useDateLocale } from "../../lib/date-locale";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
@@ -160,8 +160,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         <Button
           id={id}
           type="button"
-          // The label alone would hide the chosen dates from screen readers.
-          aria-labelledby={label ? `${id}-label ${id}-value` : undefined}
+          aria-labelledby={dateButtonName(id, props)}
           aria-describedby={noteId}
           // A button cannot be aria-invalid. This is for finding the first field with an error.
           data-error={Boolean(error) || undefined}

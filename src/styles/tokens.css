@@ -35,13 +35,13 @@
   --ring:                   208 88% 40.9%;
   --overlay:                rgb(15 18 22 / 0.45); /* behind dialogs and drawers */
 
-  /* Series in charts, in this order. Checked together for color blindness, so change them together. */
+  /* Series in charts, in this order. Checked together for color blindness, so change them together. At least 3:1. */
   --chart-1: #257de0;
-  --chart-2: #f47230;
-  --chart-3: #00b894;
-  --chart-4: #f2a600;
-  --chart-5: #ee7fac;
-  --chart-6: #008a17;
+  --chart-2: #e25a1c;
+  --chart-3: #00997a;
+  --chart-4: #b87d00;
+  --chart-5: #dc4f8a;
+  --chart-6: #006b12;
 
   /* Border radius */
   --radius: 0.5rem;                            /* base: menus, alerts */
