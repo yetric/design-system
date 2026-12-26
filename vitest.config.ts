@@ -19,6 +19,8 @@ export default defineConfig({
         test: {
           name: "unit",
           environment: "jsdom",
+          // Each file still gets its own page, but much faster than with a new process.
+          pool: "vmThreads",
           setupFiles: ["./src/test/setup.ts"],
           globals: true,
           include: ["src/**/*.test.{ts,tsx}"],
