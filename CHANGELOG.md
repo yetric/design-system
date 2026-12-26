@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.2](https://github.com/yetric/design-system/compare/v0.9.1...v0.9.2) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* keep the icon in Chip, and let Select offer "All" ([#94](https://github.com/yetric/design-system/issues/94)) ([41118f7](https://github.com/yetric/design-system/commit/41118f72279a71a5823b468ab8bf1ee71d36a5b5))
+
 ## [0.9.1](https://github.com/yetric/design-system/compare/v0.9.0...v0.9.1) (2026-12-26)
 
 
