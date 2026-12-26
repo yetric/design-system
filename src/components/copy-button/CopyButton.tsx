@@ -20,9 +20,9 @@ const CopyButton = React.forwardRef<HTMLButtonElement, CopyButtonProps>(
     const messages = useMessages();
     const { copy, copied } = useCopy();
     const icon = copied ? (
-      <Check className="text-success animate-in zoom-in-50" aria-hidden="true" />
+      <Check className="text-success animate-in zoom-in-50 size-4" aria-hidden="true" />
     ) : (
-      <Copy aria-hidden="true" />
+      <Copy className="size-4" aria-hidden="true" />
     );
     const handleClick = (event: React.MouseEvent<HTMLButtonElement>) => {
       onClick?.(event);
