@@ -10,7 +10,7 @@ import {
   CardTitle,
   Grid,
   PageHeader,
-  Progress,
+  RingProgress,
   Stack,
   StatCard,
   Text,
@@ -81,14 +81,18 @@ export function Start() {
             <CardTitle as="h2">Månadens mål</CardTitle>
           </CardHeader>
           <CardContent>
-            <Stack gap="sm">
-              <Text id="goal">
-                {formatKronor(sales)} av {formatKronor(GOAL)}
-              </Text>
-              <Progress value={percent} aria-labelledby="goal" />
-              <Text size="body-sm" color="muted">
-                {percent} % av målet
-              </Text>
+            <Stack direction="row" align="center" gap="lg">
+              <RingProgress size="xl" value={percent} aria-labelledby="goal">
+                {percent} %
+              </RingProgress>
+              <Stack gap="none">
+                <Text id="goal">
+                  {formatKronor(sales)} av {formatKronor(GOAL)}
+                </Text>
+                <Text size="body-sm" color="muted">
+                  {sales < GOAL ? `${formatKronor(GOAL - sales)} kvar` : "Målet är nått"}
+                </Text>
+              </Stack>
             </Stack>
           </CardContent>
         </Card>

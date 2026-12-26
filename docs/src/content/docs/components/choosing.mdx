@@ -1,0 +1,71 @@
+---
+title: Choosing a component
+description: Which one to use, when several look right.
+---
+
+## One choice from a list
+
+| Situation | Use |
+| --- | --- |
+| 2–5 short choices that change the view | `SegmentedControl` |
+| 2–5 choices that need an explanation | `RadioGroup` |
+| 6–15 choices | `Select` |
+| More, or they come from a server | `Combobox` |
+| Several at once | `MultiSelect` |
+| Words people make up themselves | `TagsInput` |
+| On or off, at once | `Switch` |
+| On or off, saved with a form | `Checkbox` |
+
+## Something on top of the page
+
+| Situation | Use |
+| --- | --- |
+| "Are you sure?" | `useConfirm` |
+| A short task | `Dialog`. `mobile="sheet"` places it at the bottom on phones |
+| Details about a row, with the list still there | `aside` on `PageLayout`, or `Drawer` |
+| A few actions | `DropdownMenu` |
+| A small form next to its button | `Popover` |
+| A word of help | `Tooltip`. Never for something people need, since it does not work with touch |
+
+```tsx
+const confirm = useConfirm();
+
+if (await confirm({ title: "Delete the order?", confirmLabel: "Delete", variant: "destructive" })) {
+  await deleteOrder(id);
+}
+```
+
+`useConfirm` works everywhere inside `YetricProvider`.
+
+## Telling people something
+
+| Situation | Use |
+| --- | --- |
+| It worked | `toast.success` |
+| A field is wrong | `error` on the field |
+| Something about this page | `Alert` |
+| Something about the whole app | `Banner`, at the top |
+| There is nothing here yet | `EmptyState` |
+| It could not be loaded | `ErrorState` |
+
+## Waiting
+
+| Situation | Use |
+| --- | --- |
+| The page is loading | `Skeleton`, in the shape of what is coming |
+| A button is working | `isLoading` on the button |
+| Something on the page is being updated | `LoadingOverlay` |
+| You know how much is left | `Progress` or `RingProgress` |
+
+## Numbers and data
+
+| Situation | Use |
+| --- | --- |
+| One number, and how it changed | `StatCard` with `change` |
+| The direction, at a glance | `Sparkline` |
+| Change over time | `LineChart`, or `AreaChart` with `stacked` for parts of a total |
+| Compare a few things | `BarChart` |
+| Parts of a whole, five at most | `PieChart` with `donut` |
+| What is known about one thing | `DescriptionList` |
+| A list to search and sort | `Table`. `narrow="cards"` for phones |
+| Thousands of rows | `DataGrid` |

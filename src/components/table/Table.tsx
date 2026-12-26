@@ -894,7 +894,7 @@ function DataMode<TData>({
       </div>
 
       {/* Pagination */}
-      {isPaged && (
+      {isPaged && table.getPageCount() > 1 && (
         <div className="flex items-center justify-between">
           <span role="status" className="text-muted-foreground text-sm tabular-nums">
             {messages.page(pagination.pageIndex + 1, Math.max(1, table.getPageCount()))}

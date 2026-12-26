@@ -14,7 +14,7 @@ import { ask, suggestions } from "./assistant";
 
 /** Opens a chat about the orders. The conversation stays when the drawer is closed. */
 export function AssistantButton() {
-  const { messages, send, isLoading } = useChat({
+  const { messages, send, isLoading, stop, error, retry } = useChat({
     onRequest: async (history) => ask(history),
   });
   return (
@@ -36,7 +36,9 @@ export function AssistantButton() {
             isLoading={isLoading}
             placeholder="Fråga om ordrarna…"
             suggestions={suggestions}
-            onSuggestionSelect={send}
+            onStop={stop}
+            error={error}
+            onRetry={retry}
           />
         </DrawerBody>
       </DrawerContent>

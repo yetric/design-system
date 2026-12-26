@@ -27,7 +27,17 @@ const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const describe = (order: Order) =>
   `${order.id}: ${order.customer}, ${formatKronor(order.total)} (${order.status.toLowerCase()})`;
 
-const list = (orders: Order[]) => orders.map((order) => `• ${describe(order)}`).join("\n");
+/** The chat shows Markdown, so this becomes a table with links to the orders. */
+const list = (orders: Order[]) =>
+  [
+    "",
+    "| Order | Kund | Summa |",
+    "|---|---|---|",
+    ...orders.map(
+      ({ id, customer, total }) =>
+        `| [${id}](/ordrar?order=${id}) | ${customer} | ${formatKronor(total)} |`
+    ),
+  ].join("\n");
 
 function answer(question: string, orders: Order[]): string {
   if (orders.length === 0) return "Det finns inga ordrar just nu.";

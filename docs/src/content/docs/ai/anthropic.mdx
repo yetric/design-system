@@ -29,9 +29,10 @@ import { Steps } from "@astrojs/starlight/components";
      const readable = new ReadableStream({
        async start(controller) {
          const stream = anthropic.messages.stream({
-           model: "claude-sonnet-4-6",
+           model: "claude-sonnet-5-6",
            max_tokens: 1024,
-           messages,
+           // Only what the API accepts: no ids or times.
+           messages: messages.map(({ role, content }) => ({ role, content })),
          });
 
          for await (const event of stream) {
@@ -71,10 +72,11 @@ import { Steps } from "@astrojs/starlight/components";
    }
 
    export function ClaudeChat() {
-     const { messages, send, isLoading } = useChat({
-       onRequest: async (messages) => {
+     const { messages, send, isLoading, stop, error, retry } = useChat({
+       onRequest: async (messages, { signal }) => {
          const res = await fetch("/api/chat", {
            method: "POST",
+           signal,
            headers: { "Content-Type": "application/json" },
            body: JSON.stringify({ messages }),
          });
@@ -89,6 +91,9 @@ import { Steps } from "@astrojs/starlight/components";
          messages={messages}
          isLoading={isLoading}
          onSend={send}
+         onStop={stop}
+         error={error}
+         onRetry={retry}
        />
      );
    }

@@ -1,0 +1,16 @@
+---
+title: Upgrading to 0.9
+description: What changed, and how to update an app.
+---
+
+Most apps only need to look at how the pages look. These changes can also change what happens:
+
+| Component | Change | What to do |
+| --- | --- | --- |
+| `useChat` | `stop` keeps what has arrived, and `onRequest` gets a `signal` | Pass `signal` to `fetch` |
+| `AIChat` | Answers are shown as formatted text | `markdown={false}` for plain text |
+| `AIChat` | A suggestion is sent when it is chosen, unless there is an `onSuggestionSelect` | Nothing |
+| `PromptInput` | People can write while an answer arrives | Nothing |
+| `LoginForm` | Does not check the length of the password | Nothing |
+| `toast` | Uses the colors of the app | `richColors` on `Toaster` for the old ones |
+| `Table` | A search without hits has its own text, and `emptyState` is for no data at all | Check your tests |

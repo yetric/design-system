@@ -211,6 +211,11 @@ describe("Table — data-driven mode", () => {
     expect(header).toHaveAttribute("aria-sort", "descending");
   });
 
+  it("shows no page buttons when everything fits on one page", () => {
+    render(<Table data={[{ name: "Kim" }]} columns={[{ accessorKey: "name" }]} pageSize={10} />);
+    expect(screen.queryByRole("button", { name: "Next" })).not.toBeInTheDocument();
+  });
+
   it("leaves sorting and paging to the server when rowCount is set", async () => {
     const onPaginationChange = vi.fn();
     render(

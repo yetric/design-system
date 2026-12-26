@@ -11,8 +11,8 @@ description: Manage AI chat state with streaming support.
 function useChat(options: UseChatOptions): UseChatReturn;
 
 interface UseChatOptions {
-  /** Called with the full message history. Return a string or an AsyncIterable of tokens. */
-  onRequest: (messages: ChatMessage[]) => Promise<string | AsyncIterable<string>>;
+  /** Return a string or an AsyncIterable of tokens. Pass `signal` to `fetch`, so stopping ends the request. */
+  onRequest: (messages: ChatMessage[], options: { signal: AbortSignal }) => Promise<string | AsyncIterable<string>>;
   initialMessages?: ChatMessage[];
 }
 
@@ -21,6 +21,7 @@ interface UseChatReturn {
   send: (text: string) => Promise<void>;
   clear: () => void;
   stop: () => void;
+  retry: () => Promise<void>;
   isLoading: boolean;
   error: Error | null;
 }
@@ -32,10 +33,11 @@ interface UseChatReturn {
 import { AIChat, useChat } from "@yetric/ui";
 
 export function Assistant() {
-  const { messages, send, isLoading, error } = useChat({
-    onRequest: async (messages) => {
+  const { messages, send, isLoading, error, stop, retry } = useChat({
+    onRequest: async (messages, { signal }) => {
       const res = await fetch("/api/chat", {
         method: "POST",
+        signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ messages }),
       });
@@ -48,10 +50,14 @@ export function Assistant() {
   });
 
   return (
-    <>
-      {error && <p className="text-destructive text-sm">{error.message}</p>}
-      <AIChat messages={messages} isLoading={isLoading} onSend={send} />
-    </>
+    <AIChat
+      messages={messages}
+      isLoading={isLoading}
+      onSend={send}
+      onStop={stop}
+      error={error}
+      onRetry={retry}
+    />
   );
 }
 
@@ -71,13 +77,13 @@ async function* streamToAsyncIterable(stream: ReadableStream<Uint8Array>) {
 
 ## Stopping a stream
 
-Call `stop()` to abort the current response mid-stream. The partial message is discarded.
+Give `stop` to `AIChat` as `onStop`, and the send button becomes a stop button while an answer arrives. What has arrived so far stays.
 
-```tsx
-const { stop, isLoading } = useChat({ onRequest });
+Pass `signal` on to `fetch`. Otherwise the answer stops on the screen, but the server keeps writing it, and you keep paying.
 
-<Button onClick={stop} disabled={!isLoading}>Stop</Button>
-```
+## Asking again
+
+`retry()` asks the last question again. With `error` and `onRetry`, `AIChat` shows that something failed and a button for it.
 
 ## Initial messages
 
