@@ -395,7 +395,7 @@ export const PinnedColumn: Story = {
         Math.abs(canvas.getByRole("cell", { name: "Lund" }).getBoundingClientRect().left - left)
       ).toBeLessThan(1)
     );
-    await expect(scroller).toHaveAttribute("data-scrolled");
+    await waitFor(() => expect(scroller).toHaveAttribute("data-scrolled"));
     await userEvent.click(canvas.getByRole("button", { name: "Explain GF" }));
     await waitFor(() => expect(screen.getByText("Goals for")).toBeVisible());
     await userEvent.keyboard("{Escape}");
