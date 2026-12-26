@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.6](https://github.com/yetric/design-system/compare/v0.9.5...v0.9.6) (2026-12-26)
+
+
+### 🐛 Bug Fixes
+
+* show more results at a time in CommandPalette ([#103](https://github.com/yetric/design-system/issues/103)) ([370951a](https://github.com/yetric/design-system/commit/370951a4b080905cc9d6ed0c2f2489c69ed34499))
+
 ## [0.9.5](https://github.com/yetric/design-system/compare/v0.9.4...v0.9.5) (2026-12-26)
 
 
