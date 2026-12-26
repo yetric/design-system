@@ -248,7 +248,7 @@ function PaletteBody({
         }}
       />
       <CommandList
-        className="max-h-[min(300px,60dvh)]"
+        className="max-h-[min(28rem,60dvh)]"
         onPointerMove={() => {
           hasMoved.current = true;
         }}
