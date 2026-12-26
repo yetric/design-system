@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Rating } from "./Rating";
 
 const meta: Meta<typeof Rating> = {
@@ -35,4 +36,15 @@ export const ReadOnly: Story = {
 
 export const CustomCount: Story = {
   args: { value: 2, count: 10 },
+};
+
+/** The right edge of a small star belongs to that star. */
+export const ExtraSmall: Story = {
+  args: { size: "xs" },
+  play: async ({ canvas }) => {
+    const third = canvas.getAllByRole("radio")[2].closest("label")!;
+    const { right, top, height } = third.getBoundingClientRect();
+    const hit = document.elementFromPoint(right - 1, top + height / 2);
+    await expect(third.contains(hit)).toBe(true);
+  },
 };

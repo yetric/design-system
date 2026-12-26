@@ -4,6 +4,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import { Dialog, DialogContent, DialogTitle } from "../dialog/Dialog";
 import { MultiSelect } from "./MultiSelect";
 
 const options = [
@@ -196,5 +197,23 @@ describe("MultiSelect", () => {
   it("renders error message", () => {
     render(<MultiSelect options={options} value={[]} onChange={() => {}} error="Required" />);
     expect(screen.getByRole("alert")).toHaveTextContent("Required");
+  });
+
+  it("closes only the list on Escape, not the dialog around it", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>Edit</DialogTitle>
+          <MultiSelect label="Pick" options={options} />
+        </DialogContent>
+      </Dialog>
+    );
+    await userEvent.type(screen.getByRole("combobox"), "e");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 });

@@ -46,3 +46,22 @@ it("can ask again after an error", async () => {
   expect(result.current.error).toBeNull();
   expect(result.current.messages.map(({ content }) => content)).toEqual(["Hi", "Up"]);
 });
+
+it("lets a generator clean up when the answer is stopped", async () => {
+  const cleanUp = vi.fn();
+  async function* slow() {
+    try {
+      for (;;) {
+        yield "x";
+        await new Promise((resolve) => setTimeout(resolve, 5));
+      }
+    } finally {
+      cleanUp();
+    }
+  }
+  const { result } = renderHook(() => useChat({ onRequest: async () => slow() }));
+  act(() => void result.current.send("Hi"));
+  await waitFor(() => expect(result.current.messages[1]?.content).toContain("x"));
+  act(() => result.current.stop());
+  await waitFor(() => expect(cleanUp).toHaveBeenCalled());
+});

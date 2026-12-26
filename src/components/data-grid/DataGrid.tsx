@@ -234,11 +234,11 @@ export function DataGrid<T>({
               ))}
             </tbody>
           ) : rows.length === 0 ? (
-            <tbody>
-              <tr>
+            <tbody role="rowgroup">
+              <tr role="row" className="flex w-full">
                 <td
                   colSpan={table.getAllLeafColumns().length || 1}
-                  className="text-muted-foreground px-4 py-10 text-center text-sm"
+                  className="text-muted-foreground flex-1 px-4 py-10 text-center text-sm"
                   role="cell"
                 >
                   {emptyMessage}

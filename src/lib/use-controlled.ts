@@ -9,10 +9,14 @@ export function useControlled<T>(
   defaultValue: T,
   onChange?: (value: T) => void
 ): [T, (value: T) => void] {
+  const [initial] = React.useState(defaultValue);
   const [own, setOwn] = React.useState(defaultValue);
+  // An app may use undefined for "nothing chosen", so remember whether a value was ever given.
+  const [isControlled, setIsControlled] = React.useState(value !== undefined);
+  if (value !== undefined && !isControlled) setIsControlled(true);
   const change = (next: T) => {
-    if (value === undefined) setOwn(next);
+    if (!isControlled) setOwn(next);
     onChange?.(next);
   };
-  return [value === undefined ? own : value, change];
+  return [value !== undefined ? value : isControlled ? initial : own, change];
 }

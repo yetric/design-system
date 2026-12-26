@@ -64,7 +64,7 @@ function Stepper({
   const messages = useMessages();
   const sz = stepperSizeClass[size];
   const isHorizontal = orientation === "horizontal";
-  const current = Math.min(activeStep, steps.length - 1);
+  const current = Math.max(0, Math.min(activeStep, steps.length - 1));
 
   return (
     <nav

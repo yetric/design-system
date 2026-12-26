@@ -44,4 +44,9 @@ describe("Stepper", () => {
     const { container } = render(<Stepper steps={steps} activeStep={0} />);
     expect(container.querySelector("nav")).toBeInTheDocument();
   });
+
+  it("can be shown before the first step has started", () => {
+    render(<Stepper steps={steps} activeStep={-1} />);
+    expect(screen.getAllByRole("listitem")[0]).not.toHaveAttribute("aria-current");
+  });
 });

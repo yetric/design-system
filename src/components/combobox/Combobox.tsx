@@ -3,7 +3,7 @@
 import * as React from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { isComposing } from "../../lib/keyboard";
+import { isComposing, useCloseOnEscape } from "../../lib/keyboard";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
@@ -123,6 +123,14 @@ const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
           )
         : options;
 
+    // The first answer from a server can be chosen with Enter once it is here, not before.
+    const isSearching = !filter && Boolean(search);
+    const answer = options.map((option) => option.value).join("\n");
+    React.useEffect(() => {
+      if (isSearching) setActive(isLoading ? -1 : 0);
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a new answer arrives
+    }, [answer, isLoading]);
+
     const show = () => {
       if (disabled || open) return;
       setOpen(true);
@@ -134,6 +142,7 @@ const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       setActive(-1);
       if (search) onSearch?.("");
     };
+    useCloseOnEscape(open, close);
     const choose = (option: ComboboxOption) => {
       if (option.disabled) return;
       setChosen(option);
@@ -161,11 +170,6 @@ const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
       } else if (event.key === "Enter" && open) {
         event.preventDefault();
         if (visible[active]) choose(visible[active]);
-      } else if (event.key === "Escape" && open) {
-        // Only the list closes, not a dialog around it.
-        event.preventDefault();
-        event.stopPropagation();
-        close();
       }
     };
 
@@ -207,7 +211,8 @@ const Combobox = React.forwardRef<HTMLInputElement, ComboboxProps>(
             onChange={(event) => {
               setSearch(event.target.value);
               setOpen(true);
-              setActive(event.target.value ? 0 : -1);
+              // Without `filter` the list still shows the answer to an older search.
+              setActive(event.target.value && filter ? 0 : -1);
               onSearch?.(event.target.value);
             }}
             onClick={(event) => {

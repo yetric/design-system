@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 
 import { DataGrid, type DataGridColumn, type DataGridProps } from "./DataGrid";
 
@@ -47,4 +48,13 @@ export const Loading: Story = {
 
 export const Empty: Story = {
   render: () => <DataGridStory data={[]} emptyMessage="No customers found." />,
+};
+
+export const NoRows: Story = {
+  render: () => <DataGridStory data={[]} />,
+  play: async ({ canvas }) => {
+    const grid = canvas.getByRole("table").getBoundingClientRect();
+    const [cell] = canvas.getAllByRole("cell");
+    await expect(cell.getBoundingClientRect().width).toBeGreaterThan(grid.width - 4);
+  },
 };

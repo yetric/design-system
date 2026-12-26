@@ -4,10 +4,11 @@ import * as React from "react";
 import { Check, ChevronDown, X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
-import { isComposing } from "../../lib/keyboard";
+import { isComposing, useCloseOnEscape } from "../../lib/keyboard";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
+import { useControlled } from "../../lib/use-controlled";
 import { Label } from "../label/Label";
 
 export interface MultiSelectOption {
@@ -91,8 +92,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     const generatedId = React.useId();
     const id = idProp ?? generatedId;
     const listId = `${id}-list`;
-    const [internalValue, setInternalValue] = React.useState(defaultValue);
-    const value = valueProp ?? internalValue;
+    const [value, change] = useControlled(valueProp, defaultValue, onChange);
     const [open, setOpen] = React.useState(false);
     const [search, setSearch] = React.useState("");
     const [active, setActive] = React.useState(-1);
@@ -106,10 +106,6 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
     const isBlocked = (option: MultiSelectOption) =>
       option.disabled || (isFull && !value.includes(option.value));
 
-    const change = (next: string[]) => {
-      setInternalValue(next);
-      onChange?.(next);
-    };
     const show = () => {
       if (disabled || open) return;
       setOpen(true);
@@ -120,6 +116,7 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
       setSearch("");
       setActive(-1);
     };
+    useCloseOnEscape(open, close);
     const toggle = (option: MultiSelectOption) => {
       if (isBlocked(option)) return;
       change(
@@ -159,11 +156,6 @@ const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
       } else if (activate && !searchable) {
         event.preventDefault();
         show();
-      } else if (event.key === "Escape" && open) {
-        // Only the list closes, not a dialog around it.
-        event.preventDefault();
-        event.stopPropagation();
-        close();
       } else if (event.key === "Backspace" && !search && selected.length > 0) {
         const last = selected[selected.length - 1].value;
         change(value.filter((entry) => entry !== last));

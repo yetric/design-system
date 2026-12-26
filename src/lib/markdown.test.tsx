@@ -23,3 +23,19 @@ it("leaves snake_case names and unfinished text alone", () => {
   expect(container.querySelector("em")).toBeNull();
   expect(container).toHaveTextContent("#notaheading");
 });
+
+it("never puts a link inside a link", () => {
+  const { container } = render(
+    <>{renderMarkdown("[https://a.se](https://a.se) and [**https://b.se**](https://b.se)")}</>
+  );
+  expect(screen.getAllByRole("link")).toHaveLength(2);
+  expect(container.querySelector("a a")).toBeNull();
+  expect(screen.getByRole("link", { name: "https://a.se" })).toBeInTheDocument();
+});
+
+it("keeps an escaped pipe inside its cell", () => {
+  render(<>{renderMarkdown("| T | M |\n|---|---|\n| `a \\| b` | either |\n| x | y \\|")}</>);
+  expect(screen.getByRole("cell", { name: "a | b" })).toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: "either" })).toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: "y |" })).toBeInTheDocument();
+});

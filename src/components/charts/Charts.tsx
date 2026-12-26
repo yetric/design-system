@@ -244,7 +244,23 @@ function useAxisChart(props: StackableChartProps, testId: string) {
     const values = series.map((item) => Number(row[item.key]) || 0);
     return stacked ? [values.reduce((sum, value) => sum + value, 0)] : values;
   });
-  const longest = Math.max(1, ...totals.map((value) => format(Math.round(value * 1.2)).length));
+  // Recharts puts four steps on the axis, and gives steps below 1 two digits or more.
+  const step = (Math.max(0, ...totals) - Math.min(0, ...totals)) / 4;
+  const decimals = step > 0 && step < 1 ? Math.min(6, 1 - Math.floor(Math.log10(step))) : 0;
+  const longest = Math.max(
+    1,
+    ...totals.map((value) => {
+      const whole = Math.round(value * 1.2);
+      // 0.99 rather than 1: as many decimals as the axis can show.
+      return format(
+        decimals
+          ? Number(
+              (Math.trunc(whole) + (value < 0 ? -1 : 1) * (1 - 10 ** -decimals)).toFixed(decimals)
+            )
+          : whole
+      ).length;
+    })
+  );
 
   const frame = {
     testId,

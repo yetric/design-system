@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, screen, waitFor } from "storybook/test";
 import { useState } from "react";
 
 import { Badge } from "../badge/Badge";
@@ -220,4 +221,36 @@ function LoadingStory() {
 export const Loading: Story = {
   name: "Loading State",
   render: () => <LoadingStory />,
+};
+
+/** Sorting, filters and "select all" have no header row to live in, so they sit above the cards. */
+export const NarrowCards: Story = {
+  render: () => (
+    <div className="max-w-sm">
+      <Table
+        aria-label="Invoices"
+        data={invoices}
+        narrow="cards"
+        selectable
+        getRowId={(invoice) => invoice.id}
+        columns={[
+          { accessorKey: "client", header: "Client", meta: { filterType: "text" } },
+          { accessorKey: "amount", header: "Amount", meta: { align: "end" } },
+        ]}
+      />
+    </div>
+  ),
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("button", { name: "Filters" }));
+    await userEvent.type(canvas.getByRole("textbox", { name: "Client" }), "corp");
+    await expect(canvas.queryByText("Initech")).not.toBeInTheDocument();
+    await userEvent.click(canvas.getByRole("checkbox", { name: "Select all rows" }));
+    await expect(canvas.getByRole("status")).toHaveTextContent("2 selected");
+    await userEvent.click(canvas.getByRole("combobox", { name: "Sort by" }));
+    await userEvent.click(await screen.findByRole("option", { name: "Amount" }));
+    // The page is hidden from roles until the list has closed.
+    await waitFor(() => expect(canvas.getAllByRole("row")[0]).toHaveTextContent("Weyland"));
+    await userEvent.click(canvas.getByRole("button", { name: "Ascending" }));
+    await expect(canvas.getAllByRole("row")[0]).toHaveTextContent("Acme");
+  },
 };

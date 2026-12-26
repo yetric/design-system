@@ -70,13 +70,14 @@ export function useChat({ onRequest, initialMessages = [] }: UseChatOptions): Us
     ]);
 
     let content = "";
+    let tokens: AsyncIterator<string> | undefined;
     let timer: ReturnType<typeof setTimeout> | undefined;
     try {
       const response = await Promise.race([latest.current.onRequest(history, { signal }), stopped]);
       if (typeof response === "string") {
         content = response;
       } else {
-        const tokens = response[Symbol.asyncIterator]();
+        tokens = response[Symbol.asyncIterator]();
         for (;;) {
           const { done, value } = await Promise.race([tokens.next(), stopped]);
           if (done) break;
@@ -92,6 +93,8 @@ export function useChat({ onRequest, initialMessages = [] }: UseChatOptions): Us
       update({ content, isStreaming: false });
     } catch (reason) {
       clearTimeout(timer);
+      // Lets a generator run its `finally`, such as closing a connection.
+      void (async () => tokens?.return?.())().catch(() => {});
       if (!signal.aborted) {
         setError(reason instanceof Error ? reason : new Error(String(reason)));
       }

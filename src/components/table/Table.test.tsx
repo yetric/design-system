@@ -3,6 +3,12 @@ import userEvent from "@testing-library/user-event";
 import type { ColumnDef } from "@tanstack/react-table";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "../dropdown-menu/DropdownMenu";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
 
 // ─── Children mode ───────────────────────────────────────────────────────────
@@ -432,5 +438,98 @@ describe("Table — data-driven mode", () => {
 
     expect(screen.getByRole("button", { name: "Name" }).closest("th")).toHaveClass("h-9", "px-3");
     expect(screen.getByText("Bob").closest("td")).toHaveClass("px-3", "py-1.5");
+  });
+});
+
+describe("Table — rows, pages and cards", () => {
+  type Row = { id: string };
+  const columns: ColumnDef<Row>[] = [
+    { accessorKey: "id", header: "Id", meta: { filterType: "text" } },
+  ];
+
+  it("does not open the row when a menu item from it is chosen", async () => {
+    const onRowClick = vi.fn();
+    const onDelete = vi.fn();
+    const user = userEvent.setup({ pointerEventsCheck: 0 });
+    render(
+      <Table
+        data={[{ id: "1" }]}
+        onRowClick={onRowClick}
+        columns={[
+          ...columns,
+          {
+            id: "menu",
+            header: "",
+            cell: () => (
+              <DropdownMenu>
+                <DropdownMenuTrigger>More</DropdownMenuTrigger>
+                <DropdownMenuContent>
+                  <DropdownMenuItem onSelect={onDelete}>Delete</DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ),
+          },
+        ]}
+      />
+    );
+    await user.click(screen.getByText("More"));
+    await user.click(await screen.findByText("Delete"));
+    expect(onDelete).toHaveBeenCalled();
+    expect(onRowClick).not.toHaveBeenCalled();
+    await user.click(screen.getByRole("button", { name: "1" }));
+    expect(onRowClick).toHaveBeenCalledTimes(1);
+  });
+
+  it("gives bulk actions the rows selected on other pages from a server", async () => {
+    const bulkActions = vi.fn((_rows: Row[], _clear: () => void, _ids: string[]) => null);
+    const table = (id: string) => (
+      <Table
+        data={[{ id }]}
+        columns={columns}
+        rowCount={2}
+        pageSize={1}
+        selectable
+        getRowId={(row) => row.id}
+        bulkActions={bulkActions}
+      />
+    );
+    const { rerender } = render(table("a"));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select a" }));
+    rerender(table("b"));
+    await userEvent.click(screen.getByRole("checkbox", { name: "Select b" }));
+    const [rows, , ids] = bulkActions.mock.lastCall!;
+    expect(rows).toEqual([{ id: "a" }, { id: "b" }]);
+    expect(ids).toEqual(["a", "b"]);
+  });
+
+  it("goes back when the last page disappears", async () => {
+    const onPaginationChange = vi.fn();
+    const table = (rowCount: number, data: Row[]) => (
+      <Table
+        data={data}
+        columns={columns}
+        rowCount={rowCount}
+        pageSize={1}
+        onPaginationChange={onPaginationChange}
+      />
+    );
+    const { rerender } = render(table(3, [{ id: "a" }]));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Page 3 of 3")).toBeInTheDocument();
+    onPaginationChange.mockClear();
+    rerender(table(2, []));
+    expect(screen.getByText("Page 2 of 2")).toBeInTheDocument();
+    expect(onPaginationChange).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps the way back when there is nothing left", async () => {
+    const table = (rowCount: number, data: Row[]) => (
+      <Table data={data} columns={columns} rowCount={rowCount} pageSize={1} />
+    );
+    const { rerender } = render(table(2, [{ id: "a" }]));
+    await userEvent.click(screen.getByRole("button", { name: "Next" }));
+    rerender(table(0, []));
+    expect(screen.getByRole("button", { name: "Previous" })).toBeEnabled();
   });
 });

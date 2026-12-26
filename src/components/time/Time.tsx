@@ -13,13 +13,28 @@ const UNITS: [Intl.RelativeTimeFormatUnit, number][] = [
   ["minute", 60],
 ];
 
-function relative(date: Date, now: number, locale: string) {
+function relative(date: Date, now: number, locale: string, onlyDay: boolean) {
   const seconds = (date.getTime() - now) / 1000;
   const format = new Intl.RelativeTimeFormat(locale, { numeric: "auto" });
   for (const [unit, size] of UNITS) {
     if (Math.abs(seconds) >= size) return format.format(Math.trunc(seconds / size), unit);
   }
-  return format.format(0, "second");
+  return format.format(0, onlyDay ? "day" : "second");
+}
+
+/** "2026-12-21" is a day, not a moment. It is the same day wherever the reader is. */
+const isDay = (value: unknown) => typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+
+/** Midnight UTC of the day it is where the reader is, to count days from. */
+function today(now: number, timeZone?: string) {
+  const parts = new Intl.DateTimeFormat("en", {
+    year: "numeric",
+    month: "numeric",
+    day: "numeric",
+    timeZone,
+  }).formatToParts(now);
+  const get = (type: string) => Number(parts.find((part) => part.type === type)?.value);
+  return Date.UTC(get("year"), get("month") - 1, get("day"));
 }
 
 /** One clock for all of them, however many times a page shows. */
@@ -45,6 +60,7 @@ const readClock = () => {
 };
 
 export interface TimeProps extends Omit<React.TimeHTMLAttributes<HTMLTimeElement>, "dateTime"> {
+  /** A string without a time, such as "2026-12-21", is that day in every time zone. */
   value: Date | string | number;
   /**
    * "relative" is "5 minutes ago", and keeps itself up to date. The others are the lengths of
@@ -62,6 +78,7 @@ const Time = React.forwardRef<HTMLTimeElement, TimeProps>(
   ({ value, format = "medium", withTime = false, timeZone, className, ...props }, ref) => {
     const locale = useLocale();
     const date = new Date(value);
+    const onlyDay = isDay(value);
     const isRelative = format === "relative";
     // 0 on the server, where the time of the visitor is unknown: the date is shown until then.
     const current = React.useSyncExternalStore(subscribe, readClock, () => 0);
@@ -70,13 +87,13 @@ const Time = React.forwardRef<HTMLTimeElement, TimeProps>(
     const exact = (dateStyle: "short" | "medium" | "long", time: boolean) =>
       new Intl.DateTimeFormat(locale, {
         dateStyle,
-        timeStyle: time ? "short" : undefined,
-        timeZone,
+        timeStyle: time && !onlyDay ? "short" : undefined,
+        timeZone: onlyDay ? "UTC" : timeZone,
       }).format(date);
     return (
       <time
         ref={ref}
-        dateTime={date.toISOString()}
+        dateTime={onlyDay ? String(value) : date.toISOString()}
         title={isRelative ? exact("long", true) : undefined}
         className={cn("tabular-nums", className)}
         {...props}
@@ -84,7 +101,7 @@ const Time = React.forwardRef<HTMLTimeElement, TimeProps>(
         {!isRelative
           ? exact(format, withTime)
           : current
-            ? relative(date, current, locale)
+            ? relative(date, onlyDay ? today(current, timeZone) : current, locale, onlyDay)
             : exact("medium", false)}
       </time>
     );
@@ -112,7 +129,7 @@ const FormattedNumber = React.forwardRef<HTMLSpanElement, FormattedNumberProps>(
       percent,
       compact,
       minimumFractionDigits,
-      maximumFractionDigits = currency && Number.isInteger(value) ? 0 : 2,
+      maximumFractionDigits,
       unit,
       signDisplay,
       className,
@@ -121,13 +138,14 @@ const FormattedNumber = React.forwardRef<HTMLSpanElement, FormattedNumberProps>(
     ref
   ) => {
     const locale = useLocale();
+    const usual = compact ? 1 : currency && Number.isInteger(value) ? 0 : 2;
     const text = new Intl.NumberFormat(locale, {
       style: currency ? "currency" : percent ? "percent" : unit ? "unit" : "decimal",
       currency,
       unit,
       signDisplay,
       minimumFractionDigits,
-      maximumFractionDigits: compact ? 1 : maximumFractionDigits,
+      maximumFractionDigits: maximumFractionDigits ?? Math.max(usual, minimumFractionDigits ?? 0),
       notation: compact ? "compact" : "standard",
     }).format(value);
     return (

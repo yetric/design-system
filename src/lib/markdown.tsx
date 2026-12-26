@@ -24,7 +24,8 @@ function link(key: number, href: string, children: React.ReactNode) {
   );
 }
 
-function parseInline(text: string): React.ReactNode[] {
+/** `inLink` is for the text of a link, which cannot hold another link. */
+function parseInline(text: string, inLink = false): React.ReactNode[] {
   const nodes: React.ReactNode[] = [];
   let last = 0;
   for (const match of text.matchAll(inline)) {
@@ -38,9 +39,11 @@ function parseInline(text: string): React.ReactNode[] {
           {token.slice(1, -1)}
         </code>
       );
+    } else if (inLink && /^(\[|http)/.test(token)) {
+      nodes.push(token);
     } else if (token.startsWith("[")) {
       const split = token.lastIndexOf("](");
-      nodes.push(link(key, token.slice(split + 2, -1), parseInline(token.slice(1, split))));
+      nodes.push(link(key, token.slice(split + 2, -1), parseInline(token.slice(1, split), true)));
     } else if (token.startsWith("http")) {
       nodes.push(link(key, token, token));
     } else if (token.startsWith("***")) {
@@ -50,7 +53,7 @@ function parseInline(text: string): React.ReactNode[] {
         </strong>
       );
     } else if (token.startsWith("**")) {
-      nodes.push(<strong key={key}>{parseInline(token.slice(2, -2))}</strong>);
+      nodes.push(<strong key={key}>{parseInline(token.slice(2, -2), inLink)}</strong>);
     } else if (token.startsWith("~~")) {
       nodes.push(<del key={key}>{token.slice(2, -2)}</del>);
     } else {
@@ -70,12 +73,13 @@ const indentOf = (line: string) => line.length - line.trimStart().length;
 const isTableStart = (lines: string[], i: number) =>
   lines[i].includes("|") &&
   /^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$/.test(lines[i + 1] ?? "");
+/** `\|` is a pipe inside a cell. */
 const cellsOf = (line: string) =>
   line
     .trim()
-    .replace(/^\||\|$/g, "")
-    .split("|")
-    .map((cell) => cell.trim());
+    .replace(/^\||(?<!\\)\|$/g, "")
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim().replace(/\\\|/g, "|"));
 
 /** One list and the lists inside it. */
 function parseList(lines: string[], start: number): [React.ReactNode, number] {

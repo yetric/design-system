@@ -24,6 +24,7 @@ import {
 
 import { ArrowDown, ArrowUp, ChevronsUpDown, Columns3, ListFilter, Search } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { useCloseOnEscape } from "../../lib/keyboard";
 import { useMessages } from "../../lib/messages";
 import { useOverflows } from "../../lib/use-overflows";
 import { Button } from "../button/Button";
@@ -91,8 +92,11 @@ type TableDataModeProps<TData> = TableVisualProps & {
   getRowLabel?: (row: TData) => string;
   /** Shown when there is no data at all. A search with no hits gets its own text. */
   emptyState?: React.ReactNode;
-  /** Buttons for the selected rows, such as "Delete". They take the place of the toolbar. */
-  bulkActions?: (rows: TData[], clear: () => void) => React.ReactNode;
+  /**
+   * Buttons for the selected rows, such as "Delete". They take the place of the toolbar. With
+   * `rowCount`, `rows` holds the ones that have been on screen, and `ids` every selected row.
+   */
+  bulkActions?: (rows: TData[], clear: () => void, ids: string[]) => React.ReactNode;
   /** Opens a row. The first cell becomes the button for keyboards and screen readers. */
   onRowClick?: (row: TData) => void;
   /** "cards" shows each row as a card when there is little room. Defaults to scrolling sideways. */
@@ -144,11 +148,15 @@ function useControllable<T>(
   initial: T,
   onChange?: OnChangeFn<T>
 ): [T, OnChangeFn<T>] {
+  const [first] = useState(initial);
   const [inner, setInner] = useState(initial);
+  // An app may reset to undefined, so remember whether a value was ever given.
+  const [isControlled, setIsControlled] = useState(value !== undefined);
+  if (value !== undefined && !isControlled) setIsControlled(true);
   return [
-    value === undefined ? inner : value,
+    value !== undefined ? value : isControlled ? first : inner,
     (updater) => {
-      if (value === undefined) setInner(updater);
+      if (!isControlled) setInner(updater);
       onChange?.(updater);
     },
   ];
@@ -530,18 +538,13 @@ function DataMode<TData>({
         setColMenuOpen(false);
       }
     };
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key !== "Escape") return;
-      setColMenuOpen(false);
-      colMenuRef.current?.querySelector("button")?.focus();
-    };
     document.addEventListener("mousedown", handler);
-    document.addEventListener("keydown", onKeyDown);
-    return () => {
-      document.removeEventListener("mousedown", handler);
-      document.removeEventListener("keydown", onKeyDown);
-    };
+    return () => document.removeEventListener("mousedown", handler);
   }, [colMenuOpen]);
+  useCloseOnEscape(colMenuOpen, () => {
+    setColMenuOpen(false);
+    colMenuRef.current?.querySelector("button")?.focus();
+  });
 
   const hasFilterableColumns = useMemo(
     () => columns.some((col) => col.meta?.filterType),
@@ -599,6 +602,10 @@ function DataMode<TData>({
     });
   }, [allColumns]);
 
+  const [seenRows, setSeenRows] = useState<Record<string, TData>>({});
+  const rowsById = (rows: TData[]) =>
+    Object.fromEntries(rows.map((row, index) => [getRowId?.(row, index) ?? String(index), row]));
+
   const table = useReactTable({
     data,
     columns: processedColumns,
@@ -609,7 +616,11 @@ function DataMode<TData>({
     onColumnFiltersChange: setColumnFilters,
     onGlobalFilterChange: setGlobalFilter,
     onColumnVisibilityChange: setColumnVisibility,
-    onRowSelectionChange: setRowSelection,
+    onRowSelectionChange: (updater) => {
+      // A server only sends one page at a time, so keep the rows that were selected on others.
+      if (isServerSide) setSeenRows((seen) => ({ ...seen, ...rowsById(data) }));
+      setRowSelection(updater);
+    },
     onPaginationChange: setPagination,
     manualSorting: isServerSide,
     manualFiltering: isServerSide,
@@ -632,10 +643,29 @@ function DataMode<TData>({
     setColumnFilters([]);
   };
   const clearSelection = () => setRowSelection({});
-  const selectedCount = Object.values(rowSelection).filter(Boolean).length;
+  const selectedIds = Object.keys(rowSelection).filter((id) => rowSelection[id]);
+  const selectedCount = selectedIds.length;
+  const getSelectedRows = () => {
+    if (!isServerSide) return table.getSelectedRowModel().flatRows.map((row) => row.original);
+    const known = { ...seenRows, ...rowsById(data) };
+    return selectedIds.filter((id) => id in known).map((id) => known[id]);
+  };
   const isPaged = pageSize !== undefined || controlled.pagination !== undefined;
   const hideable = table.getAllLeafColumns().filter((col) => col.getCanHide());
   const activeFilterCount = columnFilters.length;
+  const sortable = table.getVisibleLeafColumns().filter((col) => col.getCanSort());
+  const sorted = sorting[0];
+
+  // The last row of the last page may be deleted. Go to the page that is now the last.
+  const pageCount = table.getPageCount();
+  const isPastEnd = isPaged && !isLoading && pageCount > 0 && pagination.pageIndex >= pageCount;
+  const goToLastPage = useRef(() => {});
+  useEffect(() => {
+    goToLastPage.current = () => table.setPageIndex(pageCount - 1);
+  });
+  useEffect(() => {
+    if (isPastEnd) goToLastPage.current();
+  }, [isPastEnd]);
   const leafHeaders = table.getHeaderGroups().slice(-1)[0]?.headers ?? [];
 
   return (
@@ -647,10 +677,7 @@ function DataMode<TData>({
             <div className="bg-primary-soft text-primary-soft-foreground animate-in fade-in-0 absolute -inset-1 z-1 flex items-center gap-2 rounded-lg px-3 text-sm">
               <span className="font-medium tabular-nums">{messages.selected(selectedCount)}</span>
               <div className="ml-auto flex items-center gap-2">
-                {bulkActions(
-                  table.getSelectedRowModel().flatRows.map((row) => row.original),
-                  clearSelection
-                )}
+                {bulkActions(getSelectedRows(), clearSelection, selectedIds)}
                 <Button variant="ghost" size="sm" onClick={clearSelection}>
                   {messages.clear}
                 </Button>
@@ -727,6 +754,75 @@ function DataMode<TData>({
               </div>
             )}
           </div>
+        </div>
+      )}
+
+      {/* Cards have no header row, so what it can do is here. */}
+      {isCards && (selectable || sortable.length > 0 || showFilters) && (
+        <div className="space-y-3 @lg:hidden">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            {selectable && (
+              <label className="flex min-h-8 items-center gap-2 text-sm">
+                <Checkbox
+                  size="sm"
+                  checked={
+                    table.getIsAllPageRowsSelected() ||
+                    (table.getIsSomePageRowsSelected() && "indeterminate")
+                  }
+                  onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+                />
+                {messages.selectAllRows}
+              </label>
+            )}
+            {sortable.length > 0 && (
+              <div className="flex items-center gap-1">
+                <Select
+                  value={sorted?.id ?? ""}
+                  onValueChange={(id) => setSorting([{ id, desc: false }])}
+                >
+                  <SelectTrigger size="sm" aria-label={messages.sortBy}>
+                    <SelectValue placeholder={messages.sortBy} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {sortable.map((col) => (
+                      <SelectItem key={col.id} value={col.id}>
+                        {columnName(col)}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {sorted && (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-8 shrink-0 px-0"
+                    aria-label={sorted.desc ? messages.descending : messages.ascending}
+                    onClick={() => setSorting([{ id: sorted.id, desc: !sorted.desc }])}
+                  >
+                    {sorted.desc ? (
+                      <ArrowDown className="size-4" aria-hidden="true" />
+                    ) : (
+                      <ArrowUp className="size-4" aria-hidden="true" />
+                    )}
+                  </Button>
+                )}
+              </div>
+            )}
+          </div>
+          {showFilters && (
+            <div className="border-border bg-card rounded-card space-y-3 border p-4">
+              {leafHeaders
+                .filter((header) => header.column.columnDef.meta?.filterType)
+                .map((header) => (
+                  <div key={header.id} className="space-y-1">
+                    <p aria-hidden="true" className="text-muted-foreground text-xs">
+                      {columnName(header.column)}
+                    </p>
+                    <ColumnFilter column={header.column} />
+                  </div>
+                ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -808,8 +904,11 @@ function DataMode<TData>({
                         onRowClick &&
                         ((event) => {
                           // Links, buttons and checkboxes in the row do their own thing.
-                          const control = (event.target as Element).closest(
-                            "a, button, input, label"
+                          // So do menus and dialogs opened from it, which are elsewhere on the page.
+                          const target = event.target as Element;
+                          if (!event.currentTarget.contains(target)) return;
+                          const control = target.closest(
+                            "a, button, input, label, select, textarea, summary, [role=button], [role=option]"
                           );
                           if (!control || control.hasAttribute("data-row-button")) {
                             onRowClick(row.original);
@@ -894,10 +993,10 @@ function DataMode<TData>({
       </div>
 
       {/* Pagination */}
-      {isPaged && table.getPageCount() > 1 && (
+      {isPaged && (pageCount > 1 || pagination.pageIndex > 0) && (
         <div className="flex items-center justify-between">
           <span role="status" className="text-muted-foreground text-sm tabular-nums">
-            {messages.page(pagination.pageIndex + 1, Math.max(1, table.getPageCount()))}
+            {messages.page(pagination.pageIndex + 1, Math.max(pagination.pageIndex + 1, pageCount))}
           </span>
           <div className="flex gap-2">
             <Button

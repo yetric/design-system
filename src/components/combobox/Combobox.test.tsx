@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
+import { Dialog, DialogContent, DialogTitle } from "../dialog/Dialog";
 import { Combobox } from "./Combobox";
 
 const options = [
@@ -45,5 +46,45 @@ describe("Combobox", () => {
     expect(onChange).toHaveBeenLastCalledWith("gr");
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(onChange).toHaveBeenLastCalledWith(null);
+  });
+
+  it("closes only the list on Escape, not the dialog around it", async () => {
+    const onOpenChange = vi.fn();
+    render(
+      <Dialog open onOpenChange={onOpenChange}>
+        <DialogContent>
+          <DialogTitle>Edit</DialogTitle>
+          <Combobox label="Pick" options={options} />
+        </DialogContent>
+      </Dialog>
+    );
+    await userEvent.type(screen.getByRole("combobox"), "e");
+    await userEvent.keyboard("{Escape}");
+    expect(screen.queryByRole("listbox")).not.toBeInTheDocument();
+    expect(onOpenChange).not.toHaveBeenCalled();
+    await userEvent.keyboard("{Escape}");
+    expect(onOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("waits for the answer from a server before Enter can choose", async () => {
+    const onChange = vi.fn();
+    const box = (list: typeof options, isLoading: boolean) => (
+      <Combobox
+        label="Land"
+        options={list}
+        filter={false}
+        isLoading={isLoading}
+        onSearch={() => {}}
+        onChange={onChange}
+      />
+    );
+    const { rerender } = render(box(options, false));
+    await userEvent.type(screen.getByRole("combobox"), "Norge{Enter}");
+    rerender(box(options, true));
+    await userEvent.keyboard("{Enter}");
+    expect(onChange).not.toHaveBeenCalled();
+    rerender(box([{ value: "no", label: "Norge" }], false));
+    await userEvent.keyboard("{Enter}");
+    expect(onChange).toHaveBeenCalledWith("no");
   });
 });

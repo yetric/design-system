@@ -111,7 +111,8 @@ const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
             key={index}
             onMouseEnter={() => setHovered(index + 1)}
             className={cn(
-              "hit-area cursor-pointer rounded-sm px-px transition-transform",
+              // Big enough to hit, without covering the star beside it.
+              "grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm transition-transform",
               "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
               "motion-safe:hover:scale-110 motion-safe:active:scale-95"
             )}

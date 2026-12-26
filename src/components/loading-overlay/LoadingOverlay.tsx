@@ -18,6 +18,11 @@ export interface LoadingOverlayProps extends React.HTMLAttributes<HTMLDivElement
 const LoadingOverlay = React.forwardRef<HTMLDivElement, LoadingOverlayProps>(
   ({ isLoading, label, className, children, ...props }, ref) => {
     const messages = useMessages();
+    const contentRef = React.useRef<HTMLDivElement>(null);
+    // Set by hand, since React 18 does not know `inert` and leaves it out.
+    React.useEffect(() => {
+      contentRef.current?.toggleAttribute("inert", isLoading);
+    }, [isLoading]);
     const text = label ?? messages.loading;
     return (
       <div
@@ -27,7 +32,7 @@ const LoadingOverlay = React.forwardRef<HTMLDivElement, LoadingOverlayProps>(
         {...props}
       >
         <div
-          inert={isLoading}
+          ref={contentRef}
           className={cn(
             "duration-slow transition-opacity",
             isLoading && "pointer-events-none opacity-50 delay-200"

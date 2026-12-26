@@ -160,12 +160,15 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
       element?.scrollTo?.({ top: element.scrollHeight, behavior: "smooth" });
     };
 
-    const handleSend = (value: string) => {
+    const send = (value: string) => {
       const message = value.trim();
-      if (!message || isLoading) return;
-      setDraft("");
+      if (!message || isLoading) return false;
       atEnd.current = true;
       void onSend?.(message);
+      return true;
+    };
+    const handleSend = (value: string) => {
+      if (send(value)) setDraft("");
     };
 
     return (
@@ -257,10 +260,13 @@ const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
                   <button
                     key={suggestion}
                     type="button"
-                    onClick={() => (onSuggestionSelect ?? handleSend)(suggestion)}
+                    // Not `disabled`, which would drop the focus of someone using the keyboard.
+                    aria-disabled={(isLoading && !onSuggestionSelect) || undefined}
+                    onClick={() => (onSuggestionSelect ?? send)(suggestion)}
                     className={cn(
                       "border-border bg-card text-foreground inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                      "hover:bg-accent hover:text-accent-foreground focus-ring"
+                      "hover:bg-accent hover:text-accent-foreground focus-ring",
+                      "aria-disabled:pointer-events-none aria-disabled:opacity-50"
                     )}
                   >
                     {suggestion}

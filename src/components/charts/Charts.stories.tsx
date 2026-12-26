@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, waitFor } from "storybook/test";
 import { AreaChart, BarChart, LineChart, PieChart } from "./Charts";
 
 const monthlyData = [
@@ -110,4 +111,25 @@ export const WithoutGrid: Story = {
   render: () => (
     <BarChart data={monthlyData} dataKey="value" showGrid={false} className="mx-auto max-w-3xl" />
   ),
+};
+
+export const SmallDecimals: Story = {
+  render: () => (
+    <LineChart
+      data={[0.21, 0.48, 0.9].map((value, index) => ({ name: `Week ${index + 1}`, value }))}
+      dataKey="value"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const ticks = await waitFor(() => {
+      const found = [...canvasElement.querySelectorAll(".recharts-yAxis-tick-labels text")];
+      if (found.length < 3) throw new Error("No axis yet");
+      return found;
+    });
+    const edge = canvasElement.querySelector("svg.recharts-surface")!.getBoundingClientRect().left;
+    for (const tick of ticks) {
+      await expect(tick.getBoundingClientRect().left).toBeGreaterThanOrEqual(edge);
+    }
+  },
 };
