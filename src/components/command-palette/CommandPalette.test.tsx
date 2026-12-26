@@ -256,4 +256,100 @@ describe("CommandPalette", () => {
     await user.keyboard("a/b");
     expect(screen.getByRole("combobox")).toHaveValue("a/b");
   });
+
+  describe("while items change", () => {
+    const item = (id: string, label = id): CommandPaletteItem => ({ id, label, onSelect: vi.fn() });
+    const palette = (items: CommandPaletteItem[], filter = false) => (
+      <CommandPalette open filter={filter} items={items} />
+    );
+    const chosen = () => screen.getByRole("option", { selected: true });
+    const expectAnnounced = (name: string) => {
+      expect(chosen()).toHaveTextContent(name);
+      expect(screen.getByRole("combobox")).toHaveAttribute("aria-activedescendant", chosen().id);
+    };
+
+    it("chooses the first when the one the reader moved to is gone", async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(palette([item("A"), item("B"), item("C")]));
+      await user.keyboard("{ArrowDown}");
+      rerender(palette([item("X"), item("Y")]));
+      expectAnnounced("X");
+      rerender(palette([item("W"), item("X")]));
+      expectAnnounced("W");
+    });
+
+    it("announces the first again after the list was empty", () => {
+      const { rerender } = render(palette([item("A"), item("B"), item("C")]));
+      expectAnnounced("A");
+      rerender(palette([]));
+      rerender(palette([item("A"), item("D")]));
+      expectAnnounced("A");
+      rerender(palette([]));
+      rerender(palette([item("A")]));
+      expectAnnounced("A");
+    });
+
+    it("finds an item by its new text, and keeps it chosen", async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(palette([item("1", "Orders"), item("2", "Loading")], true));
+      await user.keyboard("{ArrowDown}");
+      rerender(palette([item("1", "Orders"), item("2", "Anna Berg")], true));
+      expectAnnounced("Anna Berg");
+      await user.keyboard("anna");
+      expectAnnounced("Anna Berg");
+    });
+
+    it("does not take Ctrl alone for moving", async () => {
+      const user = userEvent.setup();
+      const { rerender } = render(palette([item("B")]));
+      await user.keyboard("{Control>}");
+      rerender(palette([item("A"), item("B")]));
+      expectAnnounced("A");
+      await user.keyboard("j{/Control}");
+      rerender(palette([item("0"), item("A"), item("B")]));
+      expectAnnounced("B");
+    });
+  });
+
+  it("lets Enter press a button in the empty text", async () => {
+    const user = userEvent.setup();
+    const create = vi.fn();
+    render(<CommandPalette open items={[]} emptyText={<Button onClick={create}>Create</Button>} />);
+    screen.getByRole("button", { name: "Create" }).focus();
+    await user.keyboard("{Enter}");
+    expect(create).toHaveBeenCalledOnce();
+  });
+
+  it("closes after opening a new tab, also when the router leaves such clicks alone", async () => {
+    const user = userEvent.setup();
+    const onSelect = vi.fn();
+    const onOpenChange = vi.fn();
+    // As the link of wouter does.
+    const RouterLink = ({ onClick, children, ...props }: React.ComponentProps<"a">) => (
+      <a
+        {...props}
+        onClick={(event) => {
+          event.preventDefault();
+          if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+          onClick?.(event);
+        }}
+      >
+        {children}
+      </a>
+    );
+    render(
+      <LinkProvider component={RouterLink}>
+        <CommandPalette
+          open
+          onOpenChange={onOpenChange}
+          items={[{ id: "a", label: "Orders", href: "/orders", onSelect }]}
+        />
+      </LinkProvider>
+    );
+    await user.keyboard("{Control>}{Enter}{/Control}");
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(onOpenChange.mock.calls).toEqual([[false]]));
+    await user.keyboard("{Enter}");
+    expect(onSelect).toHaveBeenCalledTimes(2);
+  });
 });

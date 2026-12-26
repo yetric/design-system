@@ -82,8 +82,13 @@ function ItemIcon({ icon: Icon }: { icon: NonNullable<CommandPaletteItem["icon"]
   return <Icon className="text-muted-foreground mt-0.5" />;
 }
 
+const textOf = ({ label, description, group }: CommandPaletteItem) =>
+  [label, description, group].filter(Boolean).join(" ");
+/** The text is in it since cmdk only reads the text again when the value is new. */
+const valueOf = (item: CommandPaletteItem) => `${item.id}\n${textOf(item)}`.trim();
+
 function PaletteItem({ item, onDone }: { item: CommandPaletteItem; onDone: () => void }) {
-  const { id, label, description, group, icon, href, onSelect } = item;
+  const { id, label, description, icon, href, onSelect } = item;
   const content = (
     <>
       {icon && <ItemIcon icon={icon} />}
@@ -94,8 +99,8 @@ function PaletteItem({ item, onDone }: { item: CommandPaletteItem; onDone: () =>
     </>
   );
   const shared = {
-    value: id,
-    keywords: [[label, description, group].filter(Boolean).join(" ")],
+    value: valueOf(item),
+    keywords: [textOf(item)],
     className: "items-start",
   };
   if (href === undefined) {
@@ -112,17 +117,9 @@ function PaletteItem({ item, onDone }: { item: CommandPaletteItem; onDone: () =>
     );
   }
   return (
-    <CommandItem
-      {...shared}
-      asChild
-      onSelect={() => {
-        onSelect?.();
-        // The browser follows the link after the click, and only if it is still on the page.
-        setTimeout(onDone);
-      }}
-    >
+    <CommandItem {...shared} asChild>
       {/* The input keeps the focus, so the link is not a tab stop. */}
-      <AppLink href={href} tabIndex={-1}>
+      <AppLink href={href} tabIndex={-1} data-palette-link={id}>
         {content}
       </AppLink>
     </CommandItem>
@@ -176,21 +173,34 @@ function PaletteBody({
   });
   React.useEffect(() => () => clear.current(), []);
 
-  // The app decides the order, so its first item is the best one. When a new answer arrives, Enter
-  // should choose that, unless the reader has already moved to another.
+  const [selectedId, setSelectedId] = React.useState<string | null>(null);
+  const selected = items.find(({ id }) => id === selectedId);
+  // Where the app decides the order, its first item is the best one. When a new answer arrives,
+  // Enter should choose that, unless the reader has already moved to another that is still there.
   const hasMoved = React.useRef(false);
   const isMovingFirst = React.useRef(false);
-  const answer = items.map(({ id }) => id).join("\n");
-  React.useEffect(() => {
-    if (filter || hasMoved.current) return;
+  const answer = items.map(({ id, group }) => `${id}\n${group ?? ""}`).join("\n");
+  React.useLayoutEffect(() => {
+    if (selected && (filter || hasMoved.current)) return;
+    hasMoved.current = false;
+    // Nothing first, and then the first item below. Otherwise cmdk sees no change when the first
+    // item has the same id as before, and the input keeps pointing at an element that is gone.
+    setSelectedId(null);
+    // oxlint-disable-next-line react-hooks/exhaustive-deps -- only when a new answer arrives
+  }, [answer, filter]);
+  React.useLayoutEffect(() => {
+    if (selectedId !== null || !answer) return;
     isMovingFirst.current = true;
     root.current?.dispatchEvent(new KeyboardEvent("keydown", { key: "Home", bubbles: true }));
     isMovingFirst.current = false;
-  }, [answer, filter]);
+  }, [answer, selectedId]);
 
   const handleKeyDown = (event: React.KeyboardEvent) => {
     if (isMovingFirst.current || isComposing(event)) return;
-    if (/^(Arrow(Up|Down)|Home|End)$/.test(event.key) || event.ctrlKey) hasMoved.current = true;
+    const isMove = event.ctrlKey
+      ? /^([njpk]|Arrow(Up|Down)|Home|End)$/
+      : /^(Arrow(Up|Down)|Home|End)$/;
+    if (isMove.test(event.key)) hasMoved.current = true;
     if (event.key !== "Enter") return;
     const link = root.current?.querySelector('a[cmdk-item][aria-selected="true"]');
     if (!link) return;
@@ -202,6 +212,15 @@ function PaletteBody({
     );
   };
 
+  // Here and not on the link, since a router may leave out onClick when a new tab is opened.
+  const handleClick = (event: React.MouseEvent) => {
+    const link = (event.target as Element).closest<HTMLElement>("[data-palette-link]");
+    if (!link) return;
+    items.find(({ id }) => id === link.dataset.paletteLink)?.onSelect?.();
+    // The browser follows the link after the click, and only if it is still on the page.
+    setTimeout(onDone);
+  };
+
   const renderItem = (item: CommandPaletteItem) => (
     <PaletteItem key={item.id} item={item} onDone={onDone} />
   );
@@ -210,7 +229,14 @@ function PaletteBody({
       ref={root}
       shouldFilter={filter}
       filter={(_id, words, keywords) => defaultFilter(keywords?.join(" ") ?? "", words)}
+      // Not empty when the chosen item is gone: cmdk would then choose one itself, before it is
+      // rendered, and the input would not point at it. The effects above do it right after.
+      value={selected ? valueOf(selected) : (selectedId ?? "")}
+      onValueChange={(value) =>
+        setSelectedId(items.find((item) => valueOf(item) === value)?.id ?? null)
+      }
       onKeyDown={handleKeyDown}
+      onClickCapture={handleClick}
       className="[&_[cmdk-group]:not([hidden])_~[cmdk-group]]:pt-0 [&_[cmdk-item]]:gap-3 [&_[cmdk-item]_svg]:size-4 [&_[cmdk-item]_svg]:shrink-0"
     >
       <CommandInput
@@ -234,7 +260,8 @@ function PaletteBody({
           </CommandGroup>
         ))}
       </CommandList>
-      <div role="status">
+      {/* Keys pressed on a button in the empty text are for the button, not for the list. */}
+      <div role="status" onKeyDown={(event) => event.stopPropagation()}>
         {isLoading ? (
           <p className="text-muted-foreground flex items-center gap-2 px-3 py-2 text-sm">
             <Loader size="sm" variant="muted" role="presentation" aria-label={undefined} />
