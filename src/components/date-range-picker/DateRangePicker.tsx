@@ -163,6 +163,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
           // The label alone would hide the chosen dates from screen readers.
           aria-labelledby={label ? `${id}-label ${id}-value` : undefined}
           aria-describedby={noteId}
+          // A button cannot be aria-invalid. This is for finding the first field with an error.
+          data-error={Boolean(error) || undefined}
           variant="outline"
           disabled={disabled}
           className={cn(

@@ -14,3 +14,10 @@ Most apps only need to look at how the pages look. These changes can also change
 | `LoginForm` | Does not check the length of the password | Nothing |
 | `toast` | Uses the colors of the app | `richColors` on `Toaster` for the old ones |
 | `Table` | A search without hits has its own text, and `emptyState` is for no data at all | Check your tests |
+| `NumberInput` | The buttons are named after the field, such as "Increase Price" | In tests, look for `spinbutton` instead of the label |
+| `Table` | No page buttons when everything fits on one page | Check your tests |
+| `Rating` | The stars are real radio buttons. Read-only ones are a picture with a name | Check your tests |
+| `Stepper` | Shows only the current step when there is little room | Nothing |
+| `TagsInput`, `SegmentedControl` and `Rating` | Keep their own value when you only give `defaultValue` | Nothing |
+
+There are also new components. See [choosing a component](/components/choosing/).
