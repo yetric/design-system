@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.3](https://github.com/yetric/design-system/compare/v0.9.2...v0.9.3) (2026-12-26)
+
+
+### ✨ Features
+
+* pinned column, row tone and explained headers in Table ([#96](https://github.com/yetric/design-system/issues/96)) ([556d985](https://github.com/yetric/design-system/commit/556d9859780f4697468a67de604dcd5f2fd2233d))
+
 ## [0.9.2](https://github.com/yetric/design-system/compare/v0.9.1...v0.9.2) (2026-12-26)
 
 
