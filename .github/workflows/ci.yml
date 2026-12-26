@@ -34,6 +34,9 @@ jobs:
       - name: Bundle size
         run: pnpm test:size
 
+      - name: Docs
+        run: pnpm --filter docs build
+
   storybook:
     name: Browser and accessibility tests (${{ matrix.shard }}/3)
     runs-on: ubuntu-24.04 # our Playwright version cannot install Chromium on 26.04
