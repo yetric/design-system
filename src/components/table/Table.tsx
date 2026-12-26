@@ -321,12 +321,13 @@ const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
           "hover:bg-muted/50",
           striped && "even:bg-muted/30",
           "data-[selected]:bg-muted data-[selected]:hover:bg-muted",
-          "[&[aria-current]]:bg-primary-soft [&[aria-current]]:hover:bg-primary-soft-hover",
+          // Weaker than the soft colors, so links in the row stay readable.
+          "[&[aria-current]]:bg-primary/6 [&[aria-current]]:hover:bg-primary/6",
           // The same again for a pinned cell, which has to cover what scrolls behind it.
           "[--row-color:hsl(var(--muted))] [--row-share:0%] hover:[--row-share:50%]",
           striped && "even:[--row-share:30%] even:hover:[--row-share:50%]",
           "data-[selected]:[--row-share:100%] data-[selected]:hover:[--row-share:100%]",
-          "[&[aria-current]]:[--row-color:hsl(var(--primary))] [&[aria-current]]:[--row-share:12%] [&[aria-current]]:hover:[--row-share:18%]",
+          "[&[aria-current]]:[--row-color:hsl(var(--primary))] [&[aria-current]]:[--row-share:6%] [&[aria-current]]:hover:[--row-share:6%]",
           tone && toneClass[tone],
           tone && "[&>:first-child]:shadow-[inset_3px_0_0_var(--row-edge)]",
           className
