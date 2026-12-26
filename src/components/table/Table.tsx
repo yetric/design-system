@@ -3,23 +3,39 @@
 import * as React from "react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
+  type CellData,
   type Column,
-  type ColumnDef,
+  type ColumnDef as TanStackColumnDef,
   type ColumnFiltersState,
+  type ColumnVisibilityState,
   type FilterFn,
-  type Header,
   type OnChangeFn,
   type PaginationState,
   type RowData,
   type RowSelectionState,
   type SortingState,
-  type VisibilityState,
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  createFilteredRowModel,
+  createPaginatedRowModel,
+  createSortedRowModel,
+  filterFn_arrIncludes,
+  filterFn_equals,
+  filterFn_inNumberRange,
+  filterFn_includesString,
+  filterFn_weakEquals,
   flexRender,
-  getCoreRowModel,
-  getFilteredRowModel,
-  getPaginationRowModel,
-  getSortedRowModel,
-  useReactTable,
+  globalFilteringFeature,
+  metaHelper,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  sortFn_alphanumeric,
+  sortFn_basic,
+  sortFn_datetime,
+  sortFn_text,
+  tableFeatures,
+  useTable,
 } from "@tanstack/react-table";
 
 import {
@@ -42,35 +58,31 @@ import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 import { Skeleton } from "../skeleton/Skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "../select/Select";
 
-// ─── Module augmentation ────────────────────────────────────────────────────
+// ─── What a table can do ────────────────────────────────────────────────────
 
-declare module "@tanstack/react-table" {
-  interface ColumnMeta<TData extends RowData, TValue> {
-    filterType?: "text" | "number" | "select" | "date";
-    filterOptions?: string[];
-    /**
-     * The place in a card, with `narrow="cards"`. "corner" is for a small button, such as a star.
-     * The title is the first column that is not in the corner, unless another one says "title".
-     */
-    card?: "title" | "corner";
-    /** Lines up the header and cells. Use "end" for numbers. */
-    align?: "start" | "center" | "end";
-    /** Name in the column menu, when the header is not plain text. */
-    label?: string;
-    /** Keeps the column in place when the table scrolls sideways. For one column, such as the name. */
-    pinned?: boolean;
-    /**
-     * Explains a short header such as "GP", from a button next to it. Cards have no headers, so
-     * give `label` the full name there.
-     */
-    help?: React.ReactNode;
-  }
-  interface FilterFns {
-    dateRange: FilterFn<unknown>;
-  }
+/** `meta` on a column. */
+export interface TableColumnMeta {
+  filterType?: "text" | "number" | "select" | "date";
+  filterOptions?: string[];
+  /**
+   * The place in a card, with `narrow="cards"`. "corner" is for a small button, such as a star.
+   * The title is the first column that is not in the corner, unless another one says "title".
+   */
+  card?: "title" | "corner";
+  /** Lines up the header and cells. Use "end" for numbers. */
+  align?: "start" | "center" | "end";
+  /** Name in the column menu, when the header is not plain text. */
+  label?: string;
+  /** Keeps the column in place when the table scrolls sideways. For one column, such as the name. */
+  pinned?: boolean;
+  /**
+   * Explains a short header such as "GP", from a button next to it. Cards have no headers, so
+   * give `label` the full name there.
+   */
+  help?: React.ReactNode;
 }
 
-const dateRangeFilter: FilterFn<unknown> = (row, columnId, value: [string, string]) => {
+const dateRangeFilter: FilterFn<any, any> = (row, columnId, value: [string, string]) => {
   const cell = row.getValue<string>(columnId);
   const [from, to] = value ?? ["", ""];
   if (from && cell < from) return false;
@@ -79,12 +91,47 @@ const dateRangeFilter: FilterFn<unknown> = (row, columnId, value: [string, strin
 };
 dateRangeFilter.autoRemove = (val: [string, string]) => !val || (!val[0] && !val[1]);
 
+// Only what Table uses, so an app does not download the rest. The names of the functions are what a
+// column can ask for with `filterFn` and `sortFn`. Without one, the table picks from these too.
+const features = tableFeatures({
+  columnFilteringFeature,
+  columnVisibilityFeature,
+  globalFilteringFeature,
+  rowPaginationFeature,
+  rowSelectionFeature,
+  rowSortingFeature,
+  filteredRowModel: createFilteredRowModel(),
+  paginatedRowModel: createPaginatedRowModel(),
+  sortedRowModel: createSortedRowModel(),
+  filterFns: {
+    arrIncludes: filterFn_arrIncludes,
+    dateRange: dateRangeFilter,
+    equals: filterFn_equals,
+    includesString: filterFn_includesString,
+    inNumberRange: filterFn_inNumberRange,
+    weakEquals: filterFn_weakEquals,
+  },
+  sortFns: {
+    alphanumeric: sortFn_alphanumeric,
+    basic: sortFn_basic,
+    datetime: sortFn_datetime,
+    text: sortFn_text,
+  },
+  columnMeta: metaHelper<TableColumnMeta>(),
+});
+type Features = typeof features;
+
 // ─── Types ──────────────────────────────────────────────────────────────────
 
 export type TableDensity = "compact" | "default" | "comfortable";
 export type TableBorders = "rows" | "grid" | "outer" | "none";
 
-export { type ColumnDef };
+/** A column of `Table`. `TData` is the type of a row. */
+export type ColumnDef<
+  TData extends RowData,
+  TValue extends CellData = CellData,
+> = TanStackColumnDef<Features, TData, TValue>;
+export type { RowData };
 
 // Shared visual props (both modes)
 type TableVisualProps = {
@@ -98,7 +145,7 @@ type TableVisualProps = {
 };
 
 // Data-driven mode — renders full table with toolbar, sorting, filtering, pagination
-type TableDataModeProps<TData> = TableVisualProps & {
+type TableDataModeProps<TData extends RowData> = TableVisualProps & {
   data: TData[];
   columns: ColumnDef<TData>[];
   /** Names the table for screen readers. */
@@ -163,7 +210,9 @@ type TableChildrenModeProps = TableVisualProps & {
   children?: React.ReactNode;
 } & Omit<React.HTMLAttributes<HTMLTableElement>, "data" | "className" | "children">;
 
-export type TableProps<TData = unknown> = TableDataModeProps<TData> | TableChildrenModeProps;
+export type TableProps<TData extends RowData = RowData> =
+  | TableDataModeProps<TData>
+  | TableChildrenModeProps;
 
 /** State the app can take over. Without a value from the app, the table keeps its own. */
 function useControllable<T>(
@@ -478,13 +527,13 @@ function SortIcon({ sorted }: { sorted: false | "asc" | "desc" }) {
   );
 }
 
-function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
+function ColumnFilter<TData extends RowData>({ column }: { column: Column<Features, TData> }) {
   const messages = useMessages();
   const filterType = column.columnDef.meta?.filterType;
   if (!filterType) return null;
 
   const filterValue = column.getFilterValue();
-  const name = columnName(column as Column<TData, unknown>);
+  const name = columnName(column);
   if (filterType === "text") {
     return (
       <Input
@@ -581,12 +630,12 @@ function ColumnFilter<TData>({ column }: { column: Column<TData> }) {
 
 const ariaSort = { asc: "ascending", desc: "descending" } as const;
 
-function columnName<TData>(column: Column<TData, unknown>): string {
+function columnName<TData extends RowData>(column: Column<Features, TData>): string {
   const { header, meta } = column.columnDef;
   return meta?.label ?? (typeof header === "string" ? header : column.id);
 }
 
-function DataMode<TData>({
+function DataMode<TData extends RowData>({
   data,
   columns,
   "aria-label": ariaLabel,
@@ -641,7 +690,7 @@ function DataMode<TData>({
     {},
     controlled.onRowSelectionChange
   );
-  const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
+  const [columnVisibility, setColumnVisibility] = useState<ColumnVisibilityState>({});
   const [colMenuOpen, setColMenuOpen] = useState(false);
   const [showFilters, setShowFilters] = useState(false);
   const colMenuRef = useRef<HTMLDivElement>(null);
@@ -721,10 +770,10 @@ function DataMode<TData>({
   const rowsById = (rows: TData[]) =>
     Object.fromEntries(rows.map((row, index) => [getRowId?.(row, index) ?? String(index), row]));
 
-  const table = useReactTable({
+  const table = useTable({
+    features,
     data,
     columns: processedColumns,
-    filterFns: { dateRange: dateRangeFilter },
     state: { sorting, columnFilters, globalFilter, columnVisibility, rowSelection, pagination },
     getRowId,
     onSortingChange: setSorting,
@@ -741,10 +790,6 @@ function DataMode<TData>({
     manualFiltering: isServerSide,
     manualPagination: isServerSide,
     rowCount,
-    getCoreRowModel: getCoreRowModel(),
-    getSortedRowModel: getSortedRowModel(),
-    getFilteredRowModel: getFilteredRowModel(),
-    getPaginationRowModel: getPaginationRowModel(),
     enableRowSelection: selectable,
     autoResetPageIndex: !isServerSide,
   });
@@ -997,7 +1042,7 @@ function DataMode<TData>({
                 ))}
                 {showFilters && (
                   <TableRow className="hover:bg-transparent">
-                    {leafHeaders.map((header: Header<TData, unknown>) => (
+                    {leafHeaders.map((header) => (
                       <TableHead
                         key={header.id}
                         className="py-2"
@@ -1183,7 +1228,7 @@ function DataMode<TData>({
 
 // ─── Unified Table ───────────────────────────────────────────────────────────
 
-function Table<TData = unknown>(props: TableProps<TData>) {
+function Table<TData extends RowData = RowData>(props: TableProps<TData>) {
   if (props.data !== undefined) {
     return <DataMode {...(props as TableDataModeProps<TData>)} />;
   }

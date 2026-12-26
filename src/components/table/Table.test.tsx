@@ -1,6 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ColumnDef } from "@tanstack/react-table";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -9,7 +8,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../dropdown-menu/DropdownMenu";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  type ColumnDef,
+} from "./Table";
 
 // ─── Children mode ───────────────────────────────────────────────────────────
 

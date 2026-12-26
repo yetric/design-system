@@ -1,8 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import type { ColumnDef } from "@tanstack/react-table";
 
 import { Badge } from "../badge/Badge";
-import { Table } from "./Table";
+import { Table, type ColumnDef } from "./Table";
 
 const meta = {
   title: "Components/Table/Data-driven",
