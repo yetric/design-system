@@ -39,6 +39,11 @@ declare module "@tanstack/react-table" {
   interface ColumnMeta<TData extends RowData, TValue> {
     filterType?: "text" | "number" | "select" | "date";
     filterOptions?: string[];
+    /**
+     * The place in a card, with `narrow="cards"`. "corner" is for a small button, such as a star.
+     * The title is the first column that is not in the corner, unless another one says "title".
+     */
+    card?: "title" | "corner";
     /** Lines up the header and cells. Use "end" for numbers. */
     align?: "start" | "center" | "end";
     /** Name in the column menu, when the header is not plain text. */
@@ -655,6 +660,11 @@ function DataMode<TData>({
   const activeFilterCount = columnFilters.length;
   const sortable = table.getVisibleLeafColumns().filter((col) => col.getCanSort());
   const sorted = sorting[0];
+  const cardColumns = table.getVisibleLeafColumns().filter((col) => col.id !== "select");
+  const inCard = (place: "title" | "corner") =>
+    cardColumns.find((col) => col.columnDef.meta?.card === place);
+  const corner = inCard("corner");
+  const title = inCard("title") ?? cardColumns.find((col) => col !== corner);
 
   // The last row of the last page may be deleted. Go to the page that is now the last.
   const pageCount = table.getPageCount();
@@ -886,9 +896,17 @@ function DataMode<TData>({
               <TableBody {...role("rowgroup")} className={cn(isCards && "@max-lg:block")}>
                 {isLoading ? (
                   Array.from({ length: loadingRows }).map((_, i) => (
-                    <TableRow key={`skeleton-${i}`}>
+                    <TableRow
+                      key={`skeleton-${i}`}
+                      {...role("row")}
+                      className={cn(isCards && "@max-lg:block @max-lg:space-y-3 @max-lg:p-4")}
+                    >
                       {processedColumns.map((_, j) => (
-                        <TableCell key={j}>
+                        <TableCell
+                          key={j}
+                          {...role("cell")}
+                          className={cn(isCards && "@max-lg:block @max-lg:p-0")}
+                        >
                           <Skeleton className="h-4 w-full" />
                         </TableCell>
                       ))}
@@ -920,9 +938,11 @@ function DataMode<TData>({
                         isCards && "@max-lg:relative @max-lg:block @max-lg:space-y-1.5 @max-lg:p-4"
                       )}
                     >
-                      {row.getVisibleCells().map((cell, index) => {
+                      {row.getVisibleCells().map((cell) => {
                         const isSelect = cell.column.id === "select";
-                        const isTitle = index === (selectable ? 1 : 0);
+                        const isCorner = cell.column === corner;
+                        const isTitle = cell.column === title;
+                        const isValue = !isSelect && !isCorner && !isTitle;
                         const content = flexRender(cell.column.columnDef.cell, cell.getContext());
                         return (
                           <TableCell
@@ -935,15 +955,19 @@ function DataMode<TData>({
                                 isSelect &&
                                 "@max-lg:absolute @max-lg:top-4 @max-lg:right-4 @max-lg:w-auto!",
                               isCards &&
+                                isCorner &&
+                                "@max-lg:absolute @max-lg:top-2 @max-lg:right-2 @max-lg:w-auto!",
+                              isCards && isCorner && selectable && "@max-lg:right-10",
+                              isCards &&
                                 isTitle &&
                                 "@max-lg:pr-10 @max-lg:text-start @max-lg:text-base @max-lg:font-medium",
+                              isCards && isTitle && corner && selectable && "@max-lg:pr-20",
                               isCards &&
-                                !isSelect &&
-                                !isTitle &&
+                                isValue &&
                                 "@max-lg:flex @max-lg:items-center @max-lg:justify-between @max-lg:gap-4 @max-lg:text-end"
                             )}
                           >
-                            {isCards && !isSelect && !isTitle && (
+                            {isCards && isValue && (
                               <span className="text-muted-foreground @lg:hidden">
                                 {columnName(cell.column)}
                               </span>
@@ -956,6 +980,9 @@ function DataMode<TData>({
                               >
                                 {content}
                               </button>
+                            ) : isCards && isValue ? (
+                              // One element, so a value in two parts stays together.
+                              <div className="min-w-0">{content}</div>
                             ) : (
                               content
                             )}
@@ -965,24 +992,28 @@ function DataMode<TData>({
                     </TableRow>
                   ))
                 ) : (
-                  <TableRow>
+                  <TableRow {...role("row")} className={cn(isCards && "@max-lg:block")}>
                     <TableCell
+                      {...role("cell")}
                       colSpan={table.getVisibleLeafColumns().length}
                       className={cn(
                         "text-muted-foreground h-32 text-center",
                         isCards && "@max-lg:flex @max-lg:items-center @max-lg:justify-center"
                       )}
                     >
-                      {isFiltered ? (
-                        <div className="flex flex-col items-center gap-3">
-                          <p role="status">{messages.noResults}</p>
-                          <Button variant="outline" size="sm" onClick={clearFilters}>
-                            {messages.clearFilters}
-                          </Button>
-                        </div>
-                      ) : (
-                        (emptyState ?? messages.noResults)
-                      )}
+                      {/* As wide as what is on screen, also when the table scrolls sideways. */}
+                      <div className="sticky start-4 w-full max-w-[calc(100cqi-2rem-2px)]">
+                        {isFiltered ? (
+                          <div className="flex flex-col items-center gap-3">
+                            <p role="status">{messages.noResults}</p>
+                            <Button variant="outline" size="sm" onClick={clearFilters}>
+                              {messages.clearFilters}
+                            </Button>
+                          </div>
+                        ) : (
+                          (emptyState ?? messages.noResults)
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 )}
