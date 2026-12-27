@@ -11,10 +11,10 @@ const budgets = [
   ["Provider and AppShell", `export { YetricProvider, AppShell } from "@yetric/ui"`, 46],
   ["Table", `export { Table } from "@yetric/ui/table"`, 77],
   ["BarChart", `export { BarChart } from "@yetric/ui/charts"`, 20],
-  ["LineChart and AreaChart", `export { LineChart, AreaChart } from "@yetric/ui/charts"`, 20],
+  ["All charts", `export * from "@yetric/ui/charts"`, 22],
   ["Everything in the root", `export * from "@yetric/ui"`, 230],
 ];
-const heavy = /node_modules\/(@tiptap|recharts|leaflet|libphonenumber-js|driver\.js)\//;
+const heavy = /node_modules\/(@tiptap|leaflet|libphonenumber-js|driver\.js)\//;
 
 let failed = false;
 for (const [name, contents, budget] of budgets) {

@@ -225,3 +225,17 @@ export const ManyPoints: Story = {
     />
   ),
 };
+
+export const OnePart: Story = {
+  render: () => (
+    <PieChart
+      data={[
+        { name: "Paid", value: 12 },
+        { name: "Late", value: 0 },
+      ]}
+      donut
+      label="Invoices"
+      className="mx-auto max-w-sm"
+    />
+  ),
+};

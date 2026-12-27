@@ -8,6 +8,7 @@ import {
   ChartFrame,
   resolveSeries,
   TooltipBox,
+  useActive,
   useFormat,
   type BaseChartProps,
   type ResolvedSeries,
@@ -91,13 +92,7 @@ function Plot({
 }) {
   const locale = useLocale();
   const [ref, width] = useWidth();
-  const [active, setActive] = React.useState<number>();
-  React.useEffect(() => {
-    if (active === undefined) return;
-    const onKeyDown = ({ key }: KeyboardEvent) => key === "Escape" && setActive(undefined);
-    addEventListener("keydown", onKeyDown);
-    return () => removeEventListener("keydown", onKeyDown);
-  }, [active]);
+  const [active, setActive] = useActive();
 
   const count = rows.length;
   const last = count - 1;

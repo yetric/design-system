@@ -1,5 +1,6 @@
-// RichTextEditor, PhoneInput, charts, MapView, Tour and DataGrid load large libraries, so they are only
-// available from their own path, such as "@yetric/ui/data-grid".
+// RichTextEditor, PhoneInput, MapView, Tour and DataGrid load large libraries, so they are only
+// available from their own path, such as "@yetric/ui/data-grid". Charts are small, but have always
+// had their own path too.
 export * from "./components/accordion";
 export * from "./components/anchor";
 export * from "./components/alert";
