@@ -146,7 +146,12 @@ const PromptInput = React.forwardRef<HTMLTextAreaElement, PromptInputProps>(
           {actions}
           <button
             type="button"
-            onClick={canStop ? onStop : handleSubmit}
+            onClick={() => {
+              // The button is about to be disabled or change meaning, which would drop the focus.
+              textareaRef.current?.focus();
+              if (canStop) onStop?.();
+              else handleSubmit();
+            }}
             disabled={!canSubmit && !canStop}
             aria-label={canStop ? messages.stop : loading ? messages.loading : messages.send}
             className={cn(

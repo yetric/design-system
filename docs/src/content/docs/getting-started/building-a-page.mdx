@@ -55,7 +55,7 @@ The details slide in from the right, on top of the page. On smaller screens the 
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Size | 0 | 4 px | 8 px | 12 px | 16 px | 24 px | 32 px | 48 px |
 
-`Box`, `Stack`, `Grid`, `Paper` and `Container` take all of them, plus `width`, `maxWidth`, `grow` and similar. `Text` and `Heading` take margins. Buttons and fields take none: put them in a `Stack`, or in a `Box` when they need a width.
+`Box`, `Stack`, `Grid`, `Paper` and `Container` take all of them, plus `width`, `maxWidth`, `grow` and similar. The exception is the width of `Container`, which is set with `size`: `sm`, `md`, `lg` or `full`. `Text` and `Heading` take margins. Buttons and fields take none: put them in a `Stack`, or in a `Box` when they need a width.
 
 ## Screen sizes
 
@@ -63,7 +63,7 @@ Every layout prop also takes a value per screen size. Each one applies from that
 
 ```tsx
 <Stack direction={{ base: "column", md: "row" }} />
-<Box display={{ base: "none", lg: "block" }} />
+<Box display={{ base: "hidden", lg: "block" }} />
 ```
 
 `sm` is 640 px, `md` 768, `lg` 1024 and `xl` 1280. They are fixed, and work in server components.

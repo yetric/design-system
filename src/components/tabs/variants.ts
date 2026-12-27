@@ -25,7 +25,7 @@ export const tabsListVariants = cva(
 );
 
 export const tabsTriggerVariants = cva(
-  "inline-flex items-center justify-center whitespace-nowrap shrink-0 font-medium focus-ring-inset transition-[color,background-color,box-shadow,border-color] duration-base hover:text-foreground forced-colors:data-[state=active]:bg-[Highlight] forced-colors:data-[state=active]:text-[HighlightText] disabled:pointer-events-none disabled:opacity-50",
+  "inline-flex items-center justify-center whitespace-nowrap shrink-0 font-medium focus-ring-inset transition-[color,background-color,box-shadow,border-color] duration-base hover:text-foreground forced-colors:data-[state=active]:bg-[Highlight] forced-colors:data-[state=active]:text-[HighlightText] forced-colors:data-[state=active]:forced-color-adjust-none disabled:pointer-events-none disabled:opacity-50",
   {
     variants: {
       variant: {

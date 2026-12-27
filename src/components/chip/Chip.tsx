@@ -19,7 +19,7 @@ const chipVariants = cva(
         xl: "h-9 px-5 text-sm rounded-full",
       },
       checked: {
-        true: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]",
+        true: "border-primary bg-primary text-primary-foreground hover:bg-primary-hover forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] forced-colors:forced-color-adjust-none",
         false: "border-border bg-card text-foreground hover:bg-muted",
       },
     },

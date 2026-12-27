@@ -25,6 +25,7 @@ import { cn } from "../../lib/cn";
 import { isComposing } from "../../lib/keyboard";
 import { AppLink } from "../../lib/link";
 import { useMessages } from "../../lib/messages";
+import { focusMain } from "../../lib/use-return-focus";
 import { useControlled } from "../../lib/use-controlled";
 
 interface ItemBase {
@@ -154,11 +155,14 @@ function PaletteBody({
   isLoading = false,
   emptyText,
   onDone,
+  onFollow,
 }: Omit<
   CommandPaletteProps,
   "open" | "onOpenChange" | "trigger" | "slashShortcut" | "className"
 > & {
   onDone: () => void;
+  /** A link was chosen. False when it opens somewhere else. */
+  onFollow: (isHere: boolean) => void;
 }) {
   const messages = useMessages();
   const [search, setSearch] = useControlled(searchProp, "", onSearchChange);
@@ -217,6 +221,7 @@ function PaletteBody({
     const link = (event.target as Element).closest<HTMLElement>("[data-palette-link]");
     if (!link) return;
     items.find(({ id }) => id === link.dataset.paletteLink)?.onSelect?.();
+    onFollow(!(event.ctrlKey || event.metaKey || event.shiftKey));
     // The browser follows the link after the click, and only if it is still on the page.
     setTimeout(onDone);
   };
@@ -227,6 +232,7 @@ function PaletteBody({
   return (
     <Command
       ref={root}
+      label={placeholder ?? messages.commandSearch}
       shouldFilter={filter}
       filter={(_id, words, keywords) => defaultFilter(keywords?.join(" ") ?? "", words)}
       // Not empty when the chosen item is gone: cmdk would then choose one itself, before it is
@@ -299,6 +305,7 @@ const CommandPalette = ({
   const messages = useMessages();
   const [uncontrolledOpen, setUncontrolledOpen] = React.useState(false);
   const isControlled = open !== undefined;
+  const hasFollowed = React.useRef(false);
   const isOpen = isControlled ? open : uncontrolledOpen;
 
   const handleOpenChange = React.useCallback(
@@ -360,10 +367,22 @@ const CommandPalette = ({
           "top-[12dvh] max-h-[calc(88dvh-1rem)] translate-y-0 overflow-hidden p-0 [&_[cmdk-input-wrapper]]:pr-12 [&>button]:top-0.5 [&>button]:right-1.5",
           className
         )}
+        onCloseAutoFocus={(event) => {
+          if (!hasFollowed.current) return;
+          hasFollowed.current = false;
+          // On to the new page, not back to the button that opened the search.
+          focusMain(event);
+        }}
       >
         <DialogTitle className="sr-only">{messages.commandMenu}</DialogTitle>
         <DialogDescription className="sr-only">{messages.commandHint}</DialogDescription>
-        <PaletteBody {...body} onDone={() => handleOpenChange(false)} />
+        <PaletteBody
+          {...body}
+          onDone={() => handleOpenChange(false)}
+          onFollow={(isHere) => {
+            hasFollowed.current = isHere;
+          }}
+        />
       </DialogContent>
     </Dialog>
   );

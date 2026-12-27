@@ -4,6 +4,7 @@ import * as React from "react";
 import * as SelectPrimitive from "@radix-ui/react-select";
 
 import { cn } from "../../lib/cn";
+import { highlightOnFocus } from "../../lib/high-contrast";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { useMessages } from "../../lib/messages";
@@ -123,7 +124,8 @@ const SelectItem = React.forwardRef<
     className={cn(
       "relative flex w-full cursor-default items-center rounded-md py-2 pr-2 pl-8 text-sm select-none",
       "transition-colors outline-none",
-      "focus:bg-accent focus:text-accent-foreground forced-colors:focus:bg-[Highlight] forced-colors:focus:text-[HighlightText]",
+      highlightOnFocus,
+      "focus:bg-accent focus:text-accent-foreground",
       "data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
       className
     )}

@@ -83,4 +83,11 @@ describe("DatePicker", () => {
     await userEvent.click(screen.getByRole("button", { name: "29 maj 2026" }));
     expect(screen.getByRole("grid", { name: "maj 2026" })).toBeInTheDocument();
   });
+
+  it("says that a date is required", () => {
+    const { rerender } = render(<DatePicker label="Due" placeholder="None" required />);
+    expect(screen.getByRole("button", { name: "Due None required" })).toBeInTheDocument();
+    rerender(<DatePicker label="Due" placeholder="None" />);
+    expect(screen.getByRole("button", { name: "Due None" })).toBeInTheDocument();
+  });
 });

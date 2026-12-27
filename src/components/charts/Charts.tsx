@@ -162,6 +162,7 @@ function ChartFrame({
   rows: string[][];
 }) {
   const messages = useMessages();
+  const [asTable, setAsTable] = React.useState(false);
   return (
     <div
       data-testid={testId}
@@ -174,7 +175,20 @@ function ChartFrame({
       )}
       style={{ height }}
     >
-      {legend && (
+      {/* The tooltip needs a mouse or a finger. This is the way to the numbers with a keyboard. */}
+      <button
+        type="button"
+        onClick={() => setAsTable(!asTable)}
+        className={cn(
+          "bg-card border-border focus-ring rounded-control z-10 border px-2 py-1 text-xs font-medium",
+          asTable
+            ? "self-end"
+            : "sr-only focus:not-sr-only focus:absolute focus:top-2 focus:right-2 focus:px-2 focus:py-1"
+        )}
+      >
+        {asTable ? messages.showChart : messages.showNumbers}
+      </button>
+      {legend && !asTable && (
         <ul aria-hidden="true" className="flex flex-wrap gap-x-4 gap-y-1 text-xs">
           {legend.map((item) => (
             <li key={item.label} className="flex items-center gap-1.5">
@@ -184,12 +198,22 @@ function ChartFrame({
           ))}
         </ul>
       )}
-      <div aria-hidden="true" className="relative min-h-0 flex-1">
-        {children}
-      </div>
+      {!asTable && (
+        <div aria-hidden="true" className="relative min-h-0 flex-1">
+          {children}
+        </div>
+      )}
       {/* The same numbers for those who cannot see the chart. */}
-      <div className="sr-only">
-        <table>
+      <div
+        className={
+          asTable
+            ? "focus-ring-inset min-h-0 flex-1 overflow-auto text-sm tabular-nums [&_td]:text-right [&_th]:pr-4 [&_th]:text-left [&_th]:font-medium [&_thead_th:not(:first-child)]:pr-0 [&_thead_th:not(:first-child)]:text-right"
+            : "sr-only"
+        }
+        // It can be too tall for the frame, and then has to be scrolled with the keyboard.
+        {...(asTable && { tabIndex: 0, role: "group", "aria-label": label ?? messages.chart })}
+      >
+        <table className={asTable ? "w-full" : undefined}>
           <thead>
             <tr>
               {columns.map((column, index) => (

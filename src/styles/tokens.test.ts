@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { contrast } from "../lib/color";
+import { contrast, hexToHsl } from "../lib/color";
 import { NEUTRALS, neutralTokens, STATUS_COLORS } from "../lib/neutral";
 import { COLOR_PALETTES } from "../lib/theme";
 
@@ -39,6 +39,20 @@ describe.each([
     ),
   ])("%s on %s is at least 4.5:1", (text, surface) => {
     expect(contrast(tokens[text], tokens[surface])).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it("chart colors are at least 3:1", () => {
+    const start = css.indexOf(`\n${selector} {`);
+    const block = css.slice(start, css.indexOf("\n}", start));
+    const colors = [...block.matchAll(/--chart-\d: (#[0-9a-f]{6});/g)].map(([, color]) => color);
+    expect(colors).toHaveLength(6);
+    for (const color of colors) {
+      for (const surface of [tokens.background, tokens.card, tokens.muted]) {
+        expect(contrast(hexToHsl(color), surface), `${color} on ${surface}`).toBeGreaterThanOrEqual(
+          3
+        );
+      }
+    }
   });
 
   it.each(["input", "ring"])("%s on background is at least 3:1", (name) => {
