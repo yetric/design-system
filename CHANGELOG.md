@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.8](https://github.com/yetric/design-system/compare/v0.9.7...v0.9.8) (2026-12-27)
+
+
+### ✨ Features
+
+* keep the place and move focus between pages, and a loading bar ([#107](https://github.com/yetric/design-system/issues/107)) ([0cffbe7](https://github.com/yetric/design-system/commit/0cffbe758aba788248a1fd20c1be7110af867820)), refs [#88](https://github.com/yetric/design-system/issues/88) [#91](https://github.com/yetric/design-system/issues/91)
+
 ## [0.9.7](https://github.com/yetric/design-system/compare/v0.9.6...v0.9.7) (2026-12-27)
 
 
