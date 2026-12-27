@@ -82,7 +82,7 @@ export const Interactive: Story = {
           value={value}
           onChange={setValue}
           onSubmit={handleSubmit}
-          loading={loading}
+          isLoading={loading}
           placeholder="Type a message and press Enter…"
         />
         {submitted.length > 0 && (

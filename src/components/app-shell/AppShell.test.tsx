@@ -138,7 +138,7 @@ describe("app basics", () => {
         label="Tier"
         helpText="Best first"
         value="a"
-        onValueChange={() => {}}
+        onChange={() => {}}
         options={[{ value: "a", label: "Tier A" }]}
       />
     );

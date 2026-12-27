@@ -4,13 +4,15 @@ import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 import { Alert } from "../alert/Alert";
 import { Button } from "../button/Button";
-import { InputField } from "../input-field/InputField";
+import { Input } from "../input/Input";
 import { PasswordInput } from "../password-input/PasswordInput";
 import { emailError, useAuthForm } from "./use-auth-form";
 
 export interface SignupFormProps {
   onSubmit: (values: { name: string; email: string; password: string }) => void | Promise<void>;
   onLoginClick?: () => void;
+  isLoading?: boolean;
+  /** @deprecated Use `isLoading`. */
   loading?: boolean;
   error?: string;
   /** Shortest allowed password. Defaults to 8. */
@@ -21,7 +23,8 @@ export interface SignupFormProps {
 const SignupForm = ({
   onSubmit,
   onLoginClick,
-  loading = false,
+  isLoading = false,
+  loading = isLoading,
   error,
   minPasswordLength = 8,
   className,
@@ -48,14 +51,14 @@ const SignupForm = ({
       onSubmit={handleSubmit}
     >
       {error && <Alert variant="destructive">{error}</Alert>}
-      <InputField
+      <Input
         {...field("name")}
         label={messages.fullName}
         autoComplete="name"
         disabled={loading}
         required
       />
-      <InputField
+      <Input
         {...field("email")}
         label={messages.email}
         type="email"

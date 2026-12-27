@@ -151,7 +151,7 @@ function OnboardingWizard() {
               <CardDescription>You can change this anytime.</CardDescription>
             </CardHeader>
             <CardContent>
-              <RadioGroup value={plan} onValueChange={setPlan}>
+              <RadioGroup value={plan} onChange={setPlan}>
                 <Stack gap="sm">
                   {[
                     {

@@ -3,7 +3,7 @@ import {
   Avatar,
   Box,
   Button,
-  InputField,
+  Input,
   PageHeader,
   Paper,
   SegmentedControl,
@@ -60,14 +60,14 @@ function Profile() {
       >
         <Stack gap="md" align="start">
           <Avatar alt={name} size="xl" />
-          <InputField
+          <Input
             label="Namn"
             autoComplete="name"
             required
             value={name}
             onChange={(event) => setName(event.target.value)}
           />
-          <InputField
+          <Input
             label="E-post"
             type="email"
             autoComplete="email"

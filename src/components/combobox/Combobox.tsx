@@ -9,7 +9,7 @@ import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { useControlled } from "../../lib/use-controlled";
-import { Label } from "../label/Label";
+import { Field, type FieldProps } from "../field/Field";
 import { Loader } from "../loader/Loader";
 
 export interface ComboboxOption {
@@ -30,10 +30,13 @@ const sizeClass: Record<Size, string> = {
   xl: "h-14 pl-5 text-base",
 };
 
-export interface ComboboxProps extends Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "value" | "defaultValue" | "onChange" | "size" | "type" | "role"
-> {
+export interface ComboboxProps
+  extends
+    Omit<
+      React.InputHTMLAttributes<HTMLInputElement>,
+      "value" | "defaultValue" | "onChange" | "size" | "type" | "role"
+    >,
+    FieldProps {
   options: ComboboxOption[];
   value?: string | null;
   defaultValue?: string | null;
@@ -48,9 +51,6 @@ export interface ComboboxProps extends Omit<
   clearable?: boolean;
   /** Shown when nothing matches. */
   emptyText?: React.ReactNode;
-  label?: string;
-  helpText?: string;
-  error?: string | boolean;
   size?: Size;
   radius?: Radius;
   /** Applied to the element around label, control and help text. */
@@ -82,6 +82,7 @@ const Combobox = ({
   placeholder,
   label,
   helpText,
+  controlClassName,
   error,
   size = "md",
   radius = "control",
@@ -171,157 +172,153 @@ const Combobox = ({
     }
   };
 
-  const errorId = typeof error === "string" ? `${id}-error` : undefined;
-  const helpId = helpText ? `${id}-help` : undefined;
   const showClear = clearable && value !== null && !disabled;
 
   return (
-    <div
-      className={cn("flex flex-col", className)}
-      onBlur={(event) => {
-        if (open && !event.currentTarget.contains(event.relatedTarget)) close();
-      }}
+    <Field
+      id={id}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {label && (
-        <Label htmlFor={id} required={required} className="mb-1.5">
-          {label}
-        </Label>
-      )}
-      <div className="relative">
-        <input
-          ref={inputRef}
-          id={id}
-          type="text"
-          role="combobox"
-          autoComplete="off"
-          spellCheck={false}
-          aria-expanded={open}
-          aria-controls={open ? listId : undefined}
-          aria-autocomplete="list"
-          aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={[errorId, helpId].filter(Boolean).join(" ") || undefined}
-          {...inputProps}
-          required={required}
-          disabled={disabled}
-          placeholder={placeholder ?? messages.select}
-          value={search ?? selected?.label ?? ""}
-          onChange={(event) => {
-            setSearch(event.target.value);
-            setOpen(true);
-            // Without `filter` the list still shows the answer to an older search.
-            setActive(event.target.value && filter ? 0 : -1);
-            onSearch?.(event.target.value);
+      {(control, { className: controlClass }) => (
+        <div
+          className={cn("relative", controlClass)}
+          onBlur={(event) => {
+            if (open && !event.currentTarget.contains(event.relatedTarget)) close();
           }}
-          onClick={(event) => {
-            show();
-            // The next key replaces the old choice.
-            if (search === null) event.currentTarget.select();
-          }}
-          onKeyDown={handleKeyDown}
-          className={cn(
-            "bg-card border-input placeholder:text-muted-foreground focus-ring w-full border text-ellipsis transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-            sizeClass[size],
-            showClear ? "pr-16" : "pr-9",
-            radiusClass[radius],
-            error && "border-destructive"
-          )}
-        />
-        <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-3 flex items-center">
-          {isLoading ? (
-            <Loader size="sm" variant="muted" label={messages.loading} />
-          ) : (
-            <ChevronDown
-              className={cn("size-4 transition-transform", open && "rotate-180")}
-              aria-hidden="true"
-            />
-          )}
-        </span>
-        {showClear && (
-          <button
-            type="button"
-            aria-label={messages.clear}
-            onClick={() => {
-              setChosen(null);
-              setValue(null);
-              close();
-              inputRef.current?.focus();
+        >
+          <input
+            ref={inputRef}
+            id={id}
+            type="text"
+            role="combobox"
+            autoComplete="off"
+            spellCheck={false}
+            aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            aria-autocomplete="list"
+            aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
+            aria-invalid={error ? true : undefined}
+            aria-describedby={control["aria-describedby"]}
+            {...inputProps}
+            required={required}
+            disabled={disabled}
+            placeholder={placeholder ?? messages.select}
+            value={search ?? selected?.label ?? ""}
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setOpen(true);
+              // Without `filter` the list still shows the answer to an older search.
+              setActive(event.target.value && filter ? 0 : -1);
+              onSearch?.(event.target.value);
             }}
-            className="text-muted-foreground hover:text-foreground focus-ring absolute top-1/2 right-8 flex size-6 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
-          >
-            <X className="size-3.5" aria-hidden="true" />
-          </button>
-        )}
-        {open && (
-          <div
-            // Keeps focus in the field while the list is clicked or scrolled.
-            onMouseDown={(event) => event.preventDefault()}
-            className="bg-popover text-popover-foreground border-border z-dropdown animate-in fade-in-0 slide-in-from-top-1 absolute top-full mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
-          >
-            <ul
-              id={listId}
-              role="listbox"
-              aria-label={label ?? inputProps["aria-label"] ?? messages.select}
-              className={cn(
-                "max-h-64 overflow-y-auto overscroll-contain p-1",
-                visible.length === 0 && "hidden"
-              )}
+            onClick={(event) => {
+              show();
+              // The next key replaces the old choice.
+              if (search === null) event.currentTarget.select();
+            }}
+            onKeyDown={handleKeyDown}
+            className={cn(
+              "bg-card border-input placeholder:text-muted-foreground focus-ring w-full border text-ellipsis transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+              sizeClass[size],
+              showClear ? "pr-16" : "pr-9",
+              radiusClass[radius],
+              error && "border-destructive"
+            )}
+          />
+          <span className="text-muted-foreground pointer-events-none absolute inset-y-0 right-3 flex items-center">
+            {isLoading ? (
+              <Loader size="sm" variant="muted" label={messages.loading} />
+            ) : (
+              <ChevronDown
+                className={cn("size-4 transition-transform", open && "rotate-180")}
+                aria-hidden="true"
+              />
+            )}
+          </span>
+          {showClear && (
+            <button
+              type="button"
+              aria-label={messages.clear}
+              onClick={() => {
+                setChosen(null);
+                setValue(null);
+                close();
+                inputRef.current?.focus();
+              }}
+              className="text-muted-foreground hover:text-foreground focus-ring absolute top-1/2 right-8 flex size-6 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
             >
-              {visible.map((option, index) => (
-                <li
-                  key={option.value}
-                  id={`${listId}-${index}`}
-                  role="option"
-                  aria-selected={option.value === value}
-                  aria-disabled={option.disabled || undefined}
-                  onClick={() => choose(option)}
-                  onMouseMove={() => active !== index && !option.disabled && setActive(index)}
-                  className={cn(
-                    "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
-                    index === active && ["bg-accent text-accent-foreground", highlight],
-                    option.disabled && "cursor-not-allowed opacity-50"
-                  )}
-                >
-                  {option.icon && (
-                    <span className="shrink-0" aria-hidden="true">
-                      {option.icon}
-                    </span>
-                  )}
-                  <span className="min-w-0 flex-1">
-                    <span className={cn("block truncate", option.value === value && "font-medium")}>
-                      {option.label}
-                    </span>
-                    {option.description && (
-                      <span className="text-muted-foreground block truncate text-xs">
-                        {option.description}
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+          {open && (
+            <div
+              // Keeps focus in the field while the list is clicked or scrolled.
+              onMouseDown={(event) => event.preventDefault()}
+              className="bg-popover text-popover-foreground border-border z-dropdown animate-in fade-in-0 slide-in-from-top-1 absolute top-full mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
+            >
+              <ul
+                id={listId}
+                role="listbox"
+                aria-label={label ?? inputProps["aria-label"] ?? messages.select}
+                className={cn(
+                  "max-h-64 overflow-y-auto overscroll-contain p-1",
+                  visible.length === 0 && "hidden"
+                )}
+              >
+                {visible.map((option, index) => (
+                  <li
+                    key={option.value}
+                    id={`${listId}-${index}`}
+                    role="option"
+                    aria-selected={option.value === value}
+                    aria-disabled={option.disabled || undefined}
+                    onClick={() => choose(option)}
+                    onMouseMove={() => active !== index && !option.disabled && setActive(index)}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
+                      index === active && ["bg-accent text-accent-foreground", highlight],
+                      option.disabled && "cursor-not-allowed opacity-50"
+                    )}
+                  >
+                    {option.icon && (
+                      <span className="shrink-0" aria-hidden="true">
+                        {option.icon}
                       </span>
                     )}
-                  </span>
-                  {option.value === value && (
-                    <Check className="text-primary size-4 shrink-0" aria-hidden="true" />
-                  )}
-                </li>
-              ))}
-            </ul>
-            <div role="status" className="text-muted-foreground text-sm not-empty:p-3">
-              {visible.length === 0 &&
-                (isLoading ? messages.loading : (emptyText ?? messages.noResults))}
+                    <span className="min-w-0 flex-1">
+                      <span
+                        className={cn("block truncate", option.value === value && "font-medium")}
+                      >
+                        {option.label}
+                      </span>
+                      {option.description && (
+                        <span className="text-muted-foreground block truncate text-xs">
+                          {option.description}
+                        </span>
+                      )}
+                    </span>
+                    {option.value === value && (
+                      <Check className="text-primary size-4 shrink-0" aria-hidden="true" />
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div role="status" className="text-muted-foreground text-sm not-empty:p-3">
+                {visible.length === 0 &&
+                  (isLoading ? messages.loading : (emptyText ?? messages.noResults))}
+              </div>
             </div>
-          </div>
-        )}
-      </div>
-      {name && !disabled && <input type="hidden" name={name} value={value ?? ""} />}
-      {errorId && (
-        <p id={errorId} role="alert" className="text-destructive mt-1 text-xs">
-          {error}
-        </p>
+          )}
+          {name && !disabled && <input type="hidden" name={name} value={value ?? ""} />}
+        </div>
       )}
-      {helpId && (
-        <p id={helpId} className="text-muted-foreground mt-1 text-xs">
-          {helpText}
-        </p>
-      )}
-    </div>
+    </Field>
   );
 };
 Combobox.displayName = "Combobox";

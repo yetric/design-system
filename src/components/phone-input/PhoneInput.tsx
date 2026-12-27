@@ -5,7 +5,12 @@ import { ChevronDown } from "lucide-react";
 import ReactPhoneInput, { getCountryCallingCode, type Country } from "react-phone-number-input";
 
 import { cn } from "../../lib/cn";
-import { Input } from "../input/Input";
+import { radiusClass, type Radius } from "../../lib/radius";
+import { type Size } from "../../lib/size";
+import { useControlled } from "../../lib/use-controlled";
+import { useMessages } from "../../lib/messages";
+import { Field, type FieldProps } from "../field/Field";
+import { Input, type InputProps } from "../input/Input";
 
 type CountryOption = {
   value?: string;
@@ -15,7 +20,7 @@ type CountryOption = {
 
 interface CountrySelectProps extends Omit<
   React.SelectHTMLAttributes<HTMLSelectElement>,
-  "value" | "onChange"
+  "value" | "onChange" | "size"
 > {
   value?: Country;
   options: CountryOption[];
@@ -24,7 +29,17 @@ interface CountrySelectProps extends Omit<
   unicodeFlags?: boolean;
   arrowComponent?: unknown;
   getIconAspectRatio?: unknown;
+  size?: Size;
+  radius?: Radius;
 }
+
+const selectSizeClass: Record<Size, string> = {
+  xs: "h-7 px-2 text-xs",
+  sm: "h-8 px-3 text-sm",
+  md: "h-10 px-3 text-sm",
+  lg: "h-12 px-4 text-base",
+  xl: "h-14 px-5 text-base",
+};
 
 const CountrySelect = ({
   className,
@@ -32,6 +47,8 @@ const CountrySelect = ({
   options,
   onChange,
   value,
+  size = "md",
+  radius = "control",
   iconComponent: _iconComponent,
   unicodeFlags: _unicodeFlags,
   arrowComponent: _arrowComponent,
@@ -52,7 +69,9 @@ const CountrySelect = ({
         onChange={handleChange}
         disabled={disabled}
         className={cn(
-          "border-input bg-card rounded-control flex h-10 w-full appearance-none items-center border px-3 pr-9 text-sm",
+          "border-input bg-card flex w-full appearance-none items-center border pr-9",
+          selectSizeClass[size],
+          radiusClass[radius],
           "duration-base transition-colors",
           "focus-ring",
           "disabled:cursor-not-allowed disabled:opacity-50"
@@ -89,26 +108,29 @@ CountrySelect.displayName = "PhoneInputCountrySelect";
 
 const PhoneNumberField = ({
   className,
-  size: _size,
   type = "tel",
   ref,
   ...props
-}: React.InputHTMLAttributes<HTMLInputElement> & { ref?: React.Ref<HTMLInputElement> }) => (
+}: InputProps & { ref?: React.Ref<HTMLInputElement> }) => (
   <Input ref={ref} type={type} className={cn("min-w-0 flex-1", className)} {...props} />
 );
 PhoneNumberField.displayName = "PhoneNumberField";
 
-export interface PhoneInputProps {
+export interface PhoneInputProps extends FieldProps {
   value?: string;
+  defaultValue?: string;
   onChange?: (value: string | undefined) => void;
   defaultCountry?: string;
   placeholder?: string;
+  size?: Size;
+  radius?: Radius;
   disabled?: boolean;
   className?: string;
   id?: string;
   name?: string;
 }
 
+/** The label names the number field. The ref is that field. */
 const PhoneInput = ({
   className,
   defaultCountry,
@@ -117,31 +139,62 @@ const PhoneInput = ({
   name,
   onChange,
   placeholder,
-  value,
+  size,
+  radius,
+  value: valueProp,
+  defaultValue,
+  label,
+  helpText,
+  controlClassName,
+  error,
+  required,
   ref,
-}: PhoneInputProps & { ref?: React.Ref<HTMLInputElement> }) => (
-  <ReactPhoneInput
-    className={cn("flex w-full items-center gap-2", className)}
-    value={value}
-    onChange={(nextValue) => onChange?.(nextValue)}
-    defaultCountry={defaultCountry as Country | undefined}
-    disabled={disabled}
-    smartCaret={false}
-    countrySelectComponent={CountrySelect}
-    countrySelectProps={{
-      "aria-label": "Country",
-      className: "w-36",
-    }}
-    inputComponent={PhoneNumberField}
-    numberInputProps={{
-      ref,
-      id,
-      name,
-      placeholder,
-      "aria-label": "Phone number",
-    }}
-  />
-);
+}: PhoneInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
+  const messages = useMessages();
+  const [value, setValue] = useControlled<string | undefined>(valueProp, defaultValue, onChange);
+  return (
+    <Field
+      id={id}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      className={className}
+      controlClassName={controlClassName}
+    >
+      {(control, { className: controlClass }) => (
+        <ReactPhoneInput
+          className={cn("flex w-full items-center gap-2", controlClass)}
+          value={value}
+          onChange={(nextValue) => setValue(nextValue)}
+          defaultCountry={defaultCountry as Country | undefined}
+          disabled={disabled}
+          name={name}
+          smartCaret={false}
+          countrySelectComponent={CountrySelect}
+          countrySelectProps={{
+            "aria-label": messages.country,
+            className: "w-36",
+            size,
+            radius,
+          }}
+          inputComponent={PhoneNumberField}
+          numberInputProps={{
+            ref,
+            name,
+            placeholder,
+            size,
+            radius,
+            error: Boolean(error),
+            "aria-label": label ? undefined : messages.phoneNumber,
+            ...control,
+          }}
+        />
+      )}
+    </Field>
+  );
+};
 PhoneInput.displayName = "PhoneInput";
 
 export { PhoneInput };

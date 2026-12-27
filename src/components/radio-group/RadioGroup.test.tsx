@@ -39,7 +39,7 @@ describe("RadioGroup", () => {
     const user = userEvent.setup();
     const onChange = vi.fn();
     render(
-      <RadioGroup onValueChange={onChange}>
+      <RadioGroup onChange={onChange}>
         <RadioGroupItem value="x" label="X" />
         <RadioGroupItem value="y" label="Y" />
       </RadioGroup>

@@ -14,7 +14,7 @@ import {
   EmptyState,
   Heading,
   IconButton,
-  InputField,
+  Input,
   PageHeader,
   PageLayout,
   RadioGroup,
@@ -111,7 +111,7 @@ export default function Orders() {
           <Text id="status" size="body-sm" weight="semibold">
             Status
           </Text>
-          <RadioGroup aria-labelledby="status" value={status} onValueChange={setStatus}>
+          <RadioGroup aria-labelledby="status" value={status} onChange={setStatus}>
             <RadioGroupItem value="alla" label="Alla" />
             {STATUSES.map((value) => (
               <RadioGroupItem key={value} value={value} label={value} />
@@ -157,7 +157,7 @@ export default function Orders() {
         />
         <Stack gap="sm">
           <Stack direction="row" align="end" gap="sm" wrap="wrap">
-            <InputField
+            <Input
               ref={searchField}
               type="search"
               label="Sök"
@@ -221,7 +221,7 @@ function OrderDetails({ order, onRemoved }: { order: Order; onRemoved: () => voi
       <Select
         label="Status"
         value={order.status}
-        onValueChange={async (status) => {
+        onChange={async (status) => {
           await saveStatus(order.id, status as Status);
           toast.success(`Order ${order.id} har status ${status}`);
         }}

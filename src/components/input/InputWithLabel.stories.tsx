@@ -1,11 +1,12 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { Mail, Search, Lock, Eye } from "lucide-react";
 
-import { InputField } from "./InputField";
+import { Textarea } from "../textarea/Textarea";
+import { Input } from "./Input";
 
 const meta = {
-  title: "Components/InputField",
-  component: InputField,
+  title: "Components/Input/With label",
+  component: Input,
   tags: ["autodocs"],
   args: {
     label: "Email address",
@@ -18,7 +19,7 @@ const meta = {
     disabled: { control: "boolean" },
     size: { control: "select", options: ["xs", "sm", "md", "lg", "xl"] },
   },
-} satisfies Meta<typeof InputField>;
+} satisfies Meta<typeof Input>;
 
 export default meta;
 type Story = StoryObj<typeof meta>;
@@ -54,38 +55,20 @@ export const Disabled: Story = {
 export const Types: Story = {
   render: () => (
     <div className="flex max-w-sm flex-col gap-4">
-      <InputField label="Text" type="text" placeholder="Plain text" />
-      <InputField label="Email" type="email" placeholder="you@example.com" />
-      <InputField label="Password" type="password" placeholder="Min 8 characters" />
-      <InputField label="Search" type="search" placeholder="Search…" />
-      <InputField label="Number" type="number" placeholder="0" />
+      <Input label="Text" type="text" placeholder="Plain text" />
+      <Input label="Email" type="email" placeholder="you@example.com" />
+      <Input label="Password" type="password" placeholder="Min 8 characters" />
+      <Input label="Search" type="search" placeholder="Search…" />
+      <Input label="Number" type="number" placeholder="0" />
     </div>
   ),
-};
-
-export const Multiline: Story = {
-  args: {
-    label: "Bio",
-    placeholder: "Tell us a bit about yourself…",
-    multiline: true,
-    helpText: "Max 300 characters.",
-  },
-};
-
-export const MultilineWithError: Story = {
-  args: {
-    label: "Bio",
-    multiline: true,
-    error: "Bio is required.",
-    required: true,
-  },
 };
 
 export const Radius: Story = {
   render: () => (
     <div className="flex max-w-sm flex-col gap-3">
       {(["none", "xs", "sm", "md", "lg", "xl", "full"] as const).map((r) => (
-        <InputField key={r} label={r} placeholder={r} radius={r} />
+        <Input key={r} label={r} placeholder={r} radius={r} />
       ))}
     </div>
   ),
@@ -95,7 +78,7 @@ export const Sizes: Story = {
   render: () => (
     <div className="flex max-w-sm flex-col gap-3">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => (
-        <InputField key={s} label={s} placeholder={s} size={s} />
+        <Input key={s} label={s} placeholder={s} size={s} />
       ))}
     </div>
   ),
@@ -106,7 +89,7 @@ export const SizesWithHelperText: Story = {
   render: () => (
     <div className="flex max-w-sm flex-col gap-4">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => (
-        <InputField
+        <Input
           key={s}
           size={s}
           label={`Size ${s}`}
@@ -123,7 +106,7 @@ export const SizesWithError: Story = {
   render: () => (
     <div className="flex max-w-sm flex-col gap-4">
       {(["xs", "sm", "md", "lg", "xl"] as const).map((s) => (
-        <InputField
+        <Input
           key={s}
           size={s}
           label={`Size ${s}`}
@@ -138,27 +121,22 @@ export const SizesWithError: Story = {
 export const FullForm: Story = {
   render: () => (
     <div className="flex max-w-sm flex-col gap-4">
-      <InputField label="Full name" placeholder="Mattias Hising" required />
-      <InputField
+      <Input label="Full name" placeholder="Mattias Hising" required />
+      <Input
         label="Email"
         type="email"
         placeholder="you@example.com"
         required
         helpText="Used to send your receipt."
       />
-      <InputField
+      <Input
         label="Password"
         type="password"
         placeholder="Min 8 characters"
         required
         error="Password must be at least 8 characters."
       />
-      <InputField
-        label="Bio"
-        multiline
-        placeholder="Tell us about yourself…"
-        helpText="Max 300 characters."
-      />
+      <Textarea label="Bio" placeholder="Tell us about yourself…" helpText="Max 300 characters." />
     </div>
   ),
 };
@@ -167,15 +145,15 @@ export const WithIcons: Story = {
   name: "With icons",
   render: () => (
     <div className="flex max-w-sm flex-col gap-4">
-      <InputField label="Search" leftIcon={<Search />} placeholder="Search…" />
-      <InputField
+      <Input label="Search" leftIcon={<Search />} placeholder="Search…" />
+      <Input
         label="Email"
         type="email"
         leftIcon={<Mail />}
         placeholder="you@example.com"
         helpText="We'll never share your email."
       />
-      <InputField
+      <Input
         label="Password"
         type="password"
         leftIcon={<Lock />}
@@ -190,7 +168,7 @@ export const IconsWithError: Story = {
   name: "Icons — with error",
   render: () => (
     <div className="flex max-w-sm flex-col gap-4">
-      <InputField
+      <Input
         label="Email"
         type="email"
         leftIcon={<Mail />}

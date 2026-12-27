@@ -3,6 +3,9 @@
 import * as React from "react";
 
 import { cn } from "../../lib/cn";
+import { type Radius } from "../../lib/radius";
+import { type Size } from "../../lib/size";
+import { Field, type FieldProps } from "../field/Field";
 import { Input } from "../input/Input";
 import { Loader } from "../loader/Loader";
 
@@ -13,12 +16,17 @@ export interface AddressSuggestion {
   data?: unknown;
 }
 
-export interface AddressInputProps {
+export interface AddressInputProps extends FieldProps {
+  /** Sends the text with a form. */
+  name?: string;
   value?: string;
+  defaultValue?: string;
   onChange?: (value: string) => void;
   onSuggestionSelect?: (suggestion: AddressSuggestion) => void;
   onSearch: (query: string) => Promise<AddressSuggestion[]>;
   placeholder?: string;
+  size?: Size;
+  radius?: Radius;
   debounceMs?: number;
   disabled?: boolean;
   className?: string;
@@ -36,7 +44,16 @@ const AddressInput = ({
   onSearch,
   onSuggestionSelect,
   placeholder,
+  size,
+  radius,
   value,
+  defaultValue,
+  label,
+  helpText,
+  controlClassName,
+  error,
+  required,
+  name,
   ref,
 }: AddressInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
   const generatedId = React.useId();
@@ -46,7 +63,7 @@ const AddressInput = ({
   const blurTimeoutRef = React.useRef<number | undefined>(undefined);
   const requestIdRef = React.useRef(0);
 
-  const [inputValue, setInputValue] = React.useState(value ?? "");
+  const [inputValue, setInputValue] = React.useState(value ?? defaultValue ?? "");
   const [suggestions, setSuggestions] = React.useState<AddressSuggestion[]>([]);
   const [highlightedIndex, setHighlightedIndex] = React.useState(-1);
   const [isLoading, setIsLoading] = React.useState(false);
@@ -65,8 +82,15 @@ const AddressInput = ({
     [ref]
   );
 
+  // An app may empty the field with undefined, so remember whether a value was ever given.
+  const wasControlled = React.useRef(value !== undefined);
   React.useEffect(() => {
-    setInputValue(value ?? "");
+    if (value !== undefined) {
+      wasControlled.current = true;
+      setInputValue(value);
+    } else if (wasControlled.current) {
+      setInputValue("");
+    }
   }, [value]);
 
   React.useEffect(() => {
@@ -197,72 +221,89 @@ const AddressInput = ({
   };
 
   return (
-    <div className={cn("relative w-full", className)}>
-      <Input
-        ref={setRefs}
-        id={inputId}
-        type="text"
-        role="combobox"
-        value={inputValue}
-        disabled={disabled}
-        placeholder={placeholder}
-        onChange={handleInputChange}
-        onFocus={handleInputFocus}
-        onBlur={handleInputBlur}
-        onKeyDown={handleKeyDown}
-        aria-autocomplete="list"
-        aria-controls={isOpen ? listboxId : undefined}
-        aria-expanded={isOpen}
-        aria-activedescendant={
-          highlightedIndex >= 0
-            ? `${listboxId}-option-${suggestions[highlightedIndex]?.id}`
-            : undefined
-        }
-      />
+    <Field
+      id={inputId}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      className={className}
+      controlClassName={controlClassName}
+    >
+      {(control, { className: controlClass }) => (
+        <div className={cn("relative w-full", controlClass)}>
+          <Input
+            ref={setRefs}
+            {...control}
+            name={name}
+            size={size}
+            radius={radius}
+            error={Boolean(error)}
+            type="text"
+            role="combobox"
+            value={inputValue}
+            disabled={disabled}
+            placeholder={placeholder}
+            onChange={handleInputChange}
+            onFocus={handleInputFocus}
+            onBlur={handleInputBlur}
+            onKeyDown={handleKeyDown}
+            aria-autocomplete="list"
+            aria-controls={isOpen ? listboxId : undefined}
+            aria-expanded={isOpen}
+            aria-activedescendant={
+              highlightedIndex >= 0
+                ? `${listboxId}-option-${suggestions[highlightedIndex]?.id}`
+                : undefined
+            }
+          />
 
-      {isOpen && (
-        <div
-          id={listboxId}
-          role="listbox"
-          className={cn(
-            "border-border bg-popover text-popover-foreground absolute top-full z-[var(--z-dropdown)] mt-2 w-full overflow-hidden rounded-md border shadow-md"
-          )}
-        >
-          {isLoading ? (
-            <div className="text-muted-foreground flex items-center gap-2 px-3 py-3 text-sm">
-              <Loader size="sm" label="Searching addresses" />
-              <span>Searching...</span>
+          {isOpen && (
+            <div
+              id={listboxId}
+              role="listbox"
+              className={cn(
+                "border-border bg-popover text-popover-foreground absolute top-full z-[var(--z-dropdown)] mt-2 w-full overflow-hidden rounded-md border shadow-md"
+              )}
+            >
+              {isLoading ? (
+                <div className="text-muted-foreground flex items-center gap-2 px-3 py-3 text-sm">
+                  <Loader size="sm" label="Searching addresses" />
+                  <span>Searching...</span>
+                </div>
+              ) : suggestions.length === 0 ? (
+                <div className="text-muted-foreground px-3 py-3 text-sm">No results found</div>
+              ) : (
+                <ul className="max-h-72 overflow-y-auto py-1">
+                  {suggestions.map((suggestion, index) => (
+                    <li key={suggestion.id}>
+                      <button
+                        id={`${listboxId}-option-${suggestion.id}`}
+                        type="button"
+                        role="option"
+                        aria-selected={index === highlightedIndex}
+                        className={cn(
+                          "flex w-full items-start px-3 py-2 text-left text-sm transition-colors",
+                          index === highlightedIndex
+                            ? "bg-accent text-accent-foreground"
+                            : "text-foreground hover:bg-accent/50"
+                        )}
+                        onMouseDown={(event) => event.preventDefault()}
+                        onMouseEnter={() => setHighlightedIndex(index)}
+                        onClick={() => selectSuggestion(suggestion)}
+                      >
+                        {suggestion.label}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
             </div>
-          ) : suggestions.length === 0 ? (
-            <div className="text-muted-foreground px-3 py-3 text-sm">No results found</div>
-          ) : (
-            <ul className="max-h-72 overflow-y-auto py-1">
-              {suggestions.map((suggestion, index) => (
-                <li key={suggestion.id}>
-                  <button
-                    id={`${listboxId}-option-${suggestion.id}`}
-                    type="button"
-                    role="option"
-                    aria-selected={index === highlightedIndex}
-                    className={cn(
-                      "flex w-full items-start px-3 py-2 text-left text-sm transition-colors",
-                      index === highlightedIndex
-                        ? "bg-accent text-accent-foreground"
-                        : "text-foreground hover:bg-accent/50"
-                    )}
-                    onMouseDown={(event) => event.preventDefault()}
-                    onMouseEnter={() => setHighlightedIndex(index)}
-                    onClick={() => selectSuggestion(suggestion)}
-                  >
-                    {suggestion.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
           )}
         </div>
       )}
-    </div>
+    </Field>
   );
 };
 AddressInput.displayName = "AddressInput";

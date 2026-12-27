@@ -5,14 +5,9 @@ import { Eye, EyeOff } from "lucide-react";
 import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
-import { InputField, type InputFieldProps } from "../input-field/InputField";
+import { Input, type InputProps } from "../input/Input";
 
-type SingleLineProps = Extract<InputFieldProps, { multiline?: false }>;
-
-export interface PasswordInputProps extends Omit<
-  SingleLineProps,
-  "type" | "multiline" | "rightIcon"
-> {
+export interface PasswordInputProps extends Omit<InputProps, "type" | "rightIcon" | "endSlot"> {
   /** "new-password" when choosing one, so the password manager suggests a strong one. */
   autoComplete?: "current-password" | "new-password" | "one-time-code" | "off";
 }
@@ -35,9 +30,9 @@ const roomClass: Record<Size, string> = {
 /** A password field with a button that shows what was typed. */
 const PasswordInput = ({
   size = "md",
-  className,
   autoComplete = "current-password",
   disabled,
+  controlClassName,
   ref,
   ...props
 }: PasswordInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
@@ -45,7 +40,7 @@ const PasswordInput = ({
   const [visible, setVisible] = React.useState(false);
   const Icon = visible ? EyeOff : Eye;
   return (
-    <InputField
+    <Input
       ref={ref}
       autoCapitalize="none"
       autoCorrect="off"
@@ -55,7 +50,7 @@ const PasswordInput = ({
       size={size}
       disabled={disabled}
       autoComplete={autoComplete}
-      className={cn(roomClass[size], className)}
+      controlClassName={cn(roomClass[size], controlClassName)}
       endSlot={
         <button
           type="button"

@@ -6,7 +6,8 @@ import { useId } from "react";
 import { cn } from "../../lib/cn";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
-import { Label } from "../label/Label";
+import { useCharacterCount } from "../field/count";
+import { Field, type FieldProps } from "../field/Field";
 
 const textareaSizeClass: Record<Size, string> = {
   xs: "px-2 py-1 text-xs",
@@ -16,113 +17,92 @@ const textareaSizeClass: Record<Size, string> = {
   xl: "px-5 py-4 text-base",
 };
 
-const labelSizeClass: Record<Size, string> = {
-  xs: "text-xs",
-  sm: "text-xs",
-  md: "text-sm",
-  lg: "text-sm",
-  xl: "text-base",
-};
-
-const helperSizeClass: Record<Size, string> = {
-  xs: "text-xs",
-  sm: "text-xs",
-  md: "text-xs",
-  lg: "text-sm",
-  xl: "text-sm",
-};
-
-export interface TextareaProps extends Omit<
-  React.TextareaHTMLAttributes<HTMLTextAreaElement>,
-  "size"
-> {
-  /** Visual label rendered above the textarea */
-  label?: string;
-  /** Helper text shown below the textarea */
-  helpText?: string;
-  /** Error message (string) or error state flag (boolean) */
-  error?: string | boolean;
-  /** Marks the label with a required indicator */
-  required?: boolean;
-  /** className applied to the outer wrapper div */
-  wrapperClassName?: string;
+export interface TextareaProps
+  extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "size">, FieldProps {
   size?: Size;
   radius?: Radius;
   /** When true the textarea grows automatically with content */
   autoResize?: boolean;
+  /** Counts the characters against `maxLength`, and lets people write too much instead of stopping them. */
+  showCount?: boolean;
 }
 
 const Textarea = ({
   className,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   size = "md",
   radius = "control",
   autoResize = false,
-  id: idProp,
-  wrapperClassName,
+  showCount = false,
+  maxLength,
+  id,
   onChange,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
   ref,
   ...props
 }: TextareaProps & { ref?: React.Ref<HTMLTextAreaElement> }) => {
-  const generatedId = useId();
-  const id = idProp ?? generatedId;
-  const helpTextId = helpText ? `${id}-help` : undefined;
-  const errorId = typeof error === "string" ? `${id}-error` : undefined;
-  const hasError = Boolean(error);
-  const describedBy =
-    [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
+  const ownId = useId();
+  const count = useCharacterCount({
+    id: id ?? ownId,
+    showCount,
+    maxLength,
+    value: props.value,
+    defaultValue: props.defaultValue,
+  });
+  const hasError = Boolean(error) || count.over;
 
   const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     if (autoResize) {
       e.target.style.height = "auto";
       e.target.style.height = `${e.target.scrollHeight}px`;
     }
+    count.track(e.target.value);
     onChange?.(e);
   };
 
   return (
-    <div className={cn("flex flex-col", wrapperClassName)}>
-      {label && (
-        <Label htmlFor={id} required={required} className={cn("mb-1.5", labelSizeClass[size])}>
-          {label}
-        </Label>
+    <Field
+      id={id ?? ownId}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      invalid={count.over}
+      describedBy={[describedBy, count.countId].filter(Boolean).join(" ") || undefined}
+      helpEnd={count.count}
+      className={className}
+      controlClassName={controlClassName}
+    >
+      {(control, { className: controlClass }) => (
+        <textarea
+          ref={ref}
+          maxLength={count.active ? undefined : maxLength}
+          onChange={handleChange}
+          className={cn(
+            "border-input bg-card flex w-full border",
+            "placeholder:text-muted-foreground",
+            "duration-base transition-colors",
+            "focus-ring",
+            "disabled:cursor-not-allowed disabled:opacity-50",
+            "min-h-[100px]",
+            autoResize ? "resize-none overflow-hidden" : "resize-y",
+            textareaSizeClass[size],
+            radiusClass[radius],
+            hasError && "border-destructive",
+            controlClass
+          )}
+          {...props}
+          {...control}
+          aria-invalid={control["aria-invalid"] ?? ariaInvalid}
+        />
       )}
-      <textarea
-        ref={ref}
-        id={id}
-        required={required}
-        onChange={handleChange}
-        className={cn(
-          "border-input bg-card flex w-full border",
-          "placeholder:text-muted-foreground",
-          "duration-base transition-colors",
-          "focus-ring",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          "min-h-[100px]",
-          autoResize ? "resize-none overflow-hidden" : "resize-y",
-          textareaSizeClass[size],
-          radiusClass[radius],
-          hasError && "border-destructive",
-          className
-        )}
-        {...props}
-        aria-invalid={hasError || props["aria-invalid"]}
-        aria-describedby={describedBy}
-      />
-      {helpText && (
-        <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
-          {helpText}
-        </p>
-      )}
-      {typeof error === "string" && (
-        <p id={errorId} role="alert" className={cn("text-destructive mt-1", helperSizeClass[size])}>
-          {error}
-        </p>
-      )}
-    </div>
+    </Field>
   );
 };
 Textarea.displayName = "Textarea";

@@ -3,6 +3,7 @@
 import * as React from "react";
 
 import { cn } from "../../lib/cn";
+import { Field, focusFirstPart, type FieldProps } from "../field/Field";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { useControlled } from "../../lib/use-controlled";
@@ -42,7 +43,10 @@ export interface SegmentedControlOption {
   icon?: React.ReactNode;
 }
 
-export interface SegmentedControlProps {
+export interface SegmentedControlProps extends FieldProps {
+  id?: string;
+  /** The group. Focusing it focuses the chosen option. */
+  ref?: React.Ref<HTMLDivElement>;
   options: SegmentedControlOption[];
   value?: string;
   /** The first choice, when the control keeps track of its own value. */
@@ -73,59 +77,89 @@ function SegmentedControl({
   className,
   name,
   "aria-label": ariaLabel,
+  label,
+  helpText,
+  controlClassName,
+  error,
+  required,
+  id,
+  ref,
 }: SegmentedControlProps) {
   const groupName = React.useId();
   const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
   return (
-    <div
-      role="radiogroup"
-      aria-label={ariaLabel}
-      className={cn(
-        "border-border bg-muted inline-flex items-center gap-px border p-0.5",
-        radiusClass[radius],
-        fullWidth && "w-full",
-        disabled && "opacity-50",
-        segmentedSizeClass[size],
-        className
-      )}
-      style={{ "--outer-radius": outerRadius[radius] } as React.CSSProperties}
+    <Field
+      as="group"
+      id={id}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {options.map((opt) => {
-        const isDisabled = disabled || opt.disabled;
-        return (
-          <label
-            key={opt.value}
-            className={cn(
-              "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors",
-              "text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm",
-              "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-1",
-              "forced-colors:has-checked:bg-[Highlight] forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none",
-              // The inner corner is the outer minus the padding, so the two curves run side by side.
-              "[border-radius:max(0px,calc(var(--outer-radius)-3px))]",
-              segmentedPaddingClass[size],
-              isDisabled ? "cursor-not-allowed" : "hover:text-foreground cursor-pointer",
-              opt.disabled && !disabled && "opacity-40"
-            )}
-          >
-            <input
-              type="radio"
-              name={name ?? groupName}
-              value={opt.value}
-              checked={opt.value === value}
-              disabled={isDisabled}
-              onChange={() => setValue(opt.value)}
-              className="absolute inset-0 cursor-[inherit] opacity-0"
-            />
-            {opt.icon && (
-              <span className="shrink-0" aria-hidden="true">
-                {opt.icon}
-              </span>
-            )}
-            {opt.label}
-          </label>
-        );
-      })}
-    </div>
+      {(control, { labelId, className: controlClass }) => (
+        <div
+          ref={ref}
+          id={control.id}
+          role="radiogroup"
+          aria-label={ariaLabel}
+          aria-labelledby={ariaLabel ? undefined : labelId}
+          aria-describedby={control["aria-describedby"]}
+          aria-invalid={control["aria-invalid"]}
+          aria-required={required || undefined}
+          {...focusFirstPart}
+          className={cn(
+            "border-border bg-muted inline-flex items-center gap-px self-start border p-0.5",
+            error && "border-destructive",
+            radiusClass[radius],
+            fullWidth && "w-full",
+            disabled && "opacity-50",
+            segmentedSizeClass[size],
+            controlClass
+          )}
+          style={{ "--outer-radius": outerRadius[radius] } as React.CSSProperties}
+        >
+          {options.map((opt) => {
+            const isDisabled = disabled || opt.disabled;
+            return (
+              <label
+                key={opt.value}
+                className={cn(
+                  "relative inline-flex h-full flex-1 items-center justify-center gap-1.5 font-medium whitespace-nowrap transition-colors",
+                  "text-muted-foreground has-checked:bg-card has-checked:text-foreground has-checked:shadow-sm",
+                  "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-1",
+                  "forced-colors:has-checked:bg-[Highlight] forced-colors:has-checked:text-[HighlightText] forced-colors:has-checked:forced-color-adjust-none",
+                  // The inner corner is the outer minus the padding, so the two curves run side by side.
+                  "[border-radius:max(0px,calc(var(--outer-radius)-3px))]",
+                  segmentedPaddingClass[size],
+                  isDisabled ? "cursor-not-allowed" : "hover:text-foreground cursor-pointer",
+                  opt.disabled && !disabled && "opacity-40"
+                )}
+              >
+                <input
+                  type="radio"
+                  name={name ?? groupName}
+                  value={opt.value}
+                  checked={opt.value === value}
+                  required={required}
+                  disabled={isDisabled}
+                  onChange={() => setValue(opt.value)}
+                  className="absolute inset-0 cursor-[inherit] opacity-0"
+                />
+                {opt.icon && (
+                  <span className="shrink-0" aria-hidden="true">
+                    {opt.icon}
+                  </span>
+                )}
+                {opt.label}
+              </label>
+            );
+          })}
+        </div>
+      )}
+    </Field>
   );
 }
 

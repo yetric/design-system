@@ -2,13 +2,12 @@
 
 import * as React from "react";
 import { Minus, Plus } from "lucide-react";
-import { useId } from "react";
 
 import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
-import { Label } from "../label/Label";
+import { Field, type FieldProps } from "../field/Field";
 
 const numberInputSizeClass: Record<Size, string> = {
   xs: "h-7 px-2 text-xs",
@@ -34,26 +33,13 @@ const stepIconSizeClass: Record<Size, string> = {
   xl: "h-5 w-5",
 };
 
-const labelSizeClass: Record<Size, string> = {
-  xs: "text-xs",
-  sm: "text-xs",
-  md: "text-sm",
-  lg: "text-sm",
-  xl: "text-base",
-};
-
-const helperSizeClass: Record<Size, string> = {
-  xs: "text-xs",
-  sm: "text-xs",
-  md: "text-xs",
-  lg: "text-sm",
-  xl: "text-sm",
-};
-
-export interface NumberInputProps extends Omit<
-  React.InputHTMLAttributes<HTMLInputElement>,
-  "size" | "type" | "value" | "defaultValue" | "onChange"
-> {
+export interface NumberInputProps
+  extends
+    Omit<
+      React.InputHTMLAttributes<HTMLInputElement>,
+      "size" | "type" | "value" | "defaultValue" | "onChange"
+    >,
+    FieldProps {
   value?: number;
   /** The first number, when the field keeps track of its own. */
   defaultValue?: number;
@@ -62,16 +48,6 @@ export interface NumberInputProps extends Omit<
   min?: number;
   max?: number;
   step?: number;
-  /** Visual label rendered above the input */
-  label?: string;
-  /** Helper text shown below the input */
-  helpText?: string;
-  /** Error message (string) or error state flag (boolean) */
-  error?: string | boolean;
-  /** Marks the label with a required indicator */
-  required?: boolean;
-  /** className applied to the outer wrapper div */
-  wrapperClassName?: string;
   size?: Size;
   radius?: Radius;
 }
@@ -80,6 +56,7 @@ const NumberInput = ({
   className,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   size = "md",
@@ -92,8 +69,9 @@ const NumberInput = ({
   step = 1,
   disabled,
   id: idProp,
-  wrapperClassName,
   onBlur,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
   ref,
   ...props
 }: NumberInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
@@ -109,13 +87,7 @@ const NumberInput = ({
   };
   // Holds what is being typed, so "-", "1." and an out-of-range start such as "1" of "15" survive.
   const [draft, setDraft] = React.useState<string | null>(null);
-  const generatedId = useId();
-  const id = idProp ?? generatedId;
-  const helpTextId = helpText ? `${id}-help` : undefined;
-  const errorId = typeof error === "string" ? `${id}-error` : undefined;
   const hasError = Boolean(error);
-  const describedBy =
-    [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
 
   const clamp = (v: number) => {
     if (min !== undefined && v < min) return min;
@@ -151,95 +123,88 @@ const NumberInput = ({
   const ringColor = hasError ? "outline-destructive" : "outline-ring";
 
   return (
-    <div className={cn("flex flex-col", wrapperClassName)}>
-      {label && (
-        <Label htmlFor={id} required={required} className={cn("mb-1.5", labelSizeClass[size])}>
-          {label}
-        </Label>
-      )}
-
-      <div
-        className={cn(
-          "bg-card duration-base inline-flex items-center border transition-colors",
-          "overflow-hidden has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
-          borderColor,
-          ringColor,
-          radiusClass[radius],
-          disabled && "cursor-not-allowed opacity-50"
-        )}
-      >
-        {/* Decrement */}
-        <button
-          type="button"
-          aria-label={label ? messages.decreaseField(label) : messages.decrease}
-          tabIndex={-1}
-          onClick={() => stepBy(-step)}
-          disabled={!canDecrement}
+    <Field
+      id={idProp}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      describedBy={describedBy}
+      className={className}
+      controlClassName={controlClassName}
+    >
+      {(control, { className: controlClass }) => (
+        <div
           className={cn(
-            "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
-            "hover:text-foreground hover:bg-muted active:bg-accent",
-            "disabled:pointer-events-none disabled:opacity-50",
-            stepBtnSizeClass[size]
+            "bg-card duration-base inline-flex items-center border transition-colors",
+            "overflow-hidden has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
+            borderColor,
+            ringColor,
+            radiusClass[radius],
+            disabled && "cursor-not-allowed opacity-50",
+            controlClass
           )}
         >
-          <Minus className={stepIconSizeClass[size]} aria-hidden="true" />
-        </button>
+          {/* Decrement */}
+          <button
+            type="button"
+            aria-label={label ? messages.decreaseField(label) : messages.decrease}
+            tabIndex={-1}
+            onClick={() => stepBy(-step)}
+            disabled={!canDecrement}
+            className={cn(
+              "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
+              "hover:text-foreground hover:bg-muted active:bg-accent",
+              "disabled:pointer-events-none disabled:opacity-50",
+              stepBtnSizeClass[size]
+            )}
+          >
+            <Minus className={stepIconSizeClass[size]} aria-hidden="true" />
+          </button>
 
-        {/* Input */}
-        <input
-          ref={ref}
-          id={id}
-          type="number"
-          inputMode={decimals > 0 ? "decimal" : (min ?? -1) < 0 ? undefined : "numeric"}
-          value={draft ?? value ?? ""}
-          onChange={handleInputChange}
-          onBlur={handleBlur}
-          required={required}
-          min={min}
-          max={max}
-          step={step}
-          disabled={disabled}
-          className={cn(
-            "min-w-0 flex-1 bg-transparent text-center tabular-nums outline-none",
-            "placeholder:text-muted-foreground",
-            "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-            numberInputSizeClass[size],
-            className
-          )}
-          {...props}
-          aria-invalid={hasError || props["aria-invalid"]}
-          aria-describedby={describedBy}
-        />
+          {/* Input */}
+          <input
+            ref={ref}
+            type="number"
+            inputMode={decimals > 0 ? "decimal" : (min ?? -1) < 0 ? undefined : "numeric"}
+            value={draft ?? value ?? ""}
+            onChange={handleInputChange}
+            onBlur={handleBlur}
+            min={min}
+            max={max}
+            step={step}
+            disabled={disabled}
+            className={cn(
+              "min-w-0 flex-1 bg-transparent text-center tabular-nums outline-none",
+              "placeholder:text-muted-foreground",
+              "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+              numberInputSizeClass[size]
+            )}
+            {...props}
+            {...control}
+            aria-invalid={control["aria-invalid"] ?? ariaInvalid}
+          />
 
-        {/* Increment */}
-        <button
-          type="button"
-          aria-label={label ? messages.increaseField(label) : messages.increase}
-          tabIndex={-1}
-          onClick={() => stepBy(step)}
-          disabled={!canIncrement}
-          className={cn(
-            "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
-            "hover:text-foreground hover:bg-muted active:bg-accent",
-            "disabled:pointer-events-none disabled:opacity-50",
-            stepBtnSizeClass[size]
-          )}
-        >
-          <Plus className={stepIconSizeClass[size]} aria-hidden="true" />
-        </button>
-      </div>
-
-      {helpText && (
-        <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
-          {helpText}
-        </p>
+          {/* Increment */}
+          <button
+            type="button"
+            aria-label={label ? messages.increaseField(label) : messages.increase}
+            tabIndex={-1}
+            onClick={() => stepBy(step)}
+            disabled={!canIncrement}
+            className={cn(
+              "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
+              "hover:text-foreground hover:bg-muted active:bg-accent",
+              "disabled:pointer-events-none disabled:opacity-50",
+              stepBtnSizeClass[size]
+            )}
+          >
+            <Plus className={stepIconSizeClass[size]} aria-hidden="true" />
+          </button>
+        </div>
       )}
-      {typeof error === "string" && (
-        <p id={errorId} role="alert" className={cn("text-destructive mt-1", helperSizeClass[size])}>
-          {error}
-        </p>
-      )}
-    </div>
+    </Field>
   );
 };
 NumberInput.displayName = "NumberInput";
