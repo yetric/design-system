@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.9.11](https://github.com/yetric/design-system/compare/v0.9.10...v0.9.11) (2026-12-27)
+
+
+### ✨ Features
+
+* our own PieChart, and no more Recharts ([#113](https://github.com/yetric/design-system/issues/113)) ([7f8b671](https://github.com/yetric/design-system/commit/7f8b671b7d8375c2ab926bf25b06f8ba74c88bfb))
+
+
+### 📚 Documentation
+
+* add MOVING-FORWARD.md, with duplicates and prioritized issues ([#147](https://github.com/yetric/design-system/issues/147)) ([d31f034](https://github.com/yetric/design-system/commit/d31f0340cae967a185618bc52a4d7ca49dc40709))
+
 ## [0.9.10](https://github.com/yetric/design-system/compare/v0.9.9...v0.9.10) (2026-12-27)
 
 
