@@ -27,16 +27,25 @@ const radioIndicatorSizeClass: Record<Size, string> = {
 // ─── RadioGroup ───────────────────────────────────────────────────────────────
 
 export interface RadioGroupProps
-  extends React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>, FieldProps {}
+  extends
+    Omit<React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>, "onChange">,
+    FieldProps {
+  onChange?: (value: string) => void;
+  /** @deprecated Use `onChange`. */
+  onValueChange?: (value: string) => void;
+}
 
 const RadioGroup = ({
   className,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   id,
   "aria-describedby": describedBy,
+  onChange,
+  onValueChange,
   ref,
   ...props
 }: RadioGroupProps & {
@@ -50,8 +59,10 @@ const RadioGroup = ({
     error={error}
     required={required}
     describedBy={describedBy}
+    className={className}
+    controlClassName={controlClassName}
   >
-    {(control, { labelId }) => (
+    {(control, { labelId, className: controlClass }) => (
       <RadioGroupPrimitive.Root
         ref={ref}
         id={control.id}
@@ -59,8 +70,12 @@ const RadioGroup = ({
         aria-labelledby={labelId}
         aria-describedby={control["aria-describedby"]}
         aria-invalid={control["aria-invalid"]}
-        className={cn("grid gap-2", className)}
+        className={cn("grid gap-2", controlClass)}
         {...props}
+        onValueChange={(value) => {
+          onChange?.(value);
+          onValueChange?.(value);
+        }}
       />
     )}
   </Field>

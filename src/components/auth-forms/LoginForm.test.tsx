@@ -62,7 +62,7 @@ describe("LoginForm", () => {
   });
 
   it("shows an external error and loading state", () => {
-    render(<LoginForm onSubmit={vi.fn()} error="Invalid credentials." loading={true} />);
+    render(<LoginForm onSubmit={vi.fn()} error="Invalid credentials." isLoading={true} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("Invalid credentials.");
     expect(screen.getByRole("button", { name: /log in/i })).toBeDisabled();

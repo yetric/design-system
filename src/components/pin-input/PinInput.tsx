@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useControlled } from "../../lib/use-controlled";
 import { useMessages } from "../../lib/messages";
 import { Field, type FieldProps } from "../field/Field";
 import { radiusClass, type Radius } from "../../lib/radius";
@@ -19,12 +20,13 @@ export interface PinInputProps
   extends
     Omit<
       React.InputHTMLAttributes<HTMLInputElement>,
-      "size" | "value" | "onChange" | "type" | "maxLength"
+      "size" | "value" | "defaultValue" | "onChange" | "type" | "maxLength"
     >,
     FieldProps {
   /** Number of digits. */
   length?: number;
   value?: string;
+  defaultValue?: string;
   onChange?: (value: string) => void;
   /** Hide the digits, as in a password field. */
   mask?: boolean;
@@ -40,13 +42,15 @@ export interface PinInputProps
  */
 const PinInput = ({
   length = 4,
-  value = "",
+  value: valueProp,
+  defaultValue = "",
   onChange,
   mask = false,
   size = "md",
   radius = "control",
   label,
   helpText,
+  controlClassName,
   error = false,
   required,
   disabled = false,
@@ -59,13 +63,14 @@ const PinInput = ({
   ...props
 }: PinInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
   const messages = useMessages();
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
   const hasError = Boolean(error);
   const activeIndex = Math.min(value.length, length - 1);
 
   const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     const next = event.target.value.replace(/\D/g, "").slice(0, length);
     if (next === value) return;
-    onChange?.(next);
+    setValue(next);
     if (next.length === length) onComplete?.(next);
   };
 
@@ -79,10 +84,15 @@ const PinInput = ({
       size={size}
       describedBy={describedBy}
       className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
+      {(control, { className: controlClass }) => (
         <div
-          className={cn("group relative inline-flex gap-2 self-start", disabled && "opacity-50")}
+          className={cn(
+            "group relative inline-flex gap-2 self-start",
+            disabled && "opacity-50",
+            controlClass
+          )}
         >
           <input
             ref={ref}

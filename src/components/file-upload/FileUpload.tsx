@@ -15,6 +15,8 @@ interface FileUploadProps extends FieldProps {
   maxSize?: number;
   maxFiles?: number;
   disabled?: boolean;
+  onChange?: (files: File[]) => void;
+  /** @deprecated Use `onChange`. */
   onFilesChange?: (files: File[]) => void;
   className?: string;
 }
@@ -60,10 +62,12 @@ const FileUpload = ({
   maxSize,
   maxFiles,
   disabled = false,
+  onChange,
   onFilesChange,
   className,
   label,
   helpText,
+  controlClassName,
   error: errorProp,
   required,
   id,
@@ -92,9 +96,11 @@ const FileUpload = ({
     (nextItems: FileUploadItem[]) => {
       itemsRef.current = nextItems;
       setItems(nextItems);
-      onFilesChange?.(nextItems.map((item) => item.file));
+      const files = nextItems.map((item) => item.file);
+      onChange?.(files);
+      onFilesChange?.(files);
     },
-    [onFilesChange]
+    [onChange, onFilesChange]
   );
 
   const createItem = React.useCallback((file: File): FileUploadItem => {
@@ -183,9 +189,11 @@ const FileUpload = ({
       // What went wrong with the last files comes first, since it is what just happened.
       error={error ?? errorProp}
       required={required}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
-        <div ref={ref} className={cn("w-full", className)} {...focusFirstPart}>
+      {(control, { className: controlClass }) => (
+        <div ref={ref} className={cn("w-full", controlClass)} {...focusFirstPart}>
           {/* The whole area is the label of a normal file input, so clicks and keys work by themselves. */}
           <Paper
             as="label"

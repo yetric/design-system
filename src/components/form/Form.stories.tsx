@@ -223,7 +223,7 @@ function SelectForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Country</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a country" />
@@ -249,7 +249,7 @@ function SelectForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Timezone</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select a timezone" />
@@ -335,7 +335,7 @@ function CheckboxForm() {
                     render={({ field }) => (
                       <FormItem className="flex flex-row items-center space-y-0 space-x-3">
                         <FormControl>
-                          <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                          <Checkbox checked={field.value} onChange={field.onChange} />
                         </FormControl>
                         <FormLabel className="font-normal capitalize">{channel}</FormLabel>
                       </FormItem>
@@ -350,7 +350,7 @@ function CheckboxForm() {
                 render={({ field }) => (
                   <FormItem className="flex flex-row items-start space-y-0 space-x-3">
                     <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      <Checkbox checked={field.value} onChange={field.onChange} />
                     </FormControl>
                     <div className="space-y-1 leading-none">
                       <FormLabel>I accept the terms and conditions</FormLabel>
@@ -418,7 +418,7 @@ function RadioForm() {
                     <FormLabel>Plan</FormLabel>
                     <FormControl>
                       <RadioGroup
-                        onValueChange={field.onChange}
+                        onChange={field.onChange}
                         defaultValue={field.value}
                         className="gap-3"
                       >
@@ -439,7 +439,7 @@ function RadioForm() {
                     <FormLabel>Billing cycle</FormLabel>
                     <FormControl>
                       <RadioGroup
-                        onValueChange={field.onChange}
+                        onChange={field.onChange}
                         defaultValue={field.value}
                         className="flex flex-row gap-6"
                       >
@@ -534,7 +534,7 @@ function ProfileForm() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Country</FormLabel>
-                    <Select onValueChange={field.onChange} defaultValue={field.value}>
+                    <Select onChange={field.onChange} defaultValue={field.value}>
                       <FormControl>
                         <SelectTrigger>
                           <SelectValue placeholder="Select country" />
@@ -559,7 +559,7 @@ function ProfileForm() {
                     <FormLabel>Role</FormLabel>
                     <FormControl>
                       <RadioGroup
-                        onValueChange={field.onChange}
+                        onChange={field.onChange}
                         defaultValue={field.value}
                         className="flex gap-4"
                       >
@@ -579,7 +579,7 @@ function ProfileForm() {
                 render={({ field }) => (
                   <FormItem className="flex items-center space-y-0 space-x-3">
                     <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      <Checkbox checked={field.value} onChange={field.onChange} />
                     </FormControl>
                     <FormLabel className="font-normal">Send me product updates</FormLabel>
                   </FormItem>
@@ -591,7 +591,7 @@ function ProfileForm() {
                 render={({ field }) => (
                   <FormItem className="flex items-start space-y-0 space-x-3">
                     <FormControl>
-                      <Checkbox checked={field.value} onCheckedChange={field.onChange} />
+                      <Checkbox checked={field.value} onChange={field.onChange} />
                     </FormControl>
                     <div>
                       <FormLabel>Accept terms and conditions</FormLabel>

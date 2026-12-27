@@ -30,9 +30,9 @@ const roomClass: Record<Size, string> = {
 /** A password field with a button that shows what was typed. */
 const PasswordInput = ({
   size = "md",
-  className,
   autoComplete = "current-password",
   disabled,
+  controlClassName,
   ref,
   ...props
 }: PasswordInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
@@ -50,7 +50,7 @@ const PasswordInput = ({
       size={size}
       disabled={disabled}
       autoComplete={autoComplete}
-      className={cn(roomClass[size], className)}
+      controlClassName={cn(roomClass[size], controlClassName)}
       endSlot={
         <button
           type="button"

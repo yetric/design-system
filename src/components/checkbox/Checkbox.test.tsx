@@ -29,7 +29,7 @@ describe("Checkbox", () => {
 
   it("calls onCheckedChange when clicked", async () => {
     const handler = vi.fn();
-    render(<Checkbox aria-label="Terms" onCheckedChange={handler} />);
+    render(<Checkbox aria-label="Terms" onChange={handler} />);
     await userEvent.click(screen.getByRole("checkbox", { name: "Terms" }));
     expect(handler).toHaveBeenCalledWith(true);
   });

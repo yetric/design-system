@@ -58,7 +58,7 @@ describe("SignupForm", () => {
   });
 
   it("shows an external error and loading state", () => {
-    render(<SignupForm onSubmit={vi.fn()} error="Unable to create account." loading={true} />);
+    render(<SignupForm onSubmit={vi.fn()} error="Unable to create account." isLoading={true} />);
 
     expect(screen.getByRole("alert")).toHaveTextContent("Unable to create account.");
     expect(screen.getByRole("button", { name: /create account/i })).toBeDisabled();

@@ -48,8 +48,6 @@ export interface NumberInputProps
   min?: number;
   max?: number;
   step?: number;
-  /** className applied to the outer wrapper div */
-  wrapperClassName?: string;
   size?: Size;
   radius?: Radius;
 }
@@ -58,6 +56,7 @@ const NumberInput = ({
   className,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   size = "md",
@@ -70,7 +69,6 @@ const NumberInput = ({
   step = 1,
   disabled,
   id: idProp,
-  wrapperClassName,
   onBlur,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
@@ -133,9 +131,10 @@ const NumberInput = ({
       required={required}
       size={size}
       describedBy={describedBy}
-      className={wrapperClassName}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
+      {(control, { className: controlClass }) => (
         <div
           className={cn(
             "bg-card duration-base inline-flex items-center border transition-colors",
@@ -143,7 +142,8 @@ const NumberInput = ({
             borderColor,
             ringColor,
             radiusClass[radius],
-            disabled && "cursor-not-allowed opacity-50"
+            disabled && "cursor-not-allowed opacity-50",
+            controlClass
           )}
         >
           {/* Decrement */}
@@ -179,8 +179,7 @@ const NumberInput = ({
               "min-w-0 flex-1 bg-transparent text-center tabular-nums outline-none",
               "placeholder:text-muted-foreground",
               "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-              numberInputSizeClass[size],
-              className
+              numberInputSizeClass[size]
             )}
             {...props}
             {...control}

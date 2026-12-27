@@ -20,7 +20,13 @@ const thumbClass: Record<SliderSize, string> = {
 };
 
 export interface SliderProps
-  extends React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>, FieldProps {
+  extends
+    Omit<React.ComponentPropsWithoutRef<typeof SliderPrimitive.Root>, "onChange">,
+    FieldProps {
+  /** One number for each thumb. */
+  onChange?: (value: number[]) => void;
+  /** @deprecated Use `onChange`. */
+  onValueChange?: (value: number[]) => void;
   size?: SliderSize;
   /** Accessible label forwarded to the slider thumb(s). Required when no visible label is associated. */
   "aria-label"?: string;
@@ -37,10 +43,13 @@ const Slider = ({
   thumbLabels,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   id,
   "aria-describedby": describedBy,
+  onChange,
+  onValueChange,
   ref,
   ...props
 }: SliderProps & { ref?: React.Ref<React.ComponentRef<typeof SliderPrimitive.Root>> }) => (
@@ -52,17 +61,23 @@ const Slider = ({
     error={error}
     required={required}
     describedBy={describedBy}
+    className={className}
+    controlClassName={controlClassName}
   >
-    {(control, { labelId }) => (
+    {(control, { labelId, className: controlClass }) => (
       <SliderPrimitive.Root
         ref={ref}
         id={control.id}
         className={cn(
           "relative flex w-full touch-none items-center select-none data-[disabled]:opacity-50",
-          className
+          controlClass
         )}
         {...focusFirstPart}
         {...props}
+        onValueChange={(value) => {
+          onChange?.(value);
+          onValueChange?.(value);
+        }}
       >
         <SliderPrimitive.Track
           className={cn(

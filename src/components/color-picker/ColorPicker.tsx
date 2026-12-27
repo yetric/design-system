@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { useControlled } from "../../lib/use-controlled";
 import { Field, focusFirstPart, type FieldProps } from "../field/Field";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
@@ -77,6 +78,7 @@ export interface ColorPickerProps extends FieldProps {
   /** Sends the color with a form, as `#3b82f6`. */
   name?: string;
   value?: string;
+  defaultValue?: string;
   onChange?: (color: string) => void;
   swatches?: string[];
   disabled?: boolean;
@@ -84,13 +86,15 @@ export interface ColorPickerProps extends FieldProps {
 }
 
 const ColorPicker = ({
-  value = "#3b82f6",
+  value: valueProp,
+  defaultValue = "#3b82f6",
   onChange,
   swatches = SWATCHES,
   disabled = false,
   className,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   id,
@@ -99,6 +103,7 @@ const ColorPicker = ({
 }: ColorPickerProps & { ref?: React.Ref<HTMLDivElement> }) => {
   const messages = useMessages();
   const [open, setOpen] = React.useState(false);
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
   const [hexInput, setHexInput] = React.useState(value);
   const [hsl, setHsl] = React.useState(() => hexToHsl(value));
 
@@ -111,7 +116,7 @@ const ColorPicker = ({
 
   const commit = (hex: string) => {
     if (isValidHex(hex)) {
-      onChange?.(hex);
+      setValue(hex);
       setHsl(hexToHsl(hex));
       setHexInput(hex);
     }
@@ -128,13 +133,21 @@ const ColorPicker = ({
     setHsl(next);
     const hex = hslToHex(next.h, next.s, next.l);
     setHexInput(hex);
-    onChange?.(hex);
+    setValue(hex);
   };
 
   return (
-    <Field id={id} label={label} helpText={helpText} error={error} required={required}>
-      {(control, { labelId }) => (
-        <div ref={ref} className={cn("inline-block self-start", className)} {...focusFirstPart}>
+    <Field
+      id={id}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      className={className}
+      controlClassName={controlClassName}
+    >
+      {(control, { labelId, className: controlClass }) => (
+        <div ref={ref} className={cn("inline-block self-start", controlClass)} {...focusFirstPart}>
           <Popover open={open} onOpenChange={disabled ? undefined : setOpen}>
             <PopoverTrigger asChild>
               <Button

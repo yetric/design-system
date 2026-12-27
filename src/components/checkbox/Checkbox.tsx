@@ -15,9 +15,13 @@ const sizeClass: Record<Size, { box: string; icon: string }> = {
   xl: { box: "h-7 w-7", icon: "h-4 w-4" },
 };
 
-export interface CheckboxProps extends React.ComponentPropsWithoutRef<
-  typeof CheckboxPrimitive.Root
+export interface CheckboxProps extends Omit<
+  React.ComponentPropsWithoutRef<typeof CheckboxPrimitive.Root>,
+  "onChange"
 > {
+  onChange?: (checked: boolean) => void;
+  /** @deprecated Use `onChange`. */
+  onCheckedChange?: (checked: boolean | "indeterminate") => void;
   size?: Size;
   radius?: Radius;
   /**
@@ -38,6 +42,8 @@ const Checkbox = ({
   label,
   id,
   "aria-describedby": describedBy,
+  onChange,
+  onCheckedChange,
   ref,
   ...props
 }: CheckboxProps & { ref?: React.Ref<React.ComponentRef<typeof CheckboxPrimitive.Root>> }) => {
@@ -64,6 +70,10 @@ const Checkbox = ({
         className
       )}
       {...props}
+      onCheckedChange={(checked) => {
+        onChange?.(checked === true);
+        onCheckedChange?.(checked);
+      }}
     >
       <CheckboxPrimitive.Indicator className="flex items-center justify-center">
         {props.checked === "indeterminate" ? (

@@ -102,7 +102,7 @@ export const Default: Story = {
               size="sm"
               className="w-32"
               value={role}
-              onValueChange={setRole}
+              onChange={setRole}
               options={[
                 { value: "", label: "All roles" },
                 { value: "Admin", label: "Admin" },

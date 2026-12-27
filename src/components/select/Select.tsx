@@ -200,6 +200,9 @@ export interface SelectOptionGroup {
 type RootProps = React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>;
 
 export interface SelectProps extends RootProps, FieldProps {
+  onChange?: (value: string) => void;
+  /** @deprecated Use `onChange`. */
+  onValueChange?: (value: string) => void;
   /** The choices as data. Leave out to compose SelectTrigger and SelectContent yourself. */
   options?: ReadonlyArray<SelectOption | SelectOptionGroup>;
   placeholder?: string;
@@ -224,6 +227,7 @@ function Select({
   options,
   label,
   helpText,
+  controlClassName,
   error,
   placeholder,
   size,
@@ -233,9 +237,18 @@ function Select({
   className,
   children,
   ref,
-  ...props
+  onChange,
+  onValueChange,
+  ...rest
 }: SelectProps) {
   const messages = useMessages();
+  const props = {
+    ...rest,
+    onValueChange: (value: string) => {
+      onChange?.(value);
+      onValueChange?.(value);
+    },
+  };
   if (!options) return <SelectPrimitive.Root {...props}>{children}</SelectPrimitive.Root>;
 
   const emptyOption = options
@@ -249,8 +262,9 @@ function Select({
       error={error}
       required={props.required}
       className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
+      {(control, { className: controlClass }) => (
         <SelectPrimitive.Root
           {...props}
           defaultValue={props.defaultValue ?? (emptyOption ? "" : undefined)}
@@ -264,7 +278,7 @@ function Select({
             aria-label={ariaLabel}
             aria-describedby={control["aria-describedby"]}
             // Radix shows the placeholder for "", but here it is a choice like the others.
-            className={emptyOption && "data-[placeholder]:text-foreground"}
+            className={cn(emptyOption && "data-[placeholder]:text-foreground", controlClass)}
           >
             <SelectValue placeholder={emptyOption?.label ?? placeholder ?? messages.select} />
           </SelectTrigger>

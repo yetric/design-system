@@ -27,7 +27,12 @@ import { Textarea } from "@/components/textarea/Textarea";
 // Every form control takes the same four props and behaves the same way around them. A new
 // control belongs in this list.
 
-type Props = FieldProps & { name?: string; ref?: React.Ref<never> };
+type Props = FieldProps & {
+  name?: string;
+  className?: string;
+  "aria-label"?: string;
+  ref?: React.Ref<never>;
+};
 const options = [
   { value: "a", label: "First" },
   { value: "b", label: "Second" },
@@ -76,6 +81,47 @@ const controls: Record<string, { render: (props: Props) => React.ReactNode; name
   // Its files are kept in a list and not in the input, so there is nothing for a form to send.
   FileUpload: { render: (props) => <FileUpload {...props} />, name: false },
 };
+
+// The props every control has, checked by the type checker. A missing one is an error here.
+type Shared =
+  | "label"
+  | "helpText"
+  | "error"
+  | "required"
+  | "id"
+  | "disabled"
+  | "className"
+  | "controlClassName"
+  | "onChange";
+type Valued = Shared | "name" | "value" | "defaultValue";
+type Missing<Component extends React.ElementType, Names extends string> = Exclude<
+  Names,
+  keyof React.ComponentProps<Component>
+>;
+type None<Names extends never> = Names;
+export type Contract = [
+  None<Missing<typeof Input, Valued>>,
+  None<Missing<typeof Textarea, Valued>>,
+  None<Missing<typeof NumberInput, Valued>>,
+  None<Missing<typeof PasswordInput, Valued>>,
+  None<Missing<typeof PinInput, Valued>>,
+  None<Missing<typeof Select, Valued>>,
+  None<Missing<typeof Combobox, Valued>>,
+  None<Missing<typeof MultiSelect, Valued>>,
+  None<Missing<typeof TagsInput, Valued>>,
+  None<Missing<typeof DatePicker, Valued>>,
+  None<Missing<typeof DateRangePicker, Valued>>,
+  None<Missing<typeof PhoneInput, Valued>>,
+  None<Missing<typeof AddressInput, Valued>>,
+  None<Missing<typeof Rating, Valued>>,
+  None<Missing<typeof RadioGroup, Valued>>,
+  None<Missing<typeof SegmentedControl, Valued>>,
+  None<Missing<typeof Slider, Valued>>,
+  None<Missing<typeof ColorPicker, Valued>>,
+  None<Missing<typeof RichTextEditor, Valued>>,
+  // It keeps its files in a list, so there is no value to give it.
+  None<Missing<typeof FileUpload, Shared>>,
+];
 
 const LABEL = "Favorite thing";
 const HELP = "Pick the one you like the most.";
@@ -131,6 +177,23 @@ describe.each(Object.entries(controls))("%s as a field", (_, control) => {
     const data = new FormData(screen.getByTestId<HTMLFormElement>("form"));
     expect(data.has("thing")).toBe(true);
     expect(data.get("thing")).not.toBe("");
+  });
+
+  it("puts className on the outermost element and controlClassName inside it", () => {
+    const { container } = render(
+      control.render({ label: LABEL, className: "outer", controlClassName: "inner" })
+    );
+    expect(container.firstElementChild).toHaveClass("outer");
+    const inner = container.querySelector(".inner");
+    expect(inner).not.toBeNull();
+    expect(inner).not.toBe(container.firstElementChild);
+    expect(container.querySelector("[controlclassname]")).toBeNull();
+  });
+
+  it("puts className on the control when nothing is drawn around it", () => {
+    const { container } = render(control.render({ className: "outer", "aria-label": LABEL }));
+    expect(container.querySelector(".outer")).not.toBeNull();
+    expect(container.querySelectorAll(".outer")).toHaveLength(1);
   });
 
   it("takes focus through its ref", async () => {

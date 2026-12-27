@@ -68,12 +68,10 @@ export interface InputProps
   leftIcon?: React.ReactNode;
   /** Icon rendered inside the right edge of the input */
   rightIcon?: React.ReactNode;
-  /** A button inside the right edge. Leave room for it with padding in `className`. */
+  /** A button inside the right edge. Leave room for it with padding in `controlClassName`. */
   endSlot?: React.ReactNode;
   /** Counts the characters against `maxLength`, and lets people write too much instead of stopping them. */
   showCount?: boolean;
-  /** Class for the element around the label, the input and the texts below it. */
-  wrapperClassName?: string;
 }
 
 const Input = ({
@@ -81,6 +79,7 @@ const Input = ({
   type,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   size = "md",
@@ -89,7 +88,6 @@ const Input = ({
   rightIcon,
   endSlot,
   showCount = false,
-  wrapperClassName,
   maxLength,
   onChange,
   id,
@@ -119,9 +117,10 @@ const Input = ({
       invalid={count.over}
       describedBy={[describedBy, count.countId].filter(Boolean).join(" ") || undefined}
       helpEnd={count.count}
-      className={wrapperClassName}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => {
+      {(control, { className: controlClass }) => {
         const input = (
           <input
             type={type}
@@ -143,7 +142,7 @@ const Input = ({
               leftIcon && iconPaddingLeft[size],
               rightIcon && iconPaddingRight[size],
               hasError && "border-destructive",
-              className
+              controlClass
             )}
             {...props}
             {...control}

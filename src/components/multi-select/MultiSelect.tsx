@@ -73,6 +73,7 @@ const MultiSelect = ({
   maxValues,
   label,
   helpText,
+  controlClassName,
   error,
   name,
   className,
@@ -165,10 +166,11 @@ const MultiSelect = ({
       required={required}
       size={size}
       className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
+      {(control, { className: controlClass }) => (
         <div
-          className="relative"
+          className={cn("relative", controlClass)}
           onBlur={(event) => {
             if (!event.currentTarget.contains(event.relatedTarget)) close();
           }}

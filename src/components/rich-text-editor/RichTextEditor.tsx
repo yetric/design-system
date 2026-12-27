@@ -36,6 +36,8 @@ export interface RichTextEditorProps extends FieldProps {
   /** The element around the toolbar and the text. Focusing it focuses the text. */
   ref?: React.Ref<HTMLDivElement>;
   value?: string;
+  /** The first HTML, when the editor keeps track of its own text. */
+  defaultValue?: string;
   onChange?: (html: string) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -250,6 +252,7 @@ function Controls({ editor, disabled }: { editor: Editor; disabled: boolean }) {
 
 export function RichTextEditor({
   value,
+  defaultValue,
   onChange,
   placeholder: placeholderProp,
   disabled = false,
@@ -259,6 +262,7 @@ export function RichTextEditor({
   "aria-label": ariaLabel,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   id: idProp,
@@ -270,7 +274,7 @@ export function RichTextEditor({
   const ownId = React.useId();
   const id = idProp ?? ownId;
   const ids = getFieldIds(id, { label, helpText, error });
-  const [html, setHtml] = React.useState(value ?? "");
+  const [html, setHtml] = React.useState(value ?? defaultValue ?? "");
   // The editor is set up once, so its attributes are kept as text and updated in an effect.
   const attributes = React.useMemo(() => {
     const all: Record<string, string | undefined> = {
@@ -306,7 +310,7 @@ export function RichTextEditor({
       }),
       Placeholder.configure({ placeholder }),
     ],
-    content: value ?? "",
+    content: value ?? defaultValue ?? "",
     editable: !disabled,
     onUpdate: ({ editor: currentEditor }) => {
       setHtml(currentEditor.getHTML());
@@ -339,22 +343,32 @@ export function RichTextEditor({
   }, [editor, value]);
 
   return (
-    <Field as="group" id={id} label={label} helpText={helpText} error={error} required={required}>
-      <div
-        ref={ref}
-        // Focusing the frame focuses the text, not the first button of the toolbar.
-        tabIndex={-1}
-        onFocus={(event) => {
-          if (event.target !== event.currentTarget) return;
-          event.currentTarget.querySelector<HTMLElement>('[contenteditable="true"]')?.focus();
-        }}
-        className={cn(
-          "yetric-rich-text-editor bg-card rounded-control outline-ring border has-[.ProseMirror:focus-visible]:outline-2 has-[.ProseMirror:focus-visible]:outline-offset-2",
-          error ? "border-destructive" : "border-input",
-          className
-        )}
-      >
-        <style>{`
+    <Field
+      as="group"
+      id={id}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      className={className}
+      controlClassName={controlClassName}
+    >
+      {(_, { className: controlClass }) => (
+        <div
+          ref={ref}
+          // Focusing the frame focuses the text, not the first button of the toolbar.
+          tabIndex={-1}
+          onFocus={(event) => {
+            if (event.target !== event.currentTarget) return;
+            event.currentTarget.querySelector<HTMLElement>('[contenteditable="true"]')?.focus();
+          }}
+          className={cn(
+            "yetric-rich-text-editor bg-card rounded-control outline-ring border has-[.ProseMirror:focus-visible]:outline-2 has-[.ProseMirror:focus-visible]:outline-offset-2",
+            error ? "border-destructive" : "border-input",
+            controlClass
+          )}
+        >
+          <style>{`
         .yetric-rich-text-editor .ProseMirror p.is-editor-empty:first-child::before {
           color: hsl(var(--muted-foreground));
           content: attr(data-placeholder);
@@ -392,14 +406,15 @@ export function RichTextEditor({
           padding: 0.75rem 1rem;
         }
       `}</style>
-        {toolbar && editor && <Controls editor={editor} disabled={disabled} />}
-        <EditorContent
-          editor={editor}
-          className="[&_.ProseMirror]:min-h-[var(--rich-text-editor-min-height)]"
-          style={{ ["--rich-text-editor-min-height" as string]: `${minHeight}px` }}
-        />
-        {name && !disabled && <input type="hidden" name={name} value={value ?? html} />}
-      </div>
+          {toolbar && editor && <Controls editor={editor} disabled={disabled} />}
+          <EditorContent
+            editor={editor}
+            className="[&_.ProseMirror]:min-h-[var(--rich-text-editor-min-height)]"
+            style={{ ["--rich-text-editor-min-height" as string]: `${minHeight}px` }}
+          />
+          {name && !disabled && <input type="hidden" name={name} value={value ?? html} />}
+        </div>
+      )}
     </Field>
   );
 }

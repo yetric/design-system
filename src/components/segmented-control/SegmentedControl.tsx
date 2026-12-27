@@ -79,6 +79,7 @@ function SegmentedControl({
   "aria-label": ariaLabel,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   id,
@@ -95,8 +96,10 @@ function SegmentedControl({
       error={error}
       required={required}
       size={size}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {(control, { labelId }) => (
+      {(control, { labelId, className: controlClass }) => (
         <div
           ref={ref}
           id={control.id}
@@ -114,7 +117,7 @@ function SegmentedControl({
             fullWidth && "w-full",
             disabled && "opacity-50",
             segmentedSizeClass[size],
-            className
+            controlClass
           )}
           style={{ "--outer-radius": outerRadius[radius] } as React.CSSProperties}
         >

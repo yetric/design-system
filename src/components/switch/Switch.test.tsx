@@ -30,7 +30,7 @@ describe("Switch", () => {
 
   it("calls onCheckedChange when toggled", async () => {
     const handler = vi.fn();
-    render(<Switch onCheckedChange={handler} />);
+    render(<Switch onChange={handler} />);
     await userEvent.click(screen.getByRole("switch"));
     expect(handler).toHaveBeenCalledWith(true);
   });

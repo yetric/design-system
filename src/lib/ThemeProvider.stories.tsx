@@ -113,7 +113,7 @@ function FontSelect({ label, value, onChange }: FontSelectProps) {
   return (
     <div className="space-y-1.5">
       <Label>{label}</Label>
-      <Select value={selected?.css ?? NONE_VALUE} onValueChange={handleChange}>
+      <Select value={selected?.css ?? NONE_VALUE} onChange={handleChange}>
         <SelectTrigger aria-label={label}>
           <SelectValue placeholder="System default" />
         </SelectTrigger>
@@ -182,7 +182,7 @@ function Configurator() {
               <Label>Primary color</Label>
               <Select
                 value={typeof config.primaryColor === "string" ? config.primaryColor : "blue"}
-                onValueChange={(v) => patch({ primaryColor: v as PrimaryColor })}
+                onChange={(v) => patch({ primaryColor: v as PrimaryColor })}
               >
                 <SelectTrigger aria-label="Primary color">
                   <SelectValue />
@@ -202,7 +202,7 @@ function Configurator() {
               <Label>Border radius</Label>
               <Select
                 value={config.radius ?? "md"}
-                onValueChange={(v) => patch({ radius: v as RadiusPreset })}
+                onChange={(v) => patch({ radius: v as RadiusPreset })}
               >
                 <SelectTrigger aria-label="Border radius">
                   <SelectValue />

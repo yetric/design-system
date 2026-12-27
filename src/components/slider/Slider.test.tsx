@@ -21,7 +21,7 @@ describe("Slider", () => {
 
   it("calls onValueChange when value changes", async () => {
     const handler = vi.fn();
-    render(<Slider defaultValue={[50]} max={100} onValueChange={handler} />);
+    render(<Slider defaultValue={[50]} max={100} onChange={handler} />);
     const slider = screen.getByRole("slider");
     // Move right with arrow key
     await userEvent.click(slider);

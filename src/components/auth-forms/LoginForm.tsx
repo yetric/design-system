@@ -12,6 +12,8 @@ export interface LoginFormProps {
   onSubmit: (values: { email: string; password: string }) => void | Promise<void>;
   onForgotPassword?: () => void;
   onSignupClick?: () => void;
+  isLoading?: boolean;
+  /** @deprecated Use `isLoading`. */
   loading?: boolean;
   error?: string;
   className?: string;
@@ -21,7 +23,8 @@ const LoginForm = ({
   onSubmit,
   onForgotPassword,
   onSignupClick,
-  loading = false,
+  isLoading = false,
+  loading = isLoading,
   error,
   className,
 }: LoginFormProps) => {

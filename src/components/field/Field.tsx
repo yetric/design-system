@@ -30,6 +30,8 @@ export interface FieldProps {
   /** A text shows the message. `true` only marks the control as wrong. */
   error?: string | boolean;
   required?: boolean;
+  /** Class for the control itself. `className` is the outermost element. */
+  controlClassName?: string;
 }
 
 /** Spread these on the element people type in or press. */
@@ -42,6 +44,8 @@ export interface FieldControlProps {
 
 /** For controls that are not one native field, such as a group of buttons. */
 export interface FieldParts {
+  /** Put this on the control: `controlClassName`, and `className` when nothing is drawn around it. */
+  className: string | undefined;
   /** Name a group with `aria-labelledby`. Undefined without a label. */
   labelId: string | undefined;
   invalid: boolean;
@@ -105,6 +109,7 @@ function Field({
   invalid: invalidProp,
   helpEnd,
   className,
+  controlClassName,
   children,
 }: FieldLayoutProps) {
   const ownId = React.useId();
@@ -129,10 +134,17 @@ function Field({
     "aria-invalid": invalid || undefined,
     required: required || undefined,
   };
+  const bare = !label && !helpText && message === undefined && !helpEnd;
   const content =
-    typeof children === "function" ? children(control, { labelId, invalid }) : children;
+    typeof children === "function"
+      ? children(control, {
+          labelId,
+          invalid,
+          className: cn(controlClassName, bare && className) || undefined,
+        })
+      : children;
 
-  if (!label && !helpText && message === undefined && !helpEnd && !className) return content;
+  if (bare) return content;
 
   return (
     <div className={cn("flex flex-col", className)}>

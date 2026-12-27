@@ -277,7 +277,7 @@ const AIChat = ({
             onChange={setDraft}
             onSubmit={handleSend}
             placeholder={placeholder ?? text.askAnything}
-            loading={isLoading}
+            isLoading={isLoading}
             onStop={onStop}
           />
         </div>

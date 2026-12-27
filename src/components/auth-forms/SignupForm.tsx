@@ -11,6 +11,8 @@ import { emailError, useAuthForm } from "./use-auth-form";
 export interface SignupFormProps {
   onSubmit: (values: { name: string; email: string; password: string }) => void | Promise<void>;
   onLoginClick?: () => void;
+  isLoading?: boolean;
+  /** @deprecated Use `isLoading`. */
   loading?: boolean;
   error?: string;
   /** Shortest allowed password. Defaults to 8. */
@@ -21,7 +23,8 @@ export interface SignupFormProps {
 const SignupForm = ({
   onSubmit,
   onLoginClick,
-  loading = false,
+  isLoading = false,
+  loading = isLoading,
   error,
   minPasswordLength = 8,
   className,

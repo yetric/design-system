@@ -39,8 +39,11 @@ const switchThumbVariants = cva(
 
 export interface SwitchProps
   extends
-    React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>,
+    Omit<React.ComponentPropsWithoutRef<typeof SwitchPrimitive.Root>, "onChange">,
     VariantProps<typeof switchRootVariants> {
+  onChange?: (checked: boolean) => void;
+  /** @deprecated Use `onChange`. */
+  onCheckedChange?: (checked: boolean) => void;
   /** Optional label rendered next to the switch */
   label?: string;
   /** Which side of the switch the label appears on. Defaults to "end" (right). */
@@ -53,6 +56,8 @@ const Switch = ({
   label,
   labelPlacement = "end",
   id,
+  onChange,
+  onCheckedChange,
   ref,
   ...props
 }: SwitchProps & { ref?: React.Ref<React.ComponentRef<typeof SwitchPrimitive.Root>> }) => {
@@ -65,6 +70,10 @@ const Switch = ({
       ref={ref}
       className={cn(switchRootVariants({ size }), className)}
       {...props}
+      onCheckedChange={(checked) => {
+        onChange?.(checked);
+        onCheckedChange?.(checked);
+      }}
     >
       <SwitchPrimitive.Thumb className={cn(switchThumbVariants({ size }))} />
     </SwitchPrimitive.Root>

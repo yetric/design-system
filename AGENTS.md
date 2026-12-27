@@ -25,7 +25,8 @@ When you change `starter/` or something it uses, run `pnpm build && pnpm test:st
 - **React:** 19.2 or later. A component takes `ref` as a prop and passes it to its element. No `forwardRef`.
 - **Browsers:** use features that are Baseline Widely available. Newer ones are fine when the component still works without them. No polyfills.
 - **Styling:** see `docs/src/content/docs/getting-started/building-a-page.mdx`. Layout components take spacing names; buttons and fields take no layout props. Utilities must exist in our stylesheet, so apps never need Tailwind.
-- **Form controls:** every one takes `label`, `helpText`, `error` and `required`, drawn by `Field`. A new control goes in the list in `src/test/fields.test.tsx`, which checks those, `name` in a form and focus through `ref`.
+- **Form controls:** every one takes `label`, `helpText`, `error` and `required`, drawn by `Field`; `value`, `defaultValue` and `onChange(value)`; `name`, `id` and `disabled`; `className` for the outermost element and `controlClassName` for the control. A new control goes in the lists in `src/test/fields.test.tsx`, which check all of it.
+- **Prop names:** `isLoading`, `onDismiss`, `onChange(value)`, `helpText`, `emptyText`, `maxValues`. `src/test/prop-names.test.ts` fails on the other spellings. A renamed prop keeps its old name for one minor version, marked `@deprecated`.
 - **Text:** every fixed text goes in `src/lib/messages.tsx`, in English and Swedish.
 - **Links:** use `AppLink`, so apps get their own router.
 - **Imports:** a component that needs a large library stays out of `src/index.ts`, and the library is an optional peer that the app installs. `pnpm test:size` checks the first part. Form is at `@yetric/ui/form` and the chat parts at `@yetric/ui/ai`.

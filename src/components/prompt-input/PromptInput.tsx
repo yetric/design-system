@@ -15,6 +15,8 @@ export interface PromptInputProps {
   onSubmit?: (value: string) => void;
   placeholder?: string;
   disabled?: boolean;
+  isLoading?: boolean;
+  /** @deprecated Use `isLoading`. */
   loading?: boolean;
   /** With this, the send button turns into a stop button while loading. */
   onStop?: () => void;
@@ -29,7 +31,8 @@ const PromptInput = ({
   onSubmit,
   placeholder,
   disabled = false,
-  loading = false,
+  isLoading = false,
+  loading = isLoading,
   onStop,
   maxRows = 8,
   className,

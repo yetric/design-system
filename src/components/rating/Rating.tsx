@@ -31,6 +31,7 @@ export interface RatingProps
   color?: string;
   /** Prevents interaction. */
   readOnly?: boolean;
+  disabled?: boolean;
   /** Form field name. */
   name?: string;
 }
@@ -45,9 +46,11 @@ const Rating = ({
   size = "md",
   color,
   readOnly = false,
+  disabled = false,
   name,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   id,
@@ -109,8 +112,10 @@ const Rating = ({
       required={required}
       size={size}
       describedBy={describedBy}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {(control, { labelId }) => (
+      {(control, { labelId, className: controlClass }) => (
         <div
           ref={ref}
           id={control.id}
@@ -120,20 +125,25 @@ const Rating = ({
           aria-describedby={control["aria-describedby"]}
           aria-invalid={control["aria-invalid"]}
           aria-required={required || undefined}
-          className={cn("inline-flex items-center self-start", className)}
+          className={cn(
+            "inline-flex items-center self-start",
+            disabled && "opacity-50",
+            controlClass
+          )}
           onMouseLeave={() => setHovered(null)}
-          {...focusFirstPart}
+          {...(disabled ? {} : focusFirstPart)}
           {...props}
         >
           {stars.map((index) => (
             <label
               key={index}
-              onMouseEnter={() => setHovered(index + 1)}
+              onMouseEnter={() => !disabled && setHovered(index + 1)}
               className={cn(
                 // Big enough to hit, without covering the star beside it.
-                "grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm transition-transform",
+                "grid min-h-6 min-w-6 place-items-center rounded-sm transition-transform",
+                disabled ? "cursor-not-allowed" : "cursor-pointer",
                 "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
-                "motion-safe:hover:scale-110 motion-safe:active:scale-95"
+                !disabled && "motion-safe:hover:scale-110 motion-safe:active:scale-95"
               )}
             >
               <input
@@ -142,6 +152,7 @@ const Rating = ({
                 value={index + 1}
                 checked={index + 1 === value}
                 required={required}
+                disabled={disabled}
                 onChange={() => setValue(index + 1)}
                 aria-label={messages.ratingValue(String(index + 1), count)}
                 className="sr-only"

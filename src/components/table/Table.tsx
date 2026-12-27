@@ -641,7 +641,7 @@ function ColumnFilter<TData extends RowData>({ column }: { column: Column<Featur
     return (
       <Select
         value={selected}
-        onValueChange={(v) => column.setFilterValue(v === "__all__" ? undefined : v)}
+        onChange={(v) => column.setFilterValue(v === "__all__" ? undefined : v)}
       >
         <SelectTrigger size="xs" aria-label={name}>
           <SelectValue placeholder={messages.optionAll} />
@@ -788,7 +788,7 @@ function DataMode<TData extends RowData>({
                 ? "indeterminate"
                 : false
           }
-          onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+          onChange={(v) => table.toggleAllPageRowsSelected(!!v)}
           aria-label={messages.selectAllRows}
         />
       ),
@@ -796,7 +796,7 @@ function DataMode<TData extends RowData>({
         <Checkbox
           size="sm"
           checked={row.getIsSelected()}
-          onCheckedChange={(v) => row.toggleSelected(!!v)}
+          onChange={(v) => row.toggleSelected(!!v)}
           aria-label={messages.selectRow(getRowLabel?.(row.original) ?? row.id)}
           disabled={!row.getCanSelect()}
         />
@@ -969,7 +969,7 @@ function DataMode<TData extends RowData>({
                         <Checkbox
                           size="sm"
                           checked={col.getIsVisible()}
-                          onCheckedChange={(v) => col.toggleVisibility(!!v)}
+                          onChange={(v) => col.toggleVisibility(!!v)}
                         />
                         <span>{columnName(col)}</span>
                       </label>
@@ -994,7 +994,7 @@ function DataMode<TData extends RowData>({
                     table.getIsAllPageRowsSelected() ||
                     (table.getIsSomePageRowsSelected() && "indeterminate")
                   }
-                  onCheckedChange={(v) => table.toggleAllPageRowsSelected(!!v)}
+                  onChange={(v) => table.toggleAllPageRowsSelected(!!v)}
                 />
                 {messages.selectAllRows}
               </label>
@@ -1003,7 +1003,7 @@ function DataMode<TData extends RowData>({
               <div className="flex items-center gap-1">
                 <Select
                   value={sorted?.id ?? ""}
-                  onValueChange={(id) => setSorting([{ id, desc: false }])}
+                  onChange={(id) => setSorting([{ id, desc: false }])}
                 >
                   <SelectTrigger size="sm" aria-label={messages.sortBy}>
                     <SelectValue placeholder={messages.sortBy} />

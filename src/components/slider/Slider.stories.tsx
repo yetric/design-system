@@ -53,7 +53,7 @@ export const Controlled: Story = {
     const [value, setValue] = React.useState([40]);
     return (
       <div className="w-[300px] space-y-3">
-        <Slider aria-label="Volume" value={value} onValueChange={setValue} max={100} />
+        <Slider aria-label="Volume" value={value} onChange={setValue} max={100} />
         <p className="text-muted-foreground text-center text-sm">Value: {value[0]}</p>
       </div>
     );

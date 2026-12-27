@@ -3,6 +3,8 @@
 import * as React from "react";
 
 import { cn } from "../../lib/cn";
+import { type Radius } from "../../lib/radius";
+import { type Size } from "../../lib/size";
 import { Field, type FieldProps } from "../field/Field";
 import { Input } from "../input/Input";
 import { Loader } from "../loader/Loader";
@@ -18,10 +20,13 @@ export interface AddressInputProps extends FieldProps {
   /** Sends the text with a form. */
   name?: string;
   value?: string;
+  defaultValue?: string;
   onChange?: (value: string) => void;
   onSuggestionSelect?: (suggestion: AddressSuggestion) => void;
   onSearch: (query: string) => Promise<AddressSuggestion[]>;
   placeholder?: string;
+  size?: Size;
+  radius?: Radius;
   debounceMs?: number;
   disabled?: boolean;
   className?: string;
@@ -39,9 +44,13 @@ const AddressInput = ({
   onSearch,
   onSuggestionSelect,
   placeholder,
+  size,
+  radius,
   value,
+  defaultValue,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   name,
@@ -54,7 +63,7 @@ const AddressInput = ({
   const blurTimeoutRef = React.useRef<number | undefined>(undefined);
   const requestIdRef = React.useRef(0);
 
-  const [inputValue, setInputValue] = React.useState(value ?? "");
+  const [inputValue, setInputValue] = React.useState(value ?? defaultValue ?? "");
   const [suggestions, setSuggestions] = React.useState<AddressSuggestion[]>([]);
   const [highlightedIndex, setHighlightedIndex] = React.useState(-1);
   const [isLoading, setIsLoading] = React.useState(false);
@@ -74,7 +83,7 @@ const AddressInput = ({
   );
 
   React.useEffect(() => {
-    setInputValue(value ?? "");
+    if (value !== undefined) setInputValue(value);
   }, [value]);
 
   React.useEffect(() => {
@@ -211,14 +220,18 @@ const AddressInput = ({
       helpText={helpText}
       error={error}
       required={required}
+      size={size}
       className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
-        <div className="relative w-full">
+      {(control, { className: controlClass }) => (
+        <div className={cn("relative w-full", controlClass)}>
           <Input
             ref={setRefs}
             {...control}
             name={name}
+            size={size}
+            radius={radius}
             error={Boolean(error)}
             type="text"
             role="combobox"

@@ -5,7 +5,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from ".
 
 function SimpleSelect({ onValueChange }: { onValueChange?: (v: string) => void }) {
   return (
-    <Select onValueChange={onValueChange}>
+    <Select onChange={onValueChange}>
       <SelectTrigger aria-label="Fruit">
         <SelectValue placeholder="Pick a fruit" />
       </SelectTrigger>
@@ -65,7 +65,7 @@ describe("Select with an option for no choice", () => {
 
   it("gives the handler an empty string", async () => {
     const handler = vi.fn();
-    render(<Select label="Team" value="design" onValueChange={handler} options={options} />);
+    render(<Select label="Team" value="design" onChange={handler} options={options} />);
     expect(trigger()).toHaveTextContent("Design");
     await userEvent.click(trigger());
     await userEvent.click(screen.getByRole("option", { name: "All teams" }));

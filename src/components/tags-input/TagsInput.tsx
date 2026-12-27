@@ -33,8 +33,6 @@ export interface TagsInputProps
       "value" | "defaultValue" | "onChange" | "size" | "name"
     >,
     FieldProps {
-  /** Class for the element around the label, the box and the texts below it. */
-  wrapperClassName?: string;
   value?: string[];
   /** The first tags, when the field keeps track of its own. */
   defaultValue?: string[];
@@ -43,6 +41,8 @@ export interface TagsInputProps
   size?: Size;
   radius?: Radius;
   /** Maximum number of tags allowed. */
+  maxValues?: number;
+  /** @deprecated Use `maxValues`. */
   max?: number;
   /** Form field name. Each tag is sent as one value. */
   name?: string;
@@ -55,16 +55,17 @@ const TagsInput = function TagsInput({
   onChange,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   id,
-  wrapperClassName,
   "aria-describedby": describedBy,
   name,
   placeholder: placeholderProp,
   size = "md",
   radius = "control",
-  max,
+  maxValues,
+  max = maxValues,
   disabled,
   ref,
   ...props
@@ -108,9 +109,10 @@ const TagsInput = function TagsInput({
       required={required}
       size={size}
       describedBy={describedBy}
-      className={wrapperClassName}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
+      {(control, { className: controlClass }) => (
         <div
           className={cn(
             "border-input bg-card flex cursor-text flex-wrap items-center gap-1.5 border",
@@ -119,7 +121,7 @@ const TagsInput = function TagsInput({
             disabled && "cursor-not-allowed opacity-50",
             "has-[input:focus-visible]:outline-ring has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
             error && "border-destructive has-[input:focus-visible]:outline-destructive",
-            className
+            controlClass
           )}
           onClick={() => inputRef.current?.focus()}
         >

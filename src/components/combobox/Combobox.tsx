@@ -82,6 +82,7 @@ const Combobox = ({
   placeholder,
   label,
   helpText,
+  controlClassName,
   error,
   size = "md",
   radius = "control",
@@ -182,10 +183,11 @@ const Combobox = ({
       required={required}
       size={size}
       className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
+      {(control, { className: controlClass }) => (
         <div
-          className="relative"
+          className={cn("relative", controlClass)}
           onBlur={(event) => {
             if (open && !event.currentTarget.contains(event.relatedTarget)) close();
           }}

@@ -6,6 +6,8 @@ import { CalendarDays } from "lucide-react";
 import { DayPicker, getDefaultClassNames, type Matcher } from "react-day-picker";
 
 import { cn } from "../../lib/cn";
+import { type Radius } from "../../lib/radius";
+import { type Size } from "../../lib/size";
 import { Field, type FieldControlProps, type FieldProps } from "../field/Field";
 import { useDateLocale } from "../../lib/date-locale";
 import { useMessages } from "../../lib/messages";
@@ -54,8 +56,11 @@ export interface DatePickerProps extends FieldProps {
   /** The button that opens the calendar. */
   ref?: React.Ref<HTMLButtonElement>;
   value?: Date;
+  defaultValue?: Date;
   onChange?: (date: Date | undefined) => void;
   placeholder?: string;
+  size?: Size;
+  radius?: Radius;
   format?: string;
   disabled?: boolean;
   minDate?: Date;
@@ -66,14 +71,18 @@ export interface DatePickerProps extends FieldProps {
 export function DatePicker(props: DatePickerProps) {
   const {
     value,
+    defaultValue,
     onChange,
     placeholder,
+    size = "md",
+    radius = "control",
     format = "PPP",
     disabled = false,
     minDate,
     maxDate,
     label,
     helpText,
+    controlClassName,
     error,
     required,
     id: idProp,
@@ -86,7 +95,7 @@ export function DatePicker(props: DatePickerProps) {
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
   const [open, setOpen] = React.useState(false);
-  const [internalValue, setInternalValue] = React.useState<Date | undefined>(value);
+  const [internalValue, setInternalValue] = React.useState<Date | undefined>(value ?? defaultValue);
   const isControlled = Object.prototype.hasOwnProperty.call(props, "value");
 
   const selectedValue = isControlled ? value : internalValue;
@@ -119,7 +128,11 @@ export function DatePicker(props: DatePickerProps) {
     [isControlled, onChange]
   );
 
-  const picker = (control: FieldControlProps, labelId: string | undefined) => (
+  const picker = (
+    control: FieldControlProps,
+    labelId: string | undefined,
+    controlClass: string | undefined
+  ) => (
     <>
       <Popover open={open} onOpenChange={setOpen}>
         <PopoverTrigger asChild>
@@ -135,12 +148,14 @@ export function DatePicker(props: DatePickerProps) {
             // A button cannot be aria-invalid. This is for finding the first field with an error.
             data-error={Boolean(error) || undefined}
             variant="outline"
+            size={size}
+            radius={radius}
             disabled={disabled}
             className={cn(
               "bg-card justify-start text-left font-normal",
               !selectedValue && "text-muted-foreground",
               error ? "border-destructive" : "border-input",
-              className
+              controlClass
             )}
             leftIcon={<CalendarDays className="h-4 w-4" />}
           >
@@ -184,8 +199,17 @@ export function DatePicker(props: DatePickerProps) {
   );
 
   return (
-    <Field id={id} label={label} helpText={helpText} error={error} required={required}>
-      {(control, { labelId }) => picker(control, labelId)}
+    <Field
+      id={id}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      className={className}
+      controlClassName={controlClassName}
+    >
+      {(control, { labelId, className: controlClass }) => picker(control, labelId, controlClass)}
     </Field>
   );
 }

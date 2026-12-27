@@ -19,8 +19,6 @@ const textareaSizeClass: Record<Size, string> = {
 
 export interface TextareaProps
   extends Omit<React.TextareaHTMLAttributes<HTMLTextAreaElement>, "size">, FieldProps {
-  /** Class for the element around the label, the textarea and the texts below it. */
-  wrapperClassName?: string;
   size?: Size;
   radius?: Radius;
   /** When true the textarea grows automatically with content */
@@ -33,6 +31,7 @@ const Textarea = ({
   className,
   label,
   helpText,
+  controlClassName,
   error,
   required,
   size = "md",
@@ -41,7 +40,6 @@ const Textarea = ({
   showCount = false,
   maxLength,
   id,
-  wrapperClassName,
   onChange,
   "aria-describedby": describedBy,
   "aria-invalid": ariaInvalid,
@@ -78,9 +76,10 @@ const Textarea = ({
       invalid={count.over}
       describedBy={[describedBy, count.countId].filter(Boolean).join(" ") || undefined}
       helpEnd={count.count}
-      className={wrapperClassName}
+      className={className}
+      controlClassName={controlClassName}
     >
-      {(control) => (
+      {(control, { className: controlClass }) => (
         <textarea
           ref={ref}
           maxLength={count.active ? undefined : maxLength}
@@ -96,7 +95,7 @@ const Textarea = ({
             textareaSizeClass[size],
             radiusClass[radius],
             hasError && "border-destructive",
-            className
+            controlClass
           )}
           {...props}
           {...control}

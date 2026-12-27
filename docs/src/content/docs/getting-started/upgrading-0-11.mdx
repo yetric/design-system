@@ -75,7 +75,32 @@ Every form control takes `label`, `helpText`, `error` and `required`, and they l
 | `DatePicker`, `DateRangePicker`, `ColorPicker`, `AddressInput` and `RichTextEditor` take `name`, and send their value with a form | Remove your own hidden input, if you had one |
 | `error` on `TagsInput` also takes a text | Nothing |
 | The names of the two fields in `PhoneInput` follow the language of the app | Nothing |
-| `className` on `PinInput` is on the element around the label and the boxes | Nothing, unless you styled the boxes through it |
+
+## The same props on every control
+
+Every form control takes these, and they mean the same everywhere:
+
+| Prop | What it is |
+| --- | --- |
+| `label`, `helpText`, `error`, `required` | The texts around the control |
+| `value`, `defaultValue`, `onChange(value)` | The app holds the value, or the control does |
+| `name`, `id`, `disabled` | As on a native field |
+| `className` | The outermost element, so width and grid classes work with or without a label |
+| `controlClassName` | The control itself |
+
+`Input` and `Textarea` are native fields, so their `onChange` gets the event. `Checkbox` and `Switch` take `checked` and `onChange(checked)`. `FileUpload` has no `value`.
+
+| If your app uses | Do this |
+| --- | --- |
+| `className` to style a labelled `Input`, `Textarea`, `NumberInput` or `TagsInput` | Use `controlClassName`. `className` is now the element around the label and the field |
+| `wrapperClassName` | Rename it to `className` |
+| `onValueChange` on `Select`, `RadioGroup` or `Slider` | Rename it to `onChange`. The old name works in 0.11 |
+| `onCheckedChange` on `Checkbox` or `Switch` | Rename it to `onChange`. The old name works in 0.11 |
+| `onFilesChange` on `FileUpload` | Rename it to `onChange`. The old name works in 0.11 |
+| `loading` on `LoginForm`, `SignupForm` or `PromptInput` | Rename it to `isLoading`. The old name works in 0.11 |
+| `max` on `TagsInput` | Rename it to `maxValues`. The old name works in 0.11 |
+
+New: `defaultValue` on `PinInput`, `DatePicker`, `DateRangePicker`, `PhoneInput`, `AddressInput`, `ColorPicker` and `RichTextEditor`. `size` and `radius` on `DatePicker`, `DateRangePicker`, `PhoneInput` and `AddressInput`. `disabled` on `Rating`.
 
 For a control of your own, `Field` gives the same label, help and error:
 
