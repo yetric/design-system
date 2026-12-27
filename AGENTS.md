@@ -22,6 +22,7 @@ When you change `starter/` or something it uses, run `pnpm build && pnpm test:st
 
 ## Rules for components
 
+- **React:** 19.2 or later. A component takes `ref` as a prop and passes it to its element. No `forwardRef`.
 - **Browsers:** use features that are Baseline Widely available. Newer ones are fine when the component still works without them. No polyfills.
 - **Styling:** see `docs/src/content/docs/getting-started/building-a-page.mdx`. Layout components take spacing names; buttons and fields take no layout props. Utilities must exist in our stylesheet, so apps never need Tailwind.
 - **Text:** every fixed text goes in `src/lib/messages.tsx`, in English and Swedish.

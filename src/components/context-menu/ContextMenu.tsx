@@ -52,10 +52,13 @@ const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
 const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;
 const ContextMenuSub = ContextMenuPrimitive.Sub;
 
-const ContextMenuContent = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.Content>,
-  ContextMenuContentProps
->(({ className, ...props }, ref) => (
+const ContextMenuContent = ({
+  className,
+  ref,
+  ...props
+}: ContextMenuContentProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Content>>;
+}) => (
   <ContextMenuPrimitive.Portal>
     <ContextMenuPrimitive.Content
       ref={ref}
@@ -71,13 +74,17 @@ const ContextMenuContent = React.forwardRef<
       {...props}
     />
   </ContextMenuPrimitive.Portal>
-));
+);
 ContextMenuContent.displayName = ContextMenuPrimitive.Content.displayName;
 
-const ContextMenuItem = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.Item>,
-  ContextMenuItemProps
->(({ className, inset, ...props }, ref) => (
+const ContextMenuItem = ({
+  className,
+  inset,
+  ref,
+  ...props
+}: ContextMenuItemProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Item>>;
+}) => (
   <ContextMenuPrimitive.Item
     ref={ref}
     className={cn(
@@ -91,13 +98,18 @@ const ContextMenuItem = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 ContextMenuItem.displayName = ContextMenuPrimitive.Item.displayName;
 
-const ContextMenuCheckboxItem = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.CheckboxItem>,
-  ContextMenuCheckboxItemProps
->(({ className, children, checked, ...props }, ref) => (
+const ContextMenuCheckboxItem = ({
+  className,
+  children,
+  checked,
+  ref,
+  ...props
+}: ContextMenuCheckboxItemProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.CheckboxItem>>;
+}) => (
   <ContextMenuPrimitive.CheckboxItem
     ref={ref}
     checked={checked}
@@ -117,13 +129,17 @@ const ContextMenuCheckboxItem = React.forwardRef<
     </span>
     {children}
   </ContextMenuPrimitive.CheckboxItem>
-));
+);
 ContextMenuCheckboxItem.displayName = ContextMenuPrimitive.CheckboxItem.displayName;
 
-const ContextMenuRadioItem = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.RadioItem>,
-  ContextMenuRadioItemProps
->(({ className, children, ...props }, ref) => (
+const ContextMenuRadioItem = ({
+  className,
+  children,
+  ref,
+  ...props
+}: ContextMenuRadioItemProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.RadioItem>>;
+}) => (
   <ContextMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
@@ -142,13 +158,17 @@ const ContextMenuRadioItem = React.forwardRef<
     </span>
     {children}
   </ContextMenuPrimitive.RadioItem>
-));
+);
 ContextMenuRadioItem.displayName = ContextMenuPrimitive.RadioItem.displayName;
 
-const ContextMenuLabel = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.Label>,
-  ContextMenuLabelProps
->(({ className, inset, ...props }, ref) => (
+const ContextMenuLabel = ({
+  className,
+  inset,
+  ref,
+  ...props
+}: ContextMenuLabelProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Label>>;
+}) => (
   <ContextMenuPrimitive.Label
     ref={ref}
     className={cn(
@@ -158,25 +178,33 @@ const ContextMenuLabel = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 ContextMenuLabel.displayName = ContextMenuPrimitive.Label.displayName;
 
-const ContextMenuSeparator = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.Separator>,
-  ContextMenuSeparatorProps
->(({ className, ...props }, ref) => (
+const ContextMenuSeparator = ({
+  className,
+  ref,
+  ...props
+}: ContextMenuSeparatorProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.Separator>>;
+}) => (
   <ContextMenuPrimitive.Separator
     ref={ref}
     className={cn("bg-border -mx-1 my-1 h-px", className)}
     {...props}
   />
-));
+);
 ContextMenuSeparator.displayName = ContextMenuPrimitive.Separator.displayName;
 
-const ContextMenuSubTrigger = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.SubTrigger>,
-  ContextMenuSubTriggerProps
->(({ className, inset, children, ...props }, ref) => (
+const ContextMenuSubTrigger = ({
+  className,
+  inset,
+  children,
+  ref,
+  ...props
+}: ContextMenuSubTriggerProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.SubTrigger>>;
+}) => (
   <ContextMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
@@ -191,13 +219,16 @@ const ContextMenuSubTrigger = React.forwardRef<
     {children}
     <ChevronRight className="ml-auto h-4 w-4" />
   </ContextMenuPrimitive.SubTrigger>
-));
+);
 ContextMenuSubTrigger.displayName = ContextMenuPrimitive.SubTrigger.displayName;
 
-const ContextMenuSubContent = React.forwardRef<
-  React.ElementRef<typeof ContextMenuPrimitive.SubContent>,
-  ContextMenuSubContentProps
->(({ className, ...props }, ref) => (
+const ContextMenuSubContent = ({
+  className,
+  ref,
+  ...props
+}: ContextMenuSubContentProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ContextMenuPrimitive.SubContent>>;
+}) => (
   <ContextMenuPrimitive.SubContent
     ref={ref}
     className={cn(
@@ -211,7 +242,7 @@ const ContextMenuSubContent = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 ContextMenuSubContent.displayName = ContextMenuPrimitive.SubContent.displayName;
 
 const ContextMenuShortcut = ({ className, ...props }: ContextMenuShortcutProps) => (

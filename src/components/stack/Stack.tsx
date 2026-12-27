@@ -32,7 +32,7 @@ export interface StackProps extends React.HTMLAttributes<HTMLElement>, LayoutPro
   as?: React.ElementType;
 }
 
-const Stack = React.forwardRef<HTMLElement, StackProps>((props, ref) => {
+const Stack = ({ ref, ...props }: StackProps & { ref?: React.Ref<HTMLElement> }) => {
   const { layout, flexClass, rest } = splitLayoutProps(props);
   const {
     as: Comp = "div",
@@ -54,7 +54,7 @@ const Stack = React.forwardRef<HTMLElement, StackProps>((props, ref) => {
       {...other}
     />
   );
-});
+};
 Stack.displayName = "Stack";
 
 export { Stack };

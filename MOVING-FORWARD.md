@@ -68,7 +68,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 
 - **MF-03 (L) Share one combobox core.** Move the keyboard, list and active-option code into one hook in `lib`. Combobox and MultiSelect use it. AddressInput becomes a Combobox with options from a server. ModelSelector becomes a Select with options. *Done when* the three components have no list code of their own, and one keyboard test runs against all of them. [GAP-13, PERF-33]
 
-- **MF-04 (M, decide) Require React 19.** The peer range is `>=18`, and 179 places use `forwardRef`. The library is for new apps, and they start on 19. *Done when* the peer range is `>=19`, `ref` is a normal prop, and the check for React Compiler has an answer. Breaking. [DX-19, PERF-44]
+- ◐ **MF-04 (M, decide) Require React 19.** Decided: 19.2 or later, and `ref` is a normal prop (#122). Left: the check for React Compiler. The peer range was `>=18`, and 179 places used `forwardRef`. *Done when* the peer range is `>=19`, `ref` is a normal prop, and the check for React Compiler has an answer. Breaking. [DX-19, PERF-44]
 
 - **MF-05 (M) Use one name for each idea.** Pick `isLoading`, `onDismiss` and one rule for change handlers, and write the rule in `AGENTS.md`. *Done when* a test fails on a prop name outside the list. Breaking, with the old names kept for one minor version. [DX-21, DX-24]
 

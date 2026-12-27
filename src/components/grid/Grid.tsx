@@ -37,7 +37,7 @@ export interface GridProps extends React.HTMLAttributes<HTMLElement>, LayoutProp
   as?: React.ElementType;
 }
 
-const Grid = React.forwardRef<HTMLElement, GridProps>((props, ref) => {
+const Grid = ({ ref, ...props }: GridProps & { ref?: React.Ref<HTMLElement> }) => {
   const { layout, flexClass, rest } = splitLayoutProps(props);
   const {
     as: Comp = "div",
@@ -64,7 +64,7 @@ const Grid = React.forwardRef<HTMLElement, GridProps>((props, ref) => {
       {...other}
     />
   );
-});
+};
 Grid.displayName = "Grid";
 
 export { Grid };

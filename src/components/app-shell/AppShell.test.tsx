@@ -14,9 +14,12 @@ import { Select } from "../select/Select";
 import { ThemeToggle } from "../theme-toggle/ThemeToggle";
 import { AppShell } from "./AppShell";
 
-const RouterLink = React.forwardRef<HTMLAnchorElement, React.ComponentProps<"a">>((props, ref) => (
+const RouterLink = ({
+  ref,
+  ...props
+}: React.ComponentProps<"a"> & { ref?: React.Ref<HTMLAnchorElement> }) => (
   <a ref={ref} data-router="" {...props} />
-));
+);
 RouterLink.displayName = "RouterLink";
 
 const nav = [

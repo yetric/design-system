@@ -43,103 +43,97 @@ const getInitials = (value: string) =>
     .join("")
     .toUpperCase();
 
-const Image = React.forwardRef<HTMLImageElement, ImageProps>(
-  (
-    {
-      className,
-      src,
-      alt,
-      fallback,
-      radius = "md",
-      aspectRatio = "auto",
-      fit = "cover",
-      lazy = true,
-      blur = false,
-      onLoad,
-      onError,
-      ...props
-    },
-    ref
-  ) => {
-    const [hasError, setHasError] = React.useState(false);
-    const [isLoaded, setIsLoaded] = React.useState(false);
-    const [hasFallbackError, setHasFallbackError] = React.useState(false);
+const Image = ({
+  className,
+  src,
+  alt,
+  fallback,
+  radius = "md",
+  aspectRatio = "auto",
+  fit = "cover",
+  lazy = true,
+  blur = false,
+  onLoad,
+  onError,
+  ref,
+  ...props
+}: ImageProps & { ref?: React.Ref<HTMLImageElement> }) => {
+  const [hasError, setHasError] = React.useState(false);
+  const [isLoaded, setIsLoaded] = React.useState(false);
+  const [hasFallbackError, setHasFallbackError] = React.useState(false);
 
-    React.useEffect(() => {
-      setHasError(false);
-      setIsLoaded(false);
-      setHasFallbackError(false);
-    }, [src, fallback]);
+  React.useEffect(() => {
+    setHasError(false);
+    setIsLoaded(false);
+    setHasFallbackError(false);
+  }, [src, fallback]);
 
-    const fallbackIsImage = isUrlLike(fallback) && !hasFallbackError;
-    const fallbackText =
-      fallback && !isUrlLike(fallback)
-        ? fallback
-        : getInitials(alt) || alt.slice(0, 2).toUpperCase();
-    const shouldShowFallback = hasError;
-    const shouldShowBlur = blur && !shouldShowFallback && !isLoaded;
-    const constrained = aspectRatio !== "auto";
+  const fallbackIsImage = isUrlLike(fallback) && !hasFallbackError;
+  const fallbackText =
+    fallback && !isUrlLike(fallback) ? fallback : getInitials(alt) || alt.slice(0, 2).toUpperCase();
+  const shouldShowFallback = hasError;
+  const shouldShowBlur = blur && !shouldShowFallback && !isLoaded;
+  const constrained = aspectRatio !== "auto";
 
-    return (
-      <figure
-        className={cn(
-          "bg-muted relative overflow-hidden",
-          radiusClass[radius],
-          aspectRatioClass[aspectRatio],
-          className
-        )}
-      >
-        {shouldShowBlur && (
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 scale-110 bg-cover bg-center blur-xl transition-opacity duration-300"
-            style={{ backgroundImage: `url(${src})` }}
-          />
-        )}
+  return (
+    <figure
+      className={cn(
+        "bg-muted relative overflow-hidden",
+        radiusClass[radius],
+        aspectRatioClass[aspectRatio],
+        className
+      )}
+    >
+      {shouldShowBlur && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 scale-110 bg-cover bg-center blur-xl transition-opacity duration-300"
+          style={{ backgroundImage: `url(${src})` }}
+        />
+      )}
 
-        {shouldShowFallback ? (
-          fallbackIsImage ? (
-            <img
-              src={fallback}
-              alt={alt}
-              className={cn("block w-full", constrained && "h-full", fitClass[fit])}
-              onError={() => setHasFallbackError(true)}
-            />
-          ) : (
-            <div
-              className="bg-muted text-muted-foreground flex h-full min-h-24 w-full items-center justify-center px-4 text-center text-sm font-medium"
-              aria-label={alt}
-            >
-              {fallbackText}
-            </div>
-          )
-        ) : (
+      {shouldShowFallback ? (
+        fallbackIsImage ? (
           <img
-            ref={ref}
-            src={src}
+            src={fallback}
             alt={alt}
-            loading={lazy ? "lazy" : "eager"}
-            className={cn(
-              "block transition duration-300",
-              constrained ? "h-full w-full" : "w-full",
-              fitClass[fit],
-              shouldShowBlur ? "opacity-0" : "opacity-100"
-            )}
-            onLoad={(event) => {
-              setIsLoaded(true);
-              onLoad?.(event);
-            }}
-            onError={(event) => {
-              setHasError(true);
-              onError?.(event);
-            }}
-            {...props}
+            className={cn("block w-full", constrained && "h-full", fitClass[fit])}
+            onError={() => setHasFallbackError(true)}
           />
-        )}
-      </figure>
-    );
-  }
-);
+        ) : (
+          <div
+            className="bg-muted text-muted-foreground flex h-full min-h-24 w-full items-center justify-center px-4 text-center text-sm font-medium"
+            aria-label={alt}
+          >
+            {fallbackText}
+          </div>
+        )
+      ) : (
+        <img
+          ref={ref}
+          src={src}
+          alt={alt}
+          loading={lazy ? "lazy" : "eager"}
+          className={cn(
+            "block transition duration-300",
+            constrained ? "h-full w-full" : "w-full",
+            fitClass[fit],
+            shouldShowBlur ? "opacity-0" : "opacity-100"
+          )}
+          onLoad={(event) => {
+            setIsLoaded(true);
+            onLoad?.(event);
+          }}
+          onError={(event) => {
+            setHasError(true);
+            onError?.(event);
+          }}
+          {...props}
+        />
+      )}
+    </figure>
+  );
+};
 Image.displayName = "Image";
 
 export type { ImageProps };

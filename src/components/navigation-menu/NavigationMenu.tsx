@@ -32,10 +32,14 @@ export type NavigationMenuIndicatorProps = React.ComponentPropsWithoutRef<
   typeof NavigationMenuPrimitive.Indicator
 >;
 
-const NavigationMenu = React.forwardRef<
-  React.ElementRef<typeof NavigationMenuPrimitive.Root>,
-  NavigationMenuProps
->(({ className, children, ...props }, ref) => (
+const NavigationMenu = ({
+  className,
+  children,
+  ref,
+  ...props
+}: NavigationMenuProps & {
+  ref?: React.Ref<React.ComponentRef<typeof NavigationMenuPrimitive.Root>>;
+}) => (
   <NavigationMenuPrimitive.Root
     ref={ref}
     className={cn("relative flex max-w-max flex-1 items-center justify-center", className)}
@@ -43,27 +47,34 @@ const NavigationMenu = React.forwardRef<
   >
     {children}
   </NavigationMenuPrimitive.Root>
-));
+);
 NavigationMenu.displayName = NavigationMenuPrimitive.Root.displayName;
 
-const NavigationMenuList = React.forwardRef<
-  React.ElementRef<typeof NavigationMenuPrimitive.List>,
-  NavigationMenuListProps
->(({ className, ...props }, ref) => (
+const NavigationMenuList = ({
+  className,
+  ref,
+  ...props
+}: NavigationMenuListProps & {
+  ref?: React.Ref<React.ComponentRef<typeof NavigationMenuPrimitive.List>>;
+}) => (
   <NavigationMenuPrimitive.List
     ref={ref}
     className={cn("group flex flex-1 list-none items-center justify-center space-x-1", className)}
     {...props}
   />
-));
+);
 NavigationMenuList.displayName = NavigationMenuPrimitive.List.displayName;
 
 const NavigationMenuItem = NavigationMenuPrimitive.Item;
 
-const NavigationMenuTrigger = React.forwardRef<
-  React.ElementRef<typeof NavigationMenuPrimitive.Trigger>,
-  NavigationMenuTriggerProps
->(({ className, children, ...props }, ref) => (
+const NavigationMenuTrigger = ({
+  className,
+  children,
+  ref,
+  ...props
+}: NavigationMenuTriggerProps & {
+  ref?: React.Ref<React.ComponentRef<typeof NavigationMenuPrimitive.Trigger>>;
+}) => (
   <NavigationMenuPrimitive.Trigger
     ref={ref}
     className={cn(
@@ -78,13 +89,16 @@ const NavigationMenuTrigger = React.forwardRef<
     {children}
     <ChevronDown className="relative top-px ml-1 h-3 w-3 transition duration-200 group-data-[state=open]:rotate-180" />
   </NavigationMenuPrimitive.Trigger>
-));
+);
 NavigationMenuTrigger.displayName = NavigationMenuPrimitive.Trigger.displayName;
 
-const NavigationMenuContent = React.forwardRef<
-  React.ElementRef<typeof NavigationMenuPrimitive.Content>,
-  NavigationMenuContentProps
->(({ className, ...props }, ref) => (
+const NavigationMenuContent = ({
+  className,
+  ref,
+  ...props
+}: NavigationMenuContentProps & {
+  ref?: React.Ref<React.ComponentRef<typeof NavigationMenuPrimitive.Content>>;
+}) => (
   <NavigationMenuPrimitive.Content
     ref={ref}
     className={cn(
@@ -95,15 +109,18 @@ const NavigationMenuContent = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 NavigationMenuContent.displayName = NavigationMenuPrimitive.Content.displayName;
 
 const NavigationMenuLink = NavigationMenuPrimitive.Link;
 
-const NavigationMenuViewport = React.forwardRef<
-  React.ElementRef<typeof NavigationMenuPrimitive.Viewport>,
-  NavigationMenuViewportProps
->(({ className, ...props }, ref) => (
+const NavigationMenuViewport = ({
+  className,
+  ref,
+  ...props
+}: NavigationMenuViewportProps & {
+  ref?: React.Ref<React.ComponentRef<typeof NavigationMenuPrimitive.Viewport>>;
+}) => (
   <div className="absolute top-full left-0 flex w-full justify-center">
     <NavigationMenuPrimitive.Viewport
       ref={ref}
@@ -116,13 +133,16 @@ const NavigationMenuViewport = React.forwardRef<
       {...props}
     />
   </div>
-));
+);
 NavigationMenuViewport.displayName = NavigationMenuPrimitive.Viewport.displayName;
 
-const NavigationMenuIndicator = React.forwardRef<
-  React.ElementRef<typeof NavigationMenuPrimitive.Indicator>,
-  NavigationMenuIndicatorProps
->(({ className, ...props }, ref) => (
+const NavigationMenuIndicator = ({
+  className,
+  ref,
+  ...props
+}: NavigationMenuIndicatorProps & {
+  ref?: React.Ref<React.ComponentRef<typeof NavigationMenuPrimitive.Indicator>>;
+}) => (
   <NavigationMenuPrimitive.Indicator
     ref={ref}
     className={cn(
@@ -135,7 +155,7 @@ const NavigationMenuIndicator = React.forwardRef<
   >
     <div className="bg-border relative top-[60%] h-2 w-2 rotate-45 rounded-tl-sm shadow-md" />
   </NavigationMenuPrimitive.Indicator>
-));
+);
 NavigationMenuIndicator.displayName = NavigationMenuPrimitive.Indicator.displayName;
 
 export {

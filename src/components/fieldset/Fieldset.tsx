@@ -34,36 +34,43 @@ export interface FieldsetProps extends Omit<
   radius?: Radius;
 }
 
-const Fieldset = React.forwardRef<HTMLFieldSetElement, FieldsetProps>(
-  ({ className, legend, children, size = "md", radius = "md", disabled, ...props }, ref) => {
-    const legendId = useId();
-    return (
-      <fieldset
-        ref={ref}
-        disabled={disabled}
-        aria-labelledby={legend ? legendId : undefined}
-        className={cn(
-          "border-border flex flex-col border",
-          fieldsetSizeClass[size],
-          radiusClass[radius],
-          disabled && "opacity-60",
-          className
-        )}
-        {...props}
-      >
-        {legend && (
-          <legend
-            id={legendId}
-            className={cn("text-foreground float-left -mt-px font-medium", legendSizeClass[size])}
-          >
-            {legend}
-          </legend>
-        )}
-        {children}
-      </fieldset>
-    );
-  }
-);
+const Fieldset = ({
+  className,
+  legend,
+  children,
+  size = "md",
+  radius = "md",
+  disabled,
+  ref,
+  ...props
+}: FieldsetProps & { ref?: React.Ref<HTMLFieldSetElement> }) => {
+  const legendId = useId();
+  return (
+    <fieldset
+      ref={ref}
+      disabled={disabled}
+      aria-labelledby={legend ? legendId : undefined}
+      className={cn(
+        "border-border flex flex-col border",
+        fieldsetSizeClass[size],
+        radiusClass[radius],
+        disabled && "opacity-60",
+        className
+      )}
+      {...props}
+    >
+      {legend && (
+        <legend
+          id={legendId}
+          className={cn("text-foreground float-left -mt-px font-medium", legendSizeClass[size])}
+        >
+          {legend}
+        </legend>
+      )}
+      {children}
+    </fieldset>
+  );
+};
 Fieldset.displayName = "Fieldset";
 
 export { Fieldset };

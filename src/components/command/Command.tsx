@@ -23,24 +23,27 @@ export type CommandDialogProps = React.ComponentPropsWithoutRef<typeof Dialog> &
   title?: string;
 };
 
-const Command = React.forwardRef<React.ElementRef<typeof CommandPrimitive>, CommandProps>(
-  ({ className, ...props }, ref) => (
-    <CommandPrimitive
-      ref={ref}
-      className={cn(
-        "bg-popover text-popover-foreground flex h-full w-full flex-col overflow-hidden rounded-md",
-        className
-      )}
-      {...props}
-    />
-  )
+const Command = ({
+  className,
+  ref,
+  ...props
+}: CommandProps & { ref?: React.Ref<React.ComponentRef<typeof CommandPrimitive>> }) => (
+  <CommandPrimitive
+    ref={ref}
+    className={cn(
+      "bg-popover text-popover-foreground flex h-full w-full flex-col overflow-hidden rounded-md",
+      className
+    )}
+    {...props}
+  />
 );
 Command.displayName = CommandPrimitive.displayName;
 
-const CommandInput = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Input>,
-  CommandInputProps
->(({ className, ...props }, ref) => {
+const CommandInput = ({
+  className,
+  ref,
+  ...props
+}: CommandInputProps & { ref?: React.Ref<React.ComponentRef<typeof CommandPrimitive.Input>> }) => {
   const messages = useMessages();
   return (
     <div className="border-border flex items-center border-b px-3" cmdk-input-wrapper="">
@@ -57,13 +60,14 @@ const CommandInput = React.forwardRef<
       />
     </div>
   );
-});
+};
 CommandInput.displayName = CommandPrimitive.Input.displayName;
 
-const CommandList = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.List>,
-  CommandListProps
->(({ className, ...props }, ref) => {
+const CommandList = ({
+  className,
+  ref,
+  ...props
+}: CommandListProps & { ref?: React.Ref<React.ComponentRef<typeof CommandPrimitive.List>> }) => {
   const messages = useMessages();
   return (
     <CommandPrimitive.List
@@ -73,25 +77,27 @@ const CommandList = React.forwardRef<
       {...props}
     />
   );
-});
+};
 CommandList.displayName = CommandPrimitive.List.displayName;
 
-const CommandEmpty = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Empty>,
-  CommandEmptyProps
->(({ className, ...props }, ref) => (
+const CommandEmpty = ({
+  className,
+  ref,
+  ...props
+}: CommandEmptyProps & { ref?: React.Ref<React.ComponentRef<typeof CommandPrimitive.Empty>> }) => (
   <CommandPrimitive.Empty
     ref={ref}
     className={cn("py-6 text-center text-sm", className)}
     {...props}
   />
-));
+);
 CommandEmpty.displayName = CommandPrimitive.Empty.displayName;
 
-const CommandGroup = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Group>,
-  CommandGroupProps
->(({ className, ...props }, ref) => (
+const CommandGroup = ({
+  className,
+  ref,
+  ...props
+}: CommandGroupProps & { ref?: React.Ref<React.ComponentRef<typeof CommandPrimitive.Group>> }) => (
   <CommandPrimitive.Group
     ref={ref}
     className={cn(
@@ -101,13 +107,14 @@ const CommandGroup = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 CommandGroup.displayName = CommandPrimitive.Group.displayName;
 
-const CommandItem = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Item>,
-  CommandItemProps
->(({ className, ...props }, ref) => (
+const CommandItem = ({
+  className,
+  ref,
+  ...props
+}: CommandItemProps & { ref?: React.Ref<React.ComponentRef<typeof CommandPrimitive.Item>> }) => (
   <CommandPrimitive.Item
     ref={ref}
     className={cn(
@@ -119,13 +126,16 @@ const CommandItem = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 CommandItem.displayName = CommandPrimitive.Item.displayName;
 
-const CommandSeparator = React.forwardRef<
-  React.ElementRef<typeof CommandPrimitive.Separator>,
-  CommandSeparatorProps
->(({ className, ...props }, ref) => (
+const CommandSeparator = ({
+  className,
+  ref,
+  ...props
+}: CommandSeparatorProps & {
+  ref?: React.Ref<React.ComponentRef<typeof CommandPrimitive.Separator>>;
+}) => (
   <CommandPrimitive.Separator
     ref={ref}
     // A listbox may only contain options and groups.
@@ -133,7 +143,7 @@ const CommandSeparator = React.forwardRef<
     className={cn("bg-border -mx-1 h-px", className)}
     {...props}
   />
-));
+);
 CommandSeparator.displayName = CommandPrimitive.Separator.displayName;
 
 const CommandShortcut = ({ className, ...props }: CommandShortcutProps) => (

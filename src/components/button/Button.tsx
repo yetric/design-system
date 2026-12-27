@@ -77,68 +77,64 @@ export interface ButtonProps
   fullWidth?: boolean;
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  (
-    {
-      className,
-      variant,
-      size,
-      radius,
-      fullWidth,
-      asChild = false,
-      appearance = "solid",
-      type,
-      disabled,
-      isLoading = false,
-      loadingText,
-      leftIcon,
-      rightIcon,
-      children,
-      ...props
-    },
-    ref
-  ) => {
-    const messages = useMessages();
-    const Comp = asChild ? Slot : "button";
-    const isDisabled = disabled || isLoading;
-    return (
-      <Comp
-        className={cn(
-          buttonVariants({ variant, size, radius }),
-          appearance === "soft" && softButtonClass[variant ?? "primary"],
-          fullWidth && "w-full",
-          className
-        )}
-        ref={ref}
-        aria-disabled={isDisabled || undefined}
-        aria-busy={isLoading || undefined}
-        data-disabled={isDisabled ? "" : undefined}
-        data-loading={isLoading ? "" : undefined}
-        {...(asChild
-          ? isDisabled
-            ? { tabIndex: -1 }
-            : {}
-          : { type: type ?? "button", disabled: isDisabled })}
-        {...props}
-      >
-        {isLoading ? (
-          <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
-        ) : leftIcon ? (
-          <span className="mr-2 inline-flex shrink-0 items-center" aria-hidden="true">
-            {leftIcon}
-          </span>
-        ) : null}
-        {isLoading ? <span className="sr-only">{loadingText ?? messages.loading}</span> : null}
-        <Slottable>{children}</Slottable>
-        {rightIcon && !isLoading ? (
-          <span className="ml-2 inline-flex shrink-0 items-center" aria-hidden="true">
-            {rightIcon}
-          </span>
-        ) : null}
-      </Comp>
-    );
-  }
-);
+const Button = ({
+  className,
+  variant,
+  size,
+  radius,
+  fullWidth,
+  asChild = false,
+  appearance = "solid",
+  type,
+  disabled,
+  isLoading = false,
+  loadingText,
+  leftIcon,
+  rightIcon,
+  children,
+  ref,
+  ...props
+}: ButtonProps & { ref?: React.Ref<HTMLButtonElement> }) => {
+  const messages = useMessages();
+  const Comp = asChild ? Slot : "button";
+  const isDisabled = disabled || isLoading;
+  return (
+    <Comp
+      className={cn(
+        buttonVariants({ variant, size, radius }),
+        appearance === "soft" && softButtonClass[variant ?? "primary"],
+        fullWidth && "w-full",
+        className
+      )}
+      ref={ref}
+      aria-disabled={isDisabled || undefined}
+      aria-busy={isLoading || undefined}
+      data-disabled={isDisabled ? "" : undefined}
+      data-loading={isLoading ? "" : undefined}
+      {...(asChild
+        ? isDisabled
+          ? { tabIndex: -1 }
+          : {}
+        : { type: type ?? "button", disabled: isDisabled })}
+      {...props}
+    >
+      {isLoading ? (
+        <Loader2 className="mr-2 h-4 w-4 animate-spin" aria-hidden="true" />
+      ) : leftIcon ? (
+        <span className="mr-2 inline-flex shrink-0 items-center" aria-hidden="true">
+          {leftIcon}
+        </span>
+      ) : null}
+      {isLoading ? <span className="sr-only">{loadingText ?? messages.loading}</span> : null}
+      <Slottable>{children}</Slottable>
+      {rightIcon && !isLoading ? (
+        <span className="ml-2 inline-flex shrink-0 items-center" aria-hidden="true">
+          {rightIcon}
+        </span>
+      ) : null}
+    </Comp>
+  );
+};
 Button.displayName = "Button";
 
 export { Button, buttonVariants };

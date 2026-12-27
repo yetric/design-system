@@ -26,23 +26,28 @@ export interface BlockquoteProps extends React.BlockquoteHTMLAttributes<HTMLQuot
   size?: Size;
 }
 
-const Blockquote = React.forwardRef<HTMLQuoteElement, BlockquoteProps>(
-  ({ className, cite, size = "md", children, ...props }, ref) => (
-    <figure className="space-y-1">
-      <blockquote
-        ref={ref}
-        className={cn("border-primary text-foreground italic", sizeClass[size], className)}
-        {...props}
-      >
-        {children}
-      </blockquote>
-      {cite && (
-        <figcaption className={cn("text-muted-foreground not-italic", citeSizeClass[size])}>
-          — <cite>{cite}</cite>
-        </figcaption>
-      )}
-    </figure>
-  )
+const Blockquote = ({
+  className,
+  cite,
+  size = "md",
+  children,
+  ref,
+  ...props
+}: BlockquoteProps & { ref?: React.Ref<HTMLQuoteElement> }) => (
+  <figure className="space-y-1">
+    <blockquote
+      ref={ref}
+      className={cn("border-primary text-foreground italic", sizeClass[size], className)}
+      {...props}
+    >
+      {children}
+    </blockquote>
+    {cite && (
+      <figcaption className={cn("text-muted-foreground not-italic", citeSizeClass[size])}>
+        — <cite>{cite}</cite>
+      </figcaption>
+    )}
+  </figure>
 );
 Blockquote.displayName = "Blockquote";
 

@@ -39,28 +39,31 @@ export interface CardProps
   interactive?: boolean;
 }
 
-const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  (
-    { className, variant = "default", radius = "card", shadow, interactive = false, ...props },
-    ref
-  ) => {
-    const resolvedShadow: ShadowSize = shadow ?? (variant === "elevated" ? "lg" : "none");
+const Card = ({
+  className,
+  variant = "default",
+  radius = "card",
+  shadow,
+  interactive = false,
+  ref,
+  ...props
+}: CardProps & { ref?: React.Ref<HTMLDivElement> }) => {
+  const resolvedShadow: ShadowSize = shadow ?? (variant === "elevated" ? "lg" : "none");
 
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          cardVariants({ variant }),
-          radiusClass[radius],
-          shadowClass[resolvedShadow],
-          interactive && "focus-ring cursor-pointer hover:-translate-y-0.5 hover:shadow-md",
-          className
-        )}
-        {...props}
-      />
-    );
-  }
-);
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        cardVariants({ variant }),
+        radiusClass[radius],
+        shadowClass[resolvedShadow],
+        interactive && "focus-ring cursor-pointer hover:-translate-y-0.5 hover:shadow-md",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 Card.displayName = "Card";
 
 // ─── CardImage ────────────────────────────────────────────────────────────────
@@ -70,20 +73,25 @@ export interface CardImageProps extends React.ImgHTMLAttributes<HTMLImageElement
   aspectClass?: string;
 }
 
-const CardImage = React.forwardRef<HTMLDivElement, CardImageProps & { wrapperClassName?: string }>(
-  ({ className, wrapperClassName, aspectClass = "aspect-video", alt = "", ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn("overflow-hidden rounded-t-[inherit]", aspectClass, wrapperClassName)}
-    >
-      <img
-        alt={alt}
-        loading="lazy"
-        className={cn("h-full w-full object-cover", className)}
-        {...props}
-      />
-    </div>
-  )
+const CardImage = ({
+  className,
+  wrapperClassName,
+  aspectClass = "aspect-video",
+  alt = "",
+  ref,
+  ...props
+}: CardImageProps & { wrapperClassName?: string } & { ref?: React.Ref<HTMLDivElement> }) => (
+  <div
+    ref={ref}
+    className={cn("overflow-hidden rounded-t-[inherit]", aspectClass, wrapperClassName)}
+  >
+    <img
+      alt={alt}
+      loading="lazy"
+      className={cn("h-full w-full object-cover", className)}
+      {...props}
+    />
+  </div>
 );
 CardImage.displayName = "CardImage";
 
@@ -94,17 +102,17 @@ export interface CardHeaderProps extends React.HTMLAttributes<HTMLDivElement> {
   actions?: React.ReactNode;
 }
 
-const CardHeader = React.forwardRef<HTMLDivElement, CardHeaderProps>(
-  ({ className, actions, children, ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn("flex items-start justify-between gap-4 p-6", className)}
-      {...props}
-    >
-      <div className="flex flex-col space-y-1">{children}</div>
-      {actions && <div className="shrink-0">{actions}</div>}
-    </div>
-  )
+const CardHeader = ({
+  className,
+  actions,
+  children,
+  ref,
+  ...props
+}: CardHeaderProps & { ref?: React.Ref<HTMLDivElement> }) => (
+  <div ref={ref} className={cn("flex items-start justify-between gap-4 p-6", className)} {...props}>
+    <div className="flex flex-col space-y-1">{children}</div>
+    {actions && <div className="shrink-0">{actions}</div>}
+  </div>
 );
 CardHeader.displayName = "CardHeader";
 
@@ -117,33 +125,39 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
   as?: HeadingLevel;
 }
 
-const CardTitle = React.forwardRef<HTMLHeadingElement, CardTitleProps>(
-  ({ className, as: Tag = "h3", ...props }, ref) => (
-    <Tag
-      ref={ref}
-      className={cn("text-lg leading-tight font-semibold tracking-tight", className)}
-      {...props}
-    />
-  )
+const CardTitle = ({
+  className,
+  as: Tag = "h3",
+  ref,
+  ...props
+}: CardTitleProps & { ref?: React.Ref<HTMLHeadingElement> }) => (
+  <Tag
+    ref={ref}
+    className={cn("text-lg leading-tight font-semibold tracking-tight", className)}
+    {...props}
+  />
 );
 CardTitle.displayName = "CardTitle";
 
 // ─── CardDescription ──────────────────────────────────────────────────────────
 
-const CardDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => (
+const CardDescription = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLParagraphElement> & { ref?: React.Ref<HTMLParagraphElement> }) => (
   <p ref={ref} className={cn("text-muted-foreground text-sm", className)} {...props} />
-));
+);
 CardDescription.displayName = "CardDescription";
 
 // ─── CardContent ──────────────────────────────────────────────────────────────
 
-const CardContent = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => (
-    <div ref={ref} className={cn("flex-1 px-6 pb-6", className)} {...props} />
-  )
+const CardContent = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) => (
+  <div ref={ref} className={cn("flex-1 px-6 pb-6", className)} {...props} />
 );
 CardContent.displayName = "CardContent";
 
@@ -161,14 +175,17 @@ const justifyClass: Record<NonNullable<CardFooterProps["justify"]>, string> = {
   center: "justify-center",
 };
 
-const CardFooter = React.forwardRef<HTMLDivElement, CardFooterProps>(
-  ({ className, justify = "start", ...props }, ref) => (
-    <div
-      ref={ref}
-      className={cn("flex items-center gap-2 px-6 pb-6", justifyClass[justify], className)}
-      {...props}
-    />
-  )
+const CardFooter = ({
+  className,
+  justify = "start",
+  ref,
+  ...props
+}: CardFooterProps & { ref?: React.Ref<HTMLDivElement> }) => (
+  <div
+    ref={ref}
+    className={cn("flex items-center gap-2 px-6 pb-6", justifyClass[justify], className)}
+    {...props}
+  />
 );
 CardFooter.displayName = "CardFooter";
 

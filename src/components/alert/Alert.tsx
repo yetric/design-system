@@ -68,64 +68,60 @@ export interface AlertProps
   size?: AlertSize;
 }
 
-const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
-  (
-    {
-      className,
-      variant = "default",
-      size = "md",
-      radius = "md",
-      title,
-      icon,
-      onDismiss,
-      onClose,
-      closeLabel,
-      children,
-      ...props
-    },
-    ref
-  ) => {
-    const messages = useMessages();
-    const handleDismiss = onDismiss ?? onClose;
-    const resolvedIcon = icon === false ? null : (icon ?? defaultIcon[variant ?? "default"]);
-    const iconColor = iconColorClass[variant ?? "default"];
+const Alert = ({
+  className,
+  variant = "default",
+  size = "md",
+  radius = "md",
+  title,
+  icon,
+  onDismiss,
+  onClose,
+  closeLabel,
+  children,
+  ref,
+  ...props
+}: AlertProps & { ref?: React.Ref<HTMLDivElement> }) => {
+  const messages = useMessages();
+  const handleDismiss = onDismiss ?? onClose;
+  const resolvedIcon = icon === false ? null : (icon ?? defaultIcon[variant ?? "default"]);
+  const iconColor = iconColorClass[variant ?? "default"];
 
-    return (
-      <div
-        ref={ref}
-        // Only problems interrupt a screen reader.
-        role={variant === "destructive" || variant === "warning" ? "alert" : undefined}
-        className={cn(alertVariants({ variant, size }), radiusClass[radius], className)}
-        {...props}
-      >
-        {resolvedIcon && (
-          <span className={cn("mt-0.5 shrink-0", iconColor)} aria-hidden="true">
-            {resolvedIcon}
-          </span>
-        )}
+  return (
+    <div
+      ref={ref}
+      // Only problems interrupt a screen reader.
+      role={variant === "destructive" || variant === "warning" ? "alert" : undefined}
+      className={cn(alertVariants({ variant, size }), radiusClass[radius], className)}
+      {...props}
+    >
+      {resolvedIcon && (
+        <span className={cn("mt-0.5 shrink-0", iconColor)} aria-hidden="true">
+          {resolvedIcon}
+        </span>
+      )}
 
-        <div className="min-w-0 flex-1">
-          {title && <p className="mb-0.5 leading-snug font-semibold">{title}</p>}
-          {children && (
-            // Links keep the text color: the primary color is too weak on a tinted background.
-            <div className="leading-relaxed [&_a]:text-inherit [&_a]:underline">{children}</div>
-          )}
-        </div>
-
-        {handleDismiss && (
-          <button
-            type="button"
-            onClick={handleDismiss}
-            aria-label={closeLabel ?? messages.dismiss}
-            className="focus-ring ml-auto shrink-0 rounded opacity-60 transition-opacity hover:opacity-100"
-          >
-            <X className="h-4 w-4" aria-hidden="true" />
-          </button>
+      <div className="min-w-0 flex-1">
+        {title && <p className="mb-0.5 leading-snug font-semibold">{title}</p>}
+        {children && (
+          // Links keep the text color: the primary color is too weak on a tinted background.
+          <div className="leading-relaxed [&_a]:text-inherit [&_a]:underline">{children}</div>
         )}
       </div>
-    );
-  }
-);
+
+      {handleDismiss && (
+        <button
+          type="button"
+          onClick={handleDismiss}
+          aria-label={closeLabel ?? messages.dismiss}
+          className="focus-ring ml-auto shrink-0 rounded opacity-60 transition-opacity hover:opacity-100"
+        >
+          <X className="h-4 w-4" aria-hidden="true" />
+        </button>
+      )}
+    </div>
+  );
+};
 Alert.displayName = "Alert";
 
 export { Alert, alertVariants };

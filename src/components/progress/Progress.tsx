@@ -47,34 +47,39 @@ export interface ProgressProps
   value?: number;
 }
 
-const Progress = React.forwardRef<React.ElementRef<typeof ProgressPrimitive.Root>, ProgressProps>(
-  ({ className, value, size, variant, ...props }, ref) => {
-    const messages = useMessages();
-    return (
-      <ProgressPrimitive.Root
-        ref={ref}
-        className={cn(progressVariants({ size }), className)}
-        value={value}
-        aria-label={
-          props["aria-labelledby"]
-            ? undefined
-            : value === undefined
-              ? messages.loading
-              : messages.progress
-        }
-        {...props}
-      >
-        <ProgressPrimitive.Indicator
-          className={cn(
-            progressIndicatorVariants({ variant }),
-            value === undefined && "animate-indeterminate"
-          )}
-          style={value === undefined ? undefined : { transform: `translateX(-${100 - value}%)` }}
-        />
-      </ProgressPrimitive.Root>
-    );
-  }
-);
+const Progress = ({
+  className,
+  value,
+  size,
+  variant,
+  ref,
+  ...props
+}: ProgressProps & { ref?: React.Ref<React.ComponentRef<typeof ProgressPrimitive.Root>> }) => {
+  const messages = useMessages();
+  return (
+    <ProgressPrimitive.Root
+      ref={ref}
+      className={cn(progressVariants({ size }), className)}
+      value={value}
+      aria-label={
+        props["aria-labelledby"]
+          ? undefined
+          : value === undefined
+            ? messages.loading
+            : messages.progress
+      }
+      {...props}
+    >
+      <ProgressPrimitive.Indicator
+        className={cn(
+          progressIndicatorVariants({ variant }),
+          value === undefined && "animate-indeterminate"
+        )}
+        style={value === undefined ? undefined : { transform: `translateX(-${100 - value}%)` }}
+      />
+    </ProgressPrimitive.Root>
+  );
+};
 Progress.displayName = "Progress";
 
 export { Progress };

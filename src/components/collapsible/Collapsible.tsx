@@ -8,13 +8,16 @@ import { cn } from "../../lib/cn";
 const Collapsible = CollapsiblePrimitive.Root;
 
 /** Styled trigger button with an animated chevron. */
-const CollapsibleTrigger = React.forwardRef<
-  React.ElementRef<typeof CollapsiblePrimitive.CollapsibleTrigger>,
-  React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.CollapsibleTrigger> & {
-    /** Hide the built-in chevron (e.g. when using a custom icon). */
-    hideChevron?: boolean;
-  }
->(({ className, children, hideChevron = false, ...props }, ref) => (
+const CollapsibleTrigger = ({
+  className,
+  children,
+  hideChevron = false,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.CollapsibleTrigger> & {
+  /** Hide the built-in chevron (e.g. when using a custom icon). */
+  hideChevron?: boolean;
+} & { ref?: React.Ref<React.ComponentRef<typeof CollapsiblePrimitive.CollapsibleTrigger>> }) => (
   <CollapsiblePrimitive.CollapsibleTrigger
     ref={ref}
     className={cn(
@@ -35,14 +38,17 @@ const CollapsibleTrigger = React.forwardRef<
       />
     )}
   </CollapsiblePrimitive.CollapsibleTrigger>
-));
+);
 CollapsibleTrigger.displayName = "CollapsibleTrigger";
 
 /** Animated content panel — smoothly reveals/hides via data-state classes. */
-const CollapsibleContent = React.forwardRef<
-  React.ElementRef<typeof CollapsiblePrimitive.CollapsibleContent>,
-  React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.CollapsibleContent>
->(({ className, ...props }, ref) => (
+const CollapsibleContent = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof CollapsiblePrimitive.CollapsibleContent> & {
+  ref?: React.Ref<React.ComponentRef<typeof CollapsiblePrimitive.CollapsibleContent>>;
+}) => (
   <CollapsiblePrimitive.CollapsibleContent
     ref={ref}
     className={cn(
@@ -52,7 +58,7 @@ const CollapsibleContent = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 CollapsibleContent.displayName = "CollapsibleContent";
 
 export { Collapsible, CollapsibleTrigger, CollapsibleContent };

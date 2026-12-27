@@ -7,10 +7,12 @@ export interface AspectRatioProps extends React.ComponentPropsWithoutRef<
   typeof AspectRatioPrimitive.Root
 > {}
 
-const AspectRatio = React.forwardRef<
-  React.ElementRef<typeof AspectRatioPrimitive.Root>,
-  AspectRatioProps
->((props, ref) => <AspectRatioPrimitive.Root ref={ref} {...props} />);
+const AspectRatio = ({
+  ref,
+  ...props
+}: AspectRatioProps & {
+  ref?: React.Ref<React.ComponentRef<typeof AspectRatioPrimitive.Root>>;
+}) => <AspectRatioPrimitive.Root ref={ref} {...props} />;
 AspectRatio.displayName = "AspectRatio";
 
 export { AspectRatio };

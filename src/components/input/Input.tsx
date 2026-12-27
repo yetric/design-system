@@ -72,67 +72,72 @@ export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElem
   rightIcon?: React.ReactNode;
 }
 
-const Input = React.forwardRef<HTMLInputElement, InputProps>(
-  (
-    { className, type, error, size = "md", radius = "control", leftIcon, rightIcon, ...props },
-    ref
-  ) => {
-    const input = (
-      <input
-        type={type}
-        ref={ref}
-        aria-invalid={error || undefined}
-        className={cn(
-          "border-input bg-card flex w-full border",
-          "placeholder:text-muted-foreground",
-          "duration-base transition-colors",
-          "focus-ring",
-          "disabled:cursor-not-allowed disabled:opacity-50",
-          "file:border-0 file:bg-transparent file:text-sm file:font-medium",
-          inputSizeClass[size],
-          radiusClass[radius],
-          leftIcon && iconPaddingLeft[size],
-          rightIcon && iconPaddingRight[size],
-          error && "border-destructive",
-          className
-        )}
-        {...props}
-      />
-    );
+const Input = ({
+  className,
+  type,
+  error,
+  size = "md",
+  radius = "control",
+  leftIcon,
+  rightIcon,
+  ref,
+  ...props
+}: InputProps & { ref?: React.Ref<HTMLInputElement> }) => {
+  const input = (
+    <input
+      type={type}
+      ref={ref}
+      aria-invalid={error || undefined}
+      className={cn(
+        "border-input bg-card flex w-full border",
+        "placeholder:text-muted-foreground",
+        "duration-base transition-colors",
+        "focus-ring",
+        "disabled:cursor-not-allowed disabled:opacity-50",
+        "file:border-0 file:bg-transparent file:text-sm file:font-medium",
+        inputSizeClass[size],
+        radiusClass[radius],
+        leftIcon && iconPaddingLeft[size],
+        rightIcon && iconPaddingRight[size],
+        error && "border-destructive",
+        className
+      )}
+      {...props}
+    />
+  );
 
-    if (!leftIcon && !rightIcon) return input;
+  if (!leftIcon && !rightIcon) return input;
 
-    return (
-      <div className="relative flex items-center">
-        {leftIcon && (
-          <span
-            className={cn(
-              "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
-              iconPositionLeft[size],
-              iconClass[size]
-            )}
-            aria-hidden="true"
-          >
-            {leftIcon}
-          </span>
-        )}
-        {input}
-        {rightIcon && (
-          <span
-            className={cn(
-              "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
-              iconPositionRight[size],
-              iconClass[size]
-            )}
-            aria-hidden="true"
-          >
-            {rightIcon}
-          </span>
-        )}
-      </div>
-    );
-  }
-);
+  return (
+    <div className="relative flex items-center">
+      {leftIcon && (
+        <span
+          className={cn(
+            "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
+            iconPositionLeft[size],
+            iconClass[size]
+          )}
+          aria-hidden="true"
+        >
+          {leftIcon}
+        </span>
+      )}
+      {input}
+      {rightIcon && (
+        <span
+          className={cn(
+            "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
+            iconPositionRight[size],
+            iconClass[size]
+          )}
+          aria-hidden="true"
+        >
+          {rightIcon}
+        </span>
+      )}
+    </div>
+  );
+};
 Input.displayName = "Input";
 
 export { Input };

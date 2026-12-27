@@ -41,10 +41,13 @@ const DrawerTrigger = DialogPrimitive.Trigger;
 const DrawerPortal = DialogPrimitive.Portal;
 const DrawerClose = DialogPrimitive.Close;
 
-const DrawerOverlay = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Overlay>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay>
->(({ className, ...props }, ref) => (
+const DrawerOverlay = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Overlay> & {
+  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Overlay>>;
+}) => (
   <DialogPrimitive.Overlay
     ref={ref}
     className={cn(
@@ -55,7 +58,7 @@ const DrawerOverlay = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 DrawerOverlay.displayName = "DrawerOverlay";
 
 export interface DrawerContentProps extends React.ComponentPropsWithoutRef<
@@ -67,10 +70,17 @@ export interface DrawerContentProps extends React.ComponentPropsWithoutRef<
   showClose?: boolean;
 }
 
-const DrawerContent = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Content>,
-  DrawerContentProps
->(({ className, children, side = "right", size = "md", showClose = true, ...props }, ref) => {
+const DrawerContent = ({
+  className,
+  children,
+  side = "right",
+  size = "md",
+  showClose = true,
+  ref,
+  ...props
+}: DrawerContentProps & {
+  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Content>>;
+}) => {
   const messages = useMessages();
   const returnFocus = useReturnFocus(props);
   const isVertical = side === "left" || side === "right";
@@ -101,7 +111,7 @@ const DrawerContent = React.forwardRef<
       </DialogPrimitive.Content>
     </DrawerPortal>
   );
-});
+};
 DrawerContent.displayName = "DrawerContent";
 
 const DrawerHeader = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (
@@ -114,28 +124,34 @@ const DrawerFooter = ({ className, ...props }: React.HTMLAttributes<HTMLDivEleme
 );
 DrawerFooter.displayName = "DrawerFooter";
 
-const DrawerTitle = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Title>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title>
->(({ className, ...props }, ref) => (
+const DrawerTitle = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Title> & {
+  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Title>>;
+}) => (
   <DialogPrimitive.Title
     ref={ref}
     className={cn("text-lg leading-none font-semibold tracking-tight", className)}
     {...props}
   />
-));
+);
 DrawerTitle.displayName = "DrawerTitle";
 
-const DrawerDescription = React.forwardRef<
-  React.ElementRef<typeof DialogPrimitive.Description>,
-  React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description>
->(({ className, ...props }, ref) => (
+const DrawerDescription = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Description> & {
+  ref?: React.Ref<React.ComponentRef<typeof DialogPrimitive.Description>>;
+}) => (
   <DialogPrimitive.Description
     ref={ref}
     className={cn("text-muted-foreground text-sm", className)}
     {...props}
   />
-));
+);
 DrawerDescription.displayName = "DrawerDescription";
 
 const DrawerBody = ({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) => (

@@ -36,22 +36,24 @@ import { Steps, FileTree } from "@astrojs/starlight/components";
      className?: string;
    }
 
-   const MyComponent = React.forwardRef<HTMLDivElement, MyComponentProps>(
-     ({ children, className }, ref) => (
+   function MyComponent({
+     children,
+     className,
+     ref,
+   }: MyComponentProps & { ref?: React.Ref<HTMLDivElement> }) {
+     return (
        <div ref={ref} className={cn("...", className)}>
          {children}
        </div>
-     )
-   );
-
-   MyComponent.displayName = "MyComponent";
+     );
+   }
 
    export { MyComponent };
    ```
 
    Guidelines:
    - Add `"use client"` at the top
-   - Use `React.forwardRef` for DOM-wrapping components
+   - Take `ref` as a prop and pass it to the element. No `forwardRef`
    - Accept `className` and merge with `cn()`
    - Export the component and its prop types
 
@@ -113,7 +115,7 @@ import { Steps, FileTree } from "@astrojs/starlight/components";
 
 ## Checklist before opening a PR
 
-- [ ] `MyComponent.tsx` — component with `"use client"`, typed props, `forwardRef` if DOM-wrapping
+- [ ] `MyComponent.tsx` — component with `"use client"`, typed props, `ref` passed to the element
 - [ ] `MyComponent.test.tsx` — renders, variants, interaction
 - [ ] `MyComponent.stories.tsx` — Default, Variants (and any other meaningful states)
 - [ ] `index.ts` — exports component and types

@@ -21,7 +21,7 @@ export function LinkProvider({
 }
 
 /** Uses the app's router for its own paths, and a plain `<a>` for everything else. */
-export const AppLink = React.forwardRef<HTMLAnchorElement, LinkProps>((props, ref) => {
+export const AppLink = ({ ref, ...props }: LinkProps & { ref?: React.Ref<HTMLAnchorElement> }) => {
   const component = React.useContext(LinkContext);
   const isInternal = /^[/?](?!\/)/.test(props.href ?? "") && !props.target && !props.download;
   const Comp = isInternal ? component : "a";
@@ -31,5 +31,5 @@ export const AppLink = React.forwardRef<HTMLAnchorElement, LinkProps>((props, re
   }
   // oxlint-disable-next-line react/static-components -- picks between two stable components
   return <Comp ref={ref} {...props} />;
-});
+};
 AppLink.displayName = "AppLink";

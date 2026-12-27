@@ -1,0 +1,16 @@
+---
+title: Upgrading to 0.11
+description: What changed, and how to update an app.
+---
+
+`@yetric/ui` now needs React 19.2 or later. Apps on React 19.2 that only use the components have nothing to do.
+
+| If your app | Do this |
+| --- | --- |
+| Uses React 18, or React 19.0 or 19.1 | Update `react` and `react-dom` to 19.2 or later, with `@types/react` and `@types/react-dom` to match |
+| Passes `ref` to a component | Nothing. It works as before |
+| Uses `React.ElementRef<typeof Button>` | It still works. `React.ComponentRef<typeof Button>` is the name React uses now |
+
+## Why
+
+The library is for new apps, and they start on React 19. There, `ref` is a prop like any other, so the components no longer need `forwardRef`. React 19.2 adds `useEffectEvent` and `Activity`, which the library can now use.

@@ -33,24 +33,28 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   preset?: SkeletonPreset;
 }
 
-const Skeleton = React.forwardRef<HTMLDivElement, SkeletonProps>(
-  ({ className, radius, preset = "default", ...props }, ref) => {
-    const resolvedRadius = radius ?? presetRadius[preset];
-    return (
-      <div
-        ref={ref}
-        aria-hidden="true"
-        className={cn(
-          "bg-foreground/10 animate-pulse",
-          presetClass[preset],
-          radiusClass[resolvedRadius],
-          className
-        )}
-        {...props}
-      />
-    );
-  }
-);
+const Skeleton = ({
+  className,
+  radius,
+  preset = "default",
+  ref,
+  ...props
+}: SkeletonProps & { ref?: React.Ref<HTMLDivElement> }) => {
+  const resolvedRadius = radius ?? presetRadius[preset];
+  return (
+    <div
+      ref={ref}
+      aria-hidden="true"
+      className={cn(
+        "bg-foreground/10 animate-pulse",
+        presetClass[preset],
+        radiusClass[resolvedRadius],
+        className
+      )}
+      {...props}
+    />
+  );
+};
 Skeleton.displayName = "Skeleton";
 
 export { Skeleton };

@@ -69,52 +69,45 @@ function Change({
 }
 
 /** One number with a label. Put several in a Grid. */
-const StatCard = React.forwardRef<HTMLElement, StatCardProps>(
-  (
-    {
-      label,
-      value,
-      note,
-      tone = "default",
-      change,
-      goodDirection = "up",
-      aside,
-      isLoading,
-      className,
-      ...props
-    },
-    ref
-  ) => (
-    <Paper
-      ref={ref}
-      className={cn("flex items-start justify-between gap-4", className)}
-      aria-busy={isLoading || undefined}
-      {...props}
-    >
-      <dl className="min-w-0">
-        <dt className="text-muted-foreground text-sm">{label}</dt>
-        <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
-          {isLoading ? (
-            <Skeleton className="my-1 h-6 w-20" />
-          ) : (
-            <>
-              <span
-                className={cn(
-                  "text-2xl font-semibold tracking-tight tabular-nums",
-                  toneClass[tone]
-                )}
-              >
-                {value}
-              </span>
-              {change !== undefined && <Change value={change} goodDirection={goodDirection} />}
-            </>
-          )}
-        </dd>
-        {note && <dd className="text-muted-foreground mt-1 text-sm">{note}</dd>}
-      </dl>
-      {aside}
-    </Paper>
-  )
+const StatCard = ({
+  label,
+  value,
+  note,
+  tone = "default",
+  change,
+  goodDirection = "up",
+  aside,
+  isLoading,
+  className,
+  ref,
+  ...props
+}: StatCardProps & { ref?: React.Ref<HTMLElement> }) => (
+  <Paper
+    ref={ref}
+    className={cn("flex items-start justify-between gap-4", className)}
+    aria-busy={isLoading || undefined}
+    {...props}
+  >
+    <dl className="min-w-0">
+      <dt className="text-muted-foreground text-sm">{label}</dt>
+      <dd className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+        {isLoading ? (
+          <Skeleton className="my-1 h-6 w-20" />
+        ) : (
+          <>
+            <span
+              className={cn("text-2xl font-semibold tracking-tight tabular-nums", toneClass[tone])}
+            >
+              {value}
+            </span>
+            {change !== undefined && <Change value={change} goodDirection={goodDirection} />}
+          </>
+        )}
+      </dd>
+      {note && <dd className="text-muted-foreground mt-1 text-sm">{note}</dd>}
+    </dl>
+    {aside}
+  </Paper>
 );
 StatCard.displayName = "StatCard";
 

@@ -40,89 +40,85 @@ const itemVariants = {
   disabled: "pointer-events-none opacity-40 text-muted-foreground",
 };
 
-export const NavItem = React.forwardRef<HTMLElement, NavItemProps>(
-  (
-    {
-      icon,
-      label,
-      active = false,
-      badge,
-      disabled = false,
-      asButton = false,
-      children,
-      defaultOpen = false,
-      className,
-      onClick,
-      ...props
-    },
-    ref
-  ) => {
-    const stateClass = disabled
-      ? itemVariants.disabled
-      : active
-        ? itemVariants.active
-        : itemVariants.default;
+export const NavItem = ({
+  icon,
+  label,
+  active = false,
+  badge,
+  disabled = false,
+  asButton = false,
+  children,
+  defaultOpen = false,
+  className,
+  onClick,
+  ref,
+  ...props
+}: NavItemProps & { ref?: React.Ref<HTMLElement> }) => {
+  const stateClass = disabled
+    ? itemVariants.disabled
+    : active
+      ? itemVariants.active
+      : itemVariants.default;
 
-    const content = (
-      <>
-        {icon && (
-          <span className="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
-            {icon}
-          </span>
-        )}
-        <span className="flex-1 truncate text-left">{label}</span>
-        {badge !== undefined && (
-          <Badge size="sm" variant={active ? "secondary" : "outline"}>
-            {badge}
-          </Badge>
-        )}
-      </>
-    );
+  const content = (
+    <>
+      {icon && (
+        <span className="flex h-4 w-4 shrink-0 items-center justify-center" aria-hidden="true">
+          {icon}
+        </span>
+      )}
+      <span className="flex-1 truncate text-left">{label}</span>
+      {badge !== undefined && (
+        <Badge size="sm" variant={active ? "secondary" : "outline"}>
+          {badge}
+        </Badge>
+      )}
+    </>
+  );
 
-    if (children) {
-      return (
-        <Collapsible defaultOpen={defaultOpen} disabled={disabled}>
-          <CollapsibleTrigger className={cn(itemBase, stateClass, className)} onClick={onClick}>
-            {content}
-          </CollapsibleTrigger>
-          <CollapsibleContent>
-            <div className="border-border mt-0.5 ml-4 flex flex-col gap-0.5 border-l pl-3">
-              {children}
-            </div>
-          </CollapsibleContent>
-        </Collapsible>
-      );
-    }
-
-    if (asButton || !props.href) {
-      return (
-        <button
-          ref={ref as React.Ref<HTMLButtonElement>}
-          className={cn(itemBase, stateClass, className)}
-          disabled={disabled}
-          aria-current={active ? "page" : undefined}
-          onClick={onClick}
-          type="button"
-        >
-          {content}
-        </button>
-      );
-    }
-
+  if (children) {
     return (
-      <AppLink
-        ref={ref as React.Ref<HTMLAnchorElement>}
-        className={cn(itemBase, stateClass, className)}
-        aria-current={active ? "page" : undefined}
-        aria-disabled={disabled || undefined}
-        onClick={onClick}
-        {...props}
-      >
-        {content}
-      </AppLink>
+      <Collapsible defaultOpen={defaultOpen} disabled={disabled}>
+        <CollapsibleTrigger className={cn(itemBase, stateClass, className)} onClick={onClick}>
+          {content}
+        </CollapsibleTrigger>
+        <CollapsibleContent>
+          <div className="border-border mt-0.5 ml-4 flex flex-col gap-0.5 border-l pl-3">
+            {children}
+          </div>
+        </CollapsibleContent>
+      </Collapsible>
     );
   }
-);
+
+  if (asButton || !props.href) {
+    return (
+      <button
+        ref={ref as React.Ref<HTMLButtonElement>}
+        className={cn(itemBase, stateClass, className)}
+        disabled={disabled}
+        aria-current={active ? "page" : undefined}
+        onClick={onClick}
+        type="button"
+      >
+        {content}
+      </button>
+    );
+  }
+
+  return (
+    <AppLink
+      ref={ref as React.Ref<HTMLAnchorElement>}
+      className={cn(itemBase, stateClass, className)}
+      aria-current={active ? "page" : undefined}
+      aria-disabled={disabled || undefined}
+      onClick={onClick}
+      {...props}
+    >
+      {content}
+    </AppLink>
+  );
+};
 NavItem.displayName = "NavItem";
 
 // ─── NavGroup ─────────────────────────────────────────────────────────────────

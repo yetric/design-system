@@ -32,72 +32,78 @@ export interface BarListProps extends Omit<React.HTMLAttributes<HTMLUListElement
 }
 
 /** A line for each thing, with a bar and a number. For comparing names, such as sales by store. */
-const BarList = React.forwardRef<HTMLUListElement, BarListProps>(
-  ({ items, max, color = "hsl(var(--primary))", formatValue, className, ...props }, ref) => {
-    const locale = useLocale();
-    const full = max ?? Math.max(0, ...items.map(({ value }) => value));
-    const shareOf = (value: number) =>
-      full > 0 ? Math.min(100, Math.max(0, (100 * value) / full)) : 0;
-    return (
-      <ul
-        ref={ref}
-        // The lines share these columns, so every bar starts at the same place.
-        className={cn(
-          "grid grid-cols-[fit-content(45%)_minmax(0,1fr)_max-content] gap-x-3 text-sm",
-          className
-        )}
-        {...props}
-      >
-        {items.map((item) => {
-          const line = "col-span-full grid grid-cols-subgrid items-center py-1.5";
-          const content = (
-            <>
-              <span className="flex min-w-0 items-center gap-2">
-                {item.icon && (
-                  <span aria-hidden="true" className="flex shrink-0">
-                    {item.icon}
-                  </span>
-                )}
-                <span className="truncate" title={item.label}>
-                  {item.label}
+const BarList = ({
+  items,
+  max,
+  color = "hsl(var(--primary))",
+  formatValue,
+  className,
+  ref,
+  ...props
+}: BarListProps & { ref?: React.Ref<HTMLUListElement> }) => {
+  const locale = useLocale();
+  const full = max ?? Math.max(0, ...items.map(({ value }) => value));
+  const shareOf = (value: number) =>
+    full > 0 ? Math.min(100, Math.max(0, (100 * value) / full)) : 0;
+  return (
+    <ul
+      ref={ref}
+      // The lines share these columns, so every bar starts at the same place.
+      className={cn(
+        "grid grid-cols-[fit-content(45%)_minmax(0,1fr)_max-content] gap-x-3 text-sm",
+        className
+      )}
+      {...props}
+    >
+      {items.map((item) => {
+        const line = "col-span-full grid grid-cols-subgrid items-center py-1.5";
+        const content = (
+          <>
+            <span className="flex min-w-0 items-center gap-2">
+              {item.icon && (
+                <span aria-hidden="true" className="flex shrink-0">
+                  {item.icon}
                 </span>
-              </span>
-              <span
-                aria-hidden="true"
-                className={cn(
-                  "h-2.5 rounded-e-sm forced-color-adjust-none",
-                  item.value > 0 && "min-w-0.5"
-                )}
-                style={{
-                  width: `${shareOf(item.value)}%`,
-                  backgroundColor: item.color ?? color,
-                }}
-              />
-              {/* So that a link is not read as "Lund6". */}{" "}
-              <span className="text-end font-medium tabular-nums">
-                {formatValue?.(item.value) ?? item.value.toLocaleString(locale)}
-              </span>
-            </>
-          );
-          return (
-            <li key={item.id ?? item.label} className={item.href ? "contents" : line}>
-              {item.href ? (
-                <AppLink
-                  href={item.href}
-                  className={cn(line, "hover:bg-muted focus-ring rounded-sm transition-colors")}
-                >
-                  {content}
-                </AppLink>
-              ) : (
-                content
               )}
-            </li>
-          );
-        })}
-      </ul>
-    );
-  }
-);
+              <span className="truncate" title={item.label}>
+                {item.label}
+              </span>
+            </span>
+            <span
+              aria-hidden="true"
+              className={cn(
+                "h-2.5 rounded-e-sm forced-color-adjust-none",
+                item.value > 0 && "min-w-0.5"
+              )}
+              style={{
+                width: `${shareOf(item.value)}%`,
+                backgroundColor: item.color ?? color,
+              }}
+            />
+            {/* So that a link is not read as "Lund6". */}{" "}
+            <span className="text-end font-medium tabular-nums">
+              {formatValue?.(item.value) ?? item.value.toLocaleString(locale)}
+            </span>
+          </>
+        );
+        return (
+          <li key={item.id ?? item.label} className={item.href ? "contents" : line}>
+            {item.href ? (
+              <AppLink
+                href={item.href}
+                className={cn(line, "hover:bg-muted focus-ring rounded-sm transition-colors")}
+              >
+                {content}
+              </AppLink>
+            ) : (
+              content
+            )}
+          </li>
+        );
+      })}
+    </ul>
+  );
+};
 BarList.displayName = "BarList";
 
 export { BarList };

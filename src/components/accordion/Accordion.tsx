@@ -56,34 +56,38 @@ interface AccordionRootExtraProps {
 type AccordionRootProps = React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root> &
   AccordionRootExtraProps;
 
-const Accordion = React.forwardRef<
-  React.ElementRef<typeof AccordionPrimitive.Root>,
-  AccordionRootProps
->(
-  (
-    { className, variant = "default", radius = "none", chevronPosition = "right", ...props },
-    ref
-  ) => (
-    <AccordionContext.Provider value={{ variant, radius, chevronPosition }}>
-      <AccordionPrimitive.Root
-        ref={ref}
-        className={cn(
-          variant === "contained" && ["border-border overflow-hidden border", radiusClass[radius]],
-          className
-        )}
-        {...props}
-      />
-    </AccordionContext.Provider>
-  )
+const Accordion = ({
+  className,
+  variant = "default",
+  radius = "none",
+  chevronPosition = "right",
+  ref,
+  ...props
+}: AccordionRootProps & {
+  ref?: React.Ref<React.ComponentRef<typeof AccordionPrimitive.Root>>;
+}) => (
+  <AccordionContext.Provider value={{ variant, radius, chevronPosition }}>
+    <AccordionPrimitive.Root
+      ref={ref}
+      className={cn(
+        variant === "contained" && ["border-border overflow-hidden border", radiusClass[radius]],
+        className
+      )}
+      {...props}
+    />
+  </AccordionContext.Provider>
 );
 Accordion.displayName = "Accordion";
 
 // ─── Item ─────────────────────────────────────────────────────────────────────
 
-const AccordionItem = React.forwardRef<
-  React.ElementRef<typeof AccordionPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item>
->(({ className, ...props }, ref) => {
+const AccordionItem = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Item> & {
+  ref?: React.Ref<React.ComponentRef<typeof AccordionPrimitive.Item>>;
+}) => {
   const { variant, radius } = React.useContext(AccordionContext);
   return (
     <AccordionPrimitive.Item
@@ -96,7 +100,7 @@ const AccordionItem = React.forwardRef<
       {...props}
     />
   );
-});
+};
 AccordionItem.displayName = "AccordionItem";
 
 // ─── Trigger ──────────────────────────────────────────────────────────────────
@@ -108,10 +112,15 @@ interface AccordionTriggerProps extends React.ComponentPropsWithoutRef<
   hideChevron?: boolean;
 }
 
-const AccordionTrigger = React.forwardRef<
-  React.ElementRef<typeof AccordionPrimitive.Trigger>,
-  AccordionTriggerProps
->(({ className, children, hideChevron = false, ...props }, ref) => {
+const AccordionTrigger = ({
+  className,
+  children,
+  hideChevron = false,
+  ref,
+  ...props
+}: AccordionTriggerProps & {
+  ref?: React.Ref<React.ComponentRef<typeof AccordionPrimitive.Trigger>>;
+}) => {
   const { variant, chevronPosition } = React.useContext(AccordionContext);
   const chevron = !hideChevron && (
     <ChevronDown
@@ -142,15 +151,19 @@ const AccordionTrigger = React.forwardRef<
       </AccordionPrimitive.Trigger>
     </AccordionPrimitive.Header>
   );
-});
+};
 AccordionTrigger.displayName = "AccordionTrigger";
 
 // ─── Content ──────────────────────────────────────────────────────────────────
 
-const AccordionContent = React.forwardRef<
-  React.ElementRef<typeof AccordionPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content>
->(({ className, children, ...props }, ref) => {
+const AccordionContent = ({
+  className,
+  children,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Content> & {
+  ref?: React.Ref<React.ComponentRef<typeof AccordionPrimitive.Content>>;
+}) => {
   const { variant } = React.useContext(AccordionContext);
   return (
     <AccordionPrimitive.Content
@@ -164,7 +177,7 @@ const AccordionContent = React.forwardRef<
       <div className={cn("pt-0 pb-4", className)}>{children}</div>
     </AccordionPrimitive.Content>
   );
-});
+};
 AccordionContent.displayName = "AccordionContent";
 
 export { Accordion, AccordionItem, AccordionTrigger, AccordionContent };

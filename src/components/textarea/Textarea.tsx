@@ -52,87 +52,79 @@ export interface TextareaProps extends Omit<
   autoResize?: boolean;
 }
 
-const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
-  (
-    {
-      className,
-      label,
-      helpText,
-      error,
-      required,
-      size = "md",
-      radius = "control",
-      autoResize = false,
-      id: idProp,
-      wrapperClassName,
-      onChange,
-      ...props
-    },
-    ref
-  ) => {
-    const generatedId = useId();
-    const id = idProp ?? generatedId;
-    const helpTextId = helpText ? `${id}-help` : undefined;
-    const errorId = typeof error === "string" ? `${id}-error` : undefined;
-    const hasError = Boolean(error);
-    const describedBy =
-      [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
+const Textarea = ({
+  className,
+  label,
+  helpText,
+  error,
+  required,
+  size = "md",
+  radius = "control",
+  autoResize = false,
+  id: idProp,
+  wrapperClassName,
+  onChange,
+  ref,
+  ...props
+}: TextareaProps & { ref?: React.Ref<HTMLTextAreaElement> }) => {
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
+  const helpTextId = helpText ? `${id}-help` : undefined;
+  const errorId = typeof error === "string" ? `${id}-error` : undefined;
+  const hasError = Boolean(error);
+  const describedBy =
+    [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
 
-    const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-      if (autoResize) {
-        e.target.style.height = "auto";
-        e.target.style.height = `${e.target.scrollHeight}px`;
-      }
-      onChange?.(e);
-    };
+  const handleChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
+    if (autoResize) {
+      e.target.style.height = "auto";
+      e.target.style.height = `${e.target.scrollHeight}px`;
+    }
+    onChange?.(e);
+  };
 
-    return (
-      <div className={cn("flex flex-col", wrapperClassName)}>
-        {label && (
-          <Label htmlFor={id} required={required} className={cn("mb-1.5", labelSizeClass[size])}>
-            {label}
-          </Label>
+  return (
+    <div className={cn("flex flex-col", wrapperClassName)}>
+      {label && (
+        <Label htmlFor={id} required={required} className={cn("mb-1.5", labelSizeClass[size])}>
+          {label}
+        </Label>
+      )}
+      <textarea
+        ref={ref}
+        id={id}
+        required={required}
+        onChange={handleChange}
+        className={cn(
+          "border-input bg-card flex w-full border",
+          "placeholder:text-muted-foreground",
+          "duration-base transition-colors",
+          "focus-ring",
+          "disabled:cursor-not-allowed disabled:opacity-50",
+          "min-h-[100px]",
+          autoResize ? "resize-none overflow-hidden" : "resize-y",
+          textareaSizeClass[size],
+          radiusClass[radius],
+          hasError && "border-destructive",
+          className
         )}
-        <textarea
-          ref={ref}
-          id={id}
-          required={required}
-          onChange={handleChange}
-          className={cn(
-            "border-input bg-card flex w-full border",
-            "placeholder:text-muted-foreground",
-            "duration-base transition-colors",
-            "focus-ring",
-            "disabled:cursor-not-allowed disabled:opacity-50",
-            "min-h-[100px]",
-            autoResize ? "resize-none overflow-hidden" : "resize-y",
-            textareaSizeClass[size],
-            radiusClass[radius],
-            hasError && "border-destructive",
-            className
-          )}
-          {...props}
-          aria-invalid={hasError || props["aria-invalid"]}
-          aria-describedby={describedBy}
-        />
-        {helpText && (
-          <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
-            {helpText}
-          </p>
-        )}
-        {typeof error === "string" && (
-          <p
-            id={errorId}
-            role="alert"
-            className={cn("text-destructive mt-1", helperSizeClass[size])}
-          >
-            {error}
-          </p>
-        )}
-      </div>
-    );
-  }
-);
+        {...props}
+        aria-invalid={hasError || props["aria-invalid"]}
+        aria-describedby={describedBy}
+      />
+      {helpText && (
+        <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
+          {helpText}
+        </p>
+      )}
+      {typeof error === "string" && (
+        <p id={errorId} role="alert" className={cn("text-destructive mt-1", helperSizeClass[size])}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
 Textarea.displayName = "Textarea";
 
 export { Textarea };
