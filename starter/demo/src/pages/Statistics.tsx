@@ -10,7 +10,6 @@ import {
   StatCard,
   type DateRange,
 } from "@yetric/ui";
-// Charts load a large library, so only pages that show them should import this.
 import { AreaChart, BarChart, PieChart } from "@yetric/ui/charts";
 import { formatKronor } from "../orders";
 import { addDays, CATEGORIES, daysBetween, sales, toKey, type Sale } from "../sales";

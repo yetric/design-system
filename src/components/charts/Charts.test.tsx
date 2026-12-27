@@ -194,6 +194,39 @@ describe("Charts", () => {
     expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
     expect(shownPoints()).toHaveLength(1);
   });
+
+  const slices = () =>
+    [...document.querySelectorAll("[data-slice]")].map((slice) => slice.getAttribute("d"));
+
+  it("PieChart divides the circle, and leaves out what has no size", async () => {
+    const user = userEvent.setup();
+    const { container, rerender } = render(
+      <PieChart
+        data={[
+          { name: "A", value: 1 },
+          { name: "None", value: 0 },
+          { name: "Less", value: -5 },
+          { name: "B", value: 3 },
+        ]}
+      />
+    );
+    // From the top to the right, and from there the rest of the way.
+    expect(slices()).toEqual([
+      "M50 2.5A47.5 47.5 0 0 1 83.588 16.412A47.5 47.5 0 0 1 97.5 50L50 50Z",
+      "M97.5 50A47.5 47.5 0 0 1 16.412 83.588A47.5 47.5 0 0 1 50 2.5L50 50Z",
+    ]);
+    await user.hover(container.querySelector('[data-slice="B"]')!);
+    expect(container.querySelector(".bg-popover")).toHaveTextContent("B3");
+    await user.keyboard("{Escape}");
+    expect(container.querySelector(".bg-popover")).toBeNull();
+
+    rerender(<PieChart data={[{ name: "All", value: 7 }]} donut />);
+    expect(slices()).toHaveLength(1);
+    rerender(<PieChart data={[{ name: "A", value: 0 }]} />);
+    expect(slices()).toHaveLength(0);
+    rerender(<PieChart data={[]} />);
+    expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
+  });
 });
 
 describe("curve", () => {

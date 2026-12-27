@@ -96,6 +96,18 @@ export function useFormat(formatValue?: (value: number) => string) {
         : "";
 }
 
+/** The part of the chart that the tooltip is for. Escape hides it. */
+export function useActive() {
+  const [active, setActive] = React.useState<number>();
+  React.useEffect(() => {
+    if (active === undefined) return;
+    const onKeyDown = ({ key }: KeyboardEvent) => key === "Escape" && setActive(undefined);
+    addEventListener("keydown", onKeyDown);
+    return () => removeEventListener("keydown", onKeyDown);
+  }, [active]);
+  return [active, setActive] as const;
+}
+
 export interface TooltipLine {
   label: string;
   value: string;
