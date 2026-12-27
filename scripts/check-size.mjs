@@ -9,7 +9,7 @@ const budgets = [
   ["Button", `export { Button } from "@yetric/ui/button"`, 16],
   ["Button from the root", `export { Button } from "@yetric/ui"`, 16],
   ["Provider and AppShell", `export { YetricProvider, AppShell } from "@yetric/ui"`, 46],
-  ["Table", `export { Table } from "@yetric/ui/table"`, 77],
+  ["Table", `export { Table } from "@yetric/ui/table"`, 80],
   ["BarChart", `export { BarChart } from "@yetric/ui/charts"`, 20],
   ["All charts", `export * from "@yetric/ui/charts"`, 22],
   ["Everything in the root", `export * from "@yetric/ui"`, 230],

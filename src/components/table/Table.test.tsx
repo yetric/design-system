@@ -1,6 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import type { ColumnDef } from "@tanstack/react-table";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import {
@@ -9,7 +8,15 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "../dropdown-menu/DropdownMenu";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "./Table";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+  type ColumnDef,
+} from "./Table";
 
 // ─── Children mode ───────────────────────────────────────────────────────────
 
@@ -207,6 +214,8 @@ describe("Table — data-driven mode", () => {
     );
     await userEvent.click(screen.getByRole("checkbox", { name: "Select Bob" }));
     expect(onRowSelectionChange.mock.calls[0][0]({})).toEqual({ "id-1": true });
+    // A plain object, so an app can send it to a server action.
+    expect(Object.getPrototypeOf(onRowSelectionChange.mock.calls[0][0]({}))).toBe(Object.prototype);
   });
 
   it("tells screen readers how a column is sorted", async () => {
@@ -347,6 +356,51 @@ describe("Table — data-driven mode", () => {
       expect(screen.queryByText("Alice")).not.toBeInTheDocument();
       expect(screen.queryByText("Dave")).not.toBeInTheDocument();
     });
+  });
+
+  it("filters numbers that are held as text", async () => {
+    const user = userEvent.setup();
+    const rows = [
+      { name: "Cheap", price: "90" },
+      { name: "Dear", price: "120" },
+      { name: "Unknown", price: "" },
+    ];
+    const priceColumns: ColumnDef<(typeof rows)[number]>[] = [
+      { accessorKey: "name", header: "Name" },
+      { accessorKey: "price", header: "Price", meta: { filterType: "number" } },
+    ];
+    render(<Table data={rows} columns={priceColumns} />);
+
+    await user.click(screen.getByRole("button", { name: /filters/i }));
+    await user.type(screen.getByPlaceholderText("Lowest"), "100");
+
+    await waitFor(() => {
+      expect(screen.getByText("Dear")).toBeInTheDocument();
+      expect(screen.queryByText("Cheap")).not.toBeInTheDocument();
+      expect(screen.queryByText("Unknown")).not.toBeInTheDocument();
+    });
+  });
+
+  it("filters a column of dates that has no filterType", () => {
+    const rows = [
+      { name: "Old", created: new Date("2024-01-05") },
+      { name: "New", created: new Date("2024-06-01") },
+    ];
+    const dateColumns: ColumnDef<(typeof rows)[number]>[] = [
+      { accessorKey: "name", header: "Name" },
+      { accessorKey: "created", header: "Created", cell: (c) => String(c.getValue()) },
+    ];
+    render(
+      <Table
+        data={rows}
+        columns={dateColumns}
+        columnFilters={[{ id: "created", value: [new Date("2024-05-01"), new Date("2024-12-31")] }]}
+        onColumnFiltersChange={() => {}}
+      />
+    );
+
+    expect(screen.getByText("New")).toBeInTheDocument();
+    expect(screen.queryByText("Old")).not.toBeInTheDocument();
   });
 
   it("filters rows with a select column filter", async () => {
