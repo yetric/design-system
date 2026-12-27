@@ -10,17 +10,19 @@ export interface ContainerProps extends Omit<BoxProps, "maxWidth"> {
 }
 
 /** Centers page content and keeps it off the screen edges. */
-const Container = React.forwardRef<HTMLElement, ContainerProps>(
-  ({ size = "lg", ...props }, ref) => (
-    <Box
-      ref={ref}
-      width="full"
-      mx="auto"
-      px={{ base: "md", md: "lg" }}
-      {...props}
-      maxWidth={containerSize[size]}
-    />
-  )
+const Container = ({
+  size = "lg",
+  ref,
+  ...props
+}: ContainerProps & { ref?: React.Ref<HTMLElement> }) => (
+  <Box
+    ref={ref}
+    width="full"
+    mx="auto"
+    px={{ base: "md", md: "lg" }}
+    {...props}
+    maxWidth={containerSize[size]}
+  />
 );
 Container.displayName = "Container";
 

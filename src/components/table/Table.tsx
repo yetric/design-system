@@ -341,10 +341,13 @@ const headPadding: Record<TableDensity, string> = {
 
 // ─── Primitive sub-components ────────────────────────────────────────────────
 
-const TableHeader = React.forwardRef<
-  HTMLTableSectionElement,
-  React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => {
+const TableHeader = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLTableSectionElement> & {
+  ref?: React.Ref<HTMLTableSectionElement>;
+}) => {
   const { stickyHeader, borders } = useTableContext();
   return (
     <thead
@@ -357,27 +360,31 @@ const TableHeader = React.forwardRef<
       {...props}
     />
   );
-});
+};
 TableHeader.displayName = "TableHeader";
 
-const TableBody = React.forwardRef<
-  HTMLTableSectionElement,
-  React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
-  <tbody ref={ref} className={cn("[&_tr:last-child]:border-0", className)} {...props} />
-));
+const TableBody = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLTableSectionElement> & {
+  ref?: React.Ref<HTMLTableSectionElement>;
+}) => <tbody ref={ref} className={cn("[&_tr:last-child]:border-0", className)} {...props} />;
 TableBody.displayName = "TableBody";
 
-const TableFooter = React.forwardRef<
-  HTMLTableSectionElement,
-  React.HTMLAttributes<HTMLTableSectionElement>
->(({ className, ...props }, ref) => (
+const TableFooter = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLTableSectionElement> & {
+  ref?: React.Ref<HTMLTableSectionElement>;
+}) => (
   <tfoot
     ref={ref}
     className={cn("bg-muted/50 border-t font-medium [&>tr]:last:border-b-0", className)}
     {...props}
   />
-));
+);
 TableFooter.displayName = "TableFooter";
 
 const toneClass = {
@@ -394,34 +401,37 @@ export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement>
 }
 
 /** Give the row that is open or yours `aria-current`, and it stands out. */
-const TableRow = React.forwardRef<HTMLTableRowElement, TableRowProps>(
-  ({ className, tone, ...props }, ref) => {
-    const { borders, striped } = useTableContext();
-    return (
-      <tr
-        ref={ref}
-        className={cn(
-          "transition-colors",
-          (borders === "rows" || borders === "grid") && "border-b",
-          "hover:bg-muted/50",
-          striped && "even:bg-muted/30",
-          "data-[selected]:bg-muted data-[selected]:hover:bg-muted",
-          // Weaker than the soft colors, so links in the row stay readable.
-          "[&[aria-current]]:bg-primary/6 [&[aria-current]]:hover:bg-primary/6",
-          // The same again for a pinned cell, which has to cover what scrolls behind it.
-          "[--row-color:hsl(var(--muted))] [--row-share:0%] hover:[--row-share:50%]",
-          striped && "even:[--row-share:30%] even:hover:[--row-share:50%]",
-          "data-[selected]:[--row-share:100%] data-[selected]:hover:[--row-share:100%]",
-          "[&[aria-current]]:[--row-color:hsl(var(--primary))] [&[aria-current]]:[--row-share:6%] [&[aria-current]]:hover:[--row-share:6%]",
-          tone && toneClass[tone],
-          tone && "[&>:first-child]:shadow-[inset_3px_0_0_var(--row-edge)]",
-          className
-        )}
-        {...props}
-      />
-    );
-  }
-);
+const TableRow = ({
+  className,
+  tone,
+  ref,
+  ...props
+}: TableRowProps & { ref?: React.Ref<HTMLTableRowElement> }) => {
+  const { borders, striped } = useTableContext();
+  return (
+    <tr
+      ref={ref}
+      className={cn(
+        "transition-colors",
+        (borders === "rows" || borders === "grid") && "border-b",
+        "hover:bg-muted/50",
+        striped && "even:bg-muted/30",
+        "data-[selected]:bg-muted data-[selected]:hover:bg-muted",
+        // Weaker than the soft colors, so links in the row stay readable.
+        "[&[aria-current]]:bg-primary/6 [&[aria-current]]:hover:bg-primary/6",
+        // The same again for a pinned cell, which has to cover what scrolls behind it.
+        "[--row-color:hsl(var(--muted))] [--row-share:0%] hover:[--row-share:50%]",
+        striped && "even:[--row-share:30%] even:hover:[--row-share:50%]",
+        "data-[selected]:[--row-share:100%] data-[selected]:hover:[--row-share:100%]",
+        "[&[aria-current]]:[--row-color:hsl(var(--primary))] [&[aria-current]]:[--row-share:6%] [&[aria-current]]:hover:[--row-share:6%]",
+        tone && toneClass[tone],
+        tone && "[&>:first-child]:shadow-[inset_3px_0_0_var(--row-edge)]",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 TableRow.displayName = "TableRow";
 
 /** Lines up a column. Use "end" for numbers, on both the header and the cells. */
@@ -471,41 +481,47 @@ export interface TableHeadProps extends Omit<
   help?: React.ReactNode;
 }
 
-const TableHead = React.forwardRef<HTMLTableCellElement, TableHeadProps>(
-  ({ className, align = "start", pinned, help, children, ...props }, ref) => {
-    const { density, borders } = useTableContext();
-    const labelId = React.useId();
-    return (
-      <th
-        ref={ref}
-        scope="col"
-        className={cn(
-          "text-muted-foreground align-middle text-xs font-medium whitespace-nowrap",
-          alignClass[align],
-          "[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
-          headPadding[density],
-          borders === "grid" && "border-r last:border-r-0",
-          pinned && pinnedClass,
-          pinned &&
-            (borders === "none" ? "bg-[var(--table-surface,hsl(var(--background)))]" : "bg-muted"),
-          className
-        )}
-        // Without this, the button would be part of the name that is read with every cell.
-        aria-labelledby={help ? labelId : undefined}
-        {...props}
-      >
-        {help ? (
-          <>
-            <span id={labelId}>{children}</span>
-            <HeadHelp labelId={labelId}>{help}</HeadHelp>
-          </>
-        ) : (
-          children
-        )}
-      </th>
-    );
-  }
-);
+const TableHead = ({
+  className,
+  align = "start",
+  pinned,
+  help,
+  children,
+  ref,
+  ...props
+}: TableHeadProps & { ref?: React.Ref<HTMLTableCellElement> }) => {
+  const { density, borders } = useTableContext();
+  const labelId = React.useId();
+  return (
+    <th
+      ref={ref}
+      scope="col"
+      className={cn(
+        "text-muted-foreground align-middle text-xs font-medium whitespace-nowrap",
+        alignClass[align],
+        "[&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
+        headPadding[density],
+        borders === "grid" && "border-r last:border-r-0",
+        pinned && pinnedClass,
+        pinned &&
+          (borders === "none" ? "bg-[var(--table-surface,hsl(var(--background)))]" : "bg-muted"),
+        className
+      )}
+      // Without this, the button would be part of the name that is read with every cell.
+      aria-labelledby={help ? labelId : undefined}
+      {...props}
+    >
+      {help ? (
+        <>
+          <span id={labelId}>{children}</span>
+          <HeadHelp labelId={labelId}>{help}</HeadHelp>
+        </>
+      ) : (
+        children
+      )}
+    </th>
+  );
+};
 TableHead.displayName = "TableHead";
 
 export interface TableCellProps extends Omit<
@@ -517,35 +533,42 @@ export interface TableCellProps extends Omit<
   pinned?: boolean;
 }
 
-const TableCell = React.forwardRef<HTMLTableCellElement, TableCellProps>(
-  ({ className, align = "start", pinned, ...props }, ref) => {
-    const { density, borders } = useTableContext();
-    return (
-      <td
-        ref={ref}
-        className={cn(
-          "align-middle [&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
-          alignClass[align],
-          cellPadding[density],
-          borders === "grid" && "border-r last:border-r-0",
-          pinned && pinnedClass,
-          pinned &&
-            "bg-[color-mix(in_srgb,var(--row-color)_var(--row-share),var(--table-surface,hsl(var(--background))))] transition-colors",
-          className
-        )}
-        {...props}
-      />
-    );
-  }
-);
+const TableCell = ({
+  className,
+  align = "start",
+  pinned,
+  ref,
+  ...props
+}: TableCellProps & { ref?: React.Ref<HTMLTableCellElement> }) => {
+  const { density, borders } = useTableContext();
+  return (
+    <td
+      ref={ref}
+      className={cn(
+        "align-middle [&:has([role=checkbox])]:w-12 [&:has([role=checkbox])]:pr-0",
+        alignClass[align],
+        cellPadding[density],
+        borders === "grid" && "border-r last:border-r-0",
+        pinned && pinnedClass,
+        pinned &&
+          "bg-[color-mix(in_srgb,var(--row-color)_var(--row-share),var(--table-surface,hsl(var(--background))))] transition-colors",
+        className
+      )}
+      {...props}
+    />
+  );
+};
 TableCell.displayName = "TableCell";
 
-const TableCaption = React.forwardRef<
-  HTMLTableCaptionElement,
-  React.HTMLAttributes<HTMLTableCaptionElement>
->(({ className, ...props }, ref) => (
+const TableCaption = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLTableCaptionElement> & {
+  ref?: React.Ref<HTMLTableCaptionElement>;
+}) => (
   <caption ref={ref} className={cn("text-muted-foreground mt-4 text-sm", className)} {...props} />
-));
+);
 TableCaption.displayName = "TableCaption";
 
 // ─── Data-mode internals ─────────────────────────────────────────────────────

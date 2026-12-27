@@ -18,34 +18,36 @@ export type PopoverContentProps = React.ComponentPropsWithoutRef<
   shadow?: ShadowSize;
 };
 
-const PopoverContent = React.forwardRef<
-  React.ElementRef<typeof PopoverPrimitive.Content>,
-  PopoverContentProps
->(
-  (
-    { className, align = "center", sideOffset = 4, radius = "md", shadow = "md", ...props },
-    ref
-  ) => (
-    <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Content
-        ref={ref}
-        align={align}
-        sideOffset={sideOffset}
-        className={cn(
-          "border-border bg-popover text-popover-foreground z-[var(--z-dropdown)] w-72 border p-4 outline-none",
-          radiusClass[radius],
-          shadowClass[shadow],
-          "data-[state=open]:animate-in data-[state=closed]:animate-out",
-          "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
-          "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
-          "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
-          "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
-          className
-        )}
-        {...props}
-      />
-    </PopoverPrimitive.Portal>
-  )
+const PopoverContent = ({
+  className,
+  align = "center",
+  sideOffset = 4,
+  radius = "md",
+  shadow = "md",
+  ref,
+  ...props
+}: PopoverContentProps & {
+  ref?: React.Ref<React.ComponentRef<typeof PopoverPrimitive.Content>>;
+}) => (
+  <PopoverPrimitive.Portal>
+    <PopoverPrimitive.Content
+      ref={ref}
+      align={align}
+      sideOffset={sideOffset}
+      className={cn(
+        "border-border bg-popover text-popover-foreground z-[var(--z-dropdown)] w-72 border p-4 outline-none",
+        radiusClass[radius],
+        shadowClass[shadow],
+        "data-[state=open]:animate-in data-[state=closed]:animate-out",
+        "data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0",
+        "data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95",
+        "data-[side=bottom]:slide-in-from-top-2 data-[side=left]:slide-in-from-right-2",
+        "data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2",
+        className
+      )}
+      {...props}
+    />
+  </PopoverPrimitive.Portal>
 );
 PopoverContent.displayName = "PopoverContent";
 

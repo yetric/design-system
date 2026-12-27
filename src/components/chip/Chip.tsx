@@ -41,58 +41,54 @@ export interface ChipProps
   showCheck?: boolean;
 }
 
-const Chip = React.forwardRef<HTMLButtonElement, ChipProps>(
-  (
-    {
-      className,
-      size,
-      checked: checkedProp,
-      defaultChecked = false,
-      onChange,
-      onClick,
-      icon,
-      showCheck = true,
-      disabled,
-      children,
-      ...props
-    },
-    ref
-  ) => {
-    const [checked, setChecked] = useControlled(checkedProp, defaultChecked, onChange);
-    const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
-      onClick?.(e);
-      setChecked(!checked);
-    };
+const Chip = ({
+  className,
+  size,
+  checked: checkedProp,
+  defaultChecked = false,
+  onChange,
+  onClick,
+  icon,
+  showCheck = true,
+  disabled,
+  children,
+  ref,
+  ...props
+}: ChipProps & { ref?: React.Ref<HTMLButtonElement> }) => {
+  const [checked, setChecked] = useControlled(checkedProp, defaultChecked, onChange);
+  const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
+    onClick?.(e);
+    setChecked(!checked);
+  };
 
-    return (
-      <button
-        ref={ref}
-        type="button"
-        role="checkbox"
-        aria-checked={checked}
-        disabled={disabled}
-        onClick={handleClick}
-        className={cn(
-          chipVariants({ size, checked }),
-          disabled && "pointer-events-none opacity-50",
-          className
-        )}
-        {...props}
-      >
-        {checked && showCheck ? (
-          <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
-        ) : (
-          icon && (
-            <span className="shrink-0" aria-hidden="true">
-              {icon}
-            </span>
-          )
-        )}
-        {children}
-      </button>
-    );
-  }
-);
+  return (
+    <button
+      ref={ref}
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      disabled={disabled}
+      onClick={handleClick}
+      className={cn(
+        chipVariants({ size, checked }),
+        disabled && "pointer-events-none opacity-50",
+        className
+      )}
+      {...props}
+    >
+      {checked && showCheck ? (
+        <Check className="h-3 w-3 shrink-0" aria-hidden="true" />
+      ) : (
+        icon && (
+          <span className="shrink-0" aria-hidden="true">
+            {icon}
+          </span>
+        )
+      )}
+      {children}
+    </button>
+  );
+};
 Chip.displayName = "Chip";
 
 export { Chip, chipVariants };

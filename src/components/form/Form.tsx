@@ -68,31 +68,36 @@ const FormItemContext = React.createContext<FormItemContextValue>({} as FormItem
 
 // ─── FormItem ─────────────────────────────────────────────────────────────────
 
-export const FormItem = React.forwardRef<HTMLDivElement, React.HTMLAttributes<HTMLDivElement>>(
-  ({ className, ...props }, ref) => {
-    const id = React.useId();
-    return (
-      <FormItemContext.Provider value={{ id }}>
-        <div
-          ref={ref}
-          className={cn(
-            "flex flex-col gap-1.5 has-[>[role=checkbox]]:flex-row has-[>[role=checkbox]]:flex-wrap has-[>[role=checkbox]]:items-center has-[>[role=checkbox]]:gap-2 has-[>[role=switch]]:flex-row has-[>[role=switch]]:flex-wrap has-[>[role=switch]]:items-center has-[>[role=switch]]:gap-2",
-            className
-          )}
-          {...props}
-        />
-      </FormItemContext.Provider>
-    );
-  }
-);
+export const FormItem = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLDivElement> & { ref?: React.Ref<HTMLDivElement> }) => {
+  const id = React.useId();
+  return (
+    <FormItemContext.Provider value={{ id }}>
+      <div
+        ref={ref}
+        className={cn(
+          "flex flex-col gap-1.5 has-[>[role=checkbox]]:flex-row has-[>[role=checkbox]]:flex-wrap has-[>[role=checkbox]]:items-center has-[>[role=checkbox]]:gap-2 has-[>[role=switch]]:flex-row has-[>[role=switch]]:flex-wrap has-[>[role=switch]]:items-center has-[>[role=switch]]:gap-2",
+          className
+        )}
+        {...props}
+      />
+    </FormItemContext.Provider>
+  );
+};
 FormItem.displayName = "FormItem";
 
 // ─── FormLabel ────────────────────────────────────────────────────────────────
 
-export const FormLabel = React.forwardRef<
-  React.ElementRef<typeof Label>,
-  React.ComponentPropsWithoutRef<typeof Label>
->(({ className, ...props }, ref) => {
+export const FormLabel = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof Label> & {
+  ref?: React.Ref<React.ComponentRef<typeof Label>>;
+}) => {
   const { error, formItemId } = useFormField();
   return (
     <Label
@@ -102,17 +107,19 @@ export const FormLabel = React.forwardRef<
       {...props}
     />
   );
-});
+};
 FormLabel.displayName = "FormLabel";
 
 // ─── FormControl ─────────────────────────────────────────────────────────────
 // Uses Slot so the id/aria props are forwarded directly to the child element
 // (e.g. <input>), making it labellable.
 
-export const FormControl = React.forwardRef<
-  React.ElementRef<typeof Slot>,
-  React.ComponentPropsWithoutRef<typeof Slot>
->(({ ...props }, ref) => {
+export const FormControl = ({
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof Slot> & {
+  ref?: React.Ref<React.ComponentRef<typeof Slot>>;
+}) => {
   const { error, formItemId, formDescriptionId, formMessageId } = useFormField();
   return (
     <Slot
@@ -123,15 +130,16 @@ export const FormControl = React.forwardRef<
       {...props}
     />
   );
-});
+};
 FormControl.displayName = "FormControl";
 
 // ─── FormDescription ──────────────────────────────────────────────────────────
 
-export const FormDescription = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, ...props }, ref) => {
+export const FormDescription = ({
+  className,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLParagraphElement> & { ref?: React.Ref<HTMLParagraphElement> }) => {
   const { formDescriptionId } = useFormField();
   return (
     <p
@@ -141,15 +149,17 @@ export const FormDescription = React.forwardRef<
       {...props}
     />
   );
-});
+};
 FormDescription.displayName = "FormDescription";
 
 // ─── FormMessage ─────────────────────────────────────────────────────────────
 
-export const FormMessage = React.forwardRef<
-  HTMLParagraphElement,
-  React.HTMLAttributes<HTMLParagraphElement>
->(({ className, children, ...props }, ref) => {
+export const FormMessage = ({
+  className,
+  children,
+  ref,
+  ...props
+}: React.HTMLAttributes<HTMLParagraphElement> & { ref?: React.Ref<HTMLParagraphElement> }) => {
   const { error, formMessageId } = useFormField();
   const body = error?.message || children;
   if (!body) return null;
@@ -164,7 +174,7 @@ export const FormMessage = React.forwardRef<
       {body}
     </p>
   );
-});
+};
 FormMessage.displayName = "FormMessage";
 
 export type FormItemProps = React.ComponentPropsWithoutRef<typeof FormItem>;

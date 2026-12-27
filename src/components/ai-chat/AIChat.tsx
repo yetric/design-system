@@ -107,188 +107,184 @@ const DefaultEmptyState = () => {
   );
 };
 
-const AIChat = React.forwardRef<HTMLDivElement, AIChatProps>(
-  (
-    {
-      messages = [],
-      onSend,
-      isLoading = false,
-      placeholder,
-      title,
-      emptyState,
-      className,
-      height = "600px",
-      suggestions = [],
-      onSuggestionSelect,
-      onStop,
-      error,
-      onRetry,
-      markdown = true,
-      messageActions,
-    },
-    ref
-  ) => {
-    const [draft, setDraft] = React.useState("");
-    const text = useMessages();
-    // Read out a reply once, when it is finished.
-    const last = messages[messages.length - 1];
-    const isAnswering = Boolean(last?.isStreaming && last.content);
-    const finished = last?.role === "assistant" && !last.isStreaming ? last.content : "";
-    const announceRef = React.useRef<HTMLParagraphElement>(null);
-    const announced = React.useRef(finished);
-    React.useEffect(() => {
-      const element = announceRef.current;
-      if (!element || announced.current === finished) return;
-      announced.current = finished;
-      element.textContent = finished;
-      const timer = setTimeout(() => (element.textContent = ""), 5000);
-      return () => clearTimeout(timer);
-    }, [finished]);
+const AIChat = ({
+  messages = [],
+  onSend,
+  isLoading = false,
+  placeholder,
+  title,
+  emptyState,
+  className,
+  height = "600px",
+  suggestions = [],
+  onSuggestionSelect,
+  onStop,
+  error,
+  onRetry,
+  markdown = true,
+  messageActions,
+  ref,
+}: AIChatProps & { ref?: React.Ref<HTMLDivElement> }) => {
+  const [draft, setDraft] = React.useState("");
+  const text = useMessages();
+  // Read out a reply once, when it is finished.
+  const last = messages[messages.length - 1];
+  const isAnswering = Boolean(last?.isStreaming && last.content);
+  const finished = last?.role === "assistant" && !last.isStreaming ? last.content : "";
+  const announceRef = React.useRef<HTMLParagraphElement>(null);
+  const announced = React.useRef(finished);
+  React.useEffect(() => {
+    const element = announceRef.current;
+    if (!element || announced.current === finished) return;
+    announced.current = finished;
+    element.textContent = finished;
+    const timer = setTimeout(() => (element.textContent = ""), 5000);
+    return () => clearTimeout(timer);
+  }, [finished]);
 
-    // Follow new text only while the reader is at the end, and never move the page around the chat.
-    const scrollRef = React.useRef<HTMLDivElement>(null);
-    const atEnd = React.useRef(true);
-    React.useEffect(() => {
-      const element = scrollRef.current;
-      if (element && atEnd.current) element.scrollTop = element.scrollHeight;
-    }, [messages, isLoading]);
+  // Follow new text only while the reader is at the end, and never move the page around the chat.
+  const scrollRef = React.useRef<HTMLDivElement>(null);
+  const atEnd = React.useRef(true);
+  React.useEffect(() => {
+    const element = scrollRef.current;
+    if (element && atEnd.current) element.scrollTop = element.scrollHeight;
+  }, [messages, isLoading]);
 
-    const [isAway, setIsAway] = React.useState(false);
-    const toEnd = () => {
-      const element = scrollRef.current;
-      atEnd.current = true;
-      element?.scrollTo?.({ top: element.scrollHeight, behavior: "smooth" });
-    };
+  const [isAway, setIsAway] = React.useState(false);
+  const toEnd = () => {
+    const element = scrollRef.current;
+    atEnd.current = true;
+    element?.scrollTo?.({ top: element.scrollHeight, behavior: "smooth" });
+  };
 
-    const send = (value: string) => {
-      const message = value.trim();
-      if (!message || isLoading) return false;
-      atEnd.current = true;
-      void onSend?.(message);
-      return true;
-    };
-    const handleSend = (value: string) => {
-      if (send(value)) setDraft("");
-    };
+  const send = (value: string) => {
+    const message = value.trim();
+    if (!message || isLoading) return false;
+    atEnd.current = true;
+    void onSend?.(message);
+    return true;
+  };
+  const handleSend = (value: string) => {
+    if (send(value)) setDraft("");
+  };
 
-    return (
-      <div
-        ref={ref}
-        className={cn(
-          "border-border bg-background text-foreground flex w-full flex-col overflow-hidden rounded-card border",
-          className
-        )}
-        style={{ height }}
-      >
-        {title && (
-          <div className="border-border flex items-center gap-3 border-b px-4 py-3">
-            <div className="bg-primary/10 text-primary flex h-9 w-9 items-center justify-center rounded-full">
-              <Bot className="h-4 w-4" />
-            </div>
-            <div className="min-w-0">
-              <h2 className="truncate text-sm font-semibold">{title}</h2>
-            </div>
+  return (
+    <div
+      ref={ref}
+      className={cn(
+        "border-border bg-background text-foreground flex w-full flex-col overflow-hidden rounded-card border",
+        className
+      )}
+      style={{ height }}
+    >
+      {title && (
+        <div className="border-border flex items-center gap-3 border-b px-4 py-3">
+          <div className="bg-primary/10 text-primary flex h-9 w-9 items-center justify-center rounded-full">
+            <Bot className="h-4 w-4" />
           </div>
-        )}
-
-        <div className="relative flex min-h-0 flex-1 flex-col">
-          <p ref={announceRef} className="sr-only" role="status" />
-          <div
-            ref={scrollRef}
-            tabIndex={0}
-            role="group"
-            aria-label={title ?? text.conversation}
-            onScroll={(event) => {
-              const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
-              atEnd.current = scrollHeight - scrollTop - clientHeight < 40;
-              setIsAway(!atEnd.current);
-            }}
-            className="focus-ring-inset flex-1 overflow-y-auto overscroll-contain py-4"
-          >
-            {messages.length === 0 ? (
-              (emptyState ?? <DefaultEmptyState />)
-            ) : (
-              <div className="space-y-4">
-                {messages
-                  .filter((message) => message.content || !message.isStreaming)
-                  .map((message) => (
-                    <Message
-                      key={message.id}
-                      message={message}
-                      markdown={markdown}
-                      actions={messageActions}
-                    />
-                  ))}
-                {isLoading && !isAnswering && <Thinking />}
-              </div>
-            )}
-            {messages.length === 0 && isLoading && (
-              <div className="mt-4">
-                <Thinking />
-              </div>
-            )}
-          </div>
-
-          <div className="relative px-4 pb-4">
-            {isAway && (
-              <Button
-                variant="outline"
-                size="sm"
-                aria-label={text.toLatest}
-                onClick={toEnd}
-                radius="full"
-                className="animate-in fade-in-0 absolute -top-11 left-1/2 w-8 -translate-x-1/2 px-0 shadow-md"
-              >
-                <ArrowDown className="size-4" aria-hidden="true" />
-              </Button>
-            )}
-            {error && (
-              <Alert variant="destructive" className="mb-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span>{typeof error === "string" ? error : text.answerFailed}</span>
-                  {onRetry && (
-                    <Button variant="outline" size="xs" onClick={onRetry}>
-                      {text.retry}
-                    </Button>
-                  )}
-                </div>
-              </Alert>
-            )}
-            {suggestions.length > 0 && (
-              <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={text.suggestions}>
-                {suggestions.map((suggestion) => (
-                  <button
-                    key={suggestion}
-                    type="button"
-                    // Not `disabled`, which would drop the focus of someone using the keyboard.
-                    aria-disabled={(isLoading && !onSuggestionSelect) || undefined}
-                    onClick={() => (onSuggestionSelect ?? send)(suggestion)}
-                    className={cn(
-                      "border-border bg-card text-foreground inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
-                      "hover:bg-accent hover:text-accent-foreground focus-ring",
-                      "aria-disabled:pointer-events-none aria-disabled:opacity-50"
-                    )}
-                  >
-                    {suggestion}
-                  </button>
-                ))}
-              </div>
-            )}
-
-            <PromptInput
-              value={draft}
-              onChange={setDraft}
-              onSubmit={handleSend}
-              placeholder={placeholder ?? text.askAnything}
-              loading={isLoading}
-              onStop={onStop}
-            />
+          <div className="min-w-0">
+            <h2 className="truncate text-sm font-semibold">{title}</h2>
           </div>
         </div>
+      )}
+
+      <div className="relative flex min-h-0 flex-1 flex-col">
+        <p ref={announceRef} className="sr-only" role="status" />
+        <div
+          ref={scrollRef}
+          tabIndex={0}
+          role="group"
+          aria-label={title ?? text.conversation}
+          onScroll={(event) => {
+            const { scrollHeight, scrollTop, clientHeight } = event.currentTarget;
+            atEnd.current = scrollHeight - scrollTop - clientHeight < 40;
+            setIsAway(!atEnd.current);
+          }}
+          className="focus-ring-inset flex-1 overflow-y-auto overscroll-contain py-4"
+        >
+          {messages.length === 0 ? (
+            (emptyState ?? <DefaultEmptyState />)
+          ) : (
+            <div className="space-y-4">
+              {messages
+                .filter((message) => message.content || !message.isStreaming)
+                .map((message) => (
+                  <Message
+                    key={message.id}
+                    message={message}
+                    markdown={markdown}
+                    actions={messageActions}
+                  />
+                ))}
+              {isLoading && !isAnswering && <Thinking />}
+            </div>
+          )}
+          {messages.length === 0 && isLoading && (
+            <div className="mt-4">
+              <Thinking />
+            </div>
+          )}
+        </div>
+
+        <div className="relative px-4 pb-4">
+          {isAway && (
+            <Button
+              variant="outline"
+              size="sm"
+              aria-label={text.toLatest}
+              onClick={toEnd}
+              radius="full"
+              className="animate-in fade-in-0 absolute -top-11 left-1/2 w-8 -translate-x-1/2 px-0 shadow-md"
+            >
+              <ArrowDown className="size-4" aria-hidden="true" />
+            </Button>
+          )}
+          {error && (
+            <Alert variant="destructive" className="mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>{typeof error === "string" ? error : text.answerFailed}</span>
+                {onRetry && (
+                  <Button variant="outline" size="xs" onClick={onRetry}>
+                    {text.retry}
+                  </Button>
+                )}
+              </div>
+            </Alert>
+          )}
+          {suggestions.length > 0 && (
+            <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label={text.suggestions}>
+              {suggestions.map((suggestion) => (
+                <button
+                  key={suggestion}
+                  type="button"
+                  // Not `disabled`, which would drop the focus of someone using the keyboard.
+                  aria-disabled={(isLoading && !onSuggestionSelect) || undefined}
+                  onClick={() => (onSuggestionSelect ?? send)(suggestion)}
+                  className={cn(
+                    "border-border bg-card text-foreground inline-flex items-center rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                    "hover:bg-accent hover:text-accent-foreground focus-ring",
+                    "aria-disabled:pointer-events-none aria-disabled:opacity-50"
+                  )}
+                >
+                  {suggestion}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <PromptInput
+            value={draft}
+            onChange={setDraft}
+            onSubmit={handleSend}
+            placeholder={placeholder ?? text.askAnything}
+            loading={isLoading}
+            onStop={onStop}
+          />
+        </div>
       </div>
-    );
-  }
-);
+    </div>
+  );
+};
 
 AIChat.displayName = "AIChat";
 

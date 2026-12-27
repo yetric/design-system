@@ -33,43 +33,48 @@ const roomClass: Record<Size, string> = {
 };
 
 /** A password field with a button that shows what was typed. */
-const PasswordInput = React.forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ size = "md", className, autoComplete = "current-password", disabled, ...props }, ref) => {
-    const messages = useMessages();
-    const [visible, setVisible] = React.useState(false);
-    const Icon = visible ? EyeOff : Eye;
-    return (
-      <InputField
-        ref={ref}
-        autoCapitalize="none"
-        autoCorrect="off"
-        spellCheck={false}
-        {...props}
-        type={visible ? "text" : "password"}
-        size={size}
-        disabled={disabled}
-        autoComplete={autoComplete}
-        className={cn(roomClass[size], className)}
-        endSlot={
-          <button
-            type="button"
-            // The name stays the same. aria-pressed says whether it is on.
-            aria-label={messages.showPassword}
-            aria-pressed={visible}
-            disabled={disabled}
-            onClick={() => setVisible(!visible)}
-            className={cn(
-              "text-muted-foreground hover:text-foreground focus-ring-inset rounded-control flex h-full items-center justify-center transition-colors disabled:pointer-events-none disabled:opacity-50",
-              buttonClass[size]
-            )}
-          >
-            <Icon className="size-4" aria-hidden="true" />
-          </button>
-        }
-      />
-    );
-  }
-);
+const PasswordInput = ({
+  size = "md",
+  className,
+  autoComplete = "current-password",
+  disabled,
+  ref,
+  ...props
+}: PasswordInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
+  const messages = useMessages();
+  const [visible, setVisible] = React.useState(false);
+  const Icon = visible ? EyeOff : Eye;
+  return (
+    <InputField
+      ref={ref}
+      autoCapitalize="none"
+      autoCorrect="off"
+      spellCheck={false}
+      {...props}
+      type={visible ? "text" : "password"}
+      size={size}
+      disabled={disabled}
+      autoComplete={autoComplete}
+      className={cn(roomClass[size], className)}
+      endSlot={
+        <button
+          type="button"
+          // The name stays the same. aria-pressed says whether it is on.
+          aria-label={messages.showPassword}
+          aria-pressed={visible}
+          disabled={disabled}
+          onClick={() => setVisible(!visible)}
+          className={cn(
+            "text-muted-foreground hover:text-foreground focus-ring-inset rounded-control flex h-full items-center justify-center transition-colors disabled:pointer-events-none disabled:opacity-50",
+            buttonClass[size]
+          )}
+        >
+          <Icon className="size-4" aria-hidden="true" />
+        </button>
+      }
+    />
+  );
+};
 PasswordInput.displayName = "PasswordInput";
 
 export { PasswordInput };

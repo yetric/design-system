@@ -4,10 +4,13 @@ import * as React from "react";
 import * as ToolbarPrimitive from "@radix-ui/react-toolbar";
 import { cn } from "../../lib/cn";
 
-const Toolbar = React.forwardRef<
-  React.ElementRef<typeof ToolbarPrimitive.Root>,
-  React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Root>
->(({ className, ...props }, ref) => (
+const Toolbar = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Root> & {
+  ref?: React.Ref<React.ComponentRef<typeof ToolbarPrimitive.Root>>;
+}) => (
   <ToolbarPrimitive.Root
     ref={ref}
     className={cn(
@@ -16,25 +19,31 @@ const Toolbar = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 Toolbar.displayName = ToolbarPrimitive.Root.displayName;
 
-const ToolbarSeparator = React.forwardRef<
-  React.ElementRef<typeof ToolbarPrimitive.Separator>,
-  React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Separator>
->(({ className, ...props }, ref) => (
+const ToolbarSeparator = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Separator> & {
+  ref?: React.Ref<React.ComponentRef<typeof ToolbarPrimitive.Separator>>;
+}) => (
   <ToolbarPrimitive.Separator
     ref={ref}
     className={cn("bg-border mx-1 h-5 w-px", className)}
     {...props}
   />
-));
+);
 ToolbarSeparator.displayName = ToolbarPrimitive.Separator.displayName;
 
-const ToolbarButton = React.forwardRef<
-  React.ElementRef<typeof ToolbarPrimitive.Button>,
-  React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Button>
->(({ className, ...props }, ref) => (
+const ToolbarButton = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Button> & {
+  ref?: React.Ref<React.ComponentRef<typeof ToolbarPrimitive.Button>>;
+}) => (
   <ToolbarPrimitive.Button
     ref={ref}
     className={cn(
@@ -47,25 +56,31 @@ const ToolbarButton = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 ToolbarButton.displayName = ToolbarPrimitive.Button.displayName;
 
-const ToolbarToggleGroup = React.forwardRef<
-  React.ElementRef<typeof ToolbarPrimitive.ToggleGroup>,
-  React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.ToggleGroup>
->(({ className, ...props }, ref) => (
+const ToolbarToggleGroup = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.ToggleGroup> & {
+  ref?: React.Ref<React.ComponentRef<typeof ToolbarPrimitive.ToggleGroup>>;
+}) => (
   <ToolbarPrimitive.ToggleGroup
     ref={ref}
     className={cn("flex items-center gap-0.5", className)}
     {...props}
   />
-));
+);
 ToolbarToggleGroup.displayName = ToolbarPrimitive.ToggleGroup.displayName;
 
-const ToolbarToggleItem = React.forwardRef<
-  React.ElementRef<typeof ToolbarPrimitive.ToggleItem>,
-  React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.ToggleItem>
->(({ className, ...props }, ref) => (
+const ToolbarToggleItem = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.ToggleItem> & {
+  ref?: React.Ref<React.ComponentRef<typeof ToolbarPrimitive.ToggleItem>>;
+}) => (
   <ToolbarPrimitive.ToggleItem
     ref={ref}
     className={cn(
@@ -79,13 +94,16 @@ const ToolbarToggleItem = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 ToolbarToggleItem.displayName = ToolbarPrimitive.ToggleItem.displayName;
 
-const ToolbarLink = React.forwardRef<
-  React.ElementRef<typeof ToolbarPrimitive.Link>,
-  React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Link>
->(({ className, ...props }, ref) => (
+const ToolbarLink = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ToolbarPrimitive.Link> & {
+  ref?: React.Ref<React.ComponentRef<typeof ToolbarPrimitive.Link>>;
+}) => (
   <ToolbarPrimitive.Link
     ref={ref}
     className={cn(
@@ -95,7 +113,7 @@ const ToolbarLink = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 ToolbarLink.displayName = ToolbarPrimitive.Link.displayName;
 
 export {

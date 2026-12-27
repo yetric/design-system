@@ -25,62 +25,68 @@ export interface RingProgressProps extends Omit<React.HTMLAttributes<HTMLDivElem
 }
 
 /** How far something has come, as a ring. Give it an `aria-label` that says what it measures. */
-const RingProgress = React.forwardRef<HTMLDivElement, RingProgressProps>(
-  ({ value, size = "md", variant = "primary", children, className, ...props }, ref) => {
-    const messages = useMessages();
-    const share = Math.min(Math.max(value, 0), 100);
-    const pixels = diameter[size];
-    const stroke = Math.max(3, pixels / 10);
-    const radius = (pixels - stroke) / 2;
-    const length = 2 * Math.PI * radius;
-    const circle = {
-      cx: pixels / 2,
-      cy: pixels / 2,
-      r: radius,
-      fill: "none",
-      strokeWidth: stroke,
-      stroke: "currentColor",
-    };
-    return (
-      <div
-        ref={ref}
-        role="progressbar"
-        aria-valuenow={Math.round(share)}
-        aria-valuemin={0}
-        aria-valuemax={100}
-        aria-label={props["aria-labelledby"] ? undefined : messages.progress}
-        className={cn("relative inline-flex shrink-0", className)}
-        {...props}
-      >
-        <svg width={pixels} height={pixels} aria-hidden="true" className="-rotate-90">
-          <circle {...circle} className="text-foreground/10" />
-          {share > 0 && (
-            <circle
-              {...circle}
-              strokeLinecap="round"
-              strokeDasharray={length}
-              strokeDashoffset={length * (1 - share / 100)}
-              className={cn(
-                "duration-slow transition-[stroke-dashoffset] ease-out",
-                toneClass[variant]
-              )}
-            />
-          )}
-        </svg>
-        {children !== undefined && (
-          <div
+const RingProgress = ({
+  value,
+  size = "md",
+  variant = "primary",
+  children,
+  className,
+  ref,
+  ...props
+}: RingProgressProps & { ref?: React.Ref<HTMLDivElement> }) => {
+  const messages = useMessages();
+  const share = Math.min(Math.max(value, 0), 100);
+  const pixels = diameter[size];
+  const stroke = Math.max(3, pixels / 10);
+  const radius = (pixels - stroke) / 2;
+  const length = 2 * Math.PI * radius;
+  const circle = {
+    cx: pixels / 2,
+    cy: pixels / 2,
+    r: radius,
+    fill: "none",
+    strokeWidth: stroke,
+    stroke: "currentColor",
+  };
+  return (
+    <div
+      ref={ref}
+      role="progressbar"
+      aria-valuenow={Math.round(share)}
+      aria-valuemin={0}
+      aria-valuemax={100}
+      aria-label={props["aria-labelledby"] ? undefined : messages.progress}
+      className={cn("relative inline-flex shrink-0", className)}
+      {...props}
+    >
+      <svg width={pixels} height={pixels} aria-hidden="true" className="-rotate-90">
+        <circle {...circle} className="text-foreground/10" />
+        {share > 0 && (
+          <circle
+            {...circle}
+            strokeLinecap="round"
+            strokeDasharray={length}
+            strokeDashoffset={length * (1 - share / 100)}
             className={cn(
-              "absolute inset-0 flex flex-col items-center justify-center text-center leading-tight font-semibold tabular-nums",
-              pixels >= 96 ? "text-xl" : "text-xs"
+              "duration-slow transition-[stroke-dashoffset] ease-out",
+              toneClass[variant]
             )}
-          >
-            {children}
-          </div>
+          />
         )}
-      </div>
-    );
-  }
-);
+      </svg>
+      {children !== undefined && (
+        <div
+          className={cn(
+            "absolute inset-0 flex flex-col items-center justify-center text-center leading-tight font-semibold tabular-nums",
+            pixels >= 96 ? "text-xl" : "text-xs"
+          )}
+        >
+          {children}
+        </div>
+      )}
+    </div>
+  );
+};
 RingProgress.displayName = "RingProgress";
 
 export { RingProgress };

@@ -13,7 +13,7 @@ export interface PaperProps extends React.HTMLAttributes<HTMLElement>, LayoutPro
   as?: React.ElementType;
 }
 
-const Paper = React.forwardRef<HTMLElement, PaperProps>(({ p = "md", ...props }, ref) => {
+const Paper = ({ p = "md", ref, ...props }: PaperProps & { ref?: React.Ref<HTMLElement> }) => {
   const { layout, flexClass, rest } = splitLayoutProps({ p, ...props });
   const {
     as: Comp = "div",
@@ -39,7 +39,7 @@ const Paper = React.forwardRef<HTMLElement, PaperProps>(({ p = "md", ...props },
       {...other}
     />
   );
-});
+};
 Paper.displayName = "Paper";
 
 export { Paper };

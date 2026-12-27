@@ -26,32 +26,28 @@ export interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
   color?: SeparatorColor;
 }
 
-const Separator = React.forwardRef<HTMLDivElement, SeparatorProps>(
-  (
-    {
-      className,
-      orientation = "horizontal",
-      decorative = true,
-      thickness = "thin",
-      color = "border",
-      ...props
-    },
-    ref
-  ) => (
-    <div
-      ref={ref}
-      role={decorative ? "none" : "separator"}
-      aria-orientation={decorative ? undefined : orientation}
-      className={cn(
-        "shrink-0",
-        orientation === "horizontal" ? "w-full" : "h-full",
-        thicknessClass[thickness][orientation],
-        colorClass[color],
-        className
-      )}
-      {...props}
-    />
-  )
+const Separator = ({
+  className,
+  orientation = "horizontal",
+  decorative = true,
+  thickness = "thin",
+  color = "border",
+  ref,
+  ...props
+}: SeparatorProps & { ref?: React.Ref<HTMLDivElement> }) => (
+  <div
+    ref={ref}
+    role={decorative ? "none" : "separator"}
+    aria-orientation={decorative ? undefined : orientation}
+    className={cn(
+      "shrink-0",
+      orientation === "horizontal" ? "w-full" : "h-full",
+      thicknessClass[thickness][orientation],
+      colorClass[color],
+      className
+    )}
+    {...props}
+  />
 );
 Separator.displayName = "Separator";
 

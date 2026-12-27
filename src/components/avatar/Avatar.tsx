@@ -45,64 +45,72 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   status?: AvatarStatus;
 }
 
-const Avatar = React.forwardRef<HTMLSpanElement, AvatarProps>(
-  ({ className, src, alt, fallback, size = "md", radius = "full", status, ...props }, ref) => {
-    const [imgError, setImgError] = React.useState(false);
-    const messages = useMessages();
-    const showImage = src && !imgError;
-    const name = alt ?? fallback ?? messages.avatar;
-    const initials = fallback
-      ? fallback.slice(0, 2).toUpperCase()
-      : alt
-        ? alt
-            .split(" ")
-            .filter((w) => /^[\p{L}\p{N}]/u.test(w))
-            .map((w) => w[0])
-            .slice(0, 2)
-            .join("")
-            .toUpperCase()
-        : "?";
+const Avatar = ({
+  className,
+  src,
+  alt,
+  fallback,
+  size = "md",
+  radius = "full",
+  status,
+  ref,
+  ...props
+}: AvatarProps & { ref?: React.Ref<HTMLSpanElement> }) => {
+  const [imgError, setImgError] = React.useState(false);
+  const messages = useMessages();
+  const showImage = src && !imgError;
+  const name = alt ?? fallback ?? messages.avatar;
+  const initials = fallback
+    ? fallback.slice(0, 2).toUpperCase()
+    : alt
+      ? alt
+          .split(" ")
+          .filter((w) => /^[\p{L}\p{N}]/u.test(w))
+          .map((w) => w[0])
+          .slice(0, 2)
+          .join("")
+          .toUpperCase()
+      : "?";
 
-    return (
-      <span className="relative inline-flex shrink-0">
-        <span
-          ref={ref}
-          role="img"
-          aria-label={status ? `${name}, ${messages.status[status]}` : name}
-          className={cn(
-            "bg-muted text-muted-foreground inline-flex items-center justify-center overflow-hidden font-medium select-none",
-            avatarSizeClass[size],
-            radiusClass[radius],
-            className
-          )}
-          {...props}
-        >
-          {showImage ? (
-            <img
-              src={src}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover"
-              onError={() => setImgError(true)}
-            />
-          ) : (
-            <span aria-hidden="true">{initials}</span>
-          )}
-        </span>
-        {status && (
-          <span
-            aria-hidden="true"
-            className={cn(
-              "ring-background absolute right-0 bottom-0 rounded-full",
-              statusSizeClass[size],
-              statusColor[status]
-            )}
+  return (
+    <span className="relative inline-flex shrink-0">
+      <span
+        ref={ref}
+        role="img"
+        aria-label={status ? `${name}, ${messages.status[status]}` : name}
+        className={cn(
+          "bg-muted text-muted-foreground inline-flex items-center justify-center overflow-hidden font-medium select-none",
+          avatarSizeClass[size],
+          radiusClass[radius],
+          className
+        )}
+        {...props}
+      >
+        {showImage ? (
+          <img
+            src={src}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover"
+            onError={() => setImgError(true)}
           />
+        ) : (
+          <span aria-hidden="true">{initials}</span>
         )}
       </span>
-    );
-  }
-);
+      {status && (
+        <span
+          aria-hidden="true"
+          className={cn(
+            "ring-background absolute right-0 bottom-0 rounded-full",
+            statusSizeClass[size],
+            statusColor[status]
+          )}
+        />
+      )}
+    </span>
+  );
+};
 Avatar.displayName = "Avatar";
 
 export { Avatar };

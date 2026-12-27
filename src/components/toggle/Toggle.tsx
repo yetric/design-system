@@ -32,14 +32,19 @@ export interface ToggleProps
   radius?: Radius;
 }
 
-const Toggle = React.forwardRef<React.ElementRef<typeof TogglePrimitive.Root>, ToggleProps>(
-  ({ className, variant, size, radius = "control", ...props }, ref) => (
-    <TogglePrimitive.Root
-      ref={ref}
-      className={cn(toggleVariants({ variant, size }), radiusClass[radius], className)}
-      {...props}
-    />
-  )
+const Toggle = ({
+  className,
+  variant,
+  size,
+  radius = "control",
+  ref,
+  ...props
+}: ToggleProps & { ref?: React.Ref<React.ComponentRef<typeof TogglePrimitive.Root>> }) => (
+  <TogglePrimitive.Root
+    ref={ref}
+    className={cn(toggleVariants({ variant, size }), radiusClass[radius], className)}
+    {...props}
+  />
 );
 Toggle.displayName = "Toggle";
 
@@ -55,10 +60,17 @@ const ToggleGroupContext = React.createContext<ToggleGroupContextValue>({
 type ToggleGroupProps = React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Root> &
   VariantProps<typeof toggleVariants> & { radius?: Radius };
 
-const ToggleGroup = React.forwardRef<
-  React.ElementRef<typeof ToggleGroupPrimitive.Root>,
-  ToggleGroupProps
->(({ className, variant, size, radius = "control", children, ...props }, ref) => (
+const ToggleGroup = ({
+  className,
+  variant,
+  size,
+  radius = "control",
+  children,
+  ref,
+  ...props
+}: ToggleGroupProps & {
+  ref?: React.Ref<React.ComponentRef<typeof ToggleGroupPrimitive.Root>>;
+}) => (
   <ToggleGroupPrimitive.Root
     ref={ref}
     className={cn("flex items-center justify-center gap-1", className)}
@@ -68,14 +80,21 @@ const ToggleGroup = React.forwardRef<
       {children}
     </ToggleGroupContext.Provider>
   </ToggleGroupPrimitive.Root>
-));
+);
 ToggleGroup.displayName = "ToggleGroup";
 
-const ToggleGroupItem = React.forwardRef<
-  React.ElementRef<typeof ToggleGroupPrimitive.Item>,
-  React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> &
-    VariantProps<typeof toggleVariants> & { radius?: Radius }
->(({ className, children, variant, size, radius, ...props }, ref) => {
+const ToggleGroupItem = ({
+  className,
+  children,
+  variant,
+  size,
+  radius,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof ToggleGroupPrimitive.Item> &
+  VariantProps<typeof toggleVariants> & { radius?: Radius } & {
+    ref?: React.Ref<React.ComponentRef<typeof ToggleGroupPrimitive.Item>>;
+  }) => {
   const ctx = React.useContext(ToggleGroupContext);
   const resolvedRadius = radius ?? ctx.radius ?? "control";
   return (
@@ -91,7 +110,7 @@ const ToggleGroupItem = React.forwardRef<
       {children}
     </ToggleGroupPrimitive.Item>
   );
-});
+};
 ToggleGroupItem.displayName = "ToggleGroupItem";
 
 export { Toggle, toggleVariants, ToggleGroup, ToggleGroupItem };

@@ -76,180 +76,172 @@ export interface NumberInputProps extends Omit<
   radius?: Radius;
 }
 
-const NumberInput = React.forwardRef<HTMLInputElement, NumberInputProps>(
-  (
-    {
-      className,
-      label,
-      helpText,
-      error,
-      required,
-      size = "md",
-      radius = "control",
-      value: valueProp,
-      defaultValue,
-      onChange: onChangeProp,
-      min,
-      max,
-      step = 1,
-      disabled,
-      id: idProp,
-      wrapperClassName,
-      onBlur,
-      ...props
-    },
-    ref
-  ) => {
-    const messages = useMessages();
-    // undefined means both "not controlled" and "cleared", so remember whether a value was ever given.
-    const [own, setOwn] = React.useState(defaultValue);
-    const [isControlled, setIsControlled] = React.useState(valueProp !== undefined);
-    if (valueProp !== undefined && !isControlled) setIsControlled(true);
-    const value = isControlled ? valueProp : own;
-    const onChange = (next: number | undefined) => {
-      setOwn(next);
-      onChangeProp?.(next);
-    };
-    // Holds what is being typed, so "-", "1." and an out-of-range start such as "1" of "15" survive.
-    const [draft, setDraft] = React.useState<string | null>(null);
-    const generatedId = useId();
-    const id = idProp ?? generatedId;
-    const helpTextId = helpText ? `${id}-help` : undefined;
-    const errorId = typeof error === "string" ? `${id}-error` : undefined;
-    const hasError = Boolean(error);
-    const describedBy =
-      [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
+const NumberInput = ({
+  className,
+  label,
+  helpText,
+  error,
+  required,
+  size = "md",
+  radius = "control",
+  value: valueProp,
+  defaultValue,
+  onChange: onChangeProp,
+  min,
+  max,
+  step = 1,
+  disabled,
+  id: idProp,
+  wrapperClassName,
+  onBlur,
+  ref,
+  ...props
+}: NumberInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
+  const messages = useMessages();
+  // undefined means both "not controlled" and "cleared", so remember whether a value was ever given.
+  const [own, setOwn] = React.useState(defaultValue);
+  const [isControlled, setIsControlled] = React.useState(valueProp !== undefined);
+  if (valueProp !== undefined && !isControlled) setIsControlled(true);
+  const value = isControlled ? valueProp : own;
+  const onChange = (next: number | undefined) => {
+    setOwn(next);
+    onChangeProp?.(next);
+  };
+  // Holds what is being typed, so "-", "1." and an out-of-range start such as "1" of "15" survive.
+  const [draft, setDraft] = React.useState<string | null>(null);
+  const generatedId = useId();
+  const id = idProp ?? generatedId;
+  const helpTextId = helpText ? `${id}-help` : undefined;
+  const errorId = typeof error === "string" ? `${id}-error` : undefined;
+  const hasError = Boolean(error);
+  const describedBy =
+    [props["aria-describedby"], errorId, helpTextId].filter(Boolean).join(" ") || undefined;
 
-    const clamp = (v: number) => {
-      if (min !== undefined && v < min) return min;
-      if (max !== undefined && v > max) return max;
-      return v;
-    };
+  const clamp = (v: number) => {
+    if (min !== undefined && v < min) return min;
+    if (max !== undefined && v > max) return max;
+    return v;
+  };
 
-    // Avoids 0.1 + 0.2 = 0.30000000000000004.
-    const decimals = (String(step).split(".")[1] ?? "").length;
-    const stepBy = (amount: number) => {
-      setDraft(null);
-      const base = value ?? 0;
-      const precision = Math.max(decimals, (String(base).split(".")[1] ?? "").length);
-      onChange(clamp(Number((base + amount).toFixed(precision))));
-    };
+  // Avoids 0.1 + 0.2 = 0.30000000000000004.
+  const decimals = (String(step).split(".")[1] ?? "").length;
+  const stepBy = (amount: number) => {
+    setDraft(null);
+    const base = value ?? 0;
+    const precision = Math.max(decimals, (String(base).split(".")[1] ?? "").length);
+    onChange(clamp(Number((base + amount).toFixed(precision))));
+  };
 
-    const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-      setDraft(e.target.value);
-      const parsed = e.target.valueAsNumber;
-      onChange(Number.isNaN(parsed) ? undefined : parsed);
-    };
+  const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    setDraft(e.target.value);
+    const parsed = e.target.valueAsNumber;
+    onChange(Number.isNaN(parsed) ? undefined : parsed);
+  };
 
-    const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
-      setDraft(null);
-      if (value !== undefined && clamp(value) !== value) onChange(clamp(value));
-      onBlur?.(e);
-    };
+  const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
+    setDraft(null);
+    if (value !== undefined && clamp(value) !== value) onChange(clamp(value));
+    onBlur?.(e);
+  };
 
-    const canDecrement = !disabled && (min === undefined || (value ?? 0) > min);
-    const canIncrement = !disabled && (max === undefined || (value ?? 0) < max);
+  const canDecrement = !disabled && (min === undefined || (value ?? 0) > min);
+  const canIncrement = !disabled && (max === undefined || (value ?? 0) < max);
 
-    const borderColor = hasError ? "border-destructive" : "border-input";
-    const ringColor = hasError ? "outline-destructive" : "outline-ring";
+  const borderColor = hasError ? "border-destructive" : "border-input";
+  const ringColor = hasError ? "outline-destructive" : "outline-ring";
 
-    return (
-      <div className={cn("flex flex-col", wrapperClassName)}>
-        {label && (
-          <Label htmlFor={id} required={required} className={cn("mb-1.5", labelSizeClass[size])}>
-            {label}
-          </Label>
+  return (
+    <div className={cn("flex flex-col", wrapperClassName)}>
+      {label && (
+        <Label htmlFor={id} required={required} className={cn("mb-1.5", labelSizeClass[size])}>
+          {label}
+        </Label>
+      )}
+
+      <div
+        className={cn(
+          "bg-card duration-base inline-flex items-center border transition-colors",
+          "overflow-hidden has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
+          borderColor,
+          ringColor,
+          radiusClass[radius],
+          disabled && "cursor-not-allowed opacity-50"
         )}
-
-        <div
+      >
+        {/* Decrement */}
+        <button
+          type="button"
+          aria-label={label ? messages.decreaseField(label) : messages.decrease}
+          tabIndex={-1}
+          onClick={() => stepBy(-step)}
+          disabled={!canDecrement}
           className={cn(
-            "bg-card duration-base inline-flex items-center border transition-colors",
-            "overflow-hidden has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
-            borderColor,
-            ringColor,
-            radiusClass[radius],
-            disabled && "cursor-not-allowed opacity-50"
+            "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
+            "hover:text-foreground hover:bg-muted active:bg-accent",
+            "disabled:pointer-events-none disabled:opacity-50",
+            stepBtnSizeClass[size]
           )}
         >
-          {/* Decrement */}
-          <button
-            type="button"
-            aria-label={label ? messages.decreaseField(label) : messages.decrease}
-            tabIndex={-1}
-            onClick={() => stepBy(-step)}
-            disabled={!canDecrement}
-            className={cn(
-              "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
-              "hover:text-foreground hover:bg-muted active:bg-accent",
-              "disabled:pointer-events-none disabled:opacity-50",
-              stepBtnSizeClass[size]
-            )}
-          >
-            <Minus className={stepIconSizeClass[size]} aria-hidden="true" />
-          </button>
+          <Minus className={stepIconSizeClass[size]} aria-hidden="true" />
+        </button>
 
-          {/* Input */}
-          <input
-            ref={ref}
-            id={id}
-            type="number"
-            inputMode={decimals > 0 ? "decimal" : (min ?? -1) < 0 ? undefined : "numeric"}
-            value={draft ?? value ?? ""}
-            onChange={handleInputChange}
-            onBlur={handleBlur}
-            required={required}
-            min={min}
-            max={max}
-            step={step}
-            disabled={disabled}
-            className={cn(
-              "min-w-0 flex-1 bg-transparent text-center tabular-nums outline-none",
-              "placeholder:text-muted-foreground",
-              "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
-              numberInputSizeClass[size],
-              className
-            )}
-            {...props}
-            aria-invalid={hasError || props["aria-invalid"]}
-            aria-describedby={describedBy}
-          />
+        {/* Input */}
+        <input
+          ref={ref}
+          id={id}
+          type="number"
+          inputMode={decimals > 0 ? "decimal" : (min ?? -1) < 0 ? undefined : "numeric"}
+          value={draft ?? value ?? ""}
+          onChange={handleInputChange}
+          onBlur={handleBlur}
+          required={required}
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          className={cn(
+            "min-w-0 flex-1 bg-transparent text-center tabular-nums outline-none",
+            "placeholder:text-muted-foreground",
+            "[appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none",
+            numberInputSizeClass[size],
+            className
+          )}
+          {...props}
+          aria-invalid={hasError || props["aria-invalid"]}
+          aria-describedby={describedBy}
+        />
 
-          {/* Increment */}
-          <button
-            type="button"
-            aria-label={label ? messages.increaseField(label) : messages.increase}
-            tabIndex={-1}
-            onClick={() => stepBy(step)}
-            disabled={!canIncrement}
-            className={cn(
-              "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
-              "hover:text-foreground hover:bg-muted active:bg-accent",
-              "disabled:pointer-events-none disabled:opacity-50",
-              stepBtnSizeClass[size]
-            )}
-          >
-            <Plus className={stepIconSizeClass[size]} aria-hidden="true" />
-          </button>
-        </div>
-
-        {helpText && (
-          <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
-            {helpText}
-          </p>
-        )}
-        {typeof error === "string" && (
-          <p
-            id={errorId}
-            role="alert"
-            className={cn("text-destructive mt-1", helperSizeClass[size])}
-          >
-            {error}
-          </p>
-        )}
+        {/* Increment */}
+        <button
+          type="button"
+          aria-label={label ? messages.increaseField(label) : messages.increase}
+          tabIndex={-1}
+          onClick={() => stepBy(step)}
+          disabled={!canIncrement}
+          className={cn(
+            "text-muted-foreground flex shrink-0 items-center justify-center transition-colors",
+            "hover:text-foreground hover:bg-muted active:bg-accent",
+            "disabled:pointer-events-none disabled:opacity-50",
+            stepBtnSizeClass[size]
+          )}
+        >
+          <Plus className={stepIconSizeClass[size]} aria-hidden="true" />
+        </button>
       </div>
-    );
-  }
-);
+
+      {helpText && (
+        <p id={helpTextId} className={cn("text-muted-foreground mt-1", helperSizeClass[size])}>
+          {helpText}
+        </p>
+      )}
+      {typeof error === "string" && (
+        <p id={errorId} role="alert" className={cn("text-destructive mt-1", helperSizeClass[size])}>
+          {error}
+        </p>
+      )}
+    </div>
+  );
+};
 NumberInput.displayName = "NumberInput";
 
 export { NumberInput };

@@ -10,44 +10,55 @@ import { AppLink } from "../../lib/link";
 // Context so the root separator prop flows down to BreadcrumbSeparator
 const BreadcrumbContext = React.createContext<{ separator?: React.ReactNode }>({});
 
-const Breadcrumb = React.forwardRef<
-  HTMLElement,
-  React.ComponentPropsWithoutRef<"nav"> & { separator?: React.ReactNode }
->(({ separator, ...props }, ref) => {
+const Breadcrumb = ({
+  separator,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<"nav"> & { separator?: React.ReactNode } & {
+  ref?: React.Ref<HTMLElement>;
+}) => {
   const messages = useMessages();
   return (
     <BreadcrumbContext.Provider value={{ separator }}>
       <nav ref={ref} aria-label={messages.breadcrumb} {...props} />
     </BreadcrumbContext.Provider>
   );
-});
+};
 Breadcrumb.displayName = "Breadcrumb";
 
-const BreadcrumbList = React.forwardRef<HTMLOListElement, React.ComponentPropsWithoutRef<"ol">>(
-  ({ className, ...props }, ref) => (
-    <ol
-      ref={ref}
-      className={cn(
-        "text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5",
-        className
-      )}
-      {...props}
-    />
-  )
+const BreadcrumbList = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<"ol"> & { ref?: React.Ref<HTMLOListElement> }) => (
+  <ol
+    ref={ref}
+    className={cn(
+      "text-muted-foreground flex flex-wrap items-center gap-1.5 text-sm break-words sm:gap-2.5",
+      className
+    )}
+    {...props}
+  />
 );
 BreadcrumbList.displayName = "BreadcrumbList";
 
-const BreadcrumbItem = React.forwardRef<HTMLLIElement, React.ComponentPropsWithoutRef<"li">>(
-  ({ className, ...props }, ref) => (
-    <li ref={ref} className={cn("inline-flex items-center gap-1.5", className)} {...props} />
-  )
+const BreadcrumbItem = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<"li"> & { ref?: React.Ref<HTMLLIElement> }) => (
+  <li ref={ref} className={cn("inline-flex items-center gap-1.5", className)} {...props} />
 );
 BreadcrumbItem.displayName = "BreadcrumbItem";
 
-const BreadcrumbLink = React.forwardRef<
-  HTMLAnchorElement,
-  React.ComponentPropsWithoutRef<"a"> & { asChild?: boolean }
->(({ className, asChild, ...props }, ref) => {
+const BreadcrumbLink = ({
+  className,
+  asChild,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<"a"> & { asChild?: boolean } & {
+  ref?: React.Ref<HTMLAnchorElement>;
+}) => {
   const Comp = asChild ? Slot : AppLink;
   return (
     <Comp
@@ -56,18 +67,20 @@ const BreadcrumbLink = React.forwardRef<
       {...props}
     />
   );
-});
+};
 BreadcrumbLink.displayName = "BreadcrumbLink";
 
-const BreadcrumbPage = React.forwardRef<HTMLSpanElement, React.ComponentPropsWithoutRef<"span">>(
-  ({ className, ...props }, ref) => (
-    <span
-      ref={ref}
-      aria-current="page"
-      className={cn("text-foreground font-normal", className)}
-      {...props}
-    />
-  )
+const BreadcrumbPage = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<"span"> & { ref?: React.Ref<HTMLSpanElement> }) => (
+  <span
+    ref={ref}
+    aria-current="page"
+    className={cn("text-foreground font-normal", className)}
+    {...props}
+  />
 );
 BreadcrumbPage.displayName = "BreadcrumbPage";
 

@@ -31,19 +31,25 @@ export interface AnchorProps
   external?: boolean;
 }
 
-const Anchor = React.forwardRef<HTMLAnchorElement, AnchorProps>(
-  ({ className, variant, underline, external = false, children, ...props }, ref) => (
-    <AppLink
-      ref={ref}
-      target={external ? "_blank" : undefined}
-      rel={external ? "noopener noreferrer" : undefined}
-      className={cn(anchorVariants({ variant, underline }), className)}
-      {...props}
-    >
-      {children}
-      {external && <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0 opacity-70" />}
-    </AppLink>
-  )
+const Anchor = ({
+  className,
+  variant,
+  underline,
+  external = false,
+  children,
+  ref,
+  ...props
+}: AnchorProps & { ref?: React.Ref<HTMLAnchorElement> }) => (
+  <AppLink
+    ref={ref}
+    target={external ? "_blank" : undefined}
+    rel={external ? "noopener noreferrer" : undefined}
+    className={cn(anchorVariants({ variant, underline }), className)}
+    {...props}
+  >
+    {children}
+    {external && <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0 opacity-70" />}
+  </AppLink>
 );
 Anchor.displayName = "Anchor";
 

@@ -89,28 +89,32 @@ function PageLayout({
 }
 
 /** Opens the sidebar of `PageLayout` on small screens. Hidden when the sidebar is already visible. */
-const SidebarTrigger = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, children, onClick, ...props }, ref) => {
-    const sidebar = React.useContext(SidebarContext);
-    if (!sidebar) return null;
-    return (
-      <Button
-        ref={ref}
-        variant="outline"
-        leftIcon={<SlidersHorizontal size={16} aria-hidden="true" />}
-        aria-haspopup="dialog"
-        {...props}
-        className={cn("lg:hidden", className)}
-        onClick={(event) => {
-          onClick?.(event);
-          sidebar.open();
-        }}
-      >
-        {children ?? sidebar.label}
-      </Button>
-    );
-  }
-);
+const SidebarTrigger = ({
+  className,
+  children,
+  onClick,
+  ref,
+  ...props
+}: ButtonProps & { ref?: React.Ref<HTMLButtonElement> }) => {
+  const sidebar = React.useContext(SidebarContext);
+  if (!sidebar) return null;
+  return (
+    <Button
+      ref={ref}
+      variant="outline"
+      leftIcon={<SlidersHorizontal size={16} aria-hidden="true" />}
+      aria-haspopup="dialog"
+      {...props}
+      className={cn("lg:hidden", className)}
+      onClick={(event) => {
+        onClick?.(event);
+        sidebar.open();
+      }}
+    >
+      {children ?? sidebar.label}
+    </Button>
+  );
+};
 SidebarTrigger.displayName = "SidebarTrigger";
 
 export { PageLayout, SidebarTrigger };

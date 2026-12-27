@@ -37,102 +37,98 @@ export interface RatingProps extends Omit<
 }
 
 /** Stars to choose between, or to show a result. Arrow keys change the value. */
-const Rating = React.forwardRef<HTMLDivElement, RatingProps>(
-  (
-    {
-      className,
-      value: valueProp,
-      defaultValue = 0,
-      onChange,
-      count = 5,
-      size = "md",
-      color,
-      readOnly = false,
-      name,
-      ...props
-    },
-    ref
-  ) => {
-    const messages = useMessages();
-    const locale = useLocale();
-    const groupName = React.useId();
-    const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
-    const [hovered, setHovered] = React.useState<number | null>(null);
-    const displayed = hovered ?? value;
+const Rating = ({
+  className,
+  value: valueProp,
+  defaultValue = 0,
+  onChange,
+  count = 5,
+  size = "md",
+  color,
+  readOnly = false,
+  name,
+  ref,
+  ...props
+}: RatingProps & { ref?: React.Ref<HTMLDivElement> }) => {
+  const messages = useMessages();
+  const locale = useLocale();
+  const groupName = React.useId();
+  const [value, setValue] = useControlled(valueProp, defaultValue, onChange);
+  const [hovered, setHovered] = React.useState<number | null>(null);
+  const displayed = hovered ?? value;
 
-    const star = (index: number) => {
-      const fill = Math.min(Math.max(displayed - index, 0), 1);
-      return (
-        <span className={cn("relative block", starSizeClass[size])}>
-          <Star aria-hidden="true" className="stroke-input size-full fill-none" />
-          {fill > 0 && (
-            <Star
-              aria-hidden="true"
-              className={cn(
-                "absolute inset-0 size-full",
-                // The darker edge makes the gold easy to see on white.
-                color ? ["fill-current", color] : "stroke-warning fill-[var(--chart-4)]"
-              )}
-              style={fill < 1 ? { clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` } : undefined}
-            />
-          )}
-        </span>
-      );
-    };
-    const stars = Array.from({ length: count }, (_, index) => index);
+  const star = (index: number) => {
+    const fill = Math.min(Math.max(displayed - index, 0), 1);
+    return (
+      <span className={cn("relative block", starSizeClass[size])}>
+        <Star aria-hidden="true" className="stroke-input size-full fill-none" />
+        {fill > 0 && (
+          <Star
+            aria-hidden="true"
+            className={cn(
+              "absolute inset-0 size-full",
+              // The darker edge makes the gold easy to see on white.
+              color ? ["fill-current", color] : "stroke-warning fill-[var(--chart-4)]"
+            )}
+            style={fill < 1 ? { clipPath: `inset(0 ${(1 - fill) * 100}% 0 0)` } : undefined}
+          />
+        )}
+      </span>
+    );
+  };
+  const stars = Array.from({ length: count }, (_, index) => index);
 
-    if (readOnly) {
-      return (
-        <div
-          ref={ref}
-          role="img"
-          aria-label={messages.ratingValue(value.toLocaleString(locale), count)}
-          className={cn("inline-flex items-center gap-0.5", className)}
-          {...props}
-        >
-          {stars.map((index) => (
-            <React.Fragment key={index}>{star(index)}</React.Fragment>
-          ))}
-        </div>
-      );
-    }
-
+  if (readOnly) {
     return (
       <div
         ref={ref}
-        role="radiogroup"
-        aria-label={messages.rating}
-        className={cn("inline-flex items-center", className)}
-        onMouseLeave={() => setHovered(null)}
+        role="img"
+        aria-label={messages.ratingValue(value.toLocaleString(locale), count)}
+        className={cn("inline-flex items-center gap-0.5", className)}
         {...props}
       >
         {stars.map((index) => (
-          <label
-            key={index}
-            onMouseEnter={() => setHovered(index + 1)}
-            className={cn(
-              // Big enough to hit, without covering the star beside it.
-              "grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm transition-transform",
-              "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
-              "motion-safe:hover:scale-110 motion-safe:active:scale-95"
-            )}
-          >
-            <input
-              type="radio"
-              name={name ?? groupName}
-              value={index + 1}
-              checked={index + 1 === value}
-              onChange={() => setValue(index + 1)}
-              aria-label={messages.ratingValue(String(index + 1), count)}
-              className="sr-only"
-            />
-            {star(index)}
-          </label>
+          <React.Fragment key={index}>{star(index)}</React.Fragment>
         ))}
       </div>
     );
   }
-);
+
+  return (
+    <div
+      ref={ref}
+      role="radiogroup"
+      aria-label={messages.rating}
+      className={cn("inline-flex items-center", className)}
+      onMouseLeave={() => setHovered(null)}
+      {...props}
+    >
+      {stars.map((index) => (
+        <label
+          key={index}
+          onMouseEnter={() => setHovered(index + 1)}
+          className={cn(
+            // Big enough to hit, without covering the star beside it.
+            "grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm transition-transform",
+            "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+            "motion-safe:hover:scale-110 motion-safe:active:scale-95"
+          )}
+        >
+          <input
+            type="radio"
+            name={name ?? groupName}
+            value={index + 1}
+            checked={index + 1 === value}
+            onChange={() => setValue(index + 1)}
+            aria-label={messages.ratingValue(String(index + 1), count)}
+            className="sr-only"
+          />
+          {star(index)}
+        </label>
+      ))}
+    </div>
+  );
+};
 Rating.displayName = "Rating";
 
 export { Rating };

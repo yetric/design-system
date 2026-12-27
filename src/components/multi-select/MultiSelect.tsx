@@ -60,285 +60,281 @@ export interface MultiSelectProps extends Omit<
  * Keys: arrows, Home and End move, Enter selects, Escape closes, Backspace in an empty field
  * removes the last value.
  */
-const MultiSelect = React.forwardRef<HTMLInputElement, MultiSelectProps>(
-  (
-    {
-      options,
-      value: valueProp,
-      defaultValue = [],
-      onChange,
-      placeholder,
-      searchPlaceholder,
-      searchable = true,
-      clearable = true,
-      size = "md",
-      radius = "control",
-      disabled = false,
-      required,
-      maxValues,
-      label,
-      helpText,
-      error,
-      name,
-      className,
-      id: idProp,
-      onKeyDown,
-      onBlur,
-      ...inputProps
-    },
-    forwardedRef
-  ) => {
-    const messages = useMessages();
-    const generatedId = React.useId();
-    const id = idProp ?? generatedId;
-    const listId = `${id}-list`;
-    const [value, change] = useControlled(valueProp, defaultValue, onChange);
-    const [open, setOpen] = React.useState(false);
-    const [search, setSearch] = React.useState("");
-    const [active, setActive] = React.useState(-1);
-    const inputRef = React.useRef<HTMLInputElement>(null);
-    React.useImperativeHandle(forwardedRef, () => inputRef.current as HTMLInputElement);
+const MultiSelect = ({
+  options,
+  value: valueProp,
+  defaultValue = [],
+  onChange,
+  placeholder,
+  searchPlaceholder,
+  searchable = true,
+  clearable = true,
+  size = "md",
+  radius = "control",
+  disabled = false,
+  required,
+  maxValues,
+  label,
+  helpText,
+  error,
+  name,
+  className,
+  id: idProp,
+  onKeyDown,
+  onBlur,
+  ref: forwardedRef,
+  ...inputProps
+}: MultiSelectProps & { ref?: React.Ref<HTMLInputElement> }) => {
+  const messages = useMessages();
+  const generatedId = React.useId();
+  const id = idProp ?? generatedId;
+  const listId = `${id}-list`;
+  const [value, change] = useControlled(valueProp, defaultValue, onChange);
+  const [open, setOpen] = React.useState(false);
+  const [search, setSearch] = React.useState("");
+  const [active, setActive] = React.useState(-1);
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(forwardedRef, () => inputRef.current as HTMLInputElement);
 
-    const query = search.trim().toLowerCase();
-    const visible = query ? options.filter((o) => o.label.toLowerCase().includes(query)) : options;
-    const selected = options.filter((option) => value.includes(option.value));
-    const isFull = maxValues !== undefined && value.length >= maxValues;
-    const isBlocked = (option: MultiSelectOption) =>
-      option.disabled || (isFull && !value.includes(option.value));
+  const query = search.trim().toLowerCase();
+  const visible = query ? options.filter((o) => o.label.toLowerCase().includes(query)) : options;
+  const selected = options.filter((option) => value.includes(option.value));
+  const isFull = maxValues !== undefined && value.length >= maxValues;
+  const isBlocked = (option: MultiSelectOption) =>
+    option.disabled || (isFull && !value.includes(option.value));
 
-    const show = () => {
-      if (disabled || open) return;
-      setOpen(true);
-      setActive(-1);
-    };
-    const close = () => {
-      setOpen(false);
-      setSearch("");
-      setActive(-1);
-    };
-    useCloseOnEscape(open, close);
-    const toggle = (option: MultiSelectOption) => {
-      if (isBlocked(option)) return;
-      change(
-        value.includes(option.value)
-          ? value.filter((entry) => entry !== option.value)
-          : [...value, option.value]
-      );
-    };
-    // The button goes away with its value, so the field takes over focus.
-    const remove = (next: string[]) => {
-      change(next);
-      inputRef.current?.focus();
-    };
-    const move = (index: number) => {
-      if (visible.length === 0) return;
-      const next = (index + visible.length) % visible.length;
-      setActive(next);
-      document.getElementById(`${listId}-${next}`)?.scrollIntoView?.({ block: "nearest" });
-    };
+  const show = () => {
+    if (disabled || open) return;
+    setOpen(true);
+    setActive(-1);
+  };
+  const close = () => {
+    setOpen(false);
+    setSearch("");
+    setActive(-1);
+  };
+  useCloseOnEscape(open, close);
+  const toggle = (option: MultiSelectOption) => {
+    if (isBlocked(option)) return;
+    change(
+      value.includes(option.value)
+        ? value.filter((entry) => entry !== option.value)
+        : [...value, option.value]
+    );
+  };
+  // The button goes away with its value, so the field takes over focus.
+  const remove = (next: string[]) => {
+    change(next);
+    inputRef.current?.focus();
+  };
+  const move = (index: number) => {
+    if (visible.length === 0) return;
+    const next = (index + visible.length) % visible.length;
+    setActive(next);
+    document.getElementById(`${listId}-${next}`)?.scrollIntoView?.({ block: "nearest" });
+  };
 
-    const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-      onKeyDown?.(event);
-      if (event.defaultPrevented || isComposing(event)) return;
-      const activate = event.key === "Enter" || (event.key === " " && !searchable);
+  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
+    onKeyDown?.(event);
+    if (event.defaultPrevented || isComposing(event)) return;
+    const activate = event.key === "Enter" || (event.key === " " && !searchable);
 
-      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-        event.preventDefault();
-        const down = event.key === "ArrowDown";
-        if (!open) show();
-        move(active === -1 ? (down ? 0 : visible.length - 1) : active + (down ? 1 : -1));
-      } else if (open && !search && (event.key === "Home" || event.key === "End")) {
-        event.preventDefault();
-        move(event.key === "Home" ? 0 : visible.length - 1);
-      } else if (activate && open) {
-        event.preventDefault();
-        if (visible[active]) toggle(visible[active]);
-      } else if (activate && !searchable) {
-        event.preventDefault();
-        show();
-      } else if (event.key === "Backspace" && !search && selected.length > 0) {
-        const last = selected[selected.length - 1].value;
-        change(value.filter((entry) => entry !== last));
-      }
-    };
+    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+      event.preventDefault();
+      const down = event.key === "ArrowDown";
+      if (!open) show();
+      move(active === -1 ? (down ? 0 : visible.length - 1) : active + (down ? 1 : -1));
+    } else if (open && !search && (event.key === "Home" || event.key === "End")) {
+      event.preventDefault();
+      move(event.key === "Home" ? 0 : visible.length - 1);
+    } else if (activate && open) {
+      event.preventDefault();
+      if (visible[active]) toggle(visible[active]);
+    } else if (activate && !searchable) {
+      event.preventDefault();
+      show();
+    } else if (event.key === "Backspace" && !search && selected.length > 0) {
+      const last = selected[selected.length - 1].value;
+      change(value.filter((entry) => entry !== last));
+    }
+  };
 
-    const errorId = typeof error === "string" ? `${id}-error` : undefined;
-    const helpId = helpText ? `${id}-help` : undefined;
+  const errorId = typeof error === "string" ? `${id}-error` : undefined;
+  const helpId = helpText ? `${id}-help` : undefined;
 
-    return (
-      <div
-        className={cn("flex flex-col", className)}
-        onBlur={(event) => {
-          if (!event.currentTarget.contains(event.relatedTarget)) close();
-        }}
-      >
-        {label && (
-          <Label htmlFor={id} required={required} className="mb-1.5">
-            {label}
-          </Label>
-        )}
-        <div className="relative">
-          <div
-            onMouseDown={(event) => {
-              if (disabled || (event.target as Element).closest("button")) return;
-              // Clicking anywhere in the box works as clicking the field.
-              if (event.target !== inputRef.current) event.preventDefault();
-              inputRef.current?.focus();
-              if (open && event.target !== inputRef.current) close();
-              else show();
+  return (
+    <div
+      className={cn("flex flex-col", className)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) close();
+      }}
+    >
+      {label && (
+        <Label htmlFor={id} required={required} className="mb-1.5">
+          {label}
+        </Label>
+      )}
+      <div className="relative">
+        <div
+          onMouseDown={(event) => {
+            if (disabled || (event.target as Element).closest("button")) return;
+            // Clicking anywhere in the box works as clicking the field.
+            if (event.target !== inputRef.current) event.preventDefault();
+            inputRef.current?.focus();
+            if (open && event.target !== inputRef.current) close();
+            else show();
+          }}
+          className={cn(
+            "bg-card flex w-full cursor-text flex-wrap items-center border transition-colors",
+            "outline-ring has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
+            controlSizeClass[size],
+            radiusClass[radius],
+            error ? "border-destructive outline-destructive" : "border-input",
+            disabled && "cursor-not-allowed opacity-50"
+          )}
+        >
+          {selected.length > 0 && (
+            <ul className="contents" aria-label={messages.selected(selected.length)}>
+              {selected.map((option) => (
+                <li
+                  key={option.value}
+                  className="border-border bg-muted text-foreground inline-flex max-w-full items-center rounded-full border pl-2 text-xs font-medium"
+                >
+                  <span className="truncate">{option.label}</span>
+                  <button
+                    type="button"
+                    disabled={disabled}
+                    onClick={() => remove(value.filter((entry) => entry !== option.value))}
+                    aria-label={messages.remove(option.label)}
+                    className="text-muted-foreground hover:text-foreground focus-ring inline-flex size-6 shrink-0 items-center justify-center rounded-full"
+                  >
+                    <X className="size-3" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+          <input
+            ref={inputRef}
+            id={id}
+            type="text"
+            role="combobox"
+            autoComplete="off"
+            aria-expanded={open}
+            aria-controls={open ? listId : undefined}
+            aria-autocomplete={searchable ? "list" : "none"}
+            aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
+            aria-invalid={error ? true : undefined}
+            aria-required={required || undefined}
+            aria-describedby={[errorId, helpId].filter(Boolean).join(" ") || undefined}
+            {...inputProps}
+            value={search}
+            readOnly={!searchable}
+            disabled={disabled}
+            placeholder={
+              selected.length === 0
+                ? (placeholder ?? messages.select)
+                : open && searchable
+                  ? (searchPlaceholder ?? messages.search)
+                  : undefined
+            }
+            onChange={(event) => {
+              setSearch(event.target.value);
+              setActive(event.target.value ? 0 : -1);
+              setOpen(true);
             }}
+            onKeyDown={handleKeyDown}
+            onBlur={onBlur}
+            className="placeholder:text-muted-foreground min-w-16 flex-1 bg-transparent outline-none disabled:cursor-not-allowed"
+          />
+          {clearable && selected.length > 0 && !disabled && (
+            <button
+              type="button"
+              onClick={() => remove([])}
+              aria-label={messages.clearAll}
+              className="text-muted-foreground hover:text-foreground focus-ring inline-flex size-6 items-center justify-center rounded-full"
+            >
+              <X className="size-3.5" aria-hidden="true" />
+            </button>
+          )}
+          <ChevronDown
             className={cn(
-              "bg-card flex w-full cursor-text flex-wrap items-center border transition-colors",
-              "outline-ring has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2",
-              controlSizeClass[size],
-              radiusClass[radius],
-              error ? "border-destructive outline-destructive" : "border-input",
-              disabled && "cursor-not-allowed opacity-50"
+              "text-muted-foreground size-4 shrink-0 transition-transform",
+              open && "rotate-180"
             )}
+            aria-hidden="true"
+          />
+        </div>
+
+        {open && (
+          <div
+            // Keeps focus in the field while the list is clicked or scrolled.
+            onMouseDown={(event) => event.preventDefault()}
+            className="bg-popover text-popover-foreground border-border z-dropdown absolute top-full mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
           >
-            {selected.length > 0 && (
-              <ul className="contents" aria-label={messages.selected(selected.length)}>
-                {selected.map((option) => (
+            <ul
+              id={listId}
+              role="listbox"
+              aria-multiselectable="true"
+              aria-label={label ?? inputProps["aria-label"] ?? messages.select}
+              className="max-h-60 overflow-y-auto overscroll-contain p-1"
+            >
+              {visible.map((option, index) => {
+                const isSelected = value.includes(option.value);
+                return (
                   <li
                     key={option.value}
-                    className="border-border bg-muted text-foreground inline-flex max-w-full items-center rounded-full border pl-2 text-xs font-medium"
+                    id={`${listId}-${index}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    aria-disabled={isBlocked(option) || undefined}
+                    onClick={() => toggle(option)}
+                    onMouseMove={() => active !== index && setActive(index)}
+                    className={cn(
+                      "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
+                      index === active && "bg-accent text-accent-foreground",
+                      isSelected && "font-medium",
+                      isBlocked(option) && "cursor-not-allowed opacity-50"
+                    )}
                   >
-                    <span className="truncate">{option.label}</span>
-                    <button
-                      type="button"
-                      disabled={disabled}
-                      onClick={() => remove(value.filter((entry) => entry !== option.value))}
-                      aria-label={messages.remove(option.label)}
-                      className="text-muted-foreground hover:text-foreground focus-ring inline-flex size-6 shrink-0 items-center justify-center rounded-full"
-                    >
-                      <X className="size-3" aria-hidden="true" />
-                    </button>
-                  </li>
-                ))}
-              </ul>
-            )}
-            <input
-              ref={inputRef}
-              id={id}
-              type="text"
-              role="combobox"
-              autoComplete="off"
-              aria-expanded={open}
-              aria-controls={open ? listId : undefined}
-              aria-autocomplete={searchable ? "list" : "none"}
-              aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
-              aria-invalid={error ? true : undefined}
-              aria-required={required || undefined}
-              aria-describedby={[errorId, helpId].filter(Boolean).join(" ") || undefined}
-              {...inputProps}
-              value={search}
-              readOnly={!searchable}
-              disabled={disabled}
-              placeholder={
-                selected.length === 0
-                  ? (placeholder ?? messages.select)
-                  : open && searchable
-                    ? (searchPlaceholder ?? messages.search)
-                    : undefined
-              }
-              onChange={(event) => {
-                setSearch(event.target.value);
-                setActive(event.target.value ? 0 : -1);
-                setOpen(true);
-              }}
-              onKeyDown={handleKeyDown}
-              onBlur={onBlur}
-              className="placeholder:text-muted-foreground min-w-16 flex-1 bg-transparent outline-none disabled:cursor-not-allowed"
-            />
-            {clearable && selected.length > 0 && !disabled && (
-              <button
-                type="button"
-                onClick={() => remove([])}
-                aria-label={messages.clearAll}
-                className="text-muted-foreground hover:text-foreground focus-ring inline-flex size-6 items-center justify-center rounded-full"
-              >
-                <X className="size-3.5" aria-hidden="true" />
-              </button>
-            )}
-            <ChevronDown
-              className={cn(
-                "text-muted-foreground size-4 shrink-0 transition-transform",
-                open && "rotate-180"
-              )}
-              aria-hidden="true"
-            />
-          </div>
-
-          {open && (
-            <div
-              // Keeps focus in the field while the list is clicked or scrolled.
-              onMouseDown={(event) => event.preventDefault()}
-              className="bg-popover text-popover-foreground border-border z-dropdown absolute top-full mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
-            >
-              <ul
-                id={listId}
-                role="listbox"
-                aria-multiselectable="true"
-                aria-label={label ?? inputProps["aria-label"] ?? messages.select}
-                className="max-h-60 overflow-y-auto overscroll-contain p-1"
-              >
-                {visible.map((option, index) => {
-                  const isSelected = value.includes(option.value);
-                  return (
-                    <li
-                      key={option.value}
-                      id={`${listId}-${index}`}
-                      role="option"
-                      aria-selected={isSelected}
-                      aria-disabled={isBlocked(option) || undefined}
-                      onClick={() => toggle(option)}
-                      onMouseMove={() => active !== index && setActive(index)}
+                    <span
+                      aria-hidden="true"
                       className={cn(
-                        "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
-                        index === active && "bg-accent text-accent-foreground",
-                        isSelected && "font-medium",
-                        isBlocked(option) && "cursor-not-allowed opacity-50"
+                        "flex size-4 shrink-0 items-center justify-center rounded border",
+                        isSelected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-input"
                       )}
                     >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "flex size-4 shrink-0 items-center justify-center rounded border",
-                          isSelected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-input"
-                        )}
-                      >
-                        {isSelected && <Check className="size-3" />}
-                      </span>
-                      {option.label}
-                    </li>
-                  );
-                })}
-              </ul>
-              <p role="status" className="text-muted-foreground px-3 text-sm not-empty:pb-3">
-                {visible.length === 0 && messages.noResults}
-              </p>
-            </div>
-          )}
-        </div>
-        {name &&
-          !disabled &&
-          value.map((entry) => <input key={entry} type="hidden" name={name} value={entry} />)}
-        {errorId && (
-          <p id={errorId} role="alert" className="text-destructive mt-1 text-xs">
-            {error}
-          </p>
-        )}
-        {helpId && (
-          <p id={helpId} className="text-muted-foreground mt-1 text-xs">
-            {helpText}
-          </p>
+                      {isSelected && <Check className="size-3" />}
+                    </span>
+                    {option.label}
+                  </li>
+                );
+              })}
+            </ul>
+            <p role="status" className="text-muted-foreground px-3 text-sm not-empty:pb-3">
+              {visible.length === 0 && messages.noResults}
+            </p>
+          </div>
         )}
       </div>
-    );
-  }
-);
+      {name &&
+        !disabled &&
+        value.map((entry) => <input key={entry} type="hidden" name={name} value={entry} />)}
+      {errorId && (
+        <p id={errorId} role="alert" className="text-destructive mt-1 text-xs">
+          {error}
+        </p>
+      )}
+      {helpId && (
+        <p id={helpId} className="text-muted-foreground mt-1 text-xs">
+          {helpText}
+        </p>
+      )}
+    </div>
+  );
+};
 MultiSelect.displayName = "MultiSelect";
 
 export { MultiSelect };

@@ -32,7 +32,7 @@ export interface BoxProps extends React.HTMLAttributes<HTMLElement>, LayoutProps
   shadow?: ShadowSize;
 }
 
-const Box = React.forwardRef<HTMLElement, BoxProps>((props, ref) => {
+const Box = ({ ref, ...props }: BoxProps & { ref?: React.Ref<HTMLElement> }) => {
   const { layout, flexClass, rest } = splitLayoutProps(props);
   const {
     as: Comp = "div",
@@ -61,7 +61,7 @@ const Box = React.forwardRef<HTMLElement, BoxProps>((props, ref) => {
       {...other}
     />
   );
-});
+};
 Box.displayName = "Box";
 
 export { Box };

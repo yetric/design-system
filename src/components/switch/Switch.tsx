@@ -47,42 +47,48 @@ export interface SwitchProps
   labelPlacement?: "start" | "end";
 }
 
-const Switch = React.forwardRef<React.ElementRef<typeof SwitchPrimitive.Root>, SwitchProps>(
-  ({ className, size, label, labelPlacement = "end", id, ...props }, ref) => {
-    const autoId = React.useId();
-    const switchId = id ?? autoId;
+const Switch = ({
+  className,
+  size,
+  label,
+  labelPlacement = "end",
+  id,
+  ref,
+  ...props
+}: SwitchProps & { ref?: React.Ref<React.ComponentRef<typeof SwitchPrimitive.Root>> }) => {
+  const autoId = React.useId();
+  const switchId = id ?? autoId;
 
-    const root = (
-      <SwitchPrimitive.Root
-        id={switchId}
-        ref={ref}
-        className={cn(switchRootVariants({ size }), className)}
-        {...props}
-      >
-        <SwitchPrimitive.Thumb className={cn(switchThumbVariants({ size }))} />
-      </SwitchPrimitive.Root>
-    );
+  const root = (
+    <SwitchPrimitive.Root
+      id={switchId}
+      ref={ref}
+      className={cn(switchRootVariants({ size }), className)}
+      {...props}
+    >
+      <SwitchPrimitive.Thumb className={cn(switchThumbVariants({ size }))} />
+    </SwitchPrimitive.Root>
+  );
 
-    if (!label) return root;
+  if (!label) return root;
 
-    const labelEl = (
-      <label
-        htmlFor={switchId}
-        className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
-      >
-        {label}
-      </label>
-    );
+  const labelEl = (
+    <label
+      htmlFor={switchId}
+      className="cursor-pointer text-sm leading-none font-medium peer-disabled:cursor-not-allowed peer-disabled:opacity-50"
+    >
+      {label}
+    </label>
+  );
 
-    return (
-      <div className="flex items-center gap-2">
-        {labelPlacement === "start" && labelEl}
-        {root}
-        {labelPlacement === "end" && labelEl}
-      </div>
-    );
-  }
-);
+  return (
+    <div className="flex items-center gap-2">
+      {labelPlacement === "start" && labelEl}
+      {root}
+      {labelPlacement === "end" && labelEl}
+    </div>
+  );
+};
 Switch.displayName = "Switch";
 
 export { Switch };

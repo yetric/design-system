@@ -45,31 +45,42 @@ const defaultTagForSize: Record<NonNullable<HeadingProps["size"]>, HeadingAs> = 
   h6: "h6",
 };
 
-const Heading = React.forwardRef<HTMLElement, HeadingProps>(
-  (
-    { className, size = "h2", as, align, m, mx, my, mt, mr, mb, ml, style, children, ...props },
-    ref
-  ) => {
-    const Comp = as ?? defaultTagForSize[size ?? "h2"];
-    const resolved = resolveStyleProps({ m, mx, my, mt, mr, mb, ml });
-    return (
-      <Comp
-        // oxlint-disable-next-line typescript/no-explicit-any
-        ref={ref as React.Ref<any>}
-        className={cn(
-          headingVariants({ size }),
-          align && textAlignClass[align],
-          resolved.className,
-          className
-        )}
-        style={{ ...resolved.style, ...style }}
-        {...props}
-      >
-        {children}
-      </Comp>
-    );
-  }
-);
+const Heading = ({
+  className,
+  size = "h2",
+  as,
+  align,
+  m,
+  mx,
+  my,
+  mt,
+  mr,
+  mb,
+  ml,
+  style,
+  children,
+  ref,
+  ...props
+}: HeadingProps & { ref?: React.Ref<HTMLElement> }) => {
+  const Comp = as ?? defaultTagForSize[size ?? "h2"];
+  const resolved = resolveStyleProps({ m, mx, my, mt, mr, mb, ml });
+  return (
+    <Comp
+      // oxlint-disable-next-line typescript/no-explicit-any
+      ref={ref as React.Ref<any>}
+      className={cn(
+        headingVariants({ size }),
+        align && textAlignClass[align],
+        resolved.className,
+        className
+      )}
+      style={{ ...resolved.style, ...style }}
+      {...props}
+    >
+      {children}
+    </Comp>
+  );
+};
 Heading.displayName = "Heading";
 
 // ─── Text ────────────────────────────────────────────────────────────────────
@@ -130,49 +141,45 @@ export interface TextProps
   lineClamp?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
-const Text = React.forwardRef<HTMLElement, TextProps>(
-  (
-    {
-      className,
-      size,
-      weight,
-      color,
-      align,
-      transform,
-      truncate,
-      lineClamp,
-      m,
-      mx,
-      my,
-      mt,
-      mr,
-      mb,
-      ml,
-      maxWidth,
-      style,
-      as: Comp = "p",
-      ...props
-    },
-    ref
-  ) => {
-    const resolved = resolveStyleProps({ m, mx, my, mt, mr, mb, ml, maxWidth });
-    return (
-      <Comp
-        // oxlint-disable-next-line typescript/no-explicit-any
-        ref={ref as React.Ref<any>}
-        className={cn(
-          textVariants({ size, weight, color, align, transform }),
-          truncate && "truncate",
-          lineClamp && lineClampClass[lineClamp],
-          resolved.className,
-          className
-        )}
-        style={{ ...resolved.style, ...style }}
-        {...props}
-      />
-    );
-  }
-);
+const Text = ({
+  className,
+  size,
+  weight,
+  color,
+  align,
+  transform,
+  truncate,
+  lineClamp,
+  m,
+  mx,
+  my,
+  mt,
+  mr,
+  mb,
+  ml,
+  maxWidth,
+  style,
+  as: Comp = "p",
+  ref,
+  ...props
+}: TextProps & { ref?: React.Ref<HTMLElement> }) => {
+  const resolved = resolveStyleProps({ m, mx, my, mt, mr, mb, ml, maxWidth });
+  return (
+    <Comp
+      // oxlint-disable-next-line typescript/no-explicit-any
+      ref={ref as React.Ref<any>}
+      className={cn(
+        textVariants({ size, weight, color, align, transform }),
+        truncate && "truncate",
+        lineClamp && lineClampClass[lineClamp],
+        resolved.className,
+        className
+      )}
+      style={{ ...resolved.style, ...style }}
+      {...props}
+    />
+  );
+};
 Text.displayName = "Text";
 
 export { Heading, headingVariants, Text, textVariants };

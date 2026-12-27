@@ -22,27 +22,32 @@ export interface ListProps extends React.HTMLAttributes<HTMLUListElement> {
 const ListIconContext = React.createContext<React.ReactNode>(undefined);
 
 /** Points in running text. */
-const List = React.forwardRef<HTMLUListElement, ListProps>(
-  ({ marker = "disc", gap = "xs", icon, className, ...props }, ref) => {
-    const Tag = (marker === "decimal" ? "ol" : "ul") as "ul";
-    return (
-      <ListIconContext.Provider value={icon}>
-        <Tag
-          ref={ref}
-          // Safari stops calling it a list when the dots are gone.
-          role={icon || marker === "none" ? "list" : undefined}
-          className={cn(
-            "marker:text-muted-foreground text-sm leading-relaxed",
-            markerClass[icon ? "none" : marker],
-            gapClass[gap],
-            className
-          )}
-          {...props}
-        />
-      </ListIconContext.Provider>
-    );
-  }
-);
+const List = ({
+  marker = "disc",
+  gap = "xs",
+  icon,
+  className,
+  ref,
+  ...props
+}: ListProps & { ref?: React.Ref<HTMLUListElement> }) => {
+  const Tag = (marker === "decimal" ? "ol" : "ul") as "ul";
+  return (
+    <ListIconContext.Provider value={icon}>
+      <Tag
+        ref={ref}
+        // Safari stops calling it a list when the dots are gone.
+        role={icon || marker === "none" ? "list" : undefined}
+        className={cn(
+          "marker:text-muted-foreground text-sm leading-relaxed",
+          markerClass[icon ? "none" : marker],
+          gapClass[gap],
+          className
+        )}
+        {...props}
+      />
+    </ListIconContext.Provider>
+  );
+};
 List.displayName = "List";
 
 export interface ListItemProps extends React.LiHTMLAttributes<HTMLLIElement> {
@@ -50,26 +55,30 @@ export interface ListItemProps extends React.LiHTMLAttributes<HTMLLIElement> {
   icon?: React.ReactNode;
 }
 
-const ListItem = React.forwardRef<HTMLLIElement, ListItemProps>(
-  ({ icon: ownIcon, className, children, ...props }, ref) => {
-    const listIcon = React.useContext(ListIconContext);
-    const icon = ownIcon ?? listIcon;
-    return (
-      <li ref={ref} className={cn(icon && "flex items-start gap-2.5", className)} {...props}>
-        {icon ? (
-          <>
-            <span aria-hidden="true" className="text-primary mt-[0.2em] shrink-0 [&_svg]:size-4">
-              {icon}
-            </span>
-            <span className="min-w-0">{children}</span>
-          </>
-        ) : (
-          children
-        )}
-      </li>
-    );
-  }
-);
+const ListItem = ({
+  icon: ownIcon,
+  className,
+  children,
+  ref,
+  ...props
+}: ListItemProps & { ref?: React.Ref<HTMLLIElement> }) => {
+  const listIcon = React.useContext(ListIconContext);
+  const icon = ownIcon ?? listIcon;
+  return (
+    <li ref={ref} className={cn(icon && "flex items-start gap-2.5", className)} {...props}>
+      {icon ? (
+        <>
+          <span aria-hidden="true" className="text-primary mt-[0.2em] shrink-0 [&_svg]:size-4">
+            {icon}
+          </span>
+          <span className="min-w-0">{children}</span>
+        </>
+      ) : (
+        children
+      )}
+    </li>
+  );
+};
 ListItem.displayName = "ListItem";
 
 export { List, ListItem };

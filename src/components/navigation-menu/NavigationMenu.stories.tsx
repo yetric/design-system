@@ -24,27 +24,31 @@ type Story = StoryObj<typeof meta>;
 
 type ListItemProps = React.ComponentPropsWithoutRef<"a">;
 
-const ListItem = React.forwardRef<HTMLAnchorElement, ListItemProps>(
-  ({ className, title, children, ...props }, ref) => (
-    <li>
-      <NavigationMenuLink asChild>
-        <a
-          ref={ref}
-          className={[
-            "block space-y-1 rounded-md p-3 leading-none no-underline transition-colors outline-none select-none",
-            "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
-            className,
-          ]
-            .filter(Boolean)
-            .join(" ")}
-          {...props}
-        >
-          <div className="text-sm leading-none font-medium">{title}</div>
-          <p className="text-muted-foreground line-clamp-2 text-sm leading-snug">{children}</p>
-        </a>
-      </NavigationMenuLink>
-    </li>
-  )
+const ListItem = ({
+  className,
+  title,
+  children,
+  ref,
+  ...props
+}: ListItemProps & { ref?: React.Ref<HTMLAnchorElement> }) => (
+  <li>
+    <NavigationMenuLink asChild>
+      <a
+        ref={ref}
+        className={[
+          "block space-y-1 rounded-md p-3 leading-none no-underline transition-colors outline-none select-none",
+          "hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground",
+          className,
+        ]
+          .filter(Boolean)
+          .join(" ")}
+        {...props}
+      >
+        <div className="text-sm leading-none font-medium">{title}</div>
+        <p className="text-muted-foreground line-clamp-2 text-sm leading-snug">{children}</p>
+      </a>
+    </NavigationMenuLink>
+  </li>
 );
 ListItem.displayName = "ListItem";
 

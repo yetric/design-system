@@ -44,23 +44,21 @@ export interface TagsInputProps extends Omit<
   name?: string;
 }
 
-const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(function TagsInput(
-  {
-    className,
-    value: valueProp,
-    defaultValue = [],
-    onChange,
-    error,
-    name,
-    placeholder: placeholderProp,
-    size = "md",
-    radius = "control",
-    max,
-    disabled,
-    ...props
-  },
-  ref
-) {
+const TagsInput = function TagsInput({
+  className,
+  value: valueProp,
+  defaultValue = [],
+  onChange,
+  error,
+  name,
+  placeholder: placeholderProp,
+  size = "md",
+  radius = "control",
+  max,
+  disabled,
+  ref,
+  ...props
+}: TagsInputProps & { ref?: React.Ref<HTMLInputElement> }) {
   const messages = useMessages();
   const placeholder = placeholderProp ?? messages.addTag;
   const [input, setInput] = React.useState("");
@@ -151,6 +149,6 @@ const TagsInput = React.forwardRef<HTMLInputElement, TagsInputProps>(function Ta
       {name && value.map((tag) => <input key={tag} type="hidden" name={name} value={tag} />)}
     </div>
   );
-});
+};
 
 export { TagsInput };

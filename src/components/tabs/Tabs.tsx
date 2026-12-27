@@ -20,37 +20,47 @@ export interface TabsTriggerProps
 
 const Tabs = TabsPrimitive.Root;
 
-const TabsList = React.forwardRef<React.ElementRef<typeof TabsPrimitive.List>, TabsListProps>(
-  ({ className, variant = "default", size = "md", ...props }, ref) => (
-    <TabsPrimitive.List
-      ref={ref}
-      className={cn(
-        tabsListVariants({ variant }),
-        variant === "default" && listSizeClass[size],
-        className
-      )}
-      {...props}
-    />
-  )
+const TabsList = ({
+  className,
+  variant = "default",
+  size = "md",
+  ref,
+  ...props
+}: TabsListProps & { ref?: React.Ref<React.ComponentRef<typeof TabsPrimitive.List>> }) => (
+  <TabsPrimitive.List
+    ref={ref}
+    className={cn(
+      tabsListVariants({ variant }),
+      variant === "default" && listSizeClass[size],
+      className
+    )}
+    {...props}
+  />
 );
 TabsList.displayName = "TabsList";
 
-const TabsTrigger = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Trigger>,
-  TabsTriggerProps
->(({ className, variant, size = "md", ...props }, ref) => (
+const TabsTrigger = ({
+  className,
+  variant,
+  size = "md",
+  ref,
+  ...props
+}: TabsTriggerProps & { ref?: React.Ref<React.ComponentRef<typeof TabsPrimitive.Trigger>> }) => (
   <TabsPrimitive.Trigger
     ref={ref}
     className={cn(tabsTriggerVariants({ variant, size }), className)}
     {...props}
   />
-));
+);
 TabsTrigger.displayName = "TabsTrigger";
 
-const TabsContent = React.forwardRef<
-  React.ElementRef<typeof TabsPrimitive.Content>,
-  React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content>
->(({ className, ...props }, ref) => (
+const TabsContent = ({
+  className,
+  ref,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof TabsPrimitive.Content> & {
+  ref?: React.Ref<React.ComponentRef<typeof TabsPrimitive.Content>>;
+}) => (
   <TabsPrimitive.Content
     ref={ref}
     className={cn(
@@ -60,7 +70,7 @@ const TabsContent = React.forwardRef<
     )}
     {...props}
   />
-));
+);
 TabsContent.displayName = "TabsContent";
 
 export { Tabs, TabsList, TabsTrigger, TabsContent };

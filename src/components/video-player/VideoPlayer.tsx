@@ -26,58 +26,54 @@ const aspectRatioMap: Record<NonNullable<VideoPlayerProps["aspectRatio"]>, strin
   "9/16": "9 / 16",
 };
 
-const VideoPlayer = React.forwardRef<HTMLVideoElement, VideoPlayerProps>(
-  (
-    {
-      src,
-      poster,
-      title,
-      aspectRatio = "16/9",
-      autoPlay,
-      muted,
-      loop,
-      controls = true,
-      className,
-      onPlay,
-      onPause,
-      onEnded,
-    },
-    ref
-  ) => {
-    return (
-      <div
-        className={cn("overflow-hidden rounded-lg bg-black", className)}
-        style={{ aspectRatio: aspectRatioMap[aspectRatio] }}
+const VideoPlayer = ({
+  src,
+  poster,
+  title,
+  aspectRatio = "16/9",
+  autoPlay,
+  muted,
+  loop,
+  controls = true,
+  className,
+  onPlay,
+  onPause,
+  onEnded,
+  ref,
+}: VideoPlayerProps & { ref?: React.Ref<HTMLVideoElement> }) => {
+  return (
+    <div
+      className={cn("overflow-hidden rounded-lg bg-black", className)}
+      style={{ aspectRatio: aspectRatioMap[aspectRatio] }}
+    >
+      <video
+        ref={ref}
+        src={typeof src === "string" ? src : undefined}
+        poster={poster}
+        aria-label={title}
+        controls={controls}
+        autoPlay={autoPlay}
+        muted={muted}
+        loop={loop}
+        playsInline
+        className="h-full w-full"
+        onPlay={onPlay}
+        onPause={onPause}
+        onEnded={onEnded}
       >
-        <video
-          ref={ref}
-          src={typeof src === "string" ? src : undefined}
-          poster={poster}
-          aria-label={title}
-          controls={controls}
-          autoPlay={autoPlay}
-          muted={muted}
-          loop={loop}
-          playsInline
-          className="h-full w-full"
-          onPlay={onPlay}
-          onPause={onPause}
-          onEnded={onEnded}
-        >
-          {Array.isArray(src)
-            ? src.map((source) => (
-                <source
-                  key={`${source.src}-${source.type ?? "default"}`}
-                  src={source.src}
-                  type={source.type}
-                />
-              ))
-            : null}
-        </video>
-      </div>
-    );
-  }
-);
+        {Array.isArray(src)
+          ? src.map((source) => (
+              <source
+                key={`${source.src}-${source.type ?? "default"}`}
+                src={source.src}
+                type={source.type}
+              />
+            ))
+          : null}
+      </video>
+    </div>
+  );
+};
 
 VideoPlayer.displayName = "VideoPlayer";
 
