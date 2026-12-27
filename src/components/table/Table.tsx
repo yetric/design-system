@@ -3,14 +3,17 @@
 import * as React from "react";
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
+  type CellContext,
   type CellData,
   type Column,
   type ColumnDef as TanStackColumnDef,
   type ColumnFiltersState,
   type ColumnVisibilityState,
   type FilterFn,
+  type HeaderContext,
   type OnChangeFn,
   type PaginationState,
+  type Row,
   type RowData,
   type RowSelectionState,
   type SortingState,
@@ -21,7 +24,7 @@ import {
   createSortedRowModel,
   filterFn_arrIncludes,
   filterFn_equals,
-  filterFn_inNumberRange,
+  filterFn_inDateRange,
   filterFn_includesString,
   filterFn_weakEquals,
   flexRender,
@@ -91,6 +94,22 @@ const dateRangeFilter: FilterFn<any, any> = (row, columnId, value: [string, stri
 };
 dateRangeFilter.autoRemove = (val: [string, string]) => !val || (!val[0] && !val[1]);
 
+type Bound = number | string | null | undefined;
+const toBound = (value: Bound) =>
+  value === undefined || value === null || value === "" ? undefined : Number(value);
+
+/** TanStack's own only matches real numbers. Data from a server often holds them as text. */
+const numberRangeFilter: FilterFn<any, any> = (row, columnId, value: [Bound, Bound]) => {
+  const raw = row.getValue<Bound>(columnId);
+  const cell = toBound(raw);
+  const min = toBound(value?.[0]);
+  const max = toBound(value?.[1]);
+  if (cell === undefined || Number.isNaN(cell)) return false;
+  return (min === undefined || cell >= min) && (max === undefined || cell <= max);
+};
+numberRangeFilter.autoRemove = (val: [Bound, Bound]) =>
+  toBound(val?.[0]) === undefined && toBound(val?.[1]) === undefined;
+
 // Only what Table uses, so an app does not download the rest. The names of the functions are what a
 // column can ask for with `filterFn` and `sortFn`. Without one, the table picks from these too.
 const features = tableFeatures({
@@ -108,7 +127,9 @@ const features = tableFeatures({
     dateRange: dateRangeFilter,
     equals: filterFn_equals,
     includesString: filterFn_includesString,
-    inNumberRange: filterFn_inNumberRange,
+    // What the table picks for a column of dates that has no `filterType`.
+    inDateRange: filterFn_inDateRange,
+    inNumberRange: numberRangeFilter,
     weakEquals: filterFn_weakEquals,
   },
   sortFns: {
@@ -132,6 +153,21 @@ export type ColumnDef<
   TValue extends CellData = CellData,
 > = TanStackColumnDef<Features, TData, TValue>;
 export type { RowData };
+
+/** What a `cell` function of a column gets. */
+export type TableCellContext<
+  TData extends RowData,
+  TValue extends CellData = CellData,
+> = CellContext<Features, TData, TValue>;
+/** What a `header` function of a column gets. */
+export type TableHeaderContext<
+  TData extends RowData,
+  TValue extends CellData = CellData,
+> = HeaderContext<Features, TData, TValue>;
+/** A row as the table sees it, such as `row` in a `cell` function. The data is in `row.original`. */
+export type TableDataRow<TData extends RowData> = Row<Features, TData>;
+/** The types of the values an app can control. */
+export type { ColumnFiltersState, OnChangeFn, PaginationState, RowSelectionState, SortingState };
 
 // Shared visual props (both modes)
 type TableVisualProps = {
@@ -783,7 +819,8 @@ function DataMode<TData extends RowData>({
     onRowSelectionChange: (updater) => {
       // A server only sends one page at a time, so keep the rows that were selected on others.
       if (isServerSide) setSeenRows((seen) => ({ ...seen, ...rowsById(data) }));
-      setRowSelection(updater);
+      // TanStack builds the selection without a prototype, which cannot be sent to a server action.
+      setRowSelection((old) => ({ ...(typeof updater === "function" ? updater(old) : updater) }));
     },
     onPaginationChange: setPagination,
     manualSorting: isServerSide,
