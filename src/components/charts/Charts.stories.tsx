@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect } from "storybook/test";
 import { AreaChart, BarChart, LineChart, PieChart } from ".";
 
 const monthlyData = [
@@ -122,14 +122,9 @@ export const SmallDecimals: Story = {
     />
   ),
   play: async ({ canvasElement }) => {
-    const ticks = await waitFor(() => {
-      const found = [...canvasElement.querySelectorAll(".recharts-yAxis-tick-labels text")];
-      if (found.length < 3) throw new Error("No axis yet");
-      return found;
-    });
-    const edge = canvasElement.querySelector("svg.recharts-surface")!.getBoundingClientRect().left;
-    for (const tick of ticks) {
-      await expect(tick.getBoundingClientRect().left).toBeGreaterThanOrEqual(edge);
+    const chart = canvasElement.querySelector("[role=figure]")!.getBoundingClientRect();
+    for (const tick of canvasElement.querySelectorAll("[data-axis] span")) {
+      await expect(tick.getBoundingClientRect().left).toBeGreaterThan(chart.left);
     }
   },
 };
@@ -184,4 +179,49 @@ export const ManyBars: Story = {
     await expect(bars).toHaveLength(90);
     await expect(bars[45].getBoundingClientRect().width).toBeGreaterThan(1);
   },
+};
+
+const places = [
+  { name: "2015", north: 9, south: 2 },
+  { name: "2016", north: 12, south: 1 },
+  { name: "2017", south: 4 },
+  { name: "2018", south: 3 },
+  { name: "2019", north: 14, south: 1 },
+  { name: "2020", north: 7, south: 6 },
+  { name: "2021", north: 3, south: 5 },
+  { name: "2022", north: 1, south: 8 },
+];
+
+/** With `reversed`. The line breaks for the seasons when a team was not there. */
+export const PlacesWithGapsAndLinks: Story = {
+  render: () => (
+    <LineChart
+      data={places}
+      series={[
+        { key: "north", label: "North" },
+        { key: "south", label: "South" },
+      ]}
+      reversed
+      getHref={({ name }) => `#season-${name}`}
+      label="Place by season"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+};
+
+export const ManyPoints: Story = {
+  render: () => (
+    <AreaChart
+      data={Array.from({ length: 365 }, (_, index) => ({
+        name: new Date(Date.UTC(2026, 0, index + 1)).toLocaleDateString("en", {
+          day: "numeric",
+          month: "long",
+          timeZone: "UTC",
+        }),
+        value: Math.round(900 * Math.sin(index / 20) + 200 * Math.sin(index)),
+      }))}
+      label="Result per day"
+      className="mx-auto max-w-3xl"
+    />
+  ),
 };

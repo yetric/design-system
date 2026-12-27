@@ -2,6 +2,7 @@ import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it } from "vitest";
 import { AreaChart, BarChart, LineChart, PieChart } from ".";
+import { curve, type Point } from "./curve";
 import { niceTicks } from "./scale";
 
 const data = [
@@ -117,6 +118,105 @@ describe("Charts", () => {
       <BarChart data={[{ name: "A" }, { name: "B", value: NaN }, { name: "C", value: 0 }]} />
     );
     expect(document.querySelectorAll("[data-bar]")).toHaveLength(0);
+  });
+
+  const lineOf = (key: string) =>
+    document.querySelector(`[data-line="${key}"] path:last-child`)!.getAttribute("d")!;
+  const shownPoints = () =>
+    [...document.querySelectorAll<HTMLElement>("[data-point]")].filter(
+      ({ className }) => !className.split(" ").includes("hidden")
+    );
+
+  it("LineChart breaks the line where a number is missing, and shows a lone point", () => {
+    render(
+      <LineChart
+        data={[
+          { name: "A", value: 0 },
+          { name: "B", value: 4 },
+          { name: "C", value: null },
+          { name: "D", value: 2 },
+          { name: "E" },
+        ]}
+      />
+    );
+    expect(lineOf("value")).toBe("M0 100L25 0M75 50");
+    expect(shownPoints()).toHaveLength(1);
+  });
+
+  it("LineChart puts the lowest number at the top with reversed", () => {
+    render(
+      <LineChart
+        reversed
+        data={[
+          { name: "2024", value: 9 },
+          { name: "2025", value: 1 },
+        ]}
+      />
+    );
+    expect(document.querySelector("[data-axis]")).toHaveTextContent("13579");
+    expect(lineOf("value")).toBe("M0 100L100 0");
+  });
+
+  it("LineChart gives points a color and a link", () => {
+    render(
+      <LineChart
+        data={data}
+        getColor={({ value }) => (Number(value) > 500 ? "rgb(255, 0, 0)" : undefined)}
+        getHref={({ name }) => (name === "Jan" ? "/jan" : undefined)}
+      />
+    );
+    expect(screen.getByRole("link", { name: "Jan, 400" })).toHaveAttribute("href", "/jan");
+    expect(shownPoints()).toHaveLength(2);
+    expect(shownPoints()[1]).toHaveStyle({ backgroundColor: "rgb(255, 0, 0)" });
+  });
+
+  it("AreaChart stacks the series", () => {
+    render(
+      <AreaChart
+        stacked
+        data={[
+          { name: "A", a: 1, b: 3 },
+          { name: "B", a: 2, b: 2 },
+        ]}
+        series={[{ key: "a" }, { key: "b" }]}
+      />
+    );
+    expect(lineOf("a")).toBe("M0 75L100 50");
+    expect(lineOf("b")).toBe("M0 0L100 0");
+    const fill = document.querySelector('[data-line="b"] path')!.getAttribute("d");
+    expect(fill).toBe("M0 0L100 0L100 50L0 75Z");
+  });
+
+  it("LineChart takes empty data and one row", () => {
+    const { rerender } = render(<LineChart data={[]} />);
+    expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
+    rerender(<LineChart data={[{ name: "A", value: 3 }]} reversed />);
+    expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
+    expect(shownPoints()).toHaveLength(1);
+  });
+});
+
+describe("curve", () => {
+  it("goes through every point, and never above or below them", () => {
+    const points: Point[] = [
+      [0, 0],
+      [10, 50],
+      [20, 50],
+      [30, 5],
+      [40, 100],
+    ];
+    const parts = curve(points)
+      .split("C")
+      .slice(1)
+      .map((part) => part.split(" ").map(Number));
+    expect(parts.map((part) => part.slice(4))).toEqual(points.slice(1));
+    parts.forEach(([, y1, , y2], index) => {
+      const [low, high] = [points[index][1], points[index + 1][1]].sort((a, b) => a - b);
+      for (const y of [y1, y2]) {
+        expect(y).toBeGreaterThanOrEqual(low);
+        expect(y).toBeLessThanOrEqual(high);
+      }
+    });
   });
 });
 
