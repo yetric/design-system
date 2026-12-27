@@ -47,6 +47,32 @@ export default function Page() {
 
 The details slide in from the right, on top of the page. On smaller screens the sidebar is a drawer too: `SidebarTrigger` is the button for it, and only shows when it is needed. Use `size="full"` on `AppShell` to give the page room, and `mobileNav="tabs"` for a menu along the bottom on phones.
 
+## Moving between pages
+
+With a router in the browser, such as wouter or React Router, call `usePageChange` once, in the component that shows the pages:
+
+```tsx
+import { PageProgress, usePageChange } from "@yetric/ui";
+
+export function App() {
+  const [pathname] = useLocation();
+  usePageChange(pathname);
+  return (
+    <AppShell nav={nav}>
+      <PageProgress isLoading={isLoading} />
+      <Pages />
+    </AppShell>
+  );
+}
+```
+
+- A new page starts at the top. Back and forward go to where the reader was, also on a page that loads its data first.
+- Focus moves to the content, and screen readers say the new `document.title`.
+
+`PageProgress` is a thin bar at the top of the screen. It only shows when loading takes more than 0.2 seconds.
+
+Give `usePageChange` the same text for views that are one page, such as tabs with their own address. Next.js does all this itself, so leave the hook out there.
+
 ## Spacing
 
 `gap`, padding (`p`, `px`, `pt` …) and margin (`m`, `my`, `mb` …) take names, so pages stay consistent:

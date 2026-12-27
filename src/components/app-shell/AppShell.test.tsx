@@ -1,4 +1,4 @@
-import { render, screen, within } from "@testing-library/react";
+import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as React from "react";
 import { renderToString } from "react-dom/server";
@@ -165,5 +165,21 @@ describe("app basics", () => {
 
   it("keeps ThemeScript values from closing the script", () => {
     expect(renderToString(<ThemeScript storageKey="</script>" />)).not.toMatch(/<\/script>.+/);
+  });
+
+  it("moves focus to the content after following a link in the menu", async () => {
+    const user = userEvent.setup();
+    render(
+      <AppShell brand="App" nav={[{ label: "Orders", href: "#orders" }]}>
+        Content
+      </AppShell>
+    );
+    const button = screen.getByRole("button", { name: "Open menu" });
+    await user.click(button);
+    await user.keyboard("{Escape}");
+    await waitFor(() => expect(button).toHaveFocus());
+    await user.keyboard("{Enter}");
+    await user.click(within(screen.getByRole("dialog")).getByRole("link", { name: "Orders" }));
+    await waitFor(() => expect(screen.getByRole("main")).toHaveFocus());
   });
 });

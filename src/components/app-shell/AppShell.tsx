@@ -6,6 +6,7 @@ import { useBrand } from "../../lib/brand";
 import { cn } from "../../lib/cn";
 import { AppLink } from "../../lib/link";
 import { useMessages } from "../../lib/messages";
+import { focusMain } from "../../lib/use-return-focus";
 import { Container, type ContainerProps } from "../container/Container";
 import { Drawer, DrawerContent, DrawerTitle } from "../drawer/Drawer";
 import { IconButton } from "../icon-button/IconButton";
@@ -41,6 +42,14 @@ export interface AppShellProps {
   children: React.ReactNode;
 }
 
+const NavItems = ({
+  nav,
+  onNavigate,
+}: {
+  nav: AppShellNavItem[];
+  onNavigate?: React.MouseEventHandler;
+}) => nav.map((item) => <NavItem key={item.href} onClick={onNavigate} {...item} />);
+
 /** Header, menu, main area and footer for a whole app. On small screens the menu moves to a drawer or to tabs. */
 function AppShell({
   brand: ownBrand,
@@ -57,11 +66,9 @@ function AppShell({
   const appBrand = useBrand();
   const brand = ownBrand ?? appBrand?.logo ?? appBrand?.name;
   const [open, setOpen] = React.useState(false);
+  const hasFollowed = React.useRef(false);
   const isSide = navPosition === "side";
   const hasTabs = mobileNav === "tabs" && nav.length > 0;
-
-  const items = (onNavigate?: () => void) =>
-    nav.map((item) => <NavItem key={item.href} onClick={onNavigate} {...item} />);
 
   return (
     <div className="flex min-h-dvh flex-col" data-app-shell={hasTabs ? "tabs" : ""}>
@@ -87,7 +94,7 @@ function AppShell({
           </AppLink>
           {!isSide && nav.length > 0 && (
             <nav aria-label={messages.mainNavigation} className="hidden items-center gap-1 md:flex">
-              {items()}
+              <NavItems nav={nav} />
             </nav>
           )}
           {actions && <div className="ml-auto flex items-center gap-1">{actions}</div>}
@@ -100,7 +107,7 @@ function AppShell({
             aria-label={messages.mainNavigation}
             className="border-border bg-muted sticky top-14 hidden h-[calc(100dvh-3.5rem)] flex-col gap-1 overflow-y-auto border-r p-3 md:flex"
           >
-            {items()}
+            <NavItems nav={nav} />
           </nav>
         )}
         <main id="main" tabIndex={-1} className="min-w-0 flex-1 outline-none">
@@ -152,10 +159,26 @@ function AppShell({
       )}
 
       <Drawer open={open} onOpenChange={setOpen}>
-        <DrawerContent side="left" size="sm" aria-describedby={undefined}>
+        <DrawerContent
+          side="left"
+          size="sm"
+          aria-describedby={undefined}
+          onCloseAutoFocus={(event) => {
+            // On to the new page, not back to the button that opened the menu.
+            if (hasFollowed.current) focusMain(event);
+            hasFollowed.current = false;
+          }}
+        >
           <DrawerTitle className="px-6 pt-5 pb-2">{brand}</DrawerTitle>
           <nav aria-label={messages.mainNavigation} className="flex flex-col gap-1 p-3">
-            {items(() => setOpen(false))}
+            <NavItems
+              nav={nav}
+              onNavigate={({ ctrlKey, metaKey, shiftKey }) => {
+                // With one of these the page opens somewhere else.
+                hasFollowed.current = !(ctrlKey || metaKey || shiftKey);
+                setOpen(false);
+              }}
+            />
           </nav>
         </DrawerContent>
       </Drawer>
