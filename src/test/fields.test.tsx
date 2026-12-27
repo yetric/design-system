@@ -196,6 +196,16 @@ describe.each(Object.entries(controls))("%s as a field", (_, control) => {
     expect(container.querySelectorAll(".outer")).toHaveLength(1);
   });
 
+  it("stays in place when its first error appears", () => {
+    const { container, rerender } = render(control.render({ className: "outer" }));
+    const element = container.querySelector(".outer");
+    expect(element).not.toBeNull();
+    rerender(control.render({ className: "outer", error: ERROR, helpText: HELP }));
+    expect(screen.getByRole("alert")).toHaveTextContent(ERROR);
+    // The same element, not a new one: a new one would lose focus and what was typed.
+    expect(container.contains(element)).toBe(true);
+  });
+
   it("takes focus through its ref", async () => {
     const ref = React.createRef<HTMLElement>();
     render(control.render({ label: LABEL, ref: ref as React.Ref<never> }));
@@ -219,8 +229,9 @@ describe("Field around a control of the app's own", () => {
     expect(input).toBeRequired();
   });
 
-  it("adds nothing around a control that has no label, help or error", () => {
+  it("takes no room around a control that has no label, help or error", () => {
     const { container } = render(<Field>{(control) => <input {...control} />}</Field>);
-    expect(container.firstElementChild?.tagName).toBe("INPUT");
+    expect(container.firstElementChild).toHaveClass("contents");
+    expect(container.firstElementChild?.children).toHaveLength(1);
   });
 });

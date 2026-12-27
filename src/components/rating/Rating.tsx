@@ -86,22 +86,6 @@ const Rating = ({
   };
   const stars = Array.from({ length: count }, (_, index) => index);
 
-  if (readOnly) {
-    return (
-      <div
-        ref={ref}
-        role="img"
-        aria-label={messages.ratingValue(value.toLocaleString(locale), count)}
-        className={cn("inline-flex items-center gap-0.5", className)}
-        {...props}
-      >
-        {stars.map((index) => (
-          <React.Fragment key={index}>{star(index)}</React.Fragment>
-        ))}
-      </div>
-    );
-  }
-
   return (
     <Field
       as="group"
@@ -115,53 +99,69 @@ const Rating = ({
       className={className}
       controlClassName={controlClassName}
     >
-      {(control, { labelId, className: controlClass }) => (
-        <div
-          ref={ref}
-          id={control.id}
-          role="radiogroup"
-          aria-label={labelId ? undefined : messages.rating}
-          aria-labelledby={labelId}
-          aria-describedby={control["aria-describedby"]}
-          aria-invalid={control["aria-invalid"]}
-          aria-required={required || undefined}
-          className={cn(
-            "inline-flex items-center self-start",
-            disabled && "opacity-50",
-            controlClass
-          )}
-          onMouseLeave={() => setHovered(null)}
-          {...(disabled ? {} : focusFirstPart)}
-          {...props}
-        >
-          {stars.map((index) => (
-            <label
-              key={index}
-              onMouseEnter={() => !disabled && setHovered(index + 1)}
-              className={cn(
-                // Big enough to hit, without covering the star beside it.
-                "grid min-h-6 min-w-6 place-items-center rounded-sm transition-transform",
-                disabled ? "cursor-not-allowed" : "cursor-pointer",
-                "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
-                !disabled && "motion-safe:hover:scale-110 motion-safe:active:scale-95"
-              )}
-            >
-              <input
-                type="radio"
-                name={name ?? groupName}
-                value={index + 1}
-                checked={index + 1 === value}
-                required={required}
-                disabled={disabled}
-                onChange={() => setValue(index + 1)}
-                aria-label={messages.ratingValue(String(index + 1), count)}
-                className="sr-only"
-              />
-              {star(index)}
-            </label>
-          ))}
-        </div>
-      )}
+      {(control, { labelId, className: controlClass }) =>
+        readOnly ? (
+          <div
+            ref={ref}
+            id={control.id}
+            role="img"
+            aria-label={messages.ratingValue(value.toLocaleString(locale), count)}
+            aria-describedby={control["aria-describedby"]}
+            className={cn("inline-flex items-center gap-0.5 self-start", controlClass)}
+            {...props}
+          >
+            {stars.map((index) => (
+              <React.Fragment key={index}>{star(index)}</React.Fragment>
+            ))}
+          </div>
+        ) : (
+          <div
+            ref={ref}
+            id={control.id}
+            role="radiogroup"
+            aria-label={labelId ? undefined : messages.rating}
+            aria-labelledby={labelId}
+            aria-describedby={control["aria-describedby"]}
+            aria-invalid={control["aria-invalid"]}
+            aria-required={required || undefined}
+            className={cn(
+              "inline-flex items-center self-start",
+              disabled && "opacity-50",
+              controlClass
+            )}
+            onMouseLeave={() => setHovered(null)}
+            {...(disabled ? {} : focusFirstPart)}
+            {...props}
+          >
+            {stars.map((index) => (
+              <label
+                key={index}
+                onMouseEnter={() => !disabled && setHovered(index + 1)}
+                className={cn(
+                  // Big enough to hit, without covering the star beside it.
+                  "grid min-h-6 min-w-6 place-items-center rounded-sm transition-transform",
+                  disabled ? "cursor-not-allowed" : "cursor-pointer",
+                  "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+                  !disabled && "motion-safe:hover:scale-110 motion-safe:active:scale-95"
+                )}
+              >
+                <input
+                  type="radio"
+                  name={name ?? groupName}
+                  value={index + 1}
+                  checked={index + 1 === value}
+                  required={required}
+                  disabled={disabled}
+                  onChange={() => setValue(index + 1)}
+                  aria-label={messages.ratingValue(String(index + 1), count)}
+                  className="sr-only"
+                />
+                {star(index)}
+              </label>
+            ))}
+          </div>
+        )
+      }
     </Field>
   );
 };

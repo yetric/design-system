@@ -7,8 +7,10 @@ import { AddressInput } from "@/components/address-input/AddressInput";
 import { Checkbox } from "@/components/checkbox/Checkbox";
 import { ColorPicker } from "@/components/color-picker/ColorPicker";
 import { DatePicker } from "@/components/date-picker/DatePicker";
+import { Input } from "@/components/input/Input";
 import { PhoneInput } from "@/components/phone-input/PhoneInput";
 import { PinInput } from "@/components/pin-input/PinInput";
+import { Rating } from "@/components/rating/Rating";
 import { RadioGroup, RadioGroupItem } from "@/components/radio-group/RadioGroup";
 import { Switch } from "@/components/switch/Switch";
 import { TagsInput } from "@/components/tags-input/TagsInput";
@@ -83,6 +85,44 @@ describe("onChange", () => {
     await userEvent.click(screen.getByLabelText("Second"));
     expect(onChange).toHaveBeenCalledWith("b");
     expect(onValueChange).toHaveBeenCalledWith("b");
+  });
+});
+
+describe("after review", () => {
+  it("AddressInput is emptied when its value goes back to undefined", () => {
+    const search = async () => [];
+    const { rerender } = render(
+      <AddressInput label="Address" value="Storgatan 1" onSearch={search} />
+    );
+    rerender(<AddressInput label="Address" value={undefined} onSearch={search} />);
+    expect(screen.getByLabelText("Address")).toHaveValue("");
+  });
+
+  it("DatePicker uses defaultValue when value is passed as undefined", () => {
+    expect(
+      formValue(
+        <DatePicker name="day" value={undefined} defaultValue={new Date(2027, 2, 1)} />,
+        "day"
+      )
+    ).toBe("2027-03-01");
+  });
+
+  it("Input with an icon and no label puts className around the icon", () => {
+    render(
+      <Input aria-label="Search" leftIcon={<svg />} className="w-64" controlClassName="mono" />
+    );
+    const input = screen.getByLabelText("Search");
+    expect(input).toHaveClass("mono");
+    expect(input).not.toHaveClass("w-64");
+    expect(input.parentElement).toHaveClass("w-64");
+  });
+
+  it("Rating that is read-only keeps its id, description and label", () => {
+    render(<Rating readOnly id="avg" aria-describedby="votes" label="Average" value={4} />);
+    const stars = screen.getByRole("img");
+    expect(stars).toHaveAttribute("id", "avg");
+    expect(stars.getAttribute("aria-describedby")).toContain("votes");
+    expect(screen.getByText("Average")).toBeVisible();
   });
 });
 

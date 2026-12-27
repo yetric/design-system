@@ -44,6 +44,8 @@ export interface FieldControlProps {
 
 /** For controls that are not one native field, such as a group of buttons. */
 export interface FieldParts {
+  /** `className` when nothing is drawn around the control, for a control with an element of its own around it. Then put only `controlClassName` on the inner one. */
+  outerClassName: string | undefined;
   /** Put this on the control: `controlClassName`, and `className` when nothing is drawn around it. */
   className: string | undefined;
   /** Name a group with `aria-labelledby`. Undefined without a label. */
@@ -141,13 +143,14 @@ function Field({
           labelId,
           invalid,
           className: cn(controlClassName, bare && className) || undefined,
+          outerClassName: bare ? className : undefined,
         })
       : children;
 
-  if (bare) return content;
-
   return (
-    <div className={cn("flex flex-col", className)}>
+    // Always the same element, so that the control keeps its focus and its value when the first
+    // error or help text appears. Without texts it takes no room of its own.
+    <div className={bare ? "contents" : cn("flex flex-col", className)}>
       {label &&
         (as === "group" ? (
           <span id={labelId} className={cn("mb-1.5 font-medium", labelSizeClass[size])}>

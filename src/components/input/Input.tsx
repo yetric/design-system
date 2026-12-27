@@ -120,7 +120,10 @@ const Input = ({
       className={className}
       controlClassName={controlClassName}
     >
-      {(control, { className: controlClass }) => {
+      {(control, { className: bothClasses, outerClassName }) => {
+        const hasParts = Boolean(leftIcon || rightIcon || endSlot);
+        // With icons there is an element around the input, and that one is the outermost.
+        const controlClass = hasParts ? controlClassName : bothClasses;
         const input = (
           <input
             type={type}
@@ -150,10 +153,10 @@ const Input = ({
           />
         );
 
-        if (!leftIcon && !rightIcon && !endSlot) return input;
+        if (!hasParts) return input;
 
         return (
-          <div className="relative flex items-center">
+          <div className={cn("relative flex items-center", outerClassName)}>
             {leftIcon && (
               <span
                 className={cn(

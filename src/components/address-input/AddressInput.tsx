@@ -82,8 +82,15 @@ const AddressInput = ({
     [ref]
   );
 
+  // An app may empty the field with undefined, so remember whether a value was ever given.
+  const wasControlled = React.useRef(value !== undefined);
   React.useEffect(() => {
-    if (value !== undefined) setInputValue(value);
+    if (value !== undefined) {
+      wasControlled.current = true;
+      setInputValue(value);
+    } else if (wasControlled.current) {
+      setInputValue("");
+    }
   }, [value]);
 
   React.useEffect(() => {

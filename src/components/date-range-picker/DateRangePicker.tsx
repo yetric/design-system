@@ -120,7 +120,9 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const [internalValue, setInternalValue] = React.useState<DateRange | undefined>(
     value ?? defaultValue
   );
-  const isControlled = Object.prototype.hasOwnProperty.call(props, "value");
+  // An app may use undefined for "nothing chosen", so remember whether a value was ever given.
+  const [isControlled, setIsControlled] = React.useState(value !== undefined);
+  if (value !== undefined && !isControlled) setIsControlled(true);
 
   const selectedValue = isControlled ? value : internalValue;
 
