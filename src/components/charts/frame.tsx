@@ -7,7 +7,7 @@ import { useLocale, useMessages } from "../../lib/messages";
 import { seriesColors, Swatch } from "../../lib/series";
 
 export interface ChartData {
-  [key: string]: string | number;
+  [key: string]: string | number | null | undefined;
 }
 
 export interface ChartSeries {
@@ -42,6 +42,13 @@ export interface BaseChartProps extends SharedProps {
   xKey?: string;
   color?: string;
   showGrid?: boolean;
+  /**
+   * A color for single bars or points, such as red below zero. Any CSS color. Say what it means in
+   * the text too, since not everyone can tell the colors apart. `key` is the field in `data`.
+   */
+  getColor?: (row: ChartData, key: string) => string | undefined;
+  /** Makes a row a link, through the router of the app. */
+  getHref?: (row: ChartData) => string | undefined;
 }
 
 export interface StackableChartProps extends BaseChartProps {
