@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.10](https://github.com/yetric/design-system/compare/v0.9.9...v0.9.10) (2026-12-27)
+
+
+### ✨ Features
+
+* our own LineChart and AreaChart, with links, gaps and a reversed axis ([#111](https://github.com/yetric/design-system/issues/111)) ([9a193c8](https://github.com/yetric/design-system/commit/9a193c82c5418385841061ce1117d9e8a962092d)), refs [#84](https://github.com/yetric/design-system/issues/84)
+
 ## [0.9.9](https://github.com/yetric/design-system/compare/v0.9.8...v0.9.9) (2026-12-27)
 
 
