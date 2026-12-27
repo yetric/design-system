@@ -105,7 +105,9 @@ test("keeps the focus on something useful", async ({ page }) => {
   const heading = (name: string) => page.getByRole("heading", { level: 1, name });
   await page.goto("/");
   await page.getByRole("main").getByRole("link", { name: "Visa ordrar" }).press("Enter");
-  await expect(heading("Ordrar")).toBeFocused();
+  await expect(heading("Ordrar")).toBeVisible();
+  await expect(page.getByRole("main")).toBeFocused();
+  await expect(page.locator("body > [aria-live]")).toHaveText("Ordrar · App name");
 
   await page.getByRole("link", { name: "1007" }).press("Enter");
   await page.getByRole("button", { name: "Ta bort ordern" }).press("Enter");

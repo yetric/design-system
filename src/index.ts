@@ -100,6 +100,7 @@ export * from "./components/command-palette";
 export * from "./components/video-player";
 export * from "./components/app-shell";
 export * from "./components/page-layout";
+export * from "./components/page-progress";
 export * from "./components/error-state";
 export * from "./components/icon-button";
 export * from "./components/link-card";
