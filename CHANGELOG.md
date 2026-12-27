@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.9](https://github.com/yetric/design-system/compare/v0.9.8...v0.9.9) (2026-12-27)
+
+
+### ✨ Features
+
+* our own BarChart, with a color and a link for each bar ([#109](https://github.com/yetric/design-system/issues/109)) ([cf0a175](https://github.com/yetric/design-system/commit/cf0a175e837256fbe21b82820139e8c197953086))
+
 ## [0.9.8](https://github.com/yetric/design-system/compare/v0.9.7...v0.9.8) (2026-12-27)
 
 
