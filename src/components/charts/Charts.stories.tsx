@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
-import { AreaChart, BarChart, LineChart, PieChart } from "./Charts";
+import { AreaChart, BarChart, LineChart, PieChart } from ".";
 
 const monthlyData = [
   { name: "Jan", value: 400 },
@@ -131,5 +131,57 @@ export const SmallDecimals: Story = {
     for (const tick of ticks) {
       await expect(tick.getBoundingClientRect().left).toBeGreaterThanOrEqual(edge);
     }
+  },
+};
+
+export const GroupedBars: Story = {
+  render: () => (
+    <BarChart
+      data={channels}
+      series={series}
+      label="Orders per channel"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+};
+
+const margins = [3, -1, 0, 2, -4, 1, 5, -2].map((value, index) => ({
+  name: `Game ${index + 1}`,
+  value,
+  id: index + 1,
+}));
+
+/** With `getColor` and `getHref`. */
+export const ColorAndLinkForEachBar: Story = {
+  render: () => (
+    <BarChart
+      data={margins}
+      series={[{ key: "value", label: "Goal difference" }]}
+      getColor={({ value }) =>
+        Number(value) < 0 ? "hsl(var(--destructive))" : "hsl(var(--success))"
+      }
+      getHref={({ id }) => `#game-${id}`}
+      label="Goal difference per game"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+};
+
+export const ManyBars: Story = {
+  render: () => (
+    <BarChart
+      data={Array.from({ length: 90 }, (_, index) => ({
+        name: `${(index % 30) + 1}/${Math.floor(index / 30) + 1}`,
+        value: Math.round(9000 + 6000 * Math.sin(index / 6)),
+      }))}
+      formatValue={(value) => `${value.toLocaleString("sv")} kr`}
+      label="Sales per day"
+      className="mx-auto max-w-3xl"
+    />
+  ),
+  play: async ({ canvasElement }) => {
+    const bars = canvasElement.querySelectorAll("[data-bar]");
+    await expect(bars).toHaveLength(90);
+    await expect(bars[45].getBoundingClientRect().width).toBeGreaterThan(1);
   },
 };

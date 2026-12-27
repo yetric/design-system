@@ -10,6 +10,7 @@ const budgets = [
   ["Button from the root", `export { Button } from "@yetric/ui"`, 16],
   ["Provider and AppShell", `export { YetricProvider, AppShell } from "@yetric/ui"`, 46],
   ["Table", `export { Table } from "@yetric/ui/table"`, 77],
+  ["BarChart", `export { BarChart } from "@yetric/ui/charts"`, 20],
   ["Everything in the root", `export * from "@yetric/ui"`, 230],
 ];
 const heavy = /node_modules\/(@tiptap|recharts|leaflet|libphonenumber-js|driver\.js)\//;
