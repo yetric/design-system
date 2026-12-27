@@ -19,7 +19,7 @@ Goal: a foundation that new Yetric apps can build on in 2027 and after, with one
 
 **The base is sound.** The package, the tests and the styling decision are done. What is left is mostly not missing parts. It is too many parts that do the same job, and API choices that get expensive to change after 1.0.
 
-**The plans are out of date.** `plans/` holds six plans with 255 items and status counts from 2026-12-25. About 30 releases have shipped since. `WHEREAMI.md` describes v0.1.0. This file does not replace their detail; it picks what matters now and points to their IDs.
+**The plans are out of date.** `plans/` holds six plans with 255 items and status counts from 2026-12-25. About 30 releases have shipped since. This file does not replace their detail; it picks what matters now and points to their IDs.
 
 ## Duplicates
 
@@ -31,9 +31,9 @@ Goal: a foundation that new Yetric apps can build on in 2027 and after, with one
 | **Combobox, MultiSelect and AddressInput** | Each has its own `role="combobox"`, `aria-activedescendant` and list code, about 1,000 lines in all. Next to them are Select (Radix), ModelSelector (native `select`), TagsInput and Command (cmdk): seven ways to pick from a list | MF-03 |
 | **Label, help and error** | InputField, Textarea, NumberInput, Select, Combobox, MultiSelect and `lib/date-field.tsx` each draw their own. PinInput, TagsInput, PhoneInput, AddressInput, Rating, Slider, ColorPicker, FileUpload and RichTextEditor lack one or more of label, help and error | MF-02 |
 | **InputField `multiline` and Textarea** | Both render a `textarea` with a label and an error | MF-02 |
-| **Pattern stories and components** | The Sidebar, TopBar, MobileNav, LoginForm, CommandPalette and ConfirmationDialog stories in `src/patterns` build by hand what `AppShell`, `LoginForm`, `CommandPalette` and `useConfirm` now do. They teach the old way | MF-09 |
+| **Pattern stories and components** | Six stories in `src/patterns` built by hand what `AppShell`, `LoginForm`, `CommandPalette` and `useConfirm` now do | Removed (MF-09) |
 | **Prop names** | `isLoading` in 9 places and `loading` in 8. `onDismiss` and `onClose`. `onChange(value)` in ours and `onValueChange` in the Radix ones | MF-05 |
-| **Status documents** | `WHEREAMI.md`, six files in `plans/`, the README and the docs site | MF-09 |
+| **Status documents** | Six files in `plans/`, the README and the docs site. `WHEREAMI.md` is removed | MF-09 |
 
 ### Overlaps: close, but each has a job
 
@@ -78,7 +78,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 
 - **MF-08 (M, decide) Stop installing heavy libraries for everyone.** Tiptap, Leaflet, the phone number library, driver.js and TanStack Virtual are normal dependencies, so an app that uses only Button downloads them all. Form also puts react-hook-form and zod in the root. *Done when* each heavy library is an optional peer with a clear error when it is missing, or the reason to keep it is written down. [PERF-13]
 
-- **MF-09 (S) Retire the old documents.** Delete `WHEREAMI.md`. Move the open items in `plans/` that still hold to GitHub issues and delete the rest. Rewrite the six pattern stories above on the real components, or delete them. *Done when* the repo has one place that says what is planned. Cheap, so do it first. [DX-36, DES-34]
+- ◐ **MF-09 (S) Retire the old documents.** `WHEREAMI.md` and the six pattern stories are deleted (#140). Left: move the open items in `plans/` that still hold to GitHub issues, and delete the rest. *Done when* the repo has one place that says what is planned. [DX-36, DES-34]
 
 ## P1: a base that lasts
 
@@ -116,7 +116,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 
 ## Order
 
-1. **Clean up:** MF-09. Then merge PR #97.
+1. **Clean up:** MF-09. PR #97 is merged.
 2. **Decide:** MF-04, MF-06, MF-08, MF-11. Each is a short decision record, and the rest depends on them.
 3. **Merge the duplicates:** MF-02, then MF-03, then MF-01. Field first, because Combobox and Table filters use it. MF-05 goes along with each.
 4. **Protect:** MF-07 and MF-14.
