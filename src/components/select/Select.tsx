@@ -8,7 +8,7 @@ import { highlightOnFocus } from "../../lib/high-contrast";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { useMessages } from "../../lib/messages";
-import { Label } from "../label/Label";
+import { Field, type FieldProps } from "../field/Field";
 
 const SelectGroup = SelectPrimitive.Group;
 const SelectValue = SelectPrimitive.Value;
@@ -199,13 +199,9 @@ export interface SelectOptionGroup {
 
 type RootProps = React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root>;
 
-export interface SelectProps extends RootProps {
+export interface SelectProps extends RootProps, FieldProps {
   /** The choices as data. Leave out to compose SelectTrigger and SelectContent yourself. */
   options?: ReadonlyArray<SelectOption | SelectOptionGroup>;
-  label?: string;
-  helpText?: string;
-  /** Error message, or true to only mark the field. */
-  error?: string | boolean;
   placeholder?: string;
   size?: Size;
   radius?: Radius;
@@ -214,6 +210,8 @@ export interface SelectProps extends RootProps {
   "aria-label"?: string;
   /** Applied to the element around label, control and help text. */
   className?: string;
+  /** The button that opens the list. */
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
 const renderOption = (option: SelectOption) => (
@@ -234,65 +232,57 @@ function Select({
   "aria-label": ariaLabel,
   className,
   children,
+  ref,
   ...props
 }: SelectProps) {
   const messages = useMessages();
-  const generatedId = React.useId();
   if (!options) return <SelectPrimitive.Root {...props}>{children}</SelectPrimitive.Root>;
 
-  const id = idProp ?? generatedId;
-  const errorId = typeof error === "string" ? `${id}-error` : undefined;
-  const helpId = helpText ? `${id}-help` : undefined;
   const emptyOption = options
     .flatMap((entry) => ("options" in entry ? entry.options : [entry]))
     .find(({ value }) => value === "");
   return (
-    <div className={cn("flex flex-col", className)}>
-      {label && (
-        <Label htmlFor={id} required={props.required} className="mb-1.5">
-          {label}
-        </Label>
-      )}
-      <SelectPrimitive.Root
-        {...props}
-        defaultValue={props.defaultValue ?? (emptyOption ? "" : undefined)}
-      >
-        <SelectTrigger
-          id={id}
-          size={size}
-          radius={radius}
-          error={Boolean(error)}
-          aria-label={ariaLabel}
-          aria-describedby={[errorId, helpId].filter(Boolean).join(" ") || undefined}
-          // Radix shows the placeholder for "", but here it is a choice like the others.
-          className={emptyOption && "data-[placeholder]:text-foreground"}
+    <Field
+      id={idProp}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={props.required}
+      className={className}
+    >
+      {(control) => (
+        <SelectPrimitive.Root
+          {...props}
+          defaultValue={props.defaultValue ?? (emptyOption ? "" : undefined)}
         >
-          <SelectValue placeholder={emptyOption?.label ?? placeholder ?? messages.select} />
-        </SelectTrigger>
-        <SelectContent>
-          {options.map((entry) =>
-            "options" in entry ? (
-              <SelectGroup key={entry.label}>
-                <SelectLabel>{entry.label}</SelectLabel>
-                {entry.options.map(renderOption)}
-              </SelectGroup>
-            ) : (
-              renderOption(entry)
-            )
-          )}
-        </SelectContent>
-      </SelectPrimitive.Root>
-      {errorId && (
-        <p id={errorId} role="alert" className="text-destructive mt-1 text-xs">
-          {error}
-        </p>
+          <SelectTrigger
+            ref={ref}
+            id={control.id}
+            size={size}
+            radius={radius}
+            error={Boolean(error)}
+            aria-label={ariaLabel}
+            aria-describedby={control["aria-describedby"]}
+            // Radix shows the placeholder for "", but here it is a choice like the others.
+            className={emptyOption && "data-[placeholder]:text-foreground"}
+          >
+            <SelectValue placeholder={emptyOption?.label ?? placeholder ?? messages.select} />
+          </SelectTrigger>
+          <SelectContent>
+            {options.map((entry) =>
+              "options" in entry ? (
+                <SelectGroup key={entry.label}>
+                  <SelectLabel>{entry.label}</SelectLabel>
+                  {entry.options.map(renderOption)}
+                </SelectGroup>
+              ) : (
+                renderOption(entry)
+              )
+            )}
+          </SelectContent>
+        </SelectPrimitive.Root>
       )}
-      {helpText && (
-        <p id={helpId} className="text-muted-foreground mt-1 text-xs">
-          {helpText}
-        </p>
-      )}
-    </div>
+    </Field>
   );
 }
 

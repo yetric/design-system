@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { cn } from "../../lib/cn";
+import { Field, focusFirstPart, type FieldProps } from "../field/Field";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
 import { Input } from "../input/Input";
@@ -71,7 +72,10 @@ function isValidHex(val: string): boolean {
   return /^#[0-9A-Fa-f]{6}$/.test(val);
 }
 
-export interface ColorPickerProps {
+export interface ColorPickerProps extends FieldProps {
+  id?: string;
+  /** Sends the color with a form, as `#3b82f6`. */
+  name?: string;
   value?: string;
   onChange?: (color: string) => void;
   swatches?: string[];
@@ -85,6 +89,12 @@ const ColorPicker = ({
   swatches = SWATCHES,
   disabled = false,
   className,
+  label,
+  helpText,
+  error,
+  required,
+  id,
+  name,
   ref,
 }: ColorPickerProps & { ref?: React.Ref<HTMLDivElement> }) => {
   const messages = useMessages();
@@ -122,130 +132,153 @@ const ColorPicker = ({
   };
 
   return (
-    <div ref={ref} className={cn("inline-block", className)}>
-      <Popover open={open} onOpenChange={disabled ? undefined : setOpen}>
-        <PopoverTrigger asChild>
-          <Button
-            variant="outline"
-            size="sm"
-            disabled={disabled}
-            aria-label={`Color picker, current color ${value}`}
-            className="gap-2"
-          >
-            <span
-              aria-hidden="true"
-              style={{
-                display: "inline-block",
-                width: 16,
-                height: 16,
-                borderRadius: 4,
-                backgroundColor: isValidHex(value) ? value : "#3b82f6",
-                border: "1px solid hsl(var(--border))",
-                flexShrink: 0,
-              }}
-            />
-            {value.toUpperCase()}
-          </Button>
-        </PopoverTrigger>
-        <PopoverContent className="w-64 p-4" align="start">
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
-            {/* Preview */}
-            <div
-              style={{
-                height: 40,
-                borderRadius: 8,
-                backgroundColor: isValidHex(hexInput) ? hexInput : value,
-                border: "1px solid hsl(var(--border))",
-              }}
-              aria-hidden="true"
-            />
-
-            {/* HSL sliders */}
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
-              {(
-                [
-                  { label: "H", channel: "h", max: 360 },
-                  { label: "S", channel: "s", max: 100 },
-                  { label: "L", channel: "l", max: 100 },
-                ] as const
-              ).map(({ label, channel, max }) => (
-                <div key={channel} style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}>
-                  <span
-                    style={{
-                      width: 12,
-                      fontSize: "0.75rem",
-                      color: "hsl(var(--muted-foreground))",
-                      flexShrink: 0,
-                    }}
-                  >
-                    {label}
-                  </span>
-                  <input
-                    type="range"
-                    min={0}
-                    max={max}
-                    value={hsl[channel]}
-                    onChange={(e) => handleHslChange(channel, Number(e.target.value))}
-                    aria-label={`${label === "H" ? "Hue" : label === "S" ? "Saturation" : "Lightness"} ${hsl[channel]}`}
-                    style={{ flex: 1, accentColor: "hsl(var(--primary))" }}
-                  />
-                  <span
-                    style={{
-                      width: 28,
-                      textAlign: "right",
-                      fontSize: "0.75rem",
-                      color: "hsl(var(--muted-foreground))",
-                    }}
-                  >
-                    {hsl[channel]}
-                  </span>
-                </div>
-              ))}
-            </div>
-
-            {/* Hex input */}
-            <Input
-              value={hexInput}
-              onChange={handleHexInput}
-              aria-label={messages.color}
-              style={{ fontFamily: "monospace", fontSize: "0.875rem" }}
-              error={!isValidHex(hexInput)}
-            />
-
-            {/* Swatches */}
-            {swatches.length > 0 && (
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns: "repeat(6, 1fr)",
-                  gap: "0.375rem",
-                }}
+    <Field id={id} label={label} helpText={helpText} error={error} required={required}>
+      {(control, { labelId }) => (
+        <div ref={ref} className={cn("inline-block self-start", className)} {...focusFirstPart}>
+          <Popover open={open} onOpenChange={disabled ? undefined : setOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                id={control.id}
+                variant="outline"
+                size="sm"
+                disabled={disabled}
+                aria-label={labelId ? undefined : `Color picker, current color ${value}`}
+                // The label alone would hide the chosen color from screen readers.
+                aria-labelledby={
+                  labelId
+                    ? `${labelId} ${control.id}-value${required ? ` ${control.id}-required` : ""}`
+                    : undefined
+                }
+                aria-describedby={control["aria-describedby"]}
+                data-error={control["aria-invalid"]}
+                className={cn("gap-2", error && "border-destructive")}
               >
-                {swatches.map((swatch) => (
-                  <button
-                    key={swatch}
-                    type="button"
-                    aria-label={`Select color ${swatch}`}
-                    onClick={() => commit(swatch)}
+                <span
+                  aria-hidden="true"
+                  style={{
+                    display: "inline-block",
+                    width: 16,
+                    height: 16,
+                    borderRadius: 4,
+                    backgroundColor: isValidHex(value) ? value : "#3b82f6",
+                    border: "1px solid hsl(var(--border))",
+                    flexShrink: 0,
+                  }}
+                />
+                <span id={`${control.id}-value`}>{value.toUpperCase()}</span>
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-64 p-4" align="start">
+              <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+                {/* Preview */}
+                <div
+                  style={{
+                    height: 40,
+                    borderRadius: 8,
+                    backgroundColor: isValidHex(hexInput) ? hexInput : value,
+                    border: "1px solid hsl(var(--border))",
+                  }}
+                  aria-hidden="true"
+                />
+
+                {/* HSL sliders */}
+                <div style={{ display: "flex", flexDirection: "column", gap: "0.5rem" }}>
+                  {(
+                    [
+                      { label: "H", channel: "h", max: 360 },
+                      { label: "S", channel: "s", max: 100 },
+                      { label: "L", channel: "l", max: 100 },
+                    ] as const
+                  ).map(({ label, channel, max }) => (
+                    <div
+                      key={channel}
+                      style={{ display: "flex", alignItems: "center", gap: "0.5rem" }}
+                    >
+                      <span
+                        style={{
+                          width: 12,
+                          fontSize: "0.75rem",
+                          color: "hsl(var(--muted-foreground))",
+                          flexShrink: 0,
+                        }}
+                      >
+                        {label}
+                      </span>
+                      <input
+                        type="range"
+                        min={0}
+                        max={max}
+                        value={hsl[channel]}
+                        onChange={(e) => handleHslChange(channel, Number(e.target.value))}
+                        aria-label={`${label === "H" ? "Hue" : label === "S" ? "Saturation" : "Lightness"} ${hsl[channel]}`}
+                        style={{ flex: 1, accentColor: "hsl(var(--primary))" }}
+                      />
+                      <span
+                        style={{
+                          width: 28,
+                          textAlign: "right",
+                          fontSize: "0.75rem",
+                          color: "hsl(var(--muted-foreground))",
+                        }}
+                      >
+                        {hsl[channel]}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Hex input */}
+                <Input
+                  value={hexInput}
+                  onChange={handleHexInput}
+                  aria-label={messages.color}
+                  style={{ fontFamily: "monospace", fontSize: "0.875rem" }}
+                  error={!isValidHex(hexInput)}
+                />
+
+                {/* Swatches */}
+                {swatches.length > 0 && (
+                  <div
                     style={{
-                      width: "100%",
-                      aspectRatio: "1",
-                      borderRadius: 4,
-                      backgroundColor: swatch,
-                      border:
-                        swatch.toLowerCase() === value.toLowerCase()
-                          ? "2px solid hsl(var(--primary))"
-                          : "1px solid hsl(var(--border))",
-                      cursor: "pointer",
+                      display: "grid",
+                      gridTemplateColumns: "repeat(6, 1fr)",
+                      gap: "0.375rem",
                     }}
-                  />
-                ))}
+                  >
+                    {swatches.map((swatch) => (
+                      <button
+                        key={swatch}
+                        type="button"
+                        aria-label={`Select color ${swatch}`}
+                        onClick={() => commit(swatch)}
+                        style={{
+                          width: "100%",
+                          aspectRatio: "1",
+                          borderRadius: 4,
+                          backgroundColor: swatch,
+                          border:
+                            swatch.toLowerCase() === value.toLowerCase()
+                              ? "2px solid hsl(var(--primary))"
+                              : "1px solid hsl(var(--border))",
+                          cursor: "pointer",
+                        }}
+                      />
+                    ))}
+                  </div>
+                )}
               </div>
-            )}
-          </div>
-        </PopoverContent>
-      </Popover>
-    </div>
+            </PopoverContent>
+          </Popover>
+          {name && !disabled && <input type="hidden" name={name} value={value} />}
+          {required && labelId && (
+            // A button cannot be aria-required, so it is part of the name.
+            <span id={`${control.id}-required`} hidden>
+              {messages.required}
+            </span>
+          )}
+        </div>
+      )}
+    </Field>
   );
 };
 

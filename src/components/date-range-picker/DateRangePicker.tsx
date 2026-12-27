@@ -11,7 +11,7 @@ import {
 } from "react-day-picker";
 
 import { cn } from "../../lib/cn";
-import { dateButtonName, DateField, type DateFieldProps } from "../../lib/date-field";
+import { Field, type FieldControlProps, type FieldProps } from "../field/Field";
 import { useDateLocale } from "../../lib/date-locale";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
@@ -57,7 +57,12 @@ export interface DateRange {
   to?: Date;
 }
 
-export interface DateRangePickerProps extends DateFieldProps {
+export interface DateRangePickerProps extends FieldProps {
+  id?: string;
+  /** Sends the value with a form, as `2027-03-01/2027-03-31`. */
+  name?: string;
+  /** The button that opens the calendar. */
+  ref?: React.Ref<HTMLButtonElement>;
   value?: DateRange;
   onChange?: (range: DateRange | undefined) => void;
   placeholder?: string;
@@ -94,11 +99,12 @@ export function DateRangePicker(props: DateRangePickerProps) {
     error,
     required,
     id: idProp,
+    name,
+    ref,
     className,
   } = props;
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
-  const noteId = typeof error === "string" || helpText ? `${id}-note` : undefined;
   const messages = useMessages();
   const locale = useDateLocale();
   const [open, setOpen] = React.useState(false);
@@ -154,50 +160,73 @@ export function DateRangePicker(props: DateRangePickerProps) {
     ? { from: selectedValue.from, to: selectedValue.to }
     : undefined;
 
-  const picker = (
-    <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger asChild>
-        <Button
-          id={id}
-          type="button"
-          aria-labelledby={dateButtonName(id, props)}
-          aria-describedby={noteId}
-          // A button cannot be aria-invalid. This is for finding the first field with an error.
-          data-error={Boolean(error) || undefined}
-          variant="outline"
-          disabled={disabled}
-          className={cn(
-            "bg-card justify-start text-left font-normal",
-            !displayValue && "text-muted-foreground",
-            error ? "border-destructive" : "border-input",
-            className
-          )}
-          leftIcon={<CalendarDays className="h-4 w-4" />}
-        >
-          <span id={`${id}-value`}>{displayValue ?? placeholder ?? messages.pickDateRange}</span>
-        </Button>
-      </PopoverTrigger>
-      <PopoverContent align="start" className="w-auto p-0">
-        <DayPicker
-          autoFocus
-          mode="range"
-          locale={locale}
-          selected={selectedRange}
-          onSelect={handleSelect}
-          disabled={disabledDays}
-          startMonth={minDate}
-          endMonth={maxDate}
-          defaultMonth={selectedValue?.from ?? minDate ?? maxDate}
-          classNames={calendarClassNames}
-          style={calendarStyles}
+  const picker = (control: FieldControlProps, labelId: string | undefined) => (
+    <>
+      <Popover open={open} onOpenChange={setOpen}>
+        <PopoverTrigger asChild>
+          <Button
+            ref={ref}
+            id={id}
+            type="button"
+            // The label alone would hide the chosen date from screen readers.
+            aria-labelledby={
+              labelId ? `${labelId} ${id}-value${required ? ` ${id}-required` : ""}` : undefined
+            }
+            aria-describedby={control["aria-describedby"]}
+            // A button cannot be aria-invalid. This is for finding the first field with an error.
+            data-error={Boolean(error) || undefined}
+            variant="outline"
+            disabled={disabled}
+            className={cn(
+              "bg-card justify-start text-left font-normal",
+              !displayValue && "text-muted-foreground",
+              error ? "border-destructive" : "border-input",
+              className
+            )}
+            leftIcon={<CalendarDays className="h-4 w-4" />}
+          >
+            <span id={`${id}-value`}>{displayValue ?? placeholder ?? messages.pickDateRange}</span>
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="start" className="w-auto p-0">
+          <DayPicker
+            autoFocus
+            mode="range"
+            locale={locale}
+            selected={selectedRange}
+            onSelect={handleSelect}
+            disabled={disabledDays}
+            startMonth={minDate}
+            endMonth={maxDate}
+            defaultMonth={selectedValue?.from ?? minDate ?? maxDate}
+            classNames={calendarClassNames}
+            style={calendarStyles}
+          />
+        </PopoverContent>
+      </Popover>
+      {required && label && (
+        // A button cannot be aria-required, so it is part of the name.
+        <span id={`${id}-required`} hidden>
+          {messages.required}
+        </span>
+      )}
+      {name && !disabled && (
+        <input
+          type="hidden"
+          name={name}
+          value={
+            selectedValue?.from
+              ? `${formatDate(selectedValue.from, "yyyy-MM-dd")}/${selectedValue.to ? formatDate(selectedValue.to, "yyyy-MM-dd") : ""}`
+              : ""
+          }
         />
-      </PopoverContent>
-    </Popover>
+      )}
+    </>
   );
 
   return (
-    <DateField id={id} label={label} helpText={helpText} error={error} required={required}>
-      {picker}
-    </DateField>
+    <Field id={id} label={label} helpText={helpText} error={error} required={required}>
+      {(control, { labelId }) => picker(control, labelId)}
+    </Field>
   );
 }

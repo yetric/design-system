@@ -4,7 +4,7 @@ import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
 import { Alert } from "../alert/Alert";
 import { Button } from "../button/Button";
-import { InputField } from "../input-field/InputField";
+import { Input } from "../input/Input";
 import { PasswordInput } from "../password-input/PasswordInput";
 import { emailError, useAuthForm } from "./use-auth-form";
 
@@ -43,7 +43,7 @@ const LoginForm = ({
       onSubmit={handleSubmit}
     >
       {error && <Alert variant="destructive">{error}</Alert>}
-      <InputField
+      <Input
         {...field("email")}
         label={messages.email}
         type="email"

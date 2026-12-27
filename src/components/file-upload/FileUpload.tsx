@@ -4,10 +4,12 @@ import * as React from "react";
 import { File as FileIcon, Upload, X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { Field, focusFirstPart, type FieldProps } from "../field/Field";
 import { useMessages } from "../../lib/messages";
 import { Paper } from "../paper/Paper";
 
-interface FileUploadProps {
+interface FileUploadProps extends FieldProps {
+  id?: string;
   accept?: string;
   multiple?: boolean;
   maxSize?: number;
@@ -60,6 +62,11 @@ const FileUpload = ({
   disabled = false,
   onFilesChange,
   className,
+  label,
+  helpText,
+  error: errorProp,
+  required,
+  id,
   ref,
 }: FileUploadProps & { ref?: React.Ref<HTMLDivElement> }) => {
   const messages = useMessages();
@@ -169,98 +176,112 @@ const FileUpload = ({
   };
 
   return (
-    <div ref={ref} className={cn("w-full", className)}>
-      {/* The whole area is the label of a normal file input, so clicks and keys work by themselves. */}
-      <Paper
-        as="label"
-        p="lg"
-        onDragEnter={(event) => {
-          event.preventDefault();
-          if (!disabled) setIsDragging(true);
-        }}
-        onDragOver={(event) => {
-          event.preventDefault();
-          if (!disabled) setIsDragging(true);
-        }}
-        onDragLeave={(event) => {
-          event.preventDefault();
-          if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
-            return;
-          }
-          setIsDragging(false);
-        }}
-        onDrop={(event) => {
-          event.preventDefault();
-          setIsDragging(false);
-          handleAddFiles(Array.from(event.dataTransfer.files ?? []));
-        }}
-        className={cn(
-          "duration-base focus-within:ring-ring focus-within:ring-offset-background flex min-h-52 flex-col items-center justify-center gap-3 border-dashed text-center transition-colors focus-within:ring-2 focus-within:ring-offset-2",
-          disabled && "cursor-not-allowed opacity-50",
-          !disabled && "hover:border-primary/50 hover:bg-accent/30 cursor-pointer",
-          isDragging && !disabled && "border-primary bg-accent/40"
-        )}
-      >
-        <Upload className="text-muted-foreground h-8 w-8" aria-hidden="true" />
-        <span className="space-y-1">
-          <span className="text-foreground block text-sm font-medium">{messages.dropFiles}</span>
-          <span className="text-muted-foreground block text-xs">
-            {accept ? messages.acceptedFormats(readableFormats(accept)) : messages.anyFormat}
-          </span>
-        </span>
-        <input
-          ref={inputRef}
-          type="file"
-          className="sr-only"
-          accept={accept}
-          multiple={multiple}
-          disabled={disabled}
-          onChange={handleInputChange}
-        />
-      </Paper>
+    <Field
+      id={id}
+      label={label}
+      helpText={helpText}
+      // What went wrong with the last files comes first, since it is what just happened.
+      error={error ?? errorProp}
+      required={required}
+    >
+      {(control) => (
+        <div ref={ref} className={cn("w-full", className)} {...focusFirstPart}>
+          {/* The whole area is the label of a normal file input, so clicks and keys work by themselves. */}
+          <Paper
+            as="label"
+            p="lg"
+            onDragEnter={(event) => {
+              event.preventDefault();
+              if (!disabled) setIsDragging(true);
+            }}
+            onDragOver={(event) => {
+              event.preventDefault();
+              if (!disabled) setIsDragging(true);
+            }}
+            onDragLeave={(event) => {
+              event.preventDefault();
+              if (event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                return;
+              }
+              setIsDragging(false);
+            }}
+            onDrop={(event) => {
+              event.preventDefault();
+              setIsDragging(false);
+              handleAddFiles(Array.from(event.dataTransfer.files ?? []));
+            }}
+            className={cn(
+              "duration-base focus-within:ring-ring focus-within:ring-offset-background flex min-h-52 flex-col items-center justify-center gap-3 border-dashed text-center transition-colors focus-within:ring-2 focus-within:ring-offset-2",
+              disabled && "cursor-not-allowed opacity-50",
+              !disabled && "hover:border-primary/50 hover:bg-accent/30 cursor-pointer",
+              isDragging && !disabled && "border-primary bg-accent/40"
+            )}
+          >
+            <Upload className="text-muted-foreground h-8 w-8" aria-hidden="true" />
+            <span className="space-y-1">
+              <span className="text-foreground block text-sm font-medium">
+                {messages.dropFiles}
+              </span>
+              <span className="text-muted-foreground block text-xs">
+                {accept ? messages.acceptedFormats(readableFormats(accept)) : messages.anyFormat}
+              </span>
+            </span>
+            <input
+              ref={inputRef}
+              type="file"
+              className="sr-only"
+              accept={accept}
+              multiple={multiple}
+              disabled={disabled}
+              onChange={handleInputChange}
+              id={control.id}
+              aria-describedby={control["aria-describedby"]}
+              aria-invalid={control["aria-invalid"]}
+              // Not `required`: the input is emptied once its files are in the list.
+              aria-required={required || undefined}
+            />
+          </Paper>
 
-      {error && (
-        <p className="text-destructive mt-2 text-sm" role="alert">
-          {error}
-        </p>
+          {items.length > 0 && (
+            <ul className="mt-4 space-y-2">
+              {items.map((item) => (
+                <li
+                  key={item.id}
+                  className="border-border bg-card flex items-center gap-3 rounded-md border px-3 py-2"
+                >
+                  {item.previewUrl ? (
+                    <img
+                      src={item.previewUrl}
+                      alt={item.file.name}
+                      className="h-12 w-12 rounded-md object-cover"
+                    />
+                  ) : (
+                    <span className="bg-muted text-muted-foreground flex h-12 w-12 items-center justify-center rounded-md">
+                      <FileIcon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                  )}
+                  <div className="min-w-0 flex-1">
+                    <p className="text-foreground truncate text-sm font-medium">{item.file.name}</p>
+                    <p className="text-muted-foreground text-xs">
+                      {formatFileSize(item.file.size)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    className="text-muted-foreground hover:bg-accent hover:text-foreground focus-ring inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:pointer-events-none"
+                    aria-label={messages.remove(item.file.name)}
+                    onClick={() => handleRemove(item.id)}
+                    disabled={disabled}
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
-
-      {items.length > 0 && (
-        <ul className="mt-4 space-y-2">
-          {items.map((item) => (
-            <li
-              key={item.id}
-              className="border-border bg-card flex items-center gap-3 rounded-md border px-3 py-2"
-            >
-              {item.previewUrl ? (
-                <img
-                  src={item.previewUrl}
-                  alt={item.file.name}
-                  className="h-12 w-12 rounded-md object-cover"
-                />
-              ) : (
-                <span className="bg-muted text-muted-foreground flex h-12 w-12 items-center justify-center rounded-md">
-                  <FileIcon className="h-5 w-5" aria-hidden="true" />
-                </span>
-              )}
-              <div className="min-w-0 flex-1">
-                <p className="text-foreground truncate text-sm font-medium">{item.file.name}</p>
-                <p className="text-muted-foreground text-xs">{formatFileSize(item.file.size)}</p>
-              </div>
-              <button
-                type="button"
-                className="text-muted-foreground hover:bg-accent hover:text-foreground focus-ring inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors disabled:pointer-events-none"
-                aria-label={messages.remove(item.file.name)}
-                onClick={() => handleRemove(item.id)}
-                disabled={disabled}
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-    </div>
+    </Field>
   );
 };
 FileUpload.displayName = "FileUpload";

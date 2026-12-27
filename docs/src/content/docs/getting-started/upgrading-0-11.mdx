@@ -3,7 +3,7 @@ title: Upgrading to 0.11
 description: What changed, and how to update an app.
 ---
 
-Three things changed: `@yetric/ui` needs React 19.2 or later, some parts moved to their own import path, and five large libraries are no longer installed for you.
+Four things changed: `@yetric/ui` needs React 19.2 or later, some parts moved to their own import path, five large libraries are no longer installed for you, and every form control takes a label, help and an error in the same way.
 
 ## React 19.2
 
@@ -54,10 +54,44 @@ If your app runs Tailwind itself, with `@yetric/ui/tailwind.css`, and uses `Tour
 
 Apps that import `@yetric/ui/styles` already have them.
 
+## One text field
+
+`InputField` is gone. `Input` now takes `label`, `helpText`, `error` and `showCount` itself.
+
+| If your app uses | Do this |
+| --- | --- |
+| `InputField` | Rename it to `Input`. The props are the same |
+| `InputField` with `multiline` | Use `Textarea`. It takes `showCount` too |
+| `InputFieldProps` | `InputProps`, or `TextareaProps` |
+| `Input` with `error={true}` | Nothing. A text in `error` now also shows the message |
+
+## Label, help and error on every control
+
+Every form control takes `label`, `helpText`, `error` and `required`, and they look and work the same everywhere. New on `PinInput`, `TagsInput`, `PhoneInput`, `AddressInput`, `Rating`, `Slider`, `RadioGroup`, `SegmentedControl`, `ColorPicker`, `FileUpload` and `RichTextEditor`.
+
+| What changed | Do this |
+| --- | --- |
+| The date pickers show the help text next to an error, not in its place | Nothing |
+| `DatePicker`, `DateRangePicker`, `ColorPicker`, `AddressInput` and `RichTextEditor` take `name`, and send their value with a form | Remove your own hidden input, if you had one |
+| `error` on `TagsInput` also takes a text | Nothing |
+| The names of the two fields in `PhoneInput` follow the language of the app | Nothing |
+| `className` on `PinInput` is on the element around the label and the boxes | Nothing, unless you styled the boxes through it |
+
+For a control of your own, `Field` gives the same label, help and error:
+
+```tsx
+import { Field } from "@yetric/ui";
+
+<Field label="Color" helpText="Used in the menu." error={error}>
+  {(control) => <input type="color" {...control} />}
+</Field>;
+```
+
 ## Removed
 
 | Removed | Use |
 | --- | --- |
+| `InputField` | `Input`, see above |
 | `Menubar` | `DropdownMenu`, one for each menu |
 | `NavigationMenu` | `AppShell` with `nav`, or `NavTabs` |
 

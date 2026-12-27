@@ -5,7 +5,7 @@ import { AppShell } from "../components/app-shell/AppShell";
 import { Badge } from "../components/badge/Badge";
 import { Button } from "../components/button/Button";
 import { Grid } from "../components/grid/Grid";
-import { InputField } from "../components/input-field/InputField";
+import { Input } from "../components/input/Input";
 import { PageHeader } from "../components/page-header/PageHeader";
 import { Stack } from "../components/stack/Stack";
 import { StatCard } from "../components/stat-card/StatCard";
@@ -29,7 +29,7 @@ function Example({ brand }: { brand: Brand }) {
             <StatCard label="Returns" value={2} tone="success" />
             <StatCard label="Waiting" value={7} tone="warning" />
           </Grid>
-          <InputField label="Search" type="search" />
+          <Input label="Search" type="search" />
           <Stack direction="row" gap="sm" align="center" wrap="wrap">
             <Button>Save</Button>
             <Button appearance="soft">Preview</Button>

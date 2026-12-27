@@ -5,6 +5,8 @@ import { ChevronDown } from "lucide-react";
 import ReactPhoneInput, { getCountryCallingCode, type Country } from "react-phone-number-input";
 
 import { cn } from "../../lib/cn";
+import { useMessages } from "../../lib/messages";
+import { Field, type FieldProps } from "../field/Field";
 import { Input } from "../input/Input";
 
 type CountryOption = {
@@ -98,7 +100,7 @@ const PhoneNumberField = ({
 );
 PhoneNumberField.displayName = "PhoneNumberField";
 
-export interface PhoneInputProps {
+export interface PhoneInputProps extends FieldProps {
   value?: string;
   onChange?: (value: string | undefined) => void;
   defaultCountry?: string;
@@ -109,6 +111,7 @@ export interface PhoneInputProps {
   name?: string;
 }
 
+/** The label names the number field. The ref is that field. */
 const PhoneInput = ({
   className,
   defaultCountry,
@@ -118,30 +121,43 @@ const PhoneInput = ({
   onChange,
   placeholder,
   value,
+  label,
+  helpText,
+  error,
+  required,
   ref,
-}: PhoneInputProps & { ref?: React.Ref<HTMLInputElement> }) => (
-  <ReactPhoneInput
-    className={cn("flex w-full items-center gap-2", className)}
-    value={value}
-    onChange={(nextValue) => onChange?.(nextValue)}
-    defaultCountry={defaultCountry as Country | undefined}
-    disabled={disabled}
-    smartCaret={false}
-    countrySelectComponent={CountrySelect}
-    countrySelectProps={{
-      "aria-label": "Country",
-      className: "w-36",
-    }}
-    inputComponent={PhoneNumberField}
-    numberInputProps={{
-      ref,
-      id,
-      name,
-      placeholder,
-      "aria-label": "Phone number",
-    }}
-  />
-);
+}: PhoneInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
+  const messages = useMessages();
+  return (
+    <Field id={id} label={label} helpText={helpText} error={error} required={required}>
+      {(control) => (
+        <ReactPhoneInput
+          className={cn("flex w-full items-center gap-2", className)}
+          value={value}
+          onChange={(nextValue) => onChange?.(nextValue)}
+          defaultCountry={defaultCountry as Country | undefined}
+          disabled={disabled}
+          name={name}
+          smartCaret={false}
+          countrySelectComponent={CountrySelect}
+          countrySelectProps={{
+            "aria-label": messages.country,
+            className: "w-36",
+          }}
+          inputComponent={PhoneNumberField}
+          numberInputProps={{
+            ref,
+            name,
+            placeholder,
+            error: Boolean(error),
+            "aria-label": label ? undefined : messages.phoneNumber,
+            ...control,
+          }}
+        />
+      )}
+    </Field>
+  );
+};
 PhoneInput.displayName = "PhoneInput";
 
 export { PhoneInput };

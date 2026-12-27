@@ -5,6 +5,8 @@ import * as React from "react";
 import { cn } from "../../lib/cn";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
+import { useCharacterCount } from "../field/count";
+import { Field, type FieldProps } from "../field/Field";
 
 const inputSizeClass: Record<Size, string> = {
   xs: "h-7 px-2 text-xs",
@@ -58,84 +60,131 @@ const iconClass: Record<Size, string> = {
   xl: "h-5 w-5",
 };
 
-export interface InputProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size"> {
-  /**
-   * Marks the input as invalid (red border + aria-invalid). For displaying an inline error
-   * message alongside a label, use `InputField` instead.
-   */
-  error?: boolean;
+export interface InputProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, "size">, FieldProps {
   size?: Size;
   radius?: Radius;
   /** Icon rendered inside the left edge of the input */
   leftIcon?: React.ReactNode;
   /** Icon rendered inside the right edge of the input */
   rightIcon?: React.ReactNode;
+  /** A button inside the right edge. Leave room for it with padding in `className`. */
+  endSlot?: React.ReactNode;
+  /** Counts the characters against `maxLength`, and lets people write too much instead of stopping them. */
+  showCount?: boolean;
+  /** Class for the element around the label, the input and the texts below it. */
+  wrapperClassName?: string;
 }
 
 const Input = ({
   className,
   type,
+  label,
+  helpText,
   error,
+  required,
   size = "md",
   radius = "control",
   leftIcon,
   rightIcon,
+  endSlot,
+  showCount = false,
+  wrapperClassName,
+  maxLength,
+  onChange,
+  id,
+  "aria-describedby": describedBy,
+  "aria-invalid": ariaInvalid,
   ref,
   ...props
 }: InputProps & { ref?: React.Ref<HTMLInputElement> }) => {
-  const input = (
-    <input
-      type={type}
-      ref={ref}
-      aria-invalid={error || undefined}
-      className={cn(
-        "border-input bg-card flex w-full border",
-        "placeholder:text-muted-foreground",
-        "duration-base transition-colors",
-        "focus-ring",
-        "disabled:cursor-not-allowed disabled:opacity-50",
-        "file:border-0 file:bg-transparent file:text-sm file:font-medium",
-        inputSizeClass[size],
-        radiusClass[radius],
-        leftIcon && iconPaddingLeft[size],
-        rightIcon && iconPaddingRight[size],
-        error && "border-destructive",
-        className
-      )}
-      {...props}
-    />
-  );
-
-  if (!leftIcon && !rightIcon) return input;
+  const ownId = React.useId();
+  const count = useCharacterCount({
+    id: id ?? ownId,
+    showCount,
+    maxLength,
+    value: props.value,
+    defaultValue: props.defaultValue,
+  });
+  const hasError = Boolean(error) || count.over;
 
   return (
-    <div className="relative flex items-center">
-      {leftIcon && (
-        <span
-          className={cn(
-            "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
-            iconPositionLeft[size],
-            iconClass[size]
-          )}
-          aria-hidden="true"
-        >
-          {leftIcon}
-        </span>
-      )}
-      {input}
-      {rightIcon && (
-        <span
-          className={cn(
-            "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
-            iconPositionRight[size],
-            iconClass[size]
-          )}
-          aria-hidden="true"
-        >
-          {rightIcon}
-        </span>
-      )}
-    </div>
+    <Field
+      id={id ?? ownId}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      invalid={count.over}
+      describedBy={[describedBy, count.countId].filter(Boolean).join(" ") || undefined}
+      helpEnd={count.count}
+      className={wrapperClassName}
+    >
+      {(control) => {
+        const input = (
+          <input
+            type={type}
+            ref={ref}
+            maxLength={count.active ? undefined : maxLength}
+            onChange={(event) => {
+              count.track(event.target.value);
+              onChange?.(event);
+            }}
+            className={cn(
+              "border-input bg-card flex w-full border",
+              "placeholder:text-muted-foreground",
+              "duration-base transition-colors",
+              "focus-ring",
+              "disabled:cursor-not-allowed disabled:opacity-50",
+              "file:border-0 file:bg-transparent file:text-sm file:font-medium",
+              inputSizeClass[size],
+              radiusClass[radius],
+              leftIcon && iconPaddingLeft[size],
+              rightIcon && iconPaddingRight[size],
+              hasError && "border-destructive",
+              className
+            )}
+            {...props}
+            {...control}
+            aria-invalid={control["aria-invalid"] ?? ariaInvalid}
+          />
+        );
+
+        if (!leftIcon && !rightIcon && !endSlot) return input;
+
+        return (
+          <div className="relative flex items-center">
+            {leftIcon && (
+              <span
+                className={cn(
+                  "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
+                  iconPositionLeft[size],
+                  iconClass[size]
+                )}
+                aria-hidden="true"
+              >
+                {leftIcon}
+              </span>
+            )}
+            {input}
+            {rightIcon && (
+              <span
+                className={cn(
+                  "text-muted-foreground pointer-events-none absolute top-1/2 flex -translate-y-1/2 items-center [&>svg]:h-full [&>svg]:w-full",
+                  iconPositionRight[size],
+                  iconClass[size]
+                )}
+                aria-hidden="true"
+              >
+                {rightIcon}
+              </span>
+            )}
+            {endSlot && <div className="absolute inset-y-0 right-0">{endSlot}</div>}
+          </div>
+        );
+      }}
+    </Field>
   );
 };
 Input.displayName = "Input";

@@ -86,7 +86,6 @@ import {
   PaginationItem,
   PaginationLink,
 } from "@/components/pagination/Pagination";
-import { InputField } from "@/components/input-field/InputField";
 import {
   Select,
   SelectTrigger,
@@ -267,9 +266,9 @@ describe("a11y — composite components", () => {
     );
   });
 
-  it("InputField", async () => {
+  it("Input with a label", async () => {
     await expectNoViolations(
-      wrap(<InputField label="Full name" id="fullname" placeholder="John Doe" />)
+      wrap(<Input label="Full name" id="fullname" placeholder="John Doe" />)
     );
   });
 

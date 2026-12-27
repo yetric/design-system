@@ -10,7 +10,7 @@ Don't put Tailwind classes such as `mt-4` in `className`. Our stylesheet only ha
 ## Example
 
 ```tsx
-import { AppShell, Grid, InputField, PageHeader, Select, Stack, StatCard } from "@yetric/ui";
+import { AppShell, Grid, Input, PageHeader, Select, Stack, StatCard } from "@yetric/ui";
 
 export default function Page() {
   return (
@@ -20,7 +20,7 @@ export default function Page() {
         <StatCard label="Today" value={12} note="3 more than yesterday" />
       </Grid>
       <Stack direction={{ base: "column", md: "row" }} gap="sm">
-        <InputField label="Search" type="search" />
+        <Input label="Search" type="search" />
         <Select label="Status" options={[{ value: "", label: "All" }]} />
       </Stack>
     </Stack>

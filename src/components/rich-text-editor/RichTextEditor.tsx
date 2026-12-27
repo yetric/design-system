@@ -22,13 +22,19 @@ import {
 } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { Field, getFieldIds, type FieldProps } from "../field/Field";
 import { useMessages } from "../../lib/messages";
 import { Button } from "../button/Button";
-import { InputField } from "../input-field/InputField";
+import { Input } from "../input/Input";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 import { Toolbar, ToolbarButton, ToolbarSeparator } from "../toolbar/Toolbar";
 
-export interface RichTextEditorProps {
+export interface RichTextEditorProps extends FieldProps {
+  id?: string;
+  /** Sends the HTML with a form. */
+  name?: string;
+  /** The element around the toolbar and the text. Focusing it focuses the text. */
+  ref?: React.Ref<HTMLDivElement>;
   value?: string;
   onChange?: (html: string) => void;
   placeholder?: string;
@@ -114,7 +120,7 @@ function LinkControl({
             save();
           }}
         >
-          <InputField
+          <Input
             label={messages.linkAddress}
             type="url"
             size="sm"
@@ -251,9 +257,40 @@ export function RichTextEditor({
   toolbar = true,
   minHeight = 200,
   "aria-label": ariaLabel,
+  label,
+  helpText,
+  error,
+  required,
+  id: idProp,
+  name,
+  ref,
 }: RichTextEditorProps) {
   const messages = useMessages();
   const placeholder = placeholderProp ?? messages.startWriting;
+  const ownId = React.useId();
+  const id = idProp ?? ownId;
+  const ids = getFieldIds(id, { label, helpText, error });
+  const [html, setHtml] = React.useState(value ?? "");
+  // The editor is set up once, so its attributes are kept as text and updated in an effect.
+  const attributes = React.useMemo(() => {
+    const all: Record<string, string | undefined> = {
+      id,
+      "aria-label": ids.labelId ? undefined : (ariaLabel ?? messages.textEditor),
+      "aria-labelledby": ids.labelId,
+      "aria-describedby": ids.describedBy,
+      "aria-invalid": error ? "true" : undefined,
+      "aria-required": required ? "true" : undefined,
+      "aria-multiline": "true",
+      "aria-disabled": String(disabled),
+      class: cn(
+        "ProseMirror min-h-full p-4 text-sm text-foreground outline-none",
+        disabled && "cursor-not-allowed opacity-50"
+      ),
+    };
+    return Object.fromEntries(
+      Object.entries(all).filter((entry): entry is [string, string] => entry[1] !== undefined)
+    );
+  }, [id, ids.labelId, ids.describedBy, ariaLabel, messages.textEditor, error, required, disabled]);
   const editor = useEditor({
     immediatelyRender: false,
     extensions: [
@@ -272,20 +309,15 @@ export function RichTextEditor({
     content: value ?? "",
     editable: !disabled,
     onUpdate: ({ editor: currentEditor }) => {
+      setHtml(currentEditor.getHTML());
       onChange?.(currentEditor.getHTML());
     },
-    editorProps: {
-      attributes: {
-        "aria-label": ariaLabel ?? messages.textEditor,
-        "aria-multiline": "true",
-        "aria-disabled": String(disabled),
-        class: cn(
-          "ProseMirror min-h-full p-4 text-sm text-foreground outline-none",
-          disabled && "cursor-not-allowed opacity-50"
-        ),
-      },
-    },
+    editorProps: { attributes },
   });
+
+  React.useEffect(() => {
+    editor?.setOptions({ editorProps: { attributes } });
+  }, [editor, attributes]);
 
   React.useEffect(() => {
     if (!editor) {
@@ -307,13 +339,22 @@ export function RichTextEditor({
   }, [editor, value]);
 
   return (
-    <div
-      className={cn(
-        "yetric-rich-text-editor border-input bg-card rounded-control outline-ring border has-[.ProseMirror:focus-visible]:outline-2 has-[.ProseMirror:focus-visible]:outline-offset-2",
-        className
-      )}
-    >
-      <style>{`
+    <Field as="group" id={id} label={label} helpText={helpText} error={error} required={required}>
+      <div
+        ref={ref}
+        // Focusing the frame focuses the text, not the first button of the toolbar.
+        tabIndex={-1}
+        onFocus={(event) => {
+          if (event.target !== event.currentTarget) return;
+          event.currentTarget.querySelector<HTMLElement>('[contenteditable="true"]')?.focus();
+        }}
+        className={cn(
+          "yetric-rich-text-editor bg-card rounded-control outline-ring border has-[.ProseMirror:focus-visible]:outline-2 has-[.ProseMirror:focus-visible]:outline-offset-2",
+          error ? "border-destructive" : "border-input",
+          className
+        )}
+      >
+        <style>{`
         .yetric-rich-text-editor .ProseMirror p.is-editor-empty:first-child::before {
           color: hsl(var(--muted-foreground));
           content: attr(data-placeholder);
@@ -351,12 +392,14 @@ export function RichTextEditor({
           padding: 0.75rem 1rem;
         }
       `}</style>
-      {toolbar && editor && <Controls editor={editor} disabled={disabled} />}
-      <EditorContent
-        editor={editor}
-        className="[&_.ProseMirror]:min-h-[var(--rich-text-editor-min-height)]"
-        style={{ ["--rich-text-editor-min-height" as string]: `${minHeight}px` }}
-      />
-    </div>
+        {toolbar && editor && <Controls editor={editor} disabled={disabled} />}
+        <EditorContent
+          editor={editor}
+          className="[&_.ProseMirror]:min-h-[var(--rich-text-editor-min-height)]"
+          style={{ ["--rich-text-editor-min-height" as string]: `${minHeight}px` }}
+        />
+        {name && !disabled && <input type="hidden" name={name} value={value ?? html} />}
+      </div>
+    </Field>
   );
 }

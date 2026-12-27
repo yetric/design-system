@@ -3,6 +3,7 @@
 import * as React from "react";
 import { Star } from "lucide-react";
 import { cn } from "../../lib/cn";
+import { Field, focusFirstPart, type FieldProps } from "../field/Field";
 import { useLocale, useMessages } from "../../lib/messages";
 import { type Size } from "../../lib/size";
 import { useControlled } from "../../lib/use-controlled";
@@ -15,10 +16,8 @@ const starSizeClass: Record<Size, string> = {
   xl: "size-8",
 };
 
-export interface RatingProps extends Omit<
-  React.HTMLAttributes<HTMLDivElement>,
-  "onChange" | "defaultValue"
-> {
+export interface RatingProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "onChange" | "defaultValue">, FieldProps {
   /** Current rating value. Read-only ratings can be parts of stars, such as 4.3. */
   value?: number;
   /** The first value, when the rating keeps track of its own. */
@@ -47,6 +46,12 @@ const Rating = ({
   color,
   readOnly = false,
   name,
+  label,
+  helpText,
+  error,
+  required,
+  id,
+  "aria-describedby": describedBy,
   ref,
   ...props
 }: RatingProps & { ref?: React.Ref<HTMLDivElement> }) => {
@@ -95,38 +100,58 @@ const Rating = ({
   }
 
   return (
-    <div
-      ref={ref}
-      role="radiogroup"
-      aria-label={messages.rating}
-      className={cn("inline-flex items-center", className)}
-      onMouseLeave={() => setHovered(null)}
-      {...props}
+    <Field
+      as="group"
+      id={id}
+      label={label}
+      helpText={helpText}
+      error={error}
+      required={required}
+      size={size}
+      describedBy={describedBy}
     >
-      {stars.map((index) => (
-        <label
-          key={index}
-          onMouseEnter={() => setHovered(index + 1)}
-          className={cn(
-            // Big enough to hit, without covering the star beside it.
-            "grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm transition-transform",
-            "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
-            "motion-safe:hover:scale-110 motion-safe:active:scale-95"
-          )}
+      {(control, { labelId }) => (
+        <div
+          ref={ref}
+          id={control.id}
+          role="radiogroup"
+          aria-label={labelId ? undefined : messages.rating}
+          aria-labelledby={labelId}
+          aria-describedby={control["aria-describedby"]}
+          aria-invalid={control["aria-invalid"]}
+          aria-required={required || undefined}
+          className={cn("inline-flex items-center self-start", className)}
+          onMouseLeave={() => setHovered(null)}
+          {...focusFirstPart}
+          {...props}
         >
-          <input
-            type="radio"
-            name={name ?? groupName}
-            value={index + 1}
-            checked={index + 1 === value}
-            onChange={() => setValue(index + 1)}
-            aria-label={messages.ratingValue(String(index + 1), count)}
-            className="sr-only"
-          />
-          {star(index)}
-        </label>
-      ))}
-    </div>
+          {stars.map((index) => (
+            <label
+              key={index}
+              onMouseEnter={() => setHovered(index + 1)}
+              className={cn(
+                // Big enough to hit, without covering the star beside it.
+                "grid min-h-6 min-w-6 cursor-pointer place-items-center rounded-sm transition-transform",
+                "has-focus-visible:outline-ring has-focus-visible:outline-2 has-focus-visible:outline-offset-2",
+                "motion-safe:hover:scale-110 motion-safe:active:scale-95"
+              )}
+            >
+              <input
+                type="radio"
+                name={name ?? groupName}
+                value={index + 1}
+                checked={index + 1 === value}
+                required={required}
+                onChange={() => setValue(index + 1)}
+                aria-label={messages.ratingValue(String(index + 1), count)}
+                className="sr-only"
+              />
+              {star(index)}
+            </label>
+          ))}
+        </div>
+      )}
+    </Field>
   );
 };
 Rating.displayName = "Rating";

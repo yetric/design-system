@@ -14,7 +14,7 @@ import {
   EmptyState,
   Heading,
   IconButton,
-  InputField,
+  Input,
   PageHeader,
   PageLayout,
   RadioGroup,
@@ -157,7 +157,7 @@ export default function Orders() {
         />
         <Stack gap="sm">
           <Stack direction="row" align="end" gap="sm" wrap="wrap">
-            <InputField
+            <Input
               ref={searchField}
               type="search"
               label="Sök"

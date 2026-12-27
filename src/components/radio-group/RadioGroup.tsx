@@ -5,6 +5,7 @@ import * as RadioGroupPrimitive from "@radix-ui/react-radio-group";
 import { Circle } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { Field, type FieldProps } from "../field/Field";
 import { type Size } from "../../lib/size";
 
 const radioItemSizeClass: Record<Size, string> = {
@@ -25,13 +26,45 @@ const radioIndicatorSizeClass: Record<Size, string> = {
 
 // ─── RadioGroup ───────────────────────────────────────────────────────────────
 
+export interface RadioGroupProps
+  extends React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root>, FieldProps {}
+
 const RadioGroup = ({
   className,
+  label,
+  helpText,
+  error,
+  required,
+  id,
+  "aria-describedby": describedBy,
   ref,
   ...props
-}: React.ComponentPropsWithoutRef<typeof RadioGroupPrimitive.Root> & {
+}: RadioGroupProps & {
   ref?: React.Ref<React.ComponentRef<typeof RadioGroupPrimitive.Root>>;
-}) => <RadioGroupPrimitive.Root ref={ref} className={cn("grid gap-2", className)} {...props} />;
+}) => (
+  <Field
+    as="group"
+    id={id}
+    label={label}
+    helpText={helpText}
+    error={error}
+    required={required}
+    describedBy={describedBy}
+  >
+    {(control, { labelId }) => (
+      <RadioGroupPrimitive.Root
+        ref={ref}
+        id={control.id}
+        required={required}
+        aria-labelledby={labelId}
+        aria-describedby={control["aria-describedby"]}
+        aria-invalid={control["aria-invalid"]}
+        className={cn("grid gap-2", className)}
+        {...props}
+      />
+    )}
+  </Field>
+);
 RadioGroup.displayName = RadioGroupPrimitive.Root.displayName;
 
 // ─── RadioGroupItem ───────────────────────────────────────────────────────────
