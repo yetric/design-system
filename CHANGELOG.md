@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.7](https://github.com/yetric/design-system/compare/v0.9.6...v0.9.7) (2026-12-27)
+
+
+### 🐛 Bug Fixes
+
+* names, focus and contrast for keyboard and screen reader users ([#105](https://github.com/yetric/design-system/issues/105)) ([b11ce65](https://github.com/yetric/design-system/commit/b11ce65c45a216359d2fccfaff76f4b720862367))
+
 ## [0.9.6](https://github.com/yetric/design-system/compare/v0.9.5...v0.9.6) (2026-12-26)
 
 
