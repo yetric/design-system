@@ -222,8 +222,12 @@ describe("Charts", () => {
 
     rerender(<PieChart data={[{ name: "All", value: 7 }]} donut />);
     expect(slices()).toHaveLength(1);
+    await user.hover(container.querySelector('[data-slice="All"]')!);
+    expect(container.querySelector(".bg-popover")).toHaveTextContent("All7");
     rerender(<PieChart data={[{ name: "A", value: 0 }]} />);
     expect(slices()).toHaveLength(0);
+    expect(container.querySelector(".bg-popover")).toBeNull();
+    expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
     rerender(<PieChart data={[]} />);
     expect(document.body.innerHTML).not.toMatch(/NaN|Infinity/);
   });

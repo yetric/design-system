@@ -52,13 +52,14 @@ export function PieChart({
   const total = sum(sizes.length);
   const slices = sizes.map((size, index) => ({
     size,
-    from: sum(index) / total,
-    to: sum(index + 1) / total,
+    from: total ? sum(index) / total : 0,
+    to: total ? sum(index + 1) / total : 0,
     color: colors[index % colors.length],
   }));
   const hole = donut ? RADIUS * 0.72 : 0;
 
-  const shown = showTooltip && active !== undefined ? slices[active] : undefined;
+  const shown =
+    showTooltip && active !== undefined && slices[active]?.size ? slices[active] : undefined;
   const [left, top] = shown ? at((shown.from + shown.to) / 2, (RADIUS + hole) / 2) : [0, 0];
 
   return (
