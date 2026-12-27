@@ -41,7 +41,7 @@ export function Example() {
 ## AI components
 
 ```tsx
-import { AIChat, useChat } from "@yetric/ui";
+import { AIChat, useChat } from "@yetric/ui/ai";
 
 export function Assistant() {
   const { messages, send, isLoading } = useChat({

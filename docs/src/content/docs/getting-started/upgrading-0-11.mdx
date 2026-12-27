@@ -3,7 +3,9 @@ title: Upgrading to 0.11
 description: What changed, and how to update an app.
 ---
 
-`@yetric/ui` now needs React 19.2 or later. Apps on React 19.2 that only use the components have nothing to do.
+Three things changed: `@yetric/ui` needs React 19.2 or later, some parts moved to their own import path, and five large libraries are no longer installed for you.
+
+## React 19.2
 
 | If your app | Do this |
 | --- | --- |
@@ -11,6 +13,54 @@ description: What changed, and how to update an app.
 | Passes `ref` to a component | Nothing. It works as before |
 | Uses `React.ElementRef<typeof Button>` | It still works. `React.ComponentRef<typeof Button>` is the name React uses now |
 
-## Why
-
 The library is for new apps, and they start on React 19. There, `ref` is a prop like any other, so the components no longer need `forwardRef`. React 19.2 adds `useEffectEvent` and `Activity`, which the library can now use.
+
+## New import paths
+
+| If your app imports from `@yetric/ui` | Import from |
+| --- | --- |
+| `Form`, `FormField` and the other form parts, or `useZodForm` | `@yetric/ui/form` |
+| `AIChat`, `AIMessage`, `PromptInput`, `StreamingText`, `SuggestionChips`, `ThinkingIndicator`, `ModelSelector` or their types | `@yetric/ui/ai` |
+| `useChat`, also from `@yetric/ui/hooks` | `@yetric/ui/ai` |
+
+```tsx
+// Before
+import { AIChat, Form, useChat } from "@yetric/ui";
+// After
+import { AIChat, useChat } from "@yetric/ui/ai";
+import { Form } from "@yetric/ui/form";
+```
+
+## Libraries your app installs
+
+An app that uses one of these components now installs its library. Apps that do not use them download less.
+
+| If your app uses | Install |
+| --- | --- |
+| `DataGrid` | `@tanstack/react-virtual` |
+| `MapView` | `leaflet` and `react-leaflet` |
+| `PhoneInput` | `react-phone-number-input` |
+| `RichTextEditor` | `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-link` and `@tiptap/extension-placeholder` |
+| `Tour` | `driver.js` |
+
+Without the library, the build stops with an error that names it.
+
+If your app runs Tailwind itself, with `@yetric/ui/tailwind.css`, and uses `Tour` or `MapView`, also add their styles:
+
+```css
+@import "driver.js/dist/driver.css" layer(components);
+@import "leaflet/dist/leaflet.css" layer(components);
+```
+
+Apps that import `@yetric/ui/styles` already have them.
+
+## Removed
+
+| Removed | Use |
+| --- | --- |
+| `Menubar` | `DropdownMenu`, one for each menu |
+| `NavigationMenu` | `AppShell` with `nav`, or `NavTabs` |
+
+## Stable and beta
+
+Components are now stable or beta. The list of beta components is in the [component reference](/components/reference/#stable-and-beta).

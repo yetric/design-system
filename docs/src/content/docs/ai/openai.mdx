@@ -51,7 +51,7 @@ import { Steps } from "@astrojs/starlight/components";
 3. **Wire to `useChat`**:
 
    ```tsx
-   import { AIChat, useChat } from "@yetric/ui";
+   import { AIChat, useChat } from "@yetric/ui/ai";
 
    async function* toStream(body: ReadableStream<Uint8Array>) {
      const reader = body.pipeThrough(new TextDecoderStream()).getReader();

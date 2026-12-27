@@ -1,6 +1,6 @@
 import { Sparkles } from "lucide-react";
+import { AIChat, useChat } from "@yetric/ui/ai";
 import {
-  AIChat,
   Drawer,
   DrawerBody,
   DrawerContent,
@@ -8,7 +8,6 @@ import {
   DrawerTitle,
   DrawerTrigger,
   IconButton,
-  useChat,
 } from "@yetric/ui";
 import { ask, suggestions } from "./assistant";
 

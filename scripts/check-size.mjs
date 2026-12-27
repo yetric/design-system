@@ -12,7 +12,7 @@ const budgets = [
   ["Table", `export { Table } from "@yetric/ui/table"`, 80],
   ["BarChart", `export { BarChart } from "@yetric/ui/charts"`, 20],
   ["All charts", `export * from "@yetric/ui/charts"`, 22],
-  ["Everything in the root", `export * from "@yetric/ui"`, 230],
+  ["Everything in the root", `export * from "@yetric/ui"`, 200],
 ];
 const heavy = /node_modules\/(@tiptap|leaflet|libphonenumber-js|driver\.js)\//;
 

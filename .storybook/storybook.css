@@ -1,4 +1,7 @@
 /* Not globals.css, which leaves out the classes that only stories use. */
 @import "tailwindcss" source(none);
 @import "../src/styles/tailwind.css";
+/* For the Tour and MapView stories. Apps add these themselves, see src/styles/tailwind.css. */
+@import "driver.js/dist/driver.css" layer(components);
+@import "leaflet/dist/leaflet.css" layer(components);
 @source "../src";

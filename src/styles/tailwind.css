@@ -11,10 +11,14 @@
 @import "./tokens.css";
 @import "./theme.css";
 @import "./base.css";
-/* Styles for the libraries behind the date pickers, tour and map, in a layer so ours and the app's win. */
+/*
+ * Styles for the library behind the date pickers, in a layer so ours and the app's win. An app
+ * that uses Tour or MapView adds the styles of their libraries itself, in the same way:
+ *
+ *   @import "driver.js/dist/driver.css" layer(components);
+ *   @import "leaflet/dist/leaflet.css" layer(components);
+ */
 @import "react-day-picker/style.css" layer(components);
-@import "driver.js/dist/driver.css" layer(components);
-@import "leaflet/dist/leaflet.css" layer(components);
 @import "./layout.css";
 
 @source "../components";

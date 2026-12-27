@@ -1,4 +1,4 @@
-import type { ChatMessage } from "@yetric/ui";
+import type { ChatMessage } from "@yetric/ui/ai";
 import { formatKronor, getOrders, STATUSES, type Order } from "./orders";
 
 export const suggestions = [
