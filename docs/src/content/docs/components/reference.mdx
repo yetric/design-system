@@ -41,7 +41,7 @@ The full component reference — including live examples, prop tables, and inter
     </tr>
     <tr>
       <td><strong>Navigation</strong></td>
-      <td><SbLink name="Breadcrumb" />, <SbLink name="Pagination" />, <SbLink name="Tabs" />, <SbLink name="NavTabs" />, <SbLink name="Stepper" />, <SbLink name="Menubar" />, <SbLink name="NavigationMenu" />, <SbLink name="NavItem" /></td>
+      <td><SbLink name="Breadcrumb" />, <SbLink name="Pagination" />, <SbLink name="Tabs" />, <SbLink name="NavTabs" />, <SbLink name="Stepper" />, <SbLink name="NavItem" /></td>
     </tr>
     <tr>
       <td><strong>Overlays</strong></td>
@@ -78,18 +78,34 @@ Most components come from the package root. Your app only gets the ones it uses:
 import { Button, Table } from "@yetric/ui";
 ```
 
-These bring large libraries, so each has its own path:
-
-```ts
-import { DataGrid } from "@yetric/ui/data-grid";
-import { PhoneInput } from "@yetric/ui/phone-input";
-import { RichTextEditor } from "@yetric/ui/rich-text-editor";
-import { MapView } from "@yetric/ui/map-view";
-import { Tour } from "@yetric/ui/tour";
-```
-
-Charts are small, and have their own path too:
+Charts, forms and the chat parts have their own paths:
 
 ```ts
 import { BarChart } from "@yetric/ui/charts";
+import { Form, useZodForm } from "@yetric/ui/form";
+import { AIChat, useChat } from "@yetric/ui/ai";
 ```
+
+These need a large library, so each has its own path, and your app installs the library:
+
+| Import | Install |
+| --- | --- |
+| `import { DataGrid } from "@yetric/ui/data-grid"` | `@tanstack/react-virtual` |
+| `import { MapView } from "@yetric/ui/map-view"` | `leaflet` and `react-leaflet` |
+| `import { PhoneInput } from "@yetric/ui/phone-input"` | `react-phone-number-input` |
+| `import { RichTextEditor } from "@yetric/ui/rich-text-editor"` | `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-link` and `@tiptap/extension-placeholder` |
+| `import { Tour } from "@yetric/ui/tour"` | `driver.js` |
+
+Without the library, the build stops with an error that names it.
+
+## Stable and beta
+
+A component is stable unless it is listed here. A beta component works and is tested, but its props may change in any release before 1.0, and in a minor release after that. Changes are in the upgrade guides.
+
+| Beta | Why |
+| --- | --- |
+| `AIChat`, `AIMessage`, `PromptInput`, `StreamingText`, `SuggestionChips`, `ThinkingIndicator`, `ModelSelector`, `useChat` | Chat is still finding its shape |
+| `DataGrid`, `Combobox`, `MultiSelect`, `AddressInput` | Being rebuilt on shared parts |
+| `RichTextEditor`, `MapView`, `Tour`, `PhoneInput` | Follow the libraries they are built on |
+| `LoginForm`, `SignupForm`, `FileUpload`, `VideoPlayer` | Parts are missing, such as password reset, upload progress and captions |
+| `ContextMenu`, `HoverCard`, `ColorPicker` | Not used by the rest of the library yet |

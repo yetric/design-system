@@ -1,5 +1,8 @@
 @import "tailwindcss" source(none);
 @import "./tailwind.css";
+/* The compiled stylesheet has the styles for Tour and MapView too. */
+@import "driver.js/dist/driver.css" layer(components);
+@import "leaflet/dist/leaflet.css" layer(components);
 
 /* Stories are left out, so their classes do not ship. */
 @source not "../**/*.stories.tsx";

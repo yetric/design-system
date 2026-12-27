@@ -27,7 +27,8 @@ When you change `starter/` or something it uses, run `pnpm build && pnpm test:st
 - **Styling:** see `docs/src/content/docs/getting-started/building-a-page.mdx`. Layout components take spacing names; buttons and fields take no layout props. Utilities must exist in our stylesheet, so apps never need Tailwind.
 - **Text:** every fixed text goes in `src/lib/messages.tsx`, in English and Swedish.
 - **Links:** use `AppLink`, so apps get their own router.
-- **Imports:** a component that needs a large library stays out of `src/index.ts`. `pnpm test:size` checks this.
+- **Imports:** a component that needs a large library stays out of `src/index.ts`, and the library is an optional peer that the app installs. `pnpm test:size` checks the first part. Form is at `@yetric/ui/form` and the chat parts at `@yetric/ui/ai`.
+- **Stability:** a component is stable unless `docs/src/content/docs/components/reference.mdx` lists it as beta.
 - **Starter app:** few dependencies: Vite, React, a small router and this library. No Next.js.
 - **Colors:** `src/styles/tokens.test.ts` keeps text at 4.5:1 or better in both themes.
 - **CSS:** `src/styles/layout.css` is generated. Change `src/lib/style-properties.ts` and run `node scripts/layout-css.mjs`.

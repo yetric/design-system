@@ -1,6 +1,9 @@
-// RichTextEditor, PhoneInput, MapView, Tour and DataGrid load large libraries, so they are only
-// available from their own path, such as "@yetric/ui/data-grid". Charts are small, but have always
-// had their own path too.
+// These are only available from their own path:
+// - RichTextEditor, PhoneInput, MapView, Tour and DataGrid, such as "@yetric/ui/data-grid". Each
+//   needs a large library that the app installs itself.
+// - Charts, from "@yetric/ui/charts".
+// - Form, from "@yetric/ui/form".
+// - The chat parts, from "@yetric/ui/ai".
 export * from "./components/accordion";
 export * from "./components/anchor";
 export * from "./components/alert";
@@ -30,7 +33,6 @@ export * from "./components/dropdown-menu";
 export * from "./components/empty-state";
 export * from "./components/fieldset";
 export * from "./components/file-upload";
-export * from "./components/form";
 export * from "./components/grid";
 export * from "./components/hover-card";
 export * from "./components/image";
@@ -40,17 +42,13 @@ export * from "./components/input-field";
 export * from "./components/kbd";
 export * from "./components/label";
 export * from "./components/loader";
-export * from "./components/menubar";
-export * from "./components/model-selector";
 export * from "./components/multi-select";
 export * from "./components/nav-item";
-export * from "./components/navigation-menu";
 export * from "./components/number-input";
 export * from "./components/pagination";
 export * from "./components/paper";
 export * from "./components/pin-input";
 export * from "./components/popover";
-export * from "./components/prompt-input";
 export * from "./components/progress";
 export * from "./components/radio-group";
 export * from "./components/rating";
@@ -63,15 +61,12 @@ export * from "./components/slider";
 export * from "./components/spoiler";
 export * from "./components/stack";
 export * from "./components/stepper";
-export * from "./components/streaming-text";
-export * from "./components/suggestion-chips";
 export * from "./components/switch";
 export * from "./components/table";
 export * from "./components/tabs";
 export * from "./components/tags-input";
 export * from "./components/text";
 export * from "./components/textarea";
-export * from "./components/thinking-indicator";
 export * from "./components/timeline";
 export * from "./components/toast";
 export * from "./components/toggle";
@@ -93,8 +88,6 @@ export * from "./lib/theme-script";
 export * from "./lib/variant";
 export * from "./lib/style-props";
 export * from "./components/address-input";
-export * from "./components/ai-chat";
-export * from "./components/ai-message";
 export * from "./hooks";
 export * from "./components/auth-forms";
 export * from "./components/command-palette";
