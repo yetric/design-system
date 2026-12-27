@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.10.0](https://github.com/yetric/design-system/compare/v0.9.11...v0.10.0) (2026-12-27)
+
+
+### ⚠ BREAKING CHANGES
+
+* use TanStack Table 9 ([#97](https://github.com/yetric/design-system/issues/97))
+
+### ✨ Features
+
+* use TanStack Table 9 ([#97](https://github.com/yetric/design-system/issues/97)) ([e84e49b](https://github.com/yetric/design-system/commit/e84e49b271a8e0ad9cd1d68995d524b9e7b25436))
+
 ## [0.9.11](https://github.com/yetric/design-system/compare/v0.9.10...v0.9.11) (2026-12-27)
 
 
