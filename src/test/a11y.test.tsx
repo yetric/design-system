@@ -339,26 +339,12 @@ describe("a11y — composite components", () => {
 });
 
 // ─── Advanced components ───────────────────────────────────────────────────────
-import { DataGrid, type DataGridColumn } from "@/components/data-grid/DataGrid";
 import { CommandPalette } from "@/components/command-palette/CommandPalette";
 import { VideoPlayer } from "@/components/video-player/VideoPlayer";
 import { RichTextEditor } from "@/components/rich-text-editor/RichTextEditor";
 import { Tour } from "@/components/tour/Tour";
 
 describe("a11y — advanced components", () => {
-  it("DataGrid", async () => {
-    type Row = { id: string; name: string; role: string };
-    const columns: DataGridColumn<Row>[] = [
-      { id: "name", header: "Name", accessorKey: "name" },
-      { id: "role", header: "Role", accessorKey: "role" },
-    ];
-    const data: Row[] = [
-      { id: "1", name: "Alice", role: "Admin" },
-      { id: "2", name: "Bob", role: "Editor" },
-    ];
-    await expectNoViolations(wrap(<DataGrid data={data} columns={columns} height={300} />));
-  });
-
   it("CommandPalette (closed)", async () => {
     const items = [
       { id: "new", label: "New file", onSelect: vi.fn() },

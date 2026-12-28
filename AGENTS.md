@@ -12,6 +12,8 @@ It runs the type check, lint, format check and unit tests at the same time. When
 
 If any step fails, fix it before committing.
 
+Each pull request gets pictures of the first story of every component, in both themes, compared with `main`. The job "Screenshots" lists what looks different in its summary and keeps the pictures as an artifact. It does not fail, so read the list when a change touches styles. Give a story the tag `screenshot` to include it, or `no-screenshot` to leave it out. To compare by hand: `pnpm build-storybook`, then `pnpm screenshots take storybook-static shots/new` on each branch, and `pnpm screenshots compare shots/old shots/new shots/diff`.
+
 When you add a component or change what a file imports, run `pnpm build && pnpm test:next`. It builds a Next.js app whose server page imports every path, and fails when a component that needs the browser lacks `"use client"`.
 
 When you change `starter/` or something it uses, run `pnpm build && pnpm test:starter`. It creates an app from the packed library and tests it in a browser. If the browser is missing, run `pnpm exec playwright install chromium` in the created app.

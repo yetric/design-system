@@ -221,6 +221,57 @@ function LoadingStory() {
   );
 }
 
+const manyRows = Array.from({ length: 10_000 }, (_, index) => ({
+  id: `INV-${String(index + 1).padStart(5, "0")}`,
+  client: `Client ${index + 1}`,
+  amount: (index * 37) % 9000,
+}));
+
+/**
+ * Ten thousand rows, and only the ones on screen are drawn. Sorting, search and selection work
+ * on all of them. Set `meta.width` on the columns that should not share the room equally.
+ */
+export const Virtual: Story = {
+  render: () => (
+    <Table
+      aria-label="Invoices"
+      virtual
+      searchable
+      striped
+      maxHeight="24rem"
+      data={manyRows}
+      getRowId={(row) => row.id}
+      onRowClick={() => {}}
+      columns={[
+        { accessorKey: "id", header: "Invoice", meta: { width: 140 } },
+        { accessorKey: "client", header: "Client" },
+        { accessorKey: "amount", header: "Amount", meta: { align: "end", width: 120 } },
+      ]}
+    />
+  ),
+  play: async ({ canvas, userEvent }) => {
+    const rows = () => canvas.getAllByRole("row");
+    await waitFor(() => expect(rows().length).toBeLessThan(60));
+    await expect(canvas.getByRole("table")).toHaveAttribute("aria-rowcount", "10001");
+    await expect(canvas.getByText("INV-00001")).toBeVisible();
+
+    // The end of the list is reached by scrolling, and still only a screenful is drawn.
+    const scroller = canvas.getByRole("table").parentElement as HTMLElement;
+    canvas.getByRole("button", { name: "INV-00001" }).focus();
+    scroller.scrollTop = scroller.scrollHeight;
+    await waitFor(() => expect(canvas.getByText("INV-10000")).toBeVisible());
+    // The row that had focus is no longer drawn, so the table has it.
+    await expect(scroller).toHaveFocus();
+    await expect(rows().length).toBeLessThan(60);
+    await expect(canvas.queryByText("INV-00001")).not.toBeInTheDocument();
+
+    // A search that leaves fewer rows than the place scrolled to still shows them.
+    await userEvent.type(canvas.getByRole("searchbox"), "Client 999");
+    await waitFor(() => expect(canvas.getByText("INV-00999")).toBeVisible());
+    await expect(canvas.getByRole("table")).toHaveAttribute("aria-rowcount", "12");
+  },
+};
+
 export const Loading: Story = {
   name: "Loading State",
   render: () => <LoadingStory />,

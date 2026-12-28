@@ -52,6 +52,7 @@
     "test:storybook": "vitest run --project storybook",
     "test:size": "node scripts/check-size.mjs",
     "test:starter": "node scripts/check-starter.mjs",
+    "screenshots": "node scripts/screenshots.mjs",
     "test:next": "node scripts/check-next.mjs"
   },
   "repository": {
@@ -107,7 +108,6 @@
     "zod": "^4.6.7"
   },
   "peerDependencies": {
-    "@tanstack/react-virtual": "^3.15.4",
     "@tiptap/extension-link": "^3.35.3",
     "@tiptap/extension-placeholder": "^3.35.3",
     "@tiptap/react": "^3.35.3",
@@ -120,9 +120,6 @@
     "react-phone-number-input": "^3.4.18"
   },
   "peerDependenciesMeta": {
-    "@tanstack/react-virtual": {
-      "optional": true
-    },
     "@tiptap/extension-link": {
       "optional": true
     },
@@ -156,7 +153,6 @@
     "@storybook/react-vite": "^11.1.0",
     "@tailwindcss/cli": "^4.3.5",
     "@tailwindcss/vite": "^4.3.5",
-    "@tanstack/react-virtual": "^3.15.4",
     "@testing-library/jest-dom": "^8.0.0",
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
@@ -176,6 +172,7 @@
     "oxlint": "^1.99.0",
     "oxlint-tsgolint": "^7.1.2000",
     "playwright": "^1.66.1",
+    "pngjs": "^7.0.0",
     "publint": "^0.3.25",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
