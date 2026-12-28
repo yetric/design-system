@@ -241,6 +241,7 @@ export const Virtual: Story = {
       maxHeight="24rem"
       data={manyRows}
       getRowId={(row) => row.id}
+      onRowClick={() => {}}
       columns={[
         { accessorKey: "id", header: "Invoice", meta: { width: 140 } },
         { accessorKey: "client", header: "Client" },
@@ -248,7 +249,7 @@ export const Virtual: Story = {
       ]}
     />
   ),
-  play: async ({ canvas }) => {
+  play: async ({ canvas, userEvent }) => {
     const rows = () => canvas.getAllByRole("row");
     await waitFor(() => expect(rows().length).toBeLessThan(60));
     await expect(canvas.getByRole("table")).toHaveAttribute("aria-rowcount", "10001");
@@ -256,10 +257,18 @@ export const Virtual: Story = {
 
     // The end of the list is reached by scrolling, and still only a screenful is drawn.
     const scroller = canvas.getByRole("table").parentElement as HTMLElement;
+    canvas.getByRole("button", { name: "INV-00001" }).focus();
     scroller.scrollTop = scroller.scrollHeight;
     await waitFor(() => expect(canvas.getByText("INV-10000")).toBeVisible());
+    // The row that had focus is no longer drawn, so the table has it.
+    await expect(scroller).toHaveFocus();
     await expect(rows().length).toBeLessThan(60);
     await expect(canvas.queryByText("INV-00001")).not.toBeInTheDocument();
+
+    // A search that leaves fewer rows than the place scrolled to still shows them.
+    await userEvent.type(canvas.getByRole("searchbox"), "Client 999");
+    await waitFor(() => expect(canvas.getByText("INV-00999")).toBeVisible());
+    await expect(canvas.getByRole("table")).toHaveAttribute("aria-rowcount", "12");
   },
 };
 

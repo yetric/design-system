@@ -293,12 +293,15 @@ function TableScroller({
   labelledBy,
   maxHeight,
   scrollRef,
+  focusable,
   children,
 }: {
   label?: string;
   labelledBy?: string;
   maxHeight?: string;
   scrollRef?: React.RefObject<HTMLDivElement | null>;
+  /** Can take focus from code, also while it does not scroll. */
+  focusable?: boolean;
   children: React.ReactNode;
 }) {
   const messages = useMessages();
@@ -315,6 +318,7 @@ function TableScroller({
         currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollLeft > 0)
       }
       className="focus-ring-inset group/scroller relative w-full overflow-auto"
+      {...(focusable && { tabIndex: -1 })}
       {...(scrolls && {
         tabIndex: 0,
         role: "group",
@@ -339,10 +343,14 @@ const FIRST_ROWS = 30;
 function useRowWindow(
   scroller: React.RefObject<HTMLDivElement | null>,
   count: number,
-  enabled: boolean
+  enabled: boolean,
+  /** Something that changes when the rows may have got another height, such as the density. */
+  look: unknown
 ) {
   const [rowHeight, setRowHeight] = useState(0);
   const [view, setView] = useState({ first: 0, visible: 0 });
+  // Whether focus is in a row. Such a row can scroll out of what is drawn.
+  const focusInRows = useRef(false);
 
   React.useLayoutEffect(() => {
     const element = scroller.current;
@@ -352,24 +360,57 @@ function useRowWindow(
       if (height === 0) return;
       setRowHeight(height);
       const first = Math.floor(element.scrollTop / height);
-      const visible = Math.ceil(element.clientHeight / height);
+      // Never more than a screenful, also when nothing limits the height of the table.
+      const room = Math.min(element.clientHeight, window.innerHeight);
+      const visible = Math.ceil(room / height);
       setView((old) => (old.first === first && old.visible === visible ? old : { first, visible }));
     };
     measure();
+    const onFocusIn = (event: FocusEvent) => {
+      focusInRows.current = Boolean((event.target as Element).closest("tbody"));
+    };
+    // Some browsers send this when the focused row is removed, and some send nothing.
+    const onFocusOut = (event: FocusEvent) => {
+      const row = event.target as Element;
+      const wasInRows = focusInRows.current;
+      focusInRows.current = false;
+      if (!wasInRows || event.relatedTarget) return;
+      queueMicrotask(() => {
+        if (!row.isConnected && !element.contains(document.activeElement)) {
+          element.focus({ preventScroll: true });
+        }
+      });
+    };
     element.addEventListener("scroll", measure, { passive: true });
+    element.addEventListener("focusin", onFocusIn);
+    element.addEventListener("focusout", onFocusOut);
+    // The table too: it changes height when its rows do.
     const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(element);
+    if (element.firstElementChild) observer?.observe(element.firstElementChild);
     return () => {
       element.removeEventListener("scroll", measure);
+      element.removeEventListener("focusin", onFocusIn);
+      element.removeEventListener("focusout", onFocusOut);
       observer?.disconnect();
     };
-  }, [scroller, enabled, count]);
+  }, [scroller, enabled, count, look]);
+
+  // A row that had focus is gone without a blur. The table takes focus, so Tab goes on from here.
+  React.useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!element || !focusInRows.current || element.contains(document.activeElement)) return;
+    focusInRows.current = false;
+    element.focus({ preventScroll: true });
+  }, [scroller, view]);
 
   if (!enabled) return { start: 0, end: count, before: 0, after: 0 };
   if (rowHeight === 0) return { start: 0, end: Math.min(count, FIRST_ROWS), before: 0, after: 0 };
+  // After a search there may be fewer rows than the place that was scrolled to.
+  const first = Math.max(0, Math.min(view.first, count - view.visible));
   // An even start, so that striped rows keep their color while scrolling.
-  const start = Math.max(0, view.first - EXTRA_ROWS) & ~1;
-  const end = Math.min(count, view.first + view.visible + EXTRA_ROWS);
+  const start = Math.max(0, first - EXTRA_ROWS) & ~1;
+  const end = Math.min(count, first + view.visible + EXTRA_ROWS);
   return { start, end, before: start * rowHeight, after: (count - end) * rowHeight };
 }
 
@@ -915,7 +956,7 @@ function DataMode<TData extends RowData>({
   const isCards = narrow === "cards" && !virtual;
   const scrollRef = useRef<HTMLDivElement>(null);
   const allRows = table.getRowModel().rows;
-  const rowWindow = useRowWindow(scrollRef, allRows.length, virtual && !isLoading);
+  const rowWindow = useRowWindow(scrollRef, allRows.length, virtual && !isLoading, density);
   const headerRows = table.getHeaderGroups().length;
   // The layout of cards removes the meaning of table elements, so it is written out.
   const role = (name: string) => (isCards ? { role: name } : {});
@@ -1126,6 +1167,7 @@ function DataMode<TData extends RowData>({
           <TableScroller
             label={ariaLabel}
             scrollRef={scrollRef}
+            focusable={virtual}
             maxHeight={maxHeight ?? (stickyHeader || virtual ? "70dvh" : undefined)}
           >
             <table
