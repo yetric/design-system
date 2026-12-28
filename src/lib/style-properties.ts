@@ -34,3 +34,11 @@ export const STYLE_PROPERTIES = {
 } as const;
 
 export type StyleProperty = keyof typeof STYLE_PROPERTIES;
+
+/** The props that can follow the width of a container, not of the screen. See Grid `follow`. */
+export const CONTAINER_PROPERTIES = [
+  "gap",
+  "gapX",
+  "gapY",
+  "cols",
+] as const satisfies StyleProperty[];

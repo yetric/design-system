@@ -1,7 +1,6 @@
 "use client";
 
 import * as React from "react";
-import { format as formatDate, type Locale } from "date-fns";
 import { CalendarDays } from "lucide-react";
 import {
   DayPicker,
@@ -15,7 +14,8 @@ import { type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { Field, type FieldControlProps, type FieldProps } from "../field/Field";
 import { useDateLocale } from "../../lib/date-locale";
-import { useMessages } from "../../lib/messages";
+import { dayFormatter, toDate, toPlainDate, type DateInput } from "../../lib/plain-date";
+import { useMessages, useLocale } from "../../lib/messages";
 import { Button } from "../button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
 
@@ -59,32 +59,47 @@ export interface DateRange {
   to?: Date;
 }
 
+/** Each end is a `Date`, or the day as text such as "2027-03-01". */
+export interface DateRangeInput {
+  from?: DateInput;
+  to?: DateInput;
+}
+
+/** The two days as "2027-03-01", or "" for one that is not chosen. */
+export interface DateRangeText {
+  from: string;
+  to: string;
+}
+
+const MEDIUM: Intl.DateTimeFormatOptions = { dateStyle: "medium" };
+
 export interface DateRangePickerProps extends FieldProps {
   id?: string;
   /** Sends the value with a form, as `2027-03-01/2027-03-31`. */
   name?: string;
   /** The button that opens the calendar. */
   ref?: React.Ref<HTMLButtonElement>;
-  value?: DateRange;
-  defaultValue?: DateRange;
-  onChange?: (range: DateRange | undefined) => void;
+  value?: DateRangeInput;
+  defaultValue?: DateRangeInput;
+  onChange?: (range: DateRange | undefined, text: DateRangeText) => void;
   placeholder?: string;
   size?: Size;
   radius?: Radius;
-  format?: string;
+  /** How the days are written, as options for `Intl.DateTimeFormat`. */
+  format?: Intl.DateTimeFormatOptions;
   disabled?: boolean;
-  minDate?: Date;
-  maxDate?: Date;
+  minDate?: DateInput;
+  maxDate?: DateInput;
   className?: string;
 }
 
-function formatRangeValue(value: DateRange | undefined, displayFormat: string, locale: Locale) {
+function formatRangeValue(value: DateRange | undefined, formatter: Intl.DateTimeFormat) {
   if (value?.from && value.to) {
-    return `${formatDate(value.from, displayFormat, { locale })} – ${formatDate(value.to, displayFormat, { locale })}`;
+    return `${formatter.format(value.from)} – ${formatter.format(value.to)}`;
   }
 
   if (value?.from) {
-    return `${formatDate(value.from, displayFormat, { locale })} –`;
+    return `${formatter.format(value.from)} –`;
   }
 
   return undefined;
@@ -98,10 +113,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
     placeholder,
     size = "md",
     radius = "control",
-    format = "PP",
+    format = MEDIUM,
     disabled = false,
-    minDate,
-    maxDate,
+    minDate: minInput,
+    maxDate: maxInput,
     label,
     helpText,
     controlClassName,
@@ -116,15 +131,34 @@ export function DateRangePicker(props: DateRangePickerProps) {
   const id = idProp ?? generatedId;
   const messages = useMessages();
   const locale = useDateLocale();
+  const language = useLocale();
   const [open, setOpen] = React.useState(false);
-  const [internalValue, setInternalValue] = React.useState<DateRange | undefined>(
+  const [internalValue, setInternalValue] = React.useState<DateRangeInput | undefined>(
     value ?? defaultValue
   );
   // An app may use undefined for "nothing chosen", so remember whether a value was ever given.
   const [isControlled, setIsControlled] = React.useState(value !== undefined);
   if (value !== undefined && !isControlled) setIsControlled(true);
 
-  const selectedValue = isControlled ? value : internalValue;
+  const chosen = isControlled ? value : internalValue;
+  const fromText = toDate(chosen?.from) ? toPlainDate(toDate(chosen?.from)!) : "";
+  const toText = toDate(chosen?.to) ? toPlainDate(toDate(chosen?.to)!) : "";
+  // From the texts, so that the same days give the same object.
+  const selectedValue = React.useMemo<DateRange | undefined>(
+    () => (fromText || toText ? { from: toDate(fromText), to: toDate(toText) } : undefined),
+    [fromText, toText]
+  );
+  const minText = toDate(minInput) && toPlainDate(toDate(minInput)!);
+  const maxText = toDate(maxInput) && toPlainDate(toDate(maxInput)!);
+  const minDate = React.useMemo(() => toDate(minText), [minText]);
+  const maxDate = React.useMemo(() => toDate(maxText), [maxText]);
+  // As text, since the options are often written in place and so new each time.
+  const formatText = JSON.stringify(format);
+  const formatter = React.useMemo(
+    () =>
+      dayFormatter(language, formatText === undefined ? undefined : JSON.parse(formatText), MEDIUM),
+    [language, formatText]
+  );
 
   const disabledDays = React.useMemo<Matcher[] | undefined>(() => {
     const matchers: Matcher[] = [];
@@ -146,7 +180,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         if (!isControlled) {
           setInternalValue(undefined);
         }
-        onChange?.(undefined);
+        onChange?.(undefined, { from: "", to: "" });
         return;
       }
 
@@ -155,7 +189,10 @@ export function DateRangePicker(props: DateRangePickerProps) {
       if (!isControlled) {
         setInternalValue(nextValue);
       }
-      onChange?.(nextValue);
+      onChange?.(nextValue, {
+        from: nextValue.from ? toPlainDate(nextValue.from) : "",
+        to: nextValue.to ? toPlainDate(nextValue.to) : "",
+      });
 
       if (
         selectedRange.from &&
@@ -168,7 +205,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
     [isControlled, onChange]
   );
 
-  const displayValue = formatRangeValue(selectedValue, format, locale);
+  const displayValue = formatRangeValue(selectedValue, formatter);
   const selectedRange = selectedValue?.from
     ? { from: selectedValue.from, to: selectedValue.to }
     : undefined;
@@ -233,11 +270,7 @@ export function DateRangePicker(props: DateRangePickerProps) {
         <input
           type="hidden"
           name={name}
-          value={
-            selectedValue?.from
-              ? `${formatDate(selectedValue.from, "yyyy-MM-dd")}/${selectedValue.to ? formatDate(selectedValue.to, "yyyy-MM-dd") : ""}`
-              : ""
-          }
+          value={selectedValue?.from ? `${fromText}/${toText}` : ""}
         />
       )}
     </>

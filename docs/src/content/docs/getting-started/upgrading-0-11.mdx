@@ -145,6 +145,34 @@ import { Field } from "@yetric/ui";
 | `rowHeight` | Nothing. The height of the first row is measured, and each row is one line |
 | `@tanstack/react-virtual` in your `package.json` | Remove it, unless your app uses it itself |
 
+## Dates as text
+
+`DatePicker` and `DateRangePicker` take the day as text, such as `"2027-03-01"`, as well as a `Date`. Text has no time and no time zone, so it is the same day in the database, on the server and for every user. A `Date` made from text with `new Date("2027-03-01")` is midnight in UTC, which is the day before for a user in New York.
+
+```tsx
+const [day, setDay] = useState("2027-03-01");
+
+<DatePicker label="Delivery" value={day} onChange={(_, text) => setDay(text)} />;
+```
+
+| What changed | Do this |
+| --- | --- |
+| `value`, `defaultValue`, `minDate` and `maxDate` take a `Date` or text | Nothing |
+| `onChange` gets the day as text in a second argument. For a range it is `{ from, to }` | Nothing |
+| `format` is options for `Intl.DateTimeFormat`, not a pattern for date-fns | `format="PPP"` becomes `format={{ dateStyle: "long" }}`, which is the default. `"PP"` is `{ dateStyle: "medium" }` |
+| The default text is "May 29, 2026", not "May 29th, 2026" | Change tests that look for the old text |
+| `toPlainDate(date)` and `toDate(text)` are exported | Use them in place of `toISOString().slice(0, 10)` |
+
+## Animations
+
+The library no longer uses the plugin `tailwindcss-animate`. The same classes (`animate-in`, `fade-in-0`, `zoom-in-95`, `slide-in-from-top-2` and the rest) are now ours.
+
+| What changed | Do this |
+| --- | --- |
+| `duration-*` and `ease-*` next to `animate-in` or `animate-out` now set the time and the curve of the animation. Before, every one took 150 ms | Nothing. `Drawer`, `Dialog` and `AlertDialog` now take 240 ms with the curve `--ease-out`, as their classes always said |
+| `slide-in-from-bottom` without a number slides the whole way in. Before, it moved 4 pixels | Nothing. `Drawer` now slides in from its edge, and so does a `Dialog` with `mobile="sheet"` on a phone |
+| An app with its own Tailwind build that imports `@yetric/ui/tailwind.css` gets the classes from us | Remove `tailwindcss-animate` from the app, unless it uses the plugin itself |
+
 ## Cards that are links
 
 | What changed | Do this |
