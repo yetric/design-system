@@ -90,7 +90,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 
 - **MF-13 (M) Generate the component docs, and ship them to agents.** `reference.mdx` is a table written by hand. Our apps are built with agents, and the starter has an `AGENTS.md`, but the package has no `llms.txt`. *Done when* props, examples, import path, size and stability level come from the source, and the package ships one text file with the same content. [DX-33, DX-44, PERF-45]
 
-- **MF-14 (M) Compare screenshots.** Nothing catches a visual change today. With MF-10 and MF-12 coming, that is a risk. *Done when* key stories are compared in both themes on each PR. Do it before MF-10. [DES-42]
+- ✅ **MF-14 (M) Compare screenshots.** Done (#129): the workflow "Screenshots" takes pictures of the first story of each component in both themes, from the pull request and from `main` on the same machine, and lists the differences. As first written: Nothing catches a visual change today. With MF-10 and MF-12 coming, that is a risk. *Done when* key stories are compared in both themes on each PR. Do it before MF-10. [DES-42]
 
 - **MF-15 (M) Use plain dates.** DatePicker takes and returns a `Date`, which can shift a day between time zones. *Done when* the date pickers also accept `YYYY-MM-DD` strings, send them in `FormData`, and our own code formats with `Intl` and not date-fns. Temporal can replace the inside later. [MWG-31, PERF-11]
 
