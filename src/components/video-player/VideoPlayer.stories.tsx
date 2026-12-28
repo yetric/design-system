@@ -17,7 +17,8 @@ const demoSources = [
 const meta = {
   title: "Components/VideoPlayer",
   component: VideoPlayer,
-  tags: ["autodocs"],
+  // They move by themselves, so two pictures are never the same.
+  tags: ["autodocs", "no-screenshot"],
   args: {
     src: demoSources,
     title: "Flower field demo",

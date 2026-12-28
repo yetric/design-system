@@ -3,11 +3,12 @@
 import * as React from "react";
 
 import { cn } from "../../lib/cn";
+import { Listbox, useListbox } from "../../lib/listbox";
+import { useMessages } from "../../lib/messages";
 import { type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { Field, type FieldProps } from "../field/Field";
 import { Input } from "../input/Input";
-import { Loader } from "../loader/Loader";
 
 export interface AddressSuggestion {
   id: string;
@@ -34,6 +35,12 @@ export interface AddressInputProps extends FieldProps {
   minChars?: number;
 }
 
+/**
+ * A text field that suggests addresses from a server while typing. The value is the text, so an
+ * address that is not in the list can still be written.
+ *
+ * Keys: arrows open the list and move, Enter takes the active suggestion, Escape closes.
+ */
 const AddressInput = ({
   className,
   debounceMs = 300,
@@ -56,31 +63,42 @@ const AddressInput = ({
   name,
   ref,
 }: AddressInputProps & { ref?: React.Ref<HTMLInputElement> }) => {
+  const messages = useMessages();
   const generatedId = React.useId();
-  const inputId = idProp ?? generatedId;
-  const listboxId = `${inputId}-suggestions`;
-  const inputRef = React.useRef<HTMLInputElement | null>(null);
-  const blurTimeoutRef = React.useRef<number | undefined>(undefined);
+  const id = idProp ?? generatedId;
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  React.useImperativeHandle(ref, () => inputRef.current as HTMLInputElement);
   const requestIdRef = React.useRef(0);
 
   const [inputValue, setInputValue] = React.useState(value ?? defaultValue ?? "");
   const [suggestions, setSuggestions] = React.useState<AddressSuggestion[]>([]);
-  const [highlightedIndex, setHighlightedIndex] = React.useState(-1);
   const [isLoading, setIsLoading] = React.useState(false);
-  const [isOpen, setIsOpen] = React.useState(false);
+  // An older answer is not offered while the next one is on its way.
+  const options = (isLoading ? [] : suggestions).map((suggestion) => ({
+    value: suggestion.id,
+    label: suggestion.label,
+    suggestion,
+  }));
 
-  const setRefs = React.useCallback(
-    (node: HTMLInputElement | null) => {
-      inputRef.current = node;
-
-      if (typeof ref === "function") {
-        ref(node);
-      } else if (ref) {
-        ref.current = node;
-      }
+  const listbox = useListbox({
+    id,
+    options,
+    disabled,
+    canOpen: () => inputValue.trim().length >= minChars && (isLoading || options.length > 0),
+    onChoose: ({ suggestion }) => {
+      setInputValue(suggestion.value);
+      setSuggestions([]);
+      setTyped(null);
+      listbox.close();
+      onChange?.(suggestion.value);
+      onSuggestionSelect?.(suggestion);
     },
-    [ref]
-  );
+  });
+  // The search below runs later, and must reach the list as it is then.
+  const latest = React.useRef(listbox);
+  React.useEffect(() => {
+    latest.current = listbox;
+  });
 
   // An app may empty the field with undefined, so remember whether a value was ever given.
   const wasControlled = React.useRef(value !== undefined);
@@ -93,136 +111,43 @@ const AddressInput = ({
     }
   }, [value]);
 
+  // What was typed last. A chosen suggestion is not searched for again.
+  // An object, so that typing the same text again searches again.
+  const [typed, setTyped] = React.useState<{ text: string } | null>(null);
   React.useEffect(() => {
-    return () => {
-      window.clearTimeout(blurTimeoutRef.current);
-    };
-  }, []);
-
-  React.useEffect(() => {
-    const query = inputValue.trim();
+    const query = (typed?.text ?? "").trim();
+    const requestId = ++requestIdRef.current;
 
     if (disabled || query.length < minChars) {
-      requestIdRef.current += 1;
       setIsLoading(false);
-      setIsOpen(false);
       setSuggestions([]);
-      setHighlightedIndex(-1);
+      latest.current.close();
       return;
     }
-
-    const requestId = requestIdRef.current + 1;
-    requestIdRef.current = requestId;
 
     const timeoutId = window.setTimeout(async () => {
       setIsLoading(true);
-      setIsOpen(true);
-
+      latest.current.setOpen(true);
+      let results: AddressSuggestion[] = [];
       try {
-        const results = await onSearch(query);
-
-        if (requestIdRef.current !== requestId) {
-          return;
-        }
-
-        setSuggestions(results);
-        setHighlightedIndex(results.length > 0 ? 0 : -1);
-        setIsOpen(true);
+        results = await onSearch(query);
       } catch {
-        if (requestIdRef.current !== requestId) {
-          return;
-        }
-
-        setSuggestions([]);
-        setHighlightedIndex(-1);
-        setIsOpen(true);
-      } finally {
-        if (requestIdRef.current === requestId) {
-          setIsLoading(false);
-        }
+        // Shown as no results.
       }
+      if (requestIdRef.current !== requestId) return;
+      setSuggestions(results);
+      setIsLoading(false);
+      latest.current.setOpen(true);
+      // The first answer can be taken with Enter.
+      latest.current.setActive(results.length > 0 ? 0 : -1);
     }, debounceMs);
 
-    return () => {
-      window.clearTimeout(timeoutId);
-    };
-  }, [debounceMs, disabled, inputValue, minChars, onSearch]);
-
-  const selectSuggestion = React.useCallback(
-    (suggestion: AddressSuggestion) => {
-      window.clearTimeout(blurTimeoutRef.current);
-      setInputValue(suggestion.value);
-      setSuggestions([]);
-      setHighlightedIndex(-1);
-      setIsOpen(false);
-      onChange?.(suggestion.value);
-      onSuggestionSelect?.(suggestion);
-      inputRef.current?.focus();
-    },
-    [onChange, onSuggestionSelect]
-  );
-
-  const handleInputChange = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const nextValue = event.target.value;
-    setInputValue(nextValue);
-    setHighlightedIndex(-1);
-    onChange?.(nextValue);
-  };
-
-  const handleInputFocus = () => {
-    window.clearTimeout(blurTimeoutRef.current);
-
-    if (
-      !disabled &&
-      inputValue.trim().length >= minChars &&
-      (isLoading || suggestions.length > 0)
-    ) {
-      setIsOpen(true);
-    }
-  };
-
-  const handleInputBlur = () => {
-    blurTimeoutRef.current = window.setTimeout(() => {
-      setIsOpen(false);
-    }, 100);
-  };
-
-  const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
-    if (event.key === "Escape") {
-      setIsOpen(false);
-      setHighlightedIndex(-1);
-      return;
-    }
-
-    if (!isOpen || suggestions.length === 0) {
-      return;
-    }
-
-    if (event.key === "ArrowDown") {
-      event.preventDefault();
-      setHighlightedIndex((currentIndex) =>
-        currentIndex < suggestions.length - 1 ? currentIndex + 1 : 0
-      );
-      return;
-    }
-
-    if (event.key === "ArrowUp") {
-      event.preventDefault();
-      setHighlightedIndex((currentIndex) =>
-        currentIndex > 0 ? currentIndex - 1 : suggestions.length - 1
-      );
-      return;
-    }
-
-    if (event.key === "Enter" && highlightedIndex >= 0) {
-      event.preventDefault();
-      selectSuggestion(suggestions[highlightedIndex]);
-    }
-  };
+    return () => window.clearTimeout(timeoutId);
+  }, [debounceMs, disabled, typed, minChars, onSearch]);
 
   return (
     <Field
-      id={inputId}
+      id={id}
       label={label}
       helpText={helpText}
       error={error}
@@ -232,75 +157,37 @@ const AddressInput = ({
       controlClassName={controlClassName}
     >
       {(control, { className: controlClass }) => (
-        <div className={cn("relative w-full", controlClass)}>
+        <div className={cn("relative w-full", controlClass)} {...listbox.rootProps}>
           <Input
-            ref={setRefs}
+            ref={inputRef}
             {...control}
+            {...listbox.inputProps}
             name={name}
             size={size}
             radius={radius}
             error={Boolean(error)}
             type="text"
-            role="combobox"
             value={inputValue}
             disabled={disabled}
             placeholder={placeholder}
-            onChange={handleInputChange}
-            onFocus={handleInputFocus}
-            onBlur={handleInputBlur}
-            onKeyDown={handleKeyDown}
-            aria-autocomplete="list"
-            aria-controls={isOpen ? listboxId : undefined}
-            aria-expanded={isOpen}
-            aria-activedescendant={
-              highlightedIndex >= 0
-                ? `${listboxId}-option-${suggestions[highlightedIndex]?.id}`
-                : undefined
+            onChange={(event) => {
+              setInputValue(event.target.value);
+              setTyped({ text: event.target.value });
+              listbox.setActive(-1);
+              onChange?.(event.target.value);
+            }}
+            onFocus={() => listbox.show()}
+            onKeyDown={(event) => listbox.handleKey(event, { homeEnd: false, freeText: true })}
+          />
+          <Listbox
+            listbox={listbox}
+            options={options}
+            label={label ?? messages.suggestions}
+            isSelected={() => false}
+            status={
+              isLoading ? messages.loading : options.length === 0 ? messages.noResults : undefined
             }
           />
-
-          {isOpen && (
-            <div
-              id={listboxId}
-              role="listbox"
-              className={cn(
-                "border-border bg-popover text-popover-foreground absolute top-full z-[var(--z-dropdown)] mt-2 w-full overflow-hidden rounded-md border shadow-md"
-              )}
-            >
-              {isLoading ? (
-                <div className="text-muted-foreground flex items-center gap-2 px-3 py-3 text-sm">
-                  <Loader size="sm" label="Searching addresses" />
-                  <span>Searching...</span>
-                </div>
-              ) : suggestions.length === 0 ? (
-                <div className="text-muted-foreground px-3 py-3 text-sm">No results found</div>
-              ) : (
-                <ul className="max-h-72 overflow-y-auto py-1">
-                  {suggestions.map((suggestion, index) => (
-                    <li key={suggestion.id}>
-                      <button
-                        id={`${listboxId}-option-${suggestion.id}`}
-                        type="button"
-                        role="option"
-                        aria-selected={index === highlightedIndex}
-                        className={cn(
-                          "flex w-full items-start px-3 py-2 text-left text-sm transition-colors",
-                          index === highlightedIndex
-                            ? "bg-accent text-accent-foreground"
-                            : "text-foreground hover:bg-accent/50"
-                        )}
-                        onMouseDown={(event) => event.preventDefault()}
-                        onMouseEnter={() => setHighlightedIndex(index)}
-                        onClick={() => selectSuggestion(suggestion)}
-                      >
-                        {suggestion.label}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-          )}
         </div>
       )}
     </Field>
