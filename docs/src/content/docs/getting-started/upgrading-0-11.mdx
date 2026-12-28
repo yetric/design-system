@@ -37,7 +37,6 @@ An app that uses one of these components now installs its library. Apps that do 
 
 | If your app uses | Install |
 | --- | --- |
-| `DataGrid` | `@tanstack/react-virtual` |
 | `MapView` | `leaflet` and `react-leaflet` |
 | `PhoneInput` | `react-phone-number-input` |
 | `RichTextEditor` | `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-link` and `@tiptap/extension-placeholder` |
@@ -102,6 +101,19 @@ Every form control takes these, and they mean the same everywhere:
 
 New: `defaultValue` on `PinInput`, `DatePicker`, `DateRangePicker`, `PhoneInput`, `AddressInput`, `ColorPicker` and `RichTextEditor`. `size` and `radius` on `DatePicker`, `DateRangePicker`, `PhoneInput` and `AddressInput`. `disabled` on `Rating`.
 
+## Fields with a list
+
+`Combobox`, `MultiSelect` and `AddressInput` share one list, so the keys work the same in all three: the arrows open the list and move, Home and End jump, Enter chooses and Escape closes.
+
+| What changed | Do this |
+| --- | --- |
+| The first arrow key in `Combobox` opens the list on the chosen option, or on the first one. Before, it only opened the list | Nothing |
+| `MultiSelect` options take `description` and `icon`, and the search finds å when typing a | Nothing |
+| The arrows in `MultiSelect` skip options that cannot be chosen | Nothing |
+| A list with more than 100 options is drawn 100 at a time | Nothing. A test that counts the options sees 100 at first |
+| The texts in the list of `AddressInput` follow the language of the app | Nothing |
+| `ModelSelector` is a `Select`: it takes `label`, `helpText`, `error`, `name`, `defaultValue` and `size`, and its ref is the button | A test that used `selectOptions` on it must click the button and then the option |
+
 For a control of your own, `Field` gives the same label, help and error:
 
 ```tsx
@@ -111,6 +123,27 @@ import { Field } from "@yetric/ui";
   {(control) => <input type="color" {...control} />}
 </Field>;
 ```
+
+## One table
+
+`DataGrid` is gone. `Table` has a `virtual` option that draws only the rows on screen, and with it everything else that `Table` can do: search, filters, selection, state from the app and a text for no rows in the language of the app.
+
+```tsx
+<Table virtual data={rows} columns={columns} maxHeight="400px" aria-label="Orders" />
+```
+
+| `DataGrid` | `Table` with `virtual` |
+| --- | --- |
+| `import { DataGrid } from "@yetric/ui/data-grid"` | `import { Table } from "@yetric/ui"` |
+| `columns` as `DataGridColumn`, with `id`, `header` and `accessorKey` | `ColumnDef`, with the same three |
+| `cell: (value, row) => …` | `cell: ({ getValue, row }) => …`, with the row in `row.original` |
+| `width: 200` on a column | `meta: { width: 200 }` |
+| `sortable: false` | `enableSorting: false` |
+| `loading` | `isLoading` |
+| `emptyMessage` | `emptyState` |
+| `height={400}` | `maxHeight="400px"`. Without it the rows scroll at 70% of the screen height |
+| `rowHeight` | Nothing. The height of the first row is measured, and each row is one line |
+| `@tanstack/react-virtual` in your `package.json` | Remove it, unless your app uses it itself |
 
 ## Dates as text
 
@@ -134,6 +167,7 @@ const [day, setDay] = useState("2027-03-01");
 
 | Removed | Use |
 | --- | --- |
+| `DataGrid` | `Table` with `virtual`, see above |
 | `InputField` | `Input`, see above |
 | `Menubar` | `DropdownMenu`, one for each menu |
 | `NavigationMenu` | `AppShell` with `nav`, or `NavTabs` |
