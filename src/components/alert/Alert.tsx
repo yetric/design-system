@@ -12,10 +12,14 @@ const alertVariants = cva("relative flex gap-3 border", {
   variants: {
     variant: {
       default: "bg-background border-border text-foreground",
-      info: "bg-info/10 border-info/30 text-foreground",
-      success: "bg-success/10 border-success/30 text-foreground",
-      warning: "bg-warning/10 border-warning/30 text-foreground",
-      destructive: "bg-destructive/10 border-destructive/30 text-foreground",
+      // On a dark page a color needs more of itself before it shows.
+      info: "bg-info/10 border-info/30 text-foreground dark:bg-info/16 dark:border-info/45",
+      success:
+        "bg-success/10 border-success/30 text-foreground dark:bg-success/16 dark:border-success/45",
+      warning:
+        "bg-warning/10 border-warning/30 text-foreground dark:bg-warning/16 dark:border-warning/45",
+      destructive:
+        "bg-destructive/10 border-destructive/30 text-foreground dark:bg-destructive/16 dark:border-destructive/45",
     },
     size: {
       sm: "px-3 py-2 text-sm",

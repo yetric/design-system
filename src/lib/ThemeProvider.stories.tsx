@@ -3,6 +3,7 @@ import * as React from "react";
 import {
   ThemeProvider,
   useTheme,
+  MONOCHROME,
   PRIMARY_COLORS,
   RADIUS_PRESETS,
   type Theme,
@@ -10,6 +11,7 @@ import {
   type RadiusPreset,
   type ThemeConfig,
 } from "./theme";
+import { Anchor } from "../components/anchor/Anchor";
 import { Button } from "../components/button/Button";
 import { Badge } from "../components/badge/Badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/card/Card";
@@ -334,6 +336,30 @@ export const SquareGreen: Story = {
           <Button variant="primary">Primary</Button>
           <Button variant="outline">Outline</Button>
           <Input placeholder="Input" />
+        </CardContent>
+      </Card>
+    </ThemeProvider>
+  ),
+};
+
+/** Black and white: the brand color is ink and the grays have no color. Status still has color. */
+export const Monochrome: Story = {
+  render: () => (
+    <ThemeProvider defaultTheme="light" config={MONOCHROME}>
+      <Card className="w-[340px]">
+        <CardHeader>
+          <CardTitle>Black and white</CardTitle>
+          <CardDescription>config=MONOCHROME</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-wrap gap-2">
+          <Button variant="primary">Primary</Button>
+          <Button variant="outline">Outline</Button>
+          <Button variant="warning">Warning</Button>
+          <Input aria-label="Text" placeholder="Input" />
+          <p className="text-sm">
+            A link in the text is <Anchor href="#underlined">underlined</Anchor>, since ink is the
+            color of the text.
+          </p>
         </CardContent>
       </Card>
     </ThemeProvider>

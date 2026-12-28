@@ -39,6 +39,7 @@ export const PRIMARY_COLORS = [
   "cyan",
   "lime",
   "yellow",
+  "ink",
 ] as const;
 
 export type PrimaryColor = (typeof PRIMARY_COLORS)[number];
@@ -48,6 +49,11 @@ export interface ColorStop {
   primary: string;
   /** HSL channel values for --primary-foreground */
   foreground: string;
+  /**
+   * HSL channel values under the pointer. Without it the color moves toward the text color, which
+   * shows nothing when the brand color is the text color.
+   */
+  hover?: string;
 }
 
 export interface ColorPaletteEntry {
@@ -57,6 +63,12 @@ export interface ColorPaletteEntry {
 
 const WHITE = "0 0% 100%";
 const DARK = "240 6% 7%"; // Radix slate-1 (dark)
+
+/** The brand color of the library itself, the same as in tokens.css. */
+export const DEFAULT_PRIMARY: ColorPaletteEntry = {
+  light: { primary: "180.6 98.4% 22.7%", foreground: WHITE },
+  dark: { primary: "180.6 96.7% 43.5%", foreground: "187.7 100% 3.7%" },
+};
 
 /** Step 11 of the matching Radix scale; `grape` is Radix purple. Labels reach at least 4.5:1. */
 export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
@@ -108,6 +120,11 @@ export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
     light: { primary: "41 100% 28.8%", foreground: WHITE },
     dark: { primary: "53 90% 62%", foreground: DARK },
   },
+  // No color: almost black in light mode and almost white in dark mode.
+  ink: {
+    light: { primary: "220 14% 14%", foreground: WHITE, hover: "220 9% 32%" },
+    dark: { primary: "220 12% 92%", foreground: DARK, hover: "220 8% 74%" },
+  },
 };
 
 // ─── Radius presets ───────────────────────────────────────────────────────────
@@ -130,7 +147,7 @@ export type HexColor = `#${string}`;
 type Mode = "light" | "dark";
 
 /** The brand color as given, before it is made readable. */
-function givenColor(color: ThemeConfig["primaryColor"] = "blue", mode: Mode): string {
+function givenColor(color: ThemeConfig["primaryColor"] = DEFAULT_PRIMARY, mode: Mode): string {
   const value = typeof color === "string" ? color : color[mode];
   if (typeof value === "object") return value.primary;
   return value.startsWith("#")
@@ -138,6 +155,8 @@ function givenColor(color: ThemeConfig["primaryColor"] = "blue", mode: Mode): st
     : COLOR_PALETTES[value as PrimaryColor][mode].primary;
 }
 
+// The grays of the library have its own brand color in them. With another brand color they would
+// look wrong, so then the grays are slate unless the app chooses.
 function surfaceTokens({ neutral = "slate", tint, primaryColor }: ThemeConfig, mode: Mode) {
   if (!tint) return neutralTokens(neutral, mode);
   const color = tint === true ? givenColor(primaryColor, mode) : givenColor(tint, mode);
@@ -180,16 +199,27 @@ function headerTokens({ primaryColor }: ThemeConfig, mode: Mode): string {
   ].join(";");
 }
 
+/**
+ * A look in black and white: the brand color is ink, and the grays have no color in them. What has
+ * color is then status and charts.
+ */
+export const MONOCHROME = { primaryColor: "ink", neutral: "gray" } as const satisfies ThemeConfig;
+
 // ─── ThemeConfig ──────────────────────────────────────────────────────────────
 
 export interface ThemeConfig {
   /**
    * The brand color: a hex color such as "#1a7f4b", one per mode, or a ready-made palette. Hex colors
    * are made darker in light mode and lighter in dark mode, until text in and on them reaches 4.5:1.
-   * Values for both color and foreground are used as they are. Defaults to "blue".
+   * Values for both color and foreground are used as they are. Defaults to the turquoise of the
+   * library.
    */
   primaryColor?: PrimaryColor | HexColor | { light: HexColor; dark: HexColor } | ColorPaletteEntry;
-  /** Tone of the grays in backgrounds, text and borders. Defaults to "slate". */
+  /**
+   * Tone of the grays in backgrounds, text and borders. Without it, and without a brand color, the
+   * grays are those of the library, which have a little of its turquoise in them. With a brand
+   * color it defaults to "slate".
+   */
   neutral?: Neutral;
   /**
    * Colors backgrounds and borders with the brand color, or with another color, which can differ
@@ -224,13 +254,25 @@ export interface ThemeConfig {
 export function themeConfigCss(config: ThemeConfig, scope = ""): string {
   const root: string[] = [];
   const dark: string[] = [];
-  const { neutral = "slate", tint, primaryColor, header } = config;
-  if (neutral !== "slate" || tint) {
+  // Slate grays that the app did not ask for. They have no weight, so the app's own stylesheet
+  // still wins over them, as it does over the grays of the library.
+  const quiet: Record<Mode, string[]> = { light: [], dark: [] };
+  const { neutral, tint, primaryColor, header } = config;
+  if (neutral || tint || primaryColor) {
     const tokens = (mode: Mode) =>
       Object.entries(surfaceTokens(config, mode)).map(([name, value]) => `--${name}:${value}`);
-    root.push(...tokens("light"));
-    dark.push(...tokens("dark"));
+    const isAsked = Boolean(neutral || tint);
+    (isAsked ? root : quiet.light).push(...tokens("light"));
+    (isAsked ? dark : quiet.dark).push(...tokens("dark"));
   }
+  const named =
+    typeof primaryColor === "string" && !primaryColor.startsWith("#")
+      ? COLOR_PALETTES[primaryColor as PrimaryColor]
+      : undefined;
+  if (named?.light.hover) root.push(`--primary-hover:hsl(${named.light.hover})`);
+  if (named?.dark.hover) dark.push(`--primary-hover:hsl(${named.dark.hover})`);
+  // A link in ink looks like the text around it, so it is underlined.
+  if (primaryColor === "ink") root.push("--link-underline:underline");
 
   if (primaryColor || tint) {
     const colors = ({ primary, foreground }: ColorStop) => [
@@ -254,6 +296,8 @@ export function themeConfigCss(config: ThemeConfig, scope = ""): string {
   }
 
   const css =
+    (quiet.light.length ? `:where(:root${scope}){${quiet.light.join(";")}}` : "") +
+    (quiet.dark.length ? `:where(.dark${scope}){${quiet.dark.join(";")}}` : "") +
     (root.length ? `:root${scope}{${root.join(";")}}` : "") +
     (dark.length ? `.dark${scope}{${dark.join(";")}}` : "") +
     (header === "brand"

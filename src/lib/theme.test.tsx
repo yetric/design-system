@@ -9,6 +9,7 @@ import {
   useTheme,
   themeConfigCss,
   COLOR_PALETTES,
+  MONOCHROME,
   RADIUS_VALUES,
   type ThemeConfig,
 } from "./theme";
@@ -162,8 +163,37 @@ describe("themeConfigCss", () => {
 
   it("sets a named color for light and dark mode", () => {
     const css = themeConfigCss({ primaryColor: "green" });
-    expect(css).toContain(`:root{--primary:${COLOR_PALETTES.green.light.primary};`);
-    expect(css).toContain(`.dark{--primary:${COLOR_PALETTES.green.dark.primary};`);
+    expect(css).toMatch(new RegExp(`:root{[^}]*--primary:${COLOR_PALETTES.green.light.primary};`));
+    expect(css).toMatch(new RegExp(`\\.dark{[^}]*--primary:${COLOR_PALETTES.green.dark.primary};`));
+  });
+
+  it("gives an app with its own brand color slate grays, not the turquoise ones of the library", () => {
+    const css = themeConfigCss({ primaryColor: "green" });
+    expect(css).toContain(`--background:${neutralTokens("slate", "light").background}`);
+    expect(themeConfigCss({ radius: "lg" })).not.toContain("--background");
+  });
+
+  it("gives those grays no weight, so the app's own stylesheet wins over them", () => {
+    const css = themeConfigCss({ primaryColor: "green" });
+    expect(css).toMatch(/^:where\(:root\)\{--background:[^}]+\}:where\(\.dark\)\{--background:/);
+    expect(css).toMatch(/\}:root\{--primary:/);
+    // Grays the app asked for are as before.
+    expect(themeConfigCss({ primaryColor: "green", neutral: "sand" })).toMatch(
+      /^:root\{--background:/
+    );
+    expect(themeConfigCss({ primaryColor: "green" }, '[data-look="A"]')).toContain(
+      ':where(:root[data-look="A"]){--background:'
+    );
+  });
+
+  it("has a brand color without color, for a look in black and white", () => {
+    const css = themeConfigCss(MONOCHROME);
+    expect(css).toContain(`--primary:${COLOR_PALETTES.ink.light.primary}`);
+    expect(css).toContain(`--background:${neutralTokens("gray", "light").background}`);
+    // Ink is the color of the text, so hover has its own color and links are underlined.
+    expect(css).toContain(`--primary-hover:hsl(${COLOR_PALETTES.ink.light.hover})`);
+    expect(css).toContain("--link-underline:underline");
+    expect(themeConfigCss({ primaryColor: "green" })).not.toContain("--link-underline");
   });
 
   it("accepts an app's own brand color", () => {
@@ -174,7 +204,7 @@ describe("themeConfigCss", () => {
       },
     });
     expect(css).toContain("--primary:262 60% 45%");
-    expect(css).toContain(".dark{--primary:262 80% 80%");
+    expect(css).toMatch(/\.dark{[^}]*--primary:262 80% 80%/);
   });
 
   it.each(["#ffd400", "#1a7f4b", "#e6007e", "#000", "#ffffff", "#7dd3fc"] as const)(
@@ -211,7 +241,7 @@ describe("themeConfigCss", () => {
             "muted-foreground",
             "primary",
             "destructive",
-            "warning",
+            "warning-text",
             "success",
             "info",
           ]) {

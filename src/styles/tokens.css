@@ -1,47 +1,59 @@
 /*
- * Semantic color tokens mapped to the Radix color scales (https://www.radix-ui.com/colors):
- * slate neutrals and a blue accent. Solid colors use step 11, which keeps their labels at
- * 4.5:1 or better. `input` is step 9, so control outlines reach 3:1.
+ * The colors of the library, called Lagoon: turquoise for the brand, and grays with a little of it
+ * in them. In dark mode the page itself is a deep blue-green. They are worked out in OKLCH and
+ * written here as HSL. `src/styles/tokens.test.ts` keeps text at 4.5:1 and the edges of fields
+ * at 3:1.
+ *
+ * Each status color is an area with a label on it, and also a text on the page. Warning is the
+ * exception: its area is amber with dark text, so warning text has `warning-text`. Info is blue,
+ * to differ from the brand.
+ *
+ * `:where()` gives the selectors no weight, so `:root` in an app's own stylesheet always wins,
+ * also over what a theme config adds to the page.
  */
 
-:root {
+:where(:root) {
   color-scheme: light;
 
   /* Colors */
-  --background:             240 20% 98%;         /* slate-2 #f9f9fb */
-  --foreground:             210 12.5% 12.5%;     /* slate-12 #1c2024 */
-  --card:                   0 0% 100%;           /* white #ffffff */
-  --card-foreground:        210 12.5% 12.5%;     /* slate-12 #1c2024 */
-  --popover:                0 0% 100%;           /* white #ffffff */
-  --popover-foreground:     210 12.5% 12.5%;     /* slate-12 #1c2024 */
-  --primary:                208 88% 40.9%;
-  --primary-foreground:     0 0% 100%;           /* white #ffffff */
-  --secondary:              240 11.1% 94.7%;     /* slate-3 #f0f0f3 */
-  --secondary-foreground:   210 12.5% 12.5%;     /* slate-12 #1c2024 */
-  --muted:                  240 11.1% 94.7%;     /* slate-3 #f0f0f3 */
-  --muted-foreground:       220 6% 40%;          /* slate-11 #60646c */
-  --accent:                 240 9.5% 91.8%;      /* slate-4 #e8e8ec */
-  --accent-foreground:      210 12.5% 12.5%;     /* slate-12 #1c2024 */
-  --destructive:            358 65% 49%;         /* red-11 #ce2c31 */
+  --background:             192.4 77.1% 97.1%;   /* #f2fbfd */
+  --foreground:             191.5 54% 8%;        /* #091b1f */
+  --card:                   0 0% 100%;           /* #ffffff */
+  --card-foreground:        191.5 54% 8%;        /* #091b1f */
+  --popover:                0 0% 100%;           /* #ffffff */
+  --popover-foreground:     191.5 54% 8%;        /* #091b1f */
+  --primary:                180.6 98.4% 22.7%;   /* #017273 */
+  --primary-foreground:     0 0% 100%;           /* #ffffff */
+  --secondary:              192.4 42% 93.2%;     /* #e6f2f5 */
+  --secondary-foreground:   191.5 54% 8%;        /* #091b1f */
+  --muted:                  192.4 42% 93.2%;     /* #e6f2f5 */
+  --muted-foreground:       192.3 10.4% 36.8%;   /* #546468 */
+  --accent:                 179.5 55.2% 88%;     /* #d0f1f1 */
+  --accent-foreground:      191.5 54% 8%;        /* #091b1f */
+  --destructive:            346.9 98.5% 41.9%;   /* #d40230 */
   --destructive-foreground: 0 0% 100%;           /* white #ffffff */
-  --warning:                35.1 100% 31.3%;
-  --warning-foreground:     0 0% 100%;           /* white #ffffff */
-  --success:                154 60% 30.4%;
+  --warning:                43 100% 49.6%;       /* #fdb500 */
+  --warning-foreground:     33.6 94.8% 9.3%;     /* #2e1a01 */
+  --warning-text:           32.6 96.8% 30.7%;    /* #9a5502 */
+  --success:                149.4 97.6% 24.7%;   /* #027c3e */
   --success-foreground:     0 0% 100%;           /* white #ffffff */
-  --info:                   192 81% 31.5%;
+  --info:                   219.8 66% 45.9%;      /* #285cc2 */
   --info-foreground:        0 0% 100%;           /* white #ffffff */
-  --border:                 240 10.1% 86.5%;     /* slate-6 #d9d9e0 */
-  --input:                  231 6% 57%;          /* slate-9 #8b8d98 */
-  --ring:                   208 88% 40.9%;
+  --border:                 192.4 20.7% 84.3%;   /* #cfdcdf */
+  --input:                  192.3 8.3% 51.5%;    /* #79898e */
+  --ring:                   180.6 98.4% 22.7%;   /* #017273 */
   --overlay:                rgb(15 18 22 / 0.45); /* behind dialogs and drawers */
 
-  /* Series in charts, in this order. Checked together for color blindness, so change them together. At least 3:1. */
-  --chart-1: #257de0;
+  /*
+   * Series in charts, in this order: turquoise as the brand, orange, violet, yellow, pink, blue.
+   * Checked together for color blindness, so change them together. At least 3:1.
+   */
+  --chart-1: #00969f;
   --chart-2: #e25a1c;
-  --chart-3: #00997a;
+  --chart-3: #6a4ce2;
   --chart-4: #b87d00;
   --chart-5: #dc4f8a;
-  --chart-6: #006b12;
+  --chart-6: #257de0;
 
   /* Border radius */
   --radius: 0.5rem;                            /* base: menus, alerts */
@@ -58,7 +70,7 @@
   --space-2xl: 3rem;
 
   /* Shadows */
-  --shadow-color: 210 12.5% 12.5%;
+  --shadow-color: 191.5 54% 8%;
   --shadow-sm: 0 1px 2px 0 hsl(var(--shadow-color) / 0.06);
   --shadow-md: 0 4px 6px -1px hsl(var(--shadow-color) / 0.08), 0 2px 4px -2px hsl(var(--shadow-color) / 0.06);
   --shadow-lg: 0 10px 15px -3px hsl(var(--shadow-color) / 0.1), 0 4px 6px -4px hsl(var(--shadow-color) / 0.06);
@@ -80,46 +92,47 @@
   --z-tooltip: 500;
 }
 
-.dark {
+:where(.dark) {
   color-scheme: dark;
 
   /* Colors */
-  --background:             240 6% 7%;           /* slate-1 #111113 */
-  --foreground:             220 9.1% 93.5%;      /* slate-12 #edeef0 */
-  --card:                   220 6% 10%;          /* slate-2 #18191b */
-  --card-foreground:        220 9.1% 93.5%;      /* slate-12 #edeef0 */
-  --popover:                220 6% 10%;          /* slate-2 #18191b */
-  --popover-foreground:     220 9.1% 93.5%;      /* slate-12 #edeef0 */
-  --primary:                210 100% 72%;        /* blue-11 #70b8ff */
-  --primary-foreground:     240 6% 7%;           /* slate-1 #111113 */
-  --secondary:              210 7.1% 16.5%;      /* slate-4 #272a2d */
-  --secondary-foreground:   220 9.1% 93.5%;      /* slate-12 #edeef0 */
-  --muted:                  225 5.7% 13.7%;      /* slate-3 #212225 */
-  --muted-foreground:       216 7% 71%;          /* slate-11 #b0b4ba */
-  --accent:                 210 7.1% 16.5%;      /* slate-4 #272a2d */
-  --accent-foreground:      220 9.1% 93.5%;      /* slate-12 #edeef0 */
-  --destructive:            1.7 100% 78.6%;      /* red-11 #ff9592 */
-  --destructive-foreground: 240 6% 7%;           /* slate-1 #111113 */
-  --warning:                46.4 100% 54.3%;     /* amber-11 #ffca16 */
-  --warning-foreground:     240 6% 7%;           /* slate-1 #111113 */
-  --success:                151 65% 54%;         /* green-11 #3dd68c */
-  --success-foreground:     240 6% 7%;           /* slate-1 #111113 */
-  --info:                   190 75% 60%;         /* cyan-11 #4ccce6 */
-  --info-foreground:        240 6% 7%;           /* slate-1 #111113 */
-  --border:                 213 8% 23%;          /* slate-6 #363a3f */
-  --input:                  219 6% 44%;          /* slate-9 #696e77 */
-  --ring:                   210 100% 72%;        /* blue-11 #70b8ff */
+  --background:             186.8 100% 5%;       /* #00171a */
+  --foreground:             186.1 24.6% 92.8%;   /* #e8f0f1 */
+  --card:                   185.7 92% 7.9%;      /* #022327 */
+  --card-foreground:        186.1 24.6% 92.8%;   /* #e8f0f1 */
+  --popover:                185.7 92% 7.9%;      /* #022327 */
+  --popover-foreground:     186.1 24.6% 92.8%;   /* #e8f0f1 */
+  --primary:                180.6 96.7% 43.5%;   /* #04d8da */
+  --primary-foreground:     187.7 100% 3.7%;     /* #001013 */
+  --secondary:              185.8 54% 14.9%;     /* #11373b */
+  --secondary-foreground:   186.1 24.6% 92.8%;   /* #e8f0f1 */
+  --muted:                  185.6 68.4% 11.4%;   /* #092d31 */
+  --muted-foreground:       186.1 11.6% 70.5%;   /* #abbbbd */
+  --accent:                 180.6 98.6% 12.4%;   /* #003e3f */
+  --accent-foreground:      186.1 24.6% 92.8%;   /* #e8f0f1 */
+  --destructive:            359 99.7% 76.8%;     /* #ff898b */
+  --destructive-foreground: 187.7 100% 3.7%;     /* #001013 */
+  --warning:                41.7 99.9% 58.5%;    /* #ffbe2c */
+  --warning-foreground:     187.7 100% 3.7%;     /* #001013 */
+  --warning-text:           41.7 99.9% 58.5%;    /* #ffbe2c */
+  --success:                145.3 76.8% 54.3%;   /* #31e47d */
+  --success-foreground:     187.7 100% 3.7%;     /* #001013 */
+  --info:                   218.7 99.5% 78.2%;    /* #90b7ff */
+  --info-foreground:        187.7 100% 3.7%;     /* #001013 */
+  --border:                 186 39.4% 21%;       /* #20464b */
+  --input:                  186.2 9.3% 46.2%;    /* #6b7f81 */
+  --ring:                   180.6 96.7% 43.5%;   /* #04d8da */
   --overlay:                rgb(0 0 0 / 0.65);
 
-  --chart-1: #338ced;
+  --chart-1: #0aa9b0;
   --chart-2: #e76624;
-  --chart-3: #00a888;
+  --chart-3: #9887ef;
   --chart-4: #d28e05;
   --chart-5: #e24d8b;
-  --chart-6: #0aac23;
+  --chart-6: #338ced;
 
   /* Shadows — deeper in dark mode */
-  --shadow-color: 240 6% 3%;
+  --shadow-color: 187.7 100% 2%;
   --shadow-sm: 0 1px 2px 0 hsl(var(--shadow-color) / 0.4);
   --shadow-md: 0 4px 6px -1px hsl(var(--shadow-color) / 0.5), 0 2px 4px -2px hsl(var(--shadow-color) / 0.4);
   --shadow-lg: 0 10px 15px -3px hsl(var(--shadow-color) / 0.6), 0 4px 6px -4px hsl(var(--shadow-color) / 0.4);

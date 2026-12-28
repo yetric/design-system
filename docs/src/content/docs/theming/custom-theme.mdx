@@ -26,8 +26,8 @@ Only `name` is required. `AppShell` shows the logo, or the name when there is no
 
 | Setting | Values | Default |
 |---------|--------|---------|
-| `primaryColor` | A hex color, `{ light, dark }`, or a ready-made name | `blue` |
-| `neutral` | `slate` (cool), `gray`, `mauve`, `sage`, `olive`, `sand` (warm) | `slate` |
+| `primaryColor` | A hex color, `{ light, dark }`, or a ready-made name. `ink` is almost black | The turquoise of the library |
+| `neutral` | `slate` (cool), `gray`, `mauve`, `sage`, `olive`, `sand` (warm) | The grays of the library. `slate` when `primaryColor` is set |
 | `tint` | `true` colors the backgrounds with the brand color. A hex color, or `{ light, dark }`, uses another one | off |
 | `header` | `brand` gives the header of `AppShell` the brand color | `plain` |
 | `radius` | `none`, `xs`, `sm`, `md`, `lg`, `xl`, `full` | 8 px, cards 16 px |
@@ -66,9 +66,21 @@ The ready-made names are `blue`, `violet`, `green`, `red`, `orange`, `teal`, `pi
 
 For anything else, override the tokens in a global stylesheet imported after `@yetric/ui/styles`.
 
+## Black and white
+
+`MONOCHROME` is a ready-made look without a brand color: ink for buttons and links, and grays with no color in them. What has color is then status and charts. Links in text are underlined, since ink is the color of the text.
+
+```tsx
+import { MONOCHROME, YetricProvider } from "@yetric/ui";
+
+<YetricProvider brand={{ name: "Ledger", ...MONOCHROME }}>
+```
+
 ## Example: green brand
 
-The default look is Radix blue on slate. This switches the accent to Radix grass, with rounder buttons and fields:
+The default look is turquoise, on grays with a little of it in them. This switches the accent to Radix grass, with rounder buttons and fields:
+
+The grays of the library have turquoise in them, which does not suit another brand color. Set `neutral: "slate"` in the brand, or give the color as `primaryColor`, which does it for you.
 
 ```css
 /* src/theme.css */

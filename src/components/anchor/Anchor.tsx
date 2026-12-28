@@ -15,7 +15,8 @@ const anchorVariants = cva("inline-flex items-center gap-1 transition-colors foc
     },
     underline: {
       always: "underline underline-offset-4",
-      hover: "hover:underline underline-offset-4",
+      // A look whose links are the color of the text asks for the line with --link-underline.
+      hover: "[text-decoration-line:var(--link-underline,none)] hover:underline underline-offset-4",
       never: "no-underline",
     },
   },

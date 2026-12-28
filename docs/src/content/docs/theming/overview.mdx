@@ -36,27 +36,30 @@ So `bg-primary` in your JSX always resolves to the current `--primary` token val
 
 ### Colors
 
-Values start from the [Radix color scales](https://www.radix-ui.com/colors), from the light and dark version of each scale. Some light colors are a little darker, so they reach 4.5:1 on every surface.
+The colors are called Lagoon: turquoise for the brand, and grays with a little of it in them. In dark mode the page itself is a deep blue-green. Every text reaches 4.5:1 on every surface, and the edge of a field 3:1.
 
 | Token | Light | Dark | Usage |
 |-------|-------|------|-------|
-| `--background` | slate-2 | slate-1 | Page background |
-| `--foreground` | slate-12 | slate-12 | Body text |
-| `--card` | white | slate-2 | Card surfaces |
-| `--popover` | white | slate-2 | Command menu surface |
-| `--primary` | blue-11 | blue-11 | Buttons, links |
-| `--primary-foreground` | white | slate-1 | Text on primary backgrounds |
-| `--secondary` | slate-3 | slate-4 | Secondary actions |
-| `--muted` | slate-3 | slate-3 | Subtle backgrounds |
-| `--muted-foreground` | slate-11 | slate-11 | Placeholder text, labels |
-| `--accent` | slate-4 | slate-4 | Hover backgrounds |
-| `--border` | slate-6 | slate-6 | Borders, dividers |
-| `--input` | slate-9 | slate-9 | Input borders |
-| `--ring` | blue-11 | blue-11 | Focus rings |
-| `--destructive` | red-11 | red-11 | Error states |
-| `--warning` | amber-11 | amber-11 | Warning states |
-| `--success` | green-11 | green-11 | Success states |
-| `--info` | cyan-11 | cyan-11 | Info states |
+| `--background` | `#f2fbfd` | `#00171a` | Page background |
+| `--foreground` | `#091b1f` | `#e8f0f1` | Body text |
+| `--card` | `#ffffff` | `#022327` | Card surfaces |
+| `--popover` | `#ffffff` | `#022327` | Command menu surface |
+| `--primary` | `#017273` | `#04d8da` | Buttons, links |
+| `--primary-foreground` | `#ffffff` | `#001013` | Text on primary backgrounds |
+| `--secondary` | `#e6f2f5` | `#11373b` | Secondary actions |
+| `--muted` | `#e6f2f5` | `#092d31` | Subtle backgrounds |
+| `--muted-foreground` | `#546468` | `#abbbbd` | Placeholder text, labels |
+| `--accent` | `#d0f1f1` | `#003e3f` | Hover backgrounds |
+| `--border` | `#cfdcdf` | `#20464b` | Borders, dividers |
+| `--input` | `#79898e` | `#6b7f81` | Input borders |
+| `--ring` | `#017273` | `#04d8da` | Focus rings |
+| `--destructive` | `#d40230` | `#ff898b` | Error states |
+| `--warning` | `#fdb500` | `#ffbe2c` | The area of a warning, with dark text on it |
+| `--warning-text` | `#9a5502` | `#ffbe2c` | Warning as text, an icon or a line |
+| `--success` | `#027c3e` | `#31e47d` | Success states |
+| `--info` | `#285cc2` | `#90b7ff` | Info states. Blue, to differ from the brand |
+
+An app that sets its own brand color gets plain slate grays, so the turquoise does not show through. For a look in black and white, see [Custom theme](/theming/custom-theme/).
 
 ### Surfaces
 
