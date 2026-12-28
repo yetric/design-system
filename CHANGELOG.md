@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.11.0](https://github.com/yetric/design-system/compare/v0.10.0...v0.11.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* plain dates in the date pickers, and Intl for the text ([#158](https://github.com/yetric/design-system/issues/158))
+* one table, with a virtual option, and DataGrid removed ([#155](https://github.com/yetric/design-system/issues/155))
+* one list core for Combobox, MultiSelect and AddressInput ([#154](https://github.com/yetric/design-system/issues/154))
+* one Field for every form control ([#153](https://github.com/yetric/design-system/issues/153))
+* own paths for Form and chat, optional peers, and beta levels ([#152](https://github.com/yetric/design-system/issues/152))
+* require React 19.2, and take ref as a prop ([#150](https://github.com/yetric/design-system/issues/150))
+
+### ✨ Features
+
+* a reference made from the source, as a page and as llms.txt ([#163](https://github.com/yetric/design-system/issues/163)) ([c6dbe05](https://github.com/yetric/design-system/commit/c6dbe05db0aac554787f73aae8468980c0c10b3e))
+* Grid can follow the width of its container ([#161](https://github.com/yetric/design-system/issues/161)) ([ac13123](https://github.com/yetric/design-system/commit/ac13123d25dbd4ad43c640206dafc1e5b463d3b5))
+* one Field for every form control ([#153](https://github.com/yetric/design-system/issues/153)) ([92af868](https://github.com/yetric/design-system/commit/92af86832bf6eaee1d3deec5ce7e1b6932113f4a))
+* one list core for Combobox, MultiSelect and AddressInput ([#154](https://github.com/yetric/design-system/issues/154)) ([3aa47ff](https://github.com/yetric/design-system/commit/3aa47ff76427ec0082aaf6d14219921732fb5e7f))
+* one table, with a virtual option, and DataGrid removed ([#155](https://github.com/yetric/design-system/issues/155)) ([0c14148](https://github.com/yetric/design-system/commit/0c14148bb89e2f67c3024498dbcf9bf3bddc1235))
+* own enter and exit animations, without tailwindcss-animate ([#159](https://github.com/yetric/design-system/issues/159)) ([54d14c5](https://github.com/yetric/design-system/commit/54d14c5657b5fede22068e18f792769ae62ac9d4))
+* own paths for Form and chat, optional peers, and beta levels ([#152](https://github.com/yetric/design-system/issues/152)) ([bd9213b](https://github.com/yetric/design-system/commit/bd9213ba391c52515dc8154b47938ad7ed873fa0))
+* plain dates in the date pickers, and Intl for the text ([#158](https://github.com/yetric/design-system/issues/158)) ([933e30b](https://github.com/yetric/design-system/commit/933e30be24ff35f000f6d3f871e10c68b47214c1))
+* require React 19.2, and take ref as a prop ([#150](https://github.com/yetric/design-system/issues/150)) ([5dd0f7b](https://github.com/yetric/design-system/commit/5dd0f7b2e18fb4f4970d39d9c0c181855c5eee44))
+* the whole Card as one link, and the rest of the choosing guide ([#162](https://github.com/yetric/design-system/issues/162)) ([dcf4d37](https://github.com/yetric/design-system/commit/dcf4d378e4f86e43bad1f6dcfc67b7c51830c226))
+
 ## [0.10.0](https://github.com/yetric/design-system/compare/v0.9.11...v0.10.0) (2026-12-27)
 
 
