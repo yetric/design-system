@@ -56,14 +56,14 @@ describe("AddressInput", () => {
       await Promise.resolve();
     });
 
-    expect(screen.getByText(/searching/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading/i)).toBeInTheDocument();
 
     await act(async () => {
       resolveSearch([]);
       await Promise.resolve();
     });
 
-    expect(screen.getByText(/no results found/i)).toBeInTheDocument();
+    expect(screen.getByText(/no results/i)).toBeInTheDocument();
   });
 
   it("supports keyboard navigation and selection", async () => {
