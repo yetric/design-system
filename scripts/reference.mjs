@@ -265,6 +265,14 @@ function readType(node, file, depth = 0) {
     const local = name && !file.propTypes.has(name) && file.locals.get(name)?.node;
     if (local?.type === "TSInterfaceDeclaration") return visit(local);
     if (local?.type === "TSTypeAliasDeclaration") return visit(local.typeAnnotation);
+    // Props kept in a file beside the component, such as charts/frame.ts.
+    const beside = name && !local && file.beside?.find((other) => other.locals.has(name));
+    if (beside) {
+      const inner = readType(beside.locals.get(name).node, beside, 1);
+      props.push(...inner.props);
+      also.push(...inner.also);
+      return;
+    }
     also.push(...inherited(base, file));
   };
   const add = (member) => {
@@ -449,10 +457,27 @@ function importPath(folder) {
 
 function readFolder(folder) {
   const directory = path.join(root, "src/components", folder);
-  const files = fs
-    .readdirSync(directory)
-    .filter((entry) => /^[A-Z].*\.tsx$/.test(entry) && !/\.(test|stories)\./.test(entry))
-    .sort((a, b) => a.length - b.length);
+  // What the folder gives an app is what its index.ts exports, file by file. `true` is all of it.
+  const index = path.join(directory, "index.ts");
+  if (!fs.existsSync(index)) return undefined;
+  const wanted = new Map();
+  for (const statement of parse(`src/components/${folder}/index.ts`).program.body) {
+    const from = statement.source?.value;
+    if (!from?.startsWith("./") || statement.exportKind === "type") continue;
+    const entry = [".tsx", ".ts"]
+      .map((end) => `${from.slice(2)}${end}`)
+      .find((name) => fs.existsSync(path.join(directory, name)));
+    if (!entry) continue;
+    if (statement.type === "ExportAllDeclaration") {
+      wanted.set(entry, true);
+    } else if (statement.type === "ExportNamedDeclaration" && wanted.get(entry) !== true) {
+      const names = statement.specifiers
+        .filter((specifier) => specifier.exportKind !== "type")
+        .map((specifier) => ({ name: specifier.exported.name, local: specifier.local.name }));
+      wanted.set(entry, [...(wanted.get(entry) ?? []), ...names]);
+    }
+  }
+  const files = [...wanted.keys()].sort((a, b) => a.length - b.length);
   if (files.length === 0) return undefined;
 
   // Unions kept in a file beside the component, such as tabs/variants.ts.
@@ -470,11 +495,24 @@ function readFolder(folder) {
     }
   }
 
+  const beside = fs
+    .readdirSync(directory)
+    .filter((entry) => /\.tsx?$/.test(entry) && !/^index\.|\.(test|stories)\./.test(entry))
+    .map((entry) => {
+      const other = parse(`src/components/${folder}/${entry}`);
+      other.name = entry;
+      other.locals = new Map(declarations(other.program).map((item) => [item.name, item]));
+      other.exported = exportedNames(other.program);
+      other.propTypes = new Set();
+      other.siblings = siblings;
+      return other;
+    });
+
   const components = [];
-  let beta;
   for (const entry of files) {
     const file = parse(`src/components/${folder}/${entry}`);
     file.siblings = siblings;
+    file.beside = beside.filter((other) => other.name !== entry);
     const all = declarations(file.program);
     file.locals = new Map(all.map((item) => [item.name, item]));
     file.exported = exportedNames(file.program);
@@ -484,31 +522,52 @@ function readFolder(folder) {
         .map((name) => `${name}Props`)
         .filter((name) => file.locals.has(name))
     );
-    beta ??= /@beta\s+([^\n*]+)/.exec(file.source)?.[1].trim();
+    // Under the name the app imports: `export { PaginationRoot as Pagination }`, in the file or
+    // in index.ts.
+    const names =
+      wanted.get(entry) === true
+        ? [...file.exported].map(([name, local]) => ({ name, local }))
+        : wanted.get(entry).map(({ name, local }) => ({
+            name,
+            local: file.exported.get(local) ?? local,
+          }));
 
-    for (const [name, localName] of file.exported) {
-      if (!/^[A-Z]/.test(name)) continue;
+    for (const { name, local: localName } of names) {
+      // Components and hooks. Not constants such as `buttonVariants`.
+      const isHook = /^use[A-Z]/.test(name);
+      if ((!/^[A-Z]/.test(name) || /^[A-Z0-9_]+$/.test(name)) && !isHook) continue;
       const item = file.locals.get(localName);
       if (!item?.node) continue;
-      const isComponent =
-        /^(ArrowFunctionExpression|FunctionDeclaration|ClassDeclaration)$/.test(item.node.type) ||
-        item.node.type === "MemberExpression"; // const Popover = PopoverPrimitive.Root
-      if (!isComponent) continue;
+      if (/^(ObjectExpression|ArrayExpression|Literal|TemplateLiteral)$/.test(item.node.type))
+        continue;
+      if (item.node.type.startsWith("TS")) continue;
       const propsItem = file.locals.get(`${name}Props`);
-      const propsType = propsItem?.node;
-      const { props, also, types } = propsType
-        ? readType(propsType, file)
-        : { props: [], also: [], types: [] };
+      const empty = { props: [], also: [], types: [] };
+      let { props, also, types } = propsItem?.node ? readType(propsItem.node, file) : empty;
+      // `type XProps = ComponentPropsWithoutRef<typeof X>` says nothing. The props are then in
+      // the type of what the component takes.
+      const own = item.node.params?.[0]?.typeAnnotation?.typeAnnotation;
+      const pointsAtItself = also.includes(`the props of ${localName}`);
+      if (!isHook && own && props.length === 0 && (pointsAtItself || !propsItem)) {
+        const blocked = file.propTypes;
+        file.propTypes = new Set();
+        ({ props, also, types } = readType(own, file));
+        file.propTypes = blocked;
+      }
       if (item.node.type === "MemberExpression") {
         also.push(`the props of ${file.text(item.node).replace(/Primitive\./, ".")} from Radix`);
+      } else if (item.node.type === "Identifier") {
+        also.push(`the props of ${item.node.name}`); // export const Form = FormProvider
       }
+      const comment = [item.outer, propsItem?.outer].map((node) => (node ? file.doc(node) : ""));
       const defaults = readDefaults(item.node, file);
       for (const prop of props) prop.default ??= defaults[prop.name];
       components.push({
         name,
         // Some are described on their props.
-        description: [item.outer, propsItem?.outer]
-          .map((node) => (node ? file.doc(node) : ""))
+        isHook,
+        beta: /@beta\s+([^\n@]+)/.exec(comment[0])?.[1].trim(),
+        description: comment
           .map((text) =>
             text
               .replace(/@\w+[^@]*/g, "")
@@ -530,7 +589,7 @@ function readFolder(folder) {
     folder,
     name: components[0].name,
     from: importPath(folder),
-    beta,
+    beta: components[0].beta,
     example: readExample(folder, components[0].name),
     components,
   };
@@ -615,8 +674,9 @@ function section(entry, heading) {
   write(main);
   writeTypes(main);
   for (const part of parts) {
-    if (part.props.length === 0 && !part.description) continue;
-    lines.push(`**${part.name}**${part.description ? `: ${part.description}` : ""}`, "");
+    if (part.props.length === 0 && !part.description && !part.beta) continue;
+    const beta = part.beta && part.beta !== main.beta ? ` Beta: ${part.beta}` : "";
+    lines.push(`**${part.name}**${part.description ? `: ${part.description}` : ""}${beta}`, "");
     write(part);
     writeTypes(part);
   }
@@ -687,17 +747,35 @@ export function llmsText(entries) {
   ].join("\n");
 }
 
-/** One row for each reason, with the components that share it. */
+/** One row for each reason, with everything that shares it: components, their parts and hooks. */
 function betaRows(entries) {
   const reasons = new Map();
-  for (const entry of entries.filter((item) => item.beta)) {
-    const reason = entry.beta.replace(/\.$/, "");
-    reasons.set(reason, [...(reasons.get(reason) ?? []), ...entry.components.slice(0, 1)]);
+  const add = (name, why) => {
+    const reason = why.replace(/\.$/, "");
+    reasons.set(reason, [...(reasons.get(reason) ?? []), name]);
+  };
+  for (const entry of entries) {
+    for (const component of entry.components)
+      if (component.beta) add(component.name, component.beta);
   }
+  for (const hook of betaHooks()) add(hook.name, hook.beta);
   return [...reasons].map(
-    ([reason, components]) =>
-      `| ${components.map((component) => `\`${component.name}\``).join(", ")} | ${reason} |`
+    ([reason, names]) => `| ${names.map((name) => `\`${name}\``).join(", ")} | ${reason} |`
   );
+}
+
+/** Hooks in src/hooks with `@beta` in their comment. */
+function betaHooks() {
+  const hooks = [];
+  for (const entry of fs.readdirSync(path.join(root, "src/hooks"))) {
+    if (!/^use.*\.tsx?$/.test(entry) || entry.includes(".test.")) continue;
+    const file = parse(`src/hooks/${entry}`);
+    for (const { name, outer } of declarations(file.program)) {
+      const beta = /@beta\s+([^\n@]+)/.exec(file.doc(outer))?.[1].trim();
+      if (beta) hooks.push({ name, beta });
+    }
+  }
+  return hooks;
 }
 
 const escape = (text) => text.replace(/([{}<>])/g, "\\$1");

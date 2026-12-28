@@ -20,13 +20,16 @@ interface Entry {
 // The reference in the docs and dist/llms.txt are made from the source by scripts/reference.mjs.
 let entries: Entry[];
 let llmsText: (entries: Entry[]) => string;
+let docsPage: (entries: Entry[]) => string;
 beforeAll(async () => {
   const script = (await import("../../scripts/reference.mjs" as string)) as {
     readReference: (options: { sizes: boolean }) => Promise<Entry[]>;
     llmsText: typeof llmsText;
+    docsPage: typeof docsPage;
   };
   entries = await script.readReference({ sizes: false });
   llmsText = script.llmsText;
+  docsPage = script.docsPage;
 });
 
 const find = (name: string) => entries.find((entry) => entry.name === name)!;
@@ -77,6 +80,38 @@ describe("the reference", () => {
   it("reads beta, with the reason, from the comment of the component", () => {
     expect(find("AIChat").beta).toBe("Chat is still finding its shape.");
     expect(find("Button").beta).toBeUndefined();
+  });
+
+  it("has only what the folder exports, under the names an app imports", () => {
+    const names = (name: string) => find(name).components.map((component) => component.name);
+    // Plot.tsx and MapViewInner.tsx are for the library itself.
+    expect(names("BarChart")).toEqual(["BarChart", "PieChart", "LineChart", "AreaChart"]);
+    expect(names("MapView")).toEqual(["MapView"]);
+    expect(names("ConfirmDialog")).toEqual(["ConfirmDialog", "ConfirmProvider", "useConfirm"]);
+    expect(names("Form")).toContain("FormField");
+    expect(entries.map((entry) => entry.name)).toEqual(
+      expect.arrayContaining(["TagsInput", "AIChat", "AIMessage"])
+    );
+  });
+
+  it("reads the props a component takes when its props type only points at itself", () => {
+    expect(find("Accordion").components[0].props.map((item) => item.name)).toEqual(
+      expect.arrayContaining(["variant", "chevronPosition"])
+    );
+    expect(prop("Breadcrumb", "separator")).toBeDefined();
+  });
+
+  it("follows props into a file beside the component", () => {
+    expect(prop("BarChart", "data")).toBeDefined();
+  });
+
+  it("lists every beta export, also parts and hooks", () => {
+    const page = docsPage(entries);
+    const beta = page.slice(page.indexOf("## Beta"), page.indexOf("## Types"));
+    for (const name of ["LoginForm", "SignupForm", "useChat", "AIChat", "PhoneInput"]) {
+      expect(beta).toContain(`\`${name}\``);
+    }
+    expect(beta).not.toContain("`Button`");
   });
 
   it("takes an example from the stories", () => {

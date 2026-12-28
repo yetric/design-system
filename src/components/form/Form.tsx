@@ -16,6 +16,7 @@ import { Label } from "../label/Label";
 
 // ─── Form (= FormProvider wrapper) ───────────────────────────────────────────
 
+/** A form from react-hook-form, with its parts: FormField, FormItem, FormLabel and FormMessage. */
 export const Form = FormProvider;
 
 // ─── FormField context ────────────────────────────────────────────────────────
