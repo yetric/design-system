@@ -1,5 +1,23 @@
 # Changelog
 
+## [0.12.0](https://github.com/yetric/design-system/compare/v0.11.0...v0.12.0) (2026-12-28)
+
+
+### ⚠ BREAKING CHANGES
+
+* color tokens are complete colors, written in OKLCH ([#168](https://github.com/yetric/design-system/issues/168))
+* Lagoon as the default colors, amber warnings, and a monochrome look ([#166](https://github.com/yetric/design-system/issues/166))
+
+### ✨ Features
+
+* color tokens are complete colors, written in OKLCH ([#168](https://github.com/yetric/design-system/issues/168)) ([60f4489](https://github.com/yetric/design-system/commit/60f44897f14834172ecb87cf2615708412c61872))
+* Lagoon as the default colors, amber warnings, and a monochrome look ([#166](https://github.com/yetric/design-system/issues/166)) ([2e540be](https://github.com/yetric/design-system/commit/2e540beef3930a2a82d2497dd623d011a512dc23))
+
+
+### 🐛 Bug Fixes
+
+* Pagination stays one row where its parent gives it no width ([#164](https://github.com/yetric/design-system/issues/164)) ([57cc05d](https://github.com/yetric/design-system/commit/57cc05d05d53e294c58d41d8f065552bf65285f2))
+
 ## [0.11.0](https://github.com/yetric/design-system/compare/v0.10.0...v0.11.0) (2026-12-28)
 
 
