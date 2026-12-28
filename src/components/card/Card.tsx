@@ -4,6 +4,7 @@ import * as React from "react";
 import { cva, type VariantProps } from "class-variance-authority";
 
 import { cn } from "../../lib/cn";
+import { AppLink } from "../../lib/link";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { shadowClass, type ShadowSize } from "../../lib/shadow";
 
@@ -35,7 +36,10 @@ export interface CardProps
   radius?: Radius;
   /** Box shadow. Defaults to "none", or "lg" for the elevated variant. */
   shadow?: ShadowSize;
-  /** Adds hover lift effect — useful for clickable/link cards. */
+  /**
+   * @deprecated Use `href` on CardTitle, or LinkCard. This one only looks clickable: it is no link
+   * and no button, so the keyboard and screen readers cannot use it.
+   */
   interactive?: boolean;
 }
 
@@ -58,6 +62,8 @@ const Card = ({
         radiusClass[radius],
         shadowClass[resolvedShadow],
         interactive && "focus-ring cursor-pointer hover:-translate-y-0.5 hover:shadow-md",
+        // A CardTitle with `href` makes the whole card one link.
+        "outline-ring has-[[data-card-link]]:hover:border-primary has-[[data-card-link]]:hover:shadow-md has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2",
         className
       )}
       {...props}
@@ -123,11 +129,18 @@ type HeadingLevel = "h1" | "h2" | "h3" | "h4" | "h5" | "h6";
 export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement> {
   /** Heading level rendered in the DOM. Defaults to "h3". */
   as?: HeadingLevel;
+  /**
+   * Makes the whole card one link, named by the title. Buttons and links elsewhere in the card
+   * still work when they have `className="relative"`.
+   */
+  href?: string;
 }
 
 const CardTitle = ({
   className,
   as: Tag = "h3",
+  href,
+  children,
   ref,
   ...props
 }: CardTitleProps & { ref?: React.Ref<HTMLHeadingElement> }) => (
@@ -135,7 +148,20 @@ const CardTitle = ({
     ref={ref}
     className={cn("text-lg leading-tight font-semibold tracking-tight", className)}
     {...props}
-  />
+  >
+    {href === undefined ? (
+      children
+    ) : (
+      // The link covers the card, so a click anywhere follows it, and it is still one link.
+      <AppLink
+        href={href}
+        data-card-link=""
+        className="outline-none after:absolute after:inset-0 after:rounded-[inherit]"
+      >
+        {children}
+      </AppLink>
+    )}
+  </Tag>
 );
 CardTitle.displayName = "CardTitle";
 

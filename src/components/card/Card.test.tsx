@@ -74,3 +74,28 @@ describe("Card", () => {
     expect(container.firstChild).toHaveClass("justify-end");
   });
 });
+
+describe("CardTitle with href", () => {
+  it("is one link, named by the title, inside the heading", () => {
+    render(
+      <Card>
+        <CardTitle href="/orders">Orders</CardTitle>
+        <CardContent>12 new today</CardContent>
+      </Card>
+    );
+    const link = screen.getByRole("link", { name: "Orders" });
+    expect(link).toHaveAttribute("href", "/orders");
+    expect(screen.getByRole("heading", { level: 3, name: "Orders" })).toContainElement(link);
+    expect(link).toHaveClass("after:absolute", "after:inset-0");
+  });
+
+  it("is a plain heading without href", () => {
+    render(
+      <Card>
+        <CardTitle>Orders</CardTitle>
+      </Card>
+    );
+    expect(screen.queryByRole("link")).not.toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Orders" })).toBeInTheDocument();
+  });
+});

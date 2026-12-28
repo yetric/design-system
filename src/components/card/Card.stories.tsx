@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { MoreHorizontal, ArrowRight, Star, Bell } from "lucide-react";
 
 import {
@@ -19,7 +20,6 @@ const meta = {
   tags: ["autodocs"],
   argTypes: {
     variant: { control: "select", options: ["default", "outlined", "filled", "ghost"] },
-    interactive: { control: "boolean" },
     shadow: { control: "select", options: ["none", "sm", "md", "lg", "xl"] },
     radius: { control: "select", options: ["none", "xs", "sm", "md", "lg", "xl", "full"] },
   },
@@ -59,27 +59,54 @@ export const Variants: Story = {
   ),
 };
 
-export const Interactive: Story = {
+/**
+ * `href` on the title makes the whole card one link, named by the title. A button in the card
+ * still works when it has `className="relative"`. For a card with only a title and a line of
+ * text, LinkCard is shorter.
+ */
+export const AsLink: Story = {
   render: () => (
     <div className="grid max-w-2xl grid-cols-2 gap-4">
-      <Card interactive tabIndex={0}>
+      <Card>
         <CardHeader>
-          <CardTitle>Hover me</CardTitle>
-          <CardDescription>interactive card lifts on hover</CardDescription>
-        </CardHeader>
-        <CardContent className="text-muted-foreground text-sm">Click or tab to focus.</CardContent>
-      </Card>
-      <Card interactive variant="outlined" tabIndex={0}>
-        <CardHeader>
-          <CardTitle>Outlined + interactive</CardTitle>
-          <CardDescription>Two variants combined</CardDescription>
+          <CardTitle href="#orders">Orders</CardTitle>
+          <CardDescription>12 new today</CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground text-sm">
-          Hover to see lift effect.
+          A click anywhere on the card follows the link.
         </CardContent>
+      </Card>
+      <Card variant="outlined">
+        <CardHeader>
+          <CardTitle href="#customers">Customers</CardTitle>
+          <CardDescription>With a button of its own</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <Button size="sm" variant="outline" className="relative">
+            Export
+          </Button>
+        </CardFooter>
       </Card>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Orders" });
+    const card = link.closest("div.relative")!;
+    // The link is as large as the card.
+    const area = getComputedStyle(link, "::after");
+    await expect(Math.abs(parseFloat(area.width) - card.clientWidth)).toBeLessThan(1);
+    await expect(Math.abs(parseFloat(area.height) - card.clientHeight)).toBeLessThan(1);
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(getComputedStyle(card).outlineStyle).not.toBe("none");
+    // The button is above the link, so it gets its own clicks.
+    const button = canvas.getByRole("button", { name: "Export" });
+    const box = button.getBoundingClientRect();
+    await expect(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)).toBe(
+      button
+    );
+  },
 };
 
 export const WithImage: Story = {
@@ -162,14 +189,16 @@ export const FooterJustify: Story = {
 export const ProfileCard: Story = {
   name: "Real-world — profile",
   render: () => (
-    <Card className="max-w-xs" interactive tabIndex={0}>
+    <Card className="max-w-xs">
       <CardImage
         src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80"
         alt="User avatar"
         aspectClass="aspect-square"
       />
       <CardHeader actions={<Badge variant="success">Pro</Badge>}>
-        <CardTitle as="h2">Sofia Hernandez</CardTitle>
+        <CardTitle as="h2" href="#sofia">
+          Sofia Hernandez
+        </CardTitle>
         <CardDescription>Product Designer · Berlin</CardDescription>
       </CardHeader>
       <CardFooter justify="between">

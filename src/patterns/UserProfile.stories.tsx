@@ -173,7 +173,7 @@ export const Default: Story = {
           <TabsContent value="posts">
             <Stack gap="sm" style={{ paddingTop: "1rem" }}>
               {posts.map((post) => (
-                <Card key={post.id} interactive variant="outlined" tabIndex={0}>
+                <Card key={post.id} variant="outlined">
                   <CardContent style={{ paddingTop: 16 }}>
                     <Stack gap="xs">
                       <Text size="body-sm" weight="medium">
