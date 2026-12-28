@@ -52,7 +52,8 @@
     "test:storybook": "vitest run --project storybook",
     "test:size": "node scripts/check-size.mjs",
     "test:starter": "node scripts/check-starter.mjs",
-    "screenshots": "node scripts/screenshots.mjs"
+    "screenshots": "node scripts/screenshots.mjs",
+    "test:next": "node scripts/check-next.mjs"
   },
   "repository": {
     "type": "git",
