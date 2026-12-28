@@ -78,7 +78,7 @@ function ProductCard({ product }: { product: Product }) {
     : null;
 
   return (
-    <Card variant="outlined" interactive tabIndex={0} style={{ overflow: "hidden" }}>
+    <Card variant="outlined" style={{ overflow: "hidden" }}>
       <Box style={{ position: "relative" }}>
         <AspectRatio ratio={4 / 3}>
           <img

@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, within } from "storybook/test";
 import { MoreHorizontal, ArrowRight, Star, Bell } from "lucide-react";
 
 import {
@@ -19,7 +20,6 @@ const meta = {
   tags: ["autodocs"],
   argTypes: {
     variant: { control: "select", options: ["default", "outlined", "filled", "ghost"] },
-    interactive: { control: "boolean" },
     shadow: { control: "select", options: ["none", "sm", "md", "lg", "xl"] },
     radius: { control: "select", options: ["none", "xs", "sm", "md", "lg", "xl", "full"] },
   },
@@ -59,27 +59,103 @@ export const Variants: Story = {
   ),
 };
 
-export const Interactive: Story = {
+/**
+ * `href` on the title makes the whole card one link, named by the title. Buttons in the card
+ * still work, wherever they are. For a card with only a title and a line of text, LinkCard is
+ * shorter.
+ */
+export const AsLink: Story = {
   render: () => (
     <div className="grid max-w-2xl grid-cols-2 gap-4">
-      <Card interactive tabIndex={0}>
+      <Card>
         <CardHeader>
-          <CardTitle>Hover me</CardTitle>
-          <CardDescription>interactive card lifts on hover</CardDescription>
-        </CardHeader>
-        <CardContent className="text-muted-foreground text-sm">Click or tab to focus.</CardContent>
-      </Card>
-      <Card interactive variant="outlined" tabIndex={0}>
-        <CardHeader>
-          <CardTitle>Outlined + interactive</CardTitle>
-          <CardDescription>Two variants combined</CardDescription>
+          <CardTitle href="#orders">Orders</CardTitle>
+          <CardDescription>12 new today</CardDescription>
         </CardHeader>
         <CardContent className="text-muted-foreground text-sm">
-          Hover to see lift effect.
+          A click anywhere on the card follows the link.
         </CardContent>
+      </Card>
+      <Card variant="outlined">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="absolute top-3 right-3"
+          aria-label="Save Customers for later"
+        >
+          <Star />
+        </Button>
+        <CardHeader>
+          <CardTitle href="#customers">Customers</CardTitle>
+          <CardDescription>With buttons of its own</CardDescription>
+        </CardHeader>
+        <CardFooter>
+          <Button size="sm" variant="outline">
+            Export
+          </Button>
+        </CardFooter>
       </Card>
     </div>
   ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    const link = canvas.getByRole("link", { name: "Orders" });
+    const card = link.closest("[data-card]")!;
+    // The link is as large as the card.
+    const area = getComputedStyle(link, "::after");
+    await expect(Math.abs(parseFloat(area.width) - card.clientWidth)).toBeLessThan(1);
+    await expect(Math.abs(parseFloat(area.height) - card.clientHeight)).toBeLessThan(1);
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(getComputedStyle(card).outlineStyle).toBe("solid");
+    await expect(
+      getComputedStyle(canvas.getByRole("link", { name: "Customers" }).closest("[data-card]")!)
+        .outlineStyle
+    ).not.toBe("solid");
+
+    // The buttons are above the link, before it and after it, so they get their own clicks.
+    for (const name of ["Export", "Save Customers for later"]) {
+      const button = canvas.getByRole("button", { name });
+      const box = button.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(button.contains(top)).toBe(true);
+    }
+    // The one in the corner kept its place.
+    const corner = canvas.getByRole("button", { name: "Save Customers for later" });
+    await expect(getComputedStyle(corner).position).toBe("absolute");
+  },
+};
+
+/** A card around linked cards is no link itself, and a title outside a card links only itself. */
+export const AsLinkLimits: Story = {
+  render: () => (
+    <div className="max-w-md space-y-4">
+      <Card data-testid="outer">
+        <CardContent className="space-y-3 pt-6">
+          <Card data-testid="inner">
+            <CardHeader>
+              <CardTitle href="#a">Inner card</CardTitle>
+            </CardHeader>
+          </Card>
+        </CardContent>
+      </Card>
+      <div className="relative p-4" data-testid="no-card">
+        <CardTitle href="#b">A title outside a card</CardTitle>
+        <p className="text-sm">Not part of the link.</p>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Inner card" })).toHaveFocus();
+    await expect(getComputedStyle(canvas.getByTestId("inner")).outlineStyle).toBe("solid");
+    await expect(getComputedStyle(canvas.getByTestId("outer")).outlineStyle).not.toBe("solid");
+
+    const text = canvas.getByText("Not part of the link.");
+    const box = text.getBoundingClientRect();
+    await expect(document.elementFromPoint(box.x + 4, box.y + 4)).toBe(text);
+  },
 };
 
 export const WithImage: Story = {
@@ -162,14 +238,16 @@ export const FooterJustify: Story = {
 export const ProfileCard: Story = {
   name: "Real-world — profile",
   render: () => (
-    <Card className="max-w-xs" interactive tabIndex={0}>
+    <Card className="max-w-xs">
       <CardImage
         src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=400&q=80"
         alt="User avatar"
         aspectClass="aspect-square"
       />
       <CardHeader actions={<Badge variant="success">Pro</Badge>}>
-        <CardTitle as="h2">Sofia Hernandez</CardTitle>
+        <CardTitle as="h2" href="#sofia">
+          Sofia Hernandez
+        </CardTitle>
         <CardDescription>Product Designer · Berlin</CardDescription>
       </CardHeader>
       <CardFooter justify="between">

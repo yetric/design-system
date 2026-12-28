@@ -173,6 +173,12 @@ The library no longer uses the plugin `tailwindcss-animate`. The same classes (`
 | `slide-in-from-bottom` without a number slides the whole way in. Before, it moved 4 pixels | Nothing. `Drawer` now slides in from its edge, and so does a `Dialog` with `mobile="sheet"` on a phone |
 | An app with its own Tailwind build that imports `@yetric/ui/tailwind.css` gets the classes from us | Remove `tailwindcss-animate` from the app, unless it uses the plugin itself |
 
+## Cards that are links
+
+| What changed | Do this |
+| --- | --- |
+| `interactive` on `Card` is deprecated. It made the card look clickable, but it was no link and no button | Give its `CardTitle` an `href`, or use `LinkCard`. The whole card is then one link |
+
 ## Removed
 
 | Removed | Use |
