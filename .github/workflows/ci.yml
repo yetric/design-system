@@ -86,3 +86,23 @@ jobs:
 
       - name: Create an app and test it
         run: pnpm test:starter ${{ matrix.flag }}
+
+  next:
+    name: Next.js app
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install
+
+      - run: pnpm build
+
+      - name: Build a Next.js app that imports every path on the server
+        run: pnpm test:next

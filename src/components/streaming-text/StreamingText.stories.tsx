@@ -14,7 +14,8 @@ async function* tokenize(text: string, delayMs = 40): AsyncIterable<string> {
 const meta = {
   component: StreamingText,
   title: "Components/AI/StreamingText",
-  tags: ["autodocs"],
+  // They move by themselves, so two pictures are never the same.
+  tags: ["autodocs", "no-screenshot"],
   args: {
     text: "Hello! I'm an AI assistant. How can I help you today?",
     speed: 30,

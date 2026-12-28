@@ -42,7 +42,8 @@ describe("Combobox", () => {
     const onChange = vi.fn();
     render(<Combobox label="Land" options={options} clearable onChange={onChange} />);
     screen.getByRole("combobox").focus();
-    await userEvent.keyboard("{ArrowDown}{ArrowDown}{ArrowDown}{Enter}");
+    // The first arrow opens the list on the first option.
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Enter}");
     expect(onChange).toHaveBeenLastCalledWith("gr");
     await userEvent.click(screen.getByRole("button", { name: "Clear" }));
     expect(onChange).toHaveBeenLastCalledWith(null);

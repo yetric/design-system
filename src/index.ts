@@ -1,5 +1,5 @@
 // These are only available from their own path:
-// - RichTextEditor, PhoneInput, MapView, Tour and DataGrid, such as "@yetric/ui/data-grid". Each
+// - RichTextEditor, PhoneInput, MapView and Tour, such as "@yetric/ui/map-view". Each
 //   needs a large library that the app installs itself.
 // - Charts, from "@yetric/ui/charts".
 // - Form, from "@yetric/ui/form".
@@ -118,3 +118,4 @@ export * from "./components/list";
 export * from "./components/nav-tabs";
 export * from "./components/bar-list";
 export * from "./components/segment-bar";
+export { toDate, toPlainDate, type DateInput } from "./lib/plain-date";
