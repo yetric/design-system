@@ -138,4 +138,35 @@ describe("DatePicker with plain dates", () => {
     render(<DatePicker value="2027-02-31" placeholder="Pick" />);
     expect(screen.getByRole("button", { name: "Pick" })).toBeInTheDocument();
   });
+
+  it.each(["2027-13-01", "2027-00-10", "2027-02-31", "2027-3-1", "tomorrow"])(
+    "shows nothing chosen for %s",
+    (text) => {
+      render(<DatePicker value={text} placeholder="Pick" />);
+      expect(screen.getByRole("button", { name: "Pick" })).toBeInTheDocument();
+    }
+  );
+
+  it("keeps a year below 100 as it is written", () => {
+    render(
+      <form data-testid="form">
+        <DatePicker name="day" value="0027-03-01" />
+      </form>
+    );
+    expect(new FormData(screen.getByTestId<HTMLFormElement>("form")).get("day")).toBe("0027-03-01");
+  });
+
+  it("writes the chosen day also with a time zone in the options", () => {
+    render(
+      <DatePicker value="2027-03-01" format={{ dateStyle: "long", timeZone: "Pacific/Niue" }} />
+    );
+    expect(screen.getByRole("button", { name: "March 1, 2027" })).toBeInTheDocument();
+  });
+
+  it("uses the usual text for a format that is not options", () => {
+    render(<DatePicker value="2027-03-01" format={"PPP" as never} />);
+    expect(screen.getByRole("button", { name: "March 1, 2027" })).toBeInTheDocument();
+    render(<DatePicker value="2027-03-02" format={null as never} />);
+    expect(screen.getByRole("button", { name: "March 2, 2027" })).toBeInTheDocument();
+  });
 });

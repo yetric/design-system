@@ -19,7 +19,26 @@ export function toDate(value: DateInput | null | undefined): Date | undefined {
   if (value instanceof Date) return Number.isNaN(value.getTime()) ? undefined : value;
   const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(value ?? "");
   if (!match) return undefined;
-  const date = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
-  // "2027-02-31" would become a day in March.
-  return date.getDate() === Number(match[3]) ? date : undefined;
+  const [year, month, day] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  // Not `new Date(year, …)`, which reads the year 27 as 1927.
+  const date = new Date(2000, 0, 1);
+  date.setFullYear(year, month - 1, day);
+  // "2027-02-31" and "2027-13-01" would become other days.
+  const same =
+    date.getFullYear() === year && date.getMonth() === month - 1 && date.getDate() === day;
+  return same ? date : undefined;
+}
+
+/**
+ * Writes a day made by `toDate`. A time zone in the options is left out: the day is the start of
+ * the day for the user, so another zone could write the day before. Anything but options, such as
+ * a pattern from date-fns, gives `fallback`.
+ */
+export function dayFormatter(
+  language: string,
+  format: unknown,
+  fallback: Intl.DateTimeFormatOptions
+) {
+  const options = typeof format === "object" && format !== null ? format : fallback;
+  return new Intl.DateTimeFormat(language, { ...options, timeZone: undefined });
 }

@@ -14,7 +14,7 @@ import { type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { Field, type FieldControlProps, type FieldProps } from "../field/Field";
 import { useDateLocale } from "../../lib/date-locale";
-import { toDate, toPlainDate, type DateInput } from "../../lib/plain-date";
+import { dayFormatter, toDate, toPlainDate, type DateInput } from "../../lib/plain-date";
 import { useMessages, useLocale } from "../../lib/messages";
 import { Button } from "../button/Button";
 import { Popover, PopoverContent, PopoverTrigger } from "../popover/Popover";
@@ -155,7 +155,8 @@ export function DateRangePicker(props: DateRangePickerProps) {
   // As text, since the options are often written in place and so new each time.
   const formatText = JSON.stringify(format);
   const formatter = React.useMemo(
-    () => new Intl.DateTimeFormat(language, JSON.parse(formatText) as Intl.DateTimeFormatOptions),
+    () =>
+      dayFormatter(language, formatText === undefined ? undefined : JSON.parse(formatText), MEDIUM),
     [language, formatText]
   );
 
