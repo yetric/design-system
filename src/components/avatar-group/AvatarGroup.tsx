@@ -49,7 +49,11 @@ const AvatarGroup = ({
           title={hidden.map((person) => person.alt).join(", ")}
           className={cn("ring-card flex rounded-full ring-2", overlapClass[size])}
         >
-          <Avatar size={size} fallback={`+${hidden.length}`} alt={messages.more(hidden.length)} />
+          <Avatar
+            size={size}
+            fallback={`+${Math.min(hidden.length, 99)}`}
+            alt={messages.more(hidden.length)}
+          />
         </li>
       )}
     </ul>

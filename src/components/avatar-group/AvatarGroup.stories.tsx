@@ -23,3 +23,8 @@ export const Default: Story = { args: { people, "aria-label": "Members" } };
 export const Large: Story = {
   args: { people, size: "lg", max: 3, "aria-label": "Members" },
 };
+
+/** A count with two digits is shown whole. */
+export const Many: Story = {
+  args: { people: [...people, ...people, ...people], max: 3, "aria-label": "Members" },
+};
