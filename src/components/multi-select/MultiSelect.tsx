@@ -4,6 +4,7 @@ import * as React from "react";
 import { ChevronDown, X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
+import { isComposing } from "../../lib/keyboard";
 import { Listbox, searchOptions, useListbox, type ListboxOption } from "../../lib/listbox";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
@@ -115,7 +116,8 @@ const MultiSelect = ({
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
     if (listbox.handleKey(event, { homeEnd: !search, space: !searchable })) return;
-    if (event.key === "Backspace" && !search && selected.length > 0 && !event.defaultPrevented) {
+    if (event.defaultPrevented || isComposing(event)) return;
+    if (event.key === "Backspace" && !search && selected.length > 0) {
       const last = selected[selected.length - 1].value;
       change(value.filter((entry) => entry !== last));
     }

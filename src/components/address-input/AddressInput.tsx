@@ -73,7 +73,8 @@ const AddressInput = ({
   const [inputValue, setInputValue] = React.useState(value ?? defaultValue ?? "");
   const [suggestions, setSuggestions] = React.useState<AddressSuggestion[]>([]);
   const [isLoading, setIsLoading] = React.useState(false);
-  const options = suggestions.map((suggestion) => ({
+  // An older answer is not offered while the next one is on its way.
+  const options = (isLoading ? [] : suggestions).map((suggestion) => ({
     value: suggestion.id,
     label: suggestion.label,
     suggestion,
@@ -87,6 +88,7 @@ const AddressInput = ({
     onChoose: ({ suggestion }) => {
       setInputValue(suggestion.value);
       setSuggestions([]);
+      setTyped(null);
       listbox.close();
       onChange?.(suggestion.value);
       onSuggestionSelect?.(suggestion);
@@ -110,9 +112,10 @@ const AddressInput = ({
   }, [value]);
 
   // What was typed last. A chosen suggestion is not searched for again.
-  const [typed, setTyped] = React.useState<string | null>(null);
+  // An object, so that typing the same text again searches again.
+  const [typed, setTyped] = React.useState<{ text: string } | null>(null);
   React.useEffect(() => {
-    const query = (typed ?? "").trim();
+    const query = (typed?.text ?? "").trim();
     const requestId = ++requestIdRef.current;
 
     if (disabled || query.length < minChars) {
@@ -169,7 +172,7 @@ const AddressInput = ({
             placeholder={placeholder}
             onChange={(event) => {
               setInputValue(event.target.value);
-              setTyped(event.target.value);
+              setTyped({ text: event.target.value });
               listbox.setActive(-1);
               onChange?.(event.target.value);
             }}

@@ -148,6 +148,41 @@ describe("Home, End and options that cannot be chosen", () => {
   });
 });
 
+describe("after review", () => {
+  it("Shift+Home is left to the text field", async () => {
+    render(<Combobox label="Pick" options={options} />);
+    field().focus();
+    await userEvent.keyboard("{ArrowDown}{ArrowDown}{Shift>}{Home}{/Shift}");
+    expect(activeOption()).toHaveTextContent("Beta");
+  });
+
+  it("AddressInput searches again for the same text after a choice", async () => {
+    const onSearch = vi.fn(async () => names.map((label) => ({ id: label, label, value: label })));
+    render(<AddressInput label="Pick" debounceMs={0} minChars={1} onSearch={onSearch} />);
+    await userEvent.type(field(), "a");
+    await userEvent.click(await screen.findByRole("option", { name: "Alpha" }));
+    await userEvent.clear(field());
+    await userEvent.type(field(), "a");
+    expect(await screen.findByRole("option", { name: "Alpha" })).toBeInTheDocument();
+    expect(onSearch).toHaveBeenCalledTimes(2);
+  });
+
+  it("AddressInput does not offer an older answer while the next one loads", async () => {
+    let answer: (value: { id: string; label: string; value: string }[]) => void = () => {};
+    const onSearch = vi
+      .fn()
+      .mockResolvedValueOnce([{ id: "1", label: "Alpha", value: "Alpha" }])
+      .mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    render(<AddressInput label="Pick" debounceMs={0} minChars={1} onSearch={onSearch} />);
+    await userEvent.type(field(), "a");
+    await screen.findByRole("option", { name: "Alpha" });
+    await userEvent.type(field(), "b");
+    await screen.findByText("Loading");
+    expect(screen.queryByRole("option")).not.toBeInTheDocument();
+    answer([]);
+  });
+});
+
 describe("a long list", () => {
   it("draws 1,000 options a part at a time, and still reaches the last one", async () => {
     const many = Array.from({ length: 1000 }, (_, index) => ({

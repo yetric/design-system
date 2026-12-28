@@ -119,7 +119,9 @@ export function useListbox<Option>({
       else move(active, down ? 1 : -1);
       return true;
     }
-    if (open && homeEnd && (event.key === "Home" || event.key === "End")) {
+    // With Shift they select text, as in any field.
+    const plain = !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey;
+    if (open && homeEnd && plain && (event.key === "Home" || event.key === "End")) {
       event.preventDefault();
       (event.key === "Home" ? first : last)();
       return true;
