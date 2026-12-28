@@ -5,6 +5,7 @@ import * as ScrollAreaPrimitive from "@radix-ui/react-scroll-area";
 import { cn } from "../../lib/cn";
 import { useOverflows } from "../../lib/use-overflows";
 
+/** A part of the page that scrolls by itself, with scrollbars in the look of the library. */
 const ScrollArea = ({
   className,
   children,

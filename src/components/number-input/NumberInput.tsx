@@ -52,6 +52,7 @@ export interface NumberInputProps
   radius?: Radius;
 }
 
+/** A field for a number, with buttons to step it up and down. */
 const NumberInput = ({
   className,
   label,

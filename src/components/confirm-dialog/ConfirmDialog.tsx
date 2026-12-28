@@ -36,6 +36,10 @@ export interface ConfirmDialogProps {
   children?: React.ReactNode;
 }
 
+/**
+ * Asks "Are you sure?" before something is done. `useConfirm` asks the same from code, with no
+ * element to place.
+ */
 const ConfirmDialog = ({
   trigger,
   title,

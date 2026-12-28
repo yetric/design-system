@@ -46,6 +46,10 @@ export interface CardProps
 /** Tells a CardTitle that there is a card around it, for its link to cover. */
 const InCard = React.createContext(false);
 
+/**
+ * A surface with parts: header, title, content and footer. For only a border and padding, use
+ * Paper.
+ */
 const Card = ({
   className,
   variant = "default",

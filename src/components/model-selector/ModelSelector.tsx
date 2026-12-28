@@ -61,7 +61,11 @@ const toOptions = (models: AIModel[]) => {
   return [...options].sort((a, b) => Number("options" in a) - Number("options" in b));
 };
 
-/** A Select with the models as options, grouped by provider. */
+/**
+ * A Select with the models as options, grouped by provider.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const ModelSelector = ({
   models,
   placeholder,

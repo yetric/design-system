@@ -6,3 +6,5 @@ coverage/
 *.log
 .idea
 .vitest/
+# Written by scripts/reference.mjs from the source.
+docs/src/content/docs/components/all.mdx

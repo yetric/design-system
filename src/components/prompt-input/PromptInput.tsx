@@ -25,6 +25,11 @@ export interface PromptInputProps {
   actions?: React.ReactNode;
 }
 
+/**
+ * The field where the person writes to the assistant, with a button to send.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const PromptInput = ({
   value,
   onChange,

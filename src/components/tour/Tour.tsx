@@ -145,6 +145,11 @@ export function useTour(steps: TourStep[], options: UseTourOptions = {}) {
   return { start, stop, isActive };
 }
 
+/**
+ * Points out parts of the page one at a time, for someone new. Needs `driver.js`.
+ *
+ * @beta Follows the library it is built on.
+ */
 const Tour = ({ autoStart = false, onComplete, onSkip, steps }: TourProps) => {
   const { start } = useTour(steps, { onComplete, onSkip });
   const hasAutoStartedRef = React.useRef(false);

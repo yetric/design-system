@@ -27,6 +27,7 @@ export interface TextareaProps
   showCount?: boolean;
 }
 
+/** A text field of several lines. */
 const Textarea = ({
   className,
   label,

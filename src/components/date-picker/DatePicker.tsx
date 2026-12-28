@@ -73,6 +73,7 @@ export interface DatePickerProps extends FieldProps {
   className?: string;
 }
 
+/** A field for choosing one day from a calendar. */
 export function DatePicker(props: DatePickerProps) {
   const {
     value,

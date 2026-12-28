@@ -9,6 +9,7 @@ import { highlightOnFocus } from "../../lib/high-contrast";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { shadowClass, type ShadowSize } from "../../lib/shadow";
 
+/** A menu of actions that opens from a button. */
 const DropdownMenu = DropdownMenuPrimitive.Root;
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
 const DropdownMenuGroup = DropdownMenuPrimitive.Group;

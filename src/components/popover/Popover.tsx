@@ -6,6 +6,7 @@ import { cn } from "../../lib/cn";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { shadowClass, type ShadowSize } from "../../lib/shadow";
 
+/** A small panel next to the button that opens it, for a few fields or choices. */
 const Popover = PopoverPrimitive.Root;
 const PopoverTrigger = PopoverPrimitive.Trigger;
 const PopoverAnchor = PopoverPrimitive.Anchor;

@@ -21,6 +21,11 @@ export interface AIMessageProps {
   actions?: React.ReactNode;
 }
 
+/**
+ * One message in a chat, from the person or from the assistant.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const AIMessage = ({
   role,
   content,

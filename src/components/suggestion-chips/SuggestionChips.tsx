@@ -18,6 +18,11 @@ export interface SuggestionChipsProps {
   maxVisible?: number;
 }
 
+/**
+ * Questions to start a chat with. Pressing one sends it.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const SuggestionChips = ({
   chips,
   onSelect,

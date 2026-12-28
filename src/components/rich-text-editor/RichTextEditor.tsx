@@ -250,6 +250,11 @@ function Controls({ editor, disabled }: { editor: Editor; disabled: boolean }) {
   );
 }
 
+/**
+ * A field for text with headings, lists, bold and links. Needs Tiptap.
+ *
+ * @beta Follows the library it is built on.
+ */
 export function RichTextEditor({
   value,
   defaultValue,

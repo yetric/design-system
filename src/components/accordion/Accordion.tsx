@@ -56,6 +56,7 @@ interface AccordionRootExtraProps {
 type AccordionRootProps = React.ComponentPropsWithoutRef<typeof AccordionPrimitive.Root> &
   AccordionRootExtraProps;
 
+/** Sections with headings that open and close. For one section, use Collapsible. */
 const Accordion = ({
   className,
   variant = "default",

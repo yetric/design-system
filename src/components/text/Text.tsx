@@ -141,6 +141,7 @@ export interface TextProps
   lineClamp?: 1 | 2 | 3 | 4 | 5 | 6;
 }
 
+/** Running text in the sizes of the library. Heading is for headings. */
 const Text = ({
   className,
   size,

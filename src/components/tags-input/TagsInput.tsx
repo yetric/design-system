@@ -48,6 +48,7 @@ export interface TagsInputProps
   name?: string;
 }
 
+/** A field for words people make up themselves, each shown as a tag. Enter or a comma adds one. */
 const TagsInput = function TagsInput({
   className,
   value: valueProp,

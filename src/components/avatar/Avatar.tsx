@@ -45,6 +45,7 @@ export interface AvatarProps extends React.HTMLAttributes<HTMLSpanElement> {
   status?: AvatarStatus;
 }
 
+/** A picture of a person, or their initials when there is none. */
 const Avatar = ({
   className,
   src,

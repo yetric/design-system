@@ -43,6 +43,7 @@ const getInitials = (value: string) =>
     .join("")
     .toUpperCase();
 
+/** A picture in a fixed shape, with a fallback when it cannot be loaded. */
 const Image = ({
   className,
   src,

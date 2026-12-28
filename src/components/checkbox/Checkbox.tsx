@@ -34,6 +34,7 @@ export interface CheckboxProps extends Omit<
   label?: string;
 }
 
+/** On or off, saved with a form. For a setting that takes effect at once, use Switch. */
 const Checkbox = ({
   className,
   size = "md",

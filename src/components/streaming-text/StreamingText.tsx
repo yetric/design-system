@@ -31,6 +31,11 @@ interface TextState {
   visibleLength: number;
 }
 
+/**
+ * Text that arrives a bit at a time, as from an assistant.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const StreamingText = ({
   text,
   stream,

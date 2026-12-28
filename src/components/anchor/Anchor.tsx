@@ -31,6 +31,7 @@ export interface AnchorProps
   external?: boolean;
 }
 
+/** A link in running text. */
 const Anchor = ({
   className,
   variant,

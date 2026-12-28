@@ -68,6 +68,10 @@ export interface AlertProps
   size?: AlertSize;
 }
 
+/**
+ * A message about this page or a part of it. For the whole app, use Banner. For something that
+ * just happened, use a toast.
+ */
 const Alert = ({
   className,
   variant = "default",

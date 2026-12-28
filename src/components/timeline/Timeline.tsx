@@ -52,6 +52,7 @@ export interface TimelineProps extends React.HTMLAttributes<HTMLUListElement> {
   children: React.ReactNode;
 }
 
+/** Things that happened, in order, along a line. */
 function Timeline({ className, children, ...props }: TimelineProps) {
   const messages = useMessages();
   return (

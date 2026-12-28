@@ -130,7 +130,11 @@ export interface PhoneInputProps extends FieldProps {
   name?: string;
 }
 
-/** The label names the number field. The ref is that field. */
+/**
+ * The label names the number field. The ref is that field.
+ *
+ * @beta Follows the library it is built on.
+ */
 const PhoneInput = ({
   className,
   defaultCountry,

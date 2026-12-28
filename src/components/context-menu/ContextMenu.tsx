@@ -47,6 +47,11 @@ export type ContextMenuSubTriggerProps = React.ComponentPropsWithoutRef<
 };
 export type ContextMenuShortcutProps = React.HTMLAttributes<HTMLSpanElement>;
 
+/**
+ * A menu that opens with a right click or a long press.
+ *
+ * @beta Not used by the rest of the library yet.
+ */
 const ContextMenu = ContextMenuPrimitive.Root;
 const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
 const ContextMenuRadioGroup = ContextMenuPrimitive.RadioGroup;

@@ -32,6 +32,7 @@ export interface StackProps extends React.HTMLAttributes<HTMLElement>, LayoutPro
   as?: React.ElementType;
 }
 
+/** Children in a column or a row, with the same space between them. */
 const Stack = ({ ref, ...props }: StackProps & { ref?: React.Ref<HTMLElement> }) => {
   const { layout, flexClass, rest } = splitLayoutProps(props);
   const {

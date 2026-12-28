@@ -40,6 +40,8 @@ export interface AddressInputProps extends FieldProps {
  * address that is not in the list can still be written.
  *
  * Keys: arrows open the list and move, Enter takes the active suggestion, Escape closes.
+ *
+ * @beta Rebuilt on shared parts in 0.11.
  */
 const AddressInput = ({
   className,

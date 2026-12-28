@@ -50,6 +50,7 @@ export interface SwitchProps
   labelPlacement?: "start" | "end";
 }
 
+/** A setting that is on or off and takes effect at once. In a form that is saved, use Checkbox. */
 const Switch = ({
   className,
   size,

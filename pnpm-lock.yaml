@@ -354,6 +354,9 @@ importers:
       leaflet:
         specifier: ^1.9.4
         version: 1.9.4
+      oxc-parser:
+        specifier: 0.159.0
+        version: 0.159.0
       oxfmt:
         specifier: ^0.84.0
         version: 0.84.0(@astrojs/compiler-rs@0.6.0)

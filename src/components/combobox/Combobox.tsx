@@ -54,6 +54,8 @@ export interface ComboboxProps
  *
  * Keys: arrows open the list and move, Home and End jump while nothing is typed, Enter chooses,
  * Escape closes and restores the text.
+ *
+ * @beta Rebuilt on shared parts in 0.11.
  */
 const Combobox = ({
   options,

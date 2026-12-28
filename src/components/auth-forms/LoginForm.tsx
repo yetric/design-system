@@ -19,6 +19,11 @@ export interface LoginFormProps {
   className?: string;
 }
 
+/**
+ * A form for signing in.
+ *
+ * @beta Parts are missing, such as password reset.
+ */
 const LoginForm = ({
   onSubmit,
   onForgotPassword,

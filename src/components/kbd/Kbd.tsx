@@ -29,6 +29,7 @@ const kbdVariants = cva(
 export interface KbdProps
   extends React.HTMLAttributes<HTMLElement>, VariantProps<typeof kbdVariants> {}
 
+/** A key on the keyboard, such as Ctrl or K. */
 const Kbd = ({
   className,
   size,

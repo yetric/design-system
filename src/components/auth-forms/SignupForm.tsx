@@ -20,6 +20,11 @@ export interface SignupFormProps {
   className?: string;
 }
 
+/**
+ * A form for creating an account.
+ *
+ * @beta Parts are missing, such as password reset.
+ */
 const SignupForm = ({
   onSubmit,
   onLoginClick,

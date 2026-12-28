@@ -53,6 +53,8 @@ export interface MultiSelectProps
  *
  * Keys: arrows, Home and End move, Enter selects, Escape closes, Backspace in an empty field
  * removes the last value.
+ *
+ * @beta Rebuilt on shared parts in 0.11.
  */
 const MultiSelect = ({
   options,

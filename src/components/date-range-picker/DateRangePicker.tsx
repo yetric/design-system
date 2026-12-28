@@ -105,6 +105,7 @@ function formatRangeValue(value: DateRange | undefined, formatter: Intl.DateTime
   return undefined;
 }
 
+/** A field for choosing a first and a last day from a calendar. */
 export function DateRangePicker(props: DateRangePickerProps) {
   const {
     value,

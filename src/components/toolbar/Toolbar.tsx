@@ -4,6 +4,7 @@ import * as React from "react";
 import * as ToolbarPrimitive from "@radix-ui/react-toolbar";
 import { cn } from "../../lib/cn";
 
+/** A row of buttons and toggles that the arrow keys move through. */
 const Toolbar = ({
   className,
   ref,

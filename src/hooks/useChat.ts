@@ -27,6 +27,11 @@ export interface UseChatReturn {
   retry: () => Promise<void>;
 }
 
+/**
+ * Keeps the messages of a chat, and reads the answer as it arrives.
+ *
+ * @beta Chat is still finding its shape.
+ */
 export function useChat({ onRequest, initialMessages = [] }: UseChatOptions): UseChatReturn {
   const [messages, setMessages] = React.useState<ChatMessage[]>(initialMessages);
   const [isLoading, setIsLoading] = React.useState(false);

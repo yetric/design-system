@@ -25,6 +25,7 @@ export interface EmptyStateProps {
   className?: string;
 }
 
+/** Shown where a list or a page has nothing yet, with what to do about it. */
 const EmptyState = ({
   icon: Icon,
   title,

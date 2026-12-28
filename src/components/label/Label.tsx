@@ -9,6 +9,7 @@ export interface LabelProps extends React.ComponentPropsWithoutRef<typeof LabelP
   required?: boolean;
 }
 
+/** The label of a form control. The controls of the library have one already, through `label`. */
 const Label = ({
   className,
   required,

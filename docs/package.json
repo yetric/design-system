@@ -3,9 +3,9 @@
   "type": "module",
   "version": "0.0.1",
   "scripts": {
-    "dev": "astro dev",
+    "dev": "node ../scripts/reference.mjs --docs && astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node ../scripts/reference.mjs --docs && astro build",
     "preview": "astro preview",
     "astro": "astro"
   },

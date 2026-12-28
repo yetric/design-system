@@ -74,6 +74,7 @@ export interface InputProps
   showCount?: boolean;
 }
 
+/** A text field of one line. */
 const Input = ({
   className,
   type,

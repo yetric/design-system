@@ -9,6 +9,7 @@ import { useMessages } from "../../lib/messages";
 import { useReturnFocus } from "../../lib/use-return-focus";
 import { radiusClass, type Radius } from "../../lib/radius";
 
+/** A window on top of the page, for a short task. For "Are you sure?", use `useConfirm`. */
 const Dialog = DialogPrimitive.Root;
 const DialogTrigger = DialogPrimitive.Trigger;
 const DialogPortal = DialogPrimitive.Portal;

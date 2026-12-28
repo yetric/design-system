@@ -41,6 +41,11 @@ function useIsClient() {
   );
 }
 
+/**
+ * A map with markers. Needs `leaflet`.
+ *
+ * @beta Follows the library it is built on.
+ */
 export function MapView({ height = 400, className, ...props }: MapViewProps) {
   const isClient = useIsClient();
 

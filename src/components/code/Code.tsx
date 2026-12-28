@@ -14,6 +14,7 @@ export interface CodeProps extends React.HTMLAttributes<HTMLElement> {
   copyable?: boolean;
 }
 
+/** Code in running text, or a block of it with `block`. */
 const Code = ({
   className,
   block = false,

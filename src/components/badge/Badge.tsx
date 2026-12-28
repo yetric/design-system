@@ -59,6 +59,7 @@ export interface BadgeProps
   dismissLabel?: string;
 }
 
+/** A small label for a status or a category, only to read. For a choice, use Chip. */
 function Badge({
   className,
   variant,

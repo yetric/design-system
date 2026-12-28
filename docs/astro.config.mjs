@@ -51,6 +51,7 @@ export default defineConfig({
           items: [
             { label: "Choosing a component", slug: "components/choosing" },
             { label: "Component reference", slug: "components/reference" },
+            { label: "Every component", slug: "components/all" },
             {
               label: "AI components",
               items: [

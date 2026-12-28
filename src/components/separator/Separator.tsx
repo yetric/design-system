@@ -26,6 +26,7 @@ export interface SeparatorProps extends React.HTMLAttributes<HTMLDivElement> {
   color?: SeparatorColor;
 }
 
+/** A line between two parts. */
 const Separator = ({
   className,
   orientation = "horizontal",

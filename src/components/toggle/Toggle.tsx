@@ -32,6 +32,7 @@ export interface ToggleProps
   radius?: Radius;
 }
 
+/** A button that stays pressed, such as bold. ToggleGroup holds several. */
 const Toggle = ({
   className,
   variant,

@@ -18,6 +18,10 @@ const TooltipProvider = ({
 );
 TooltipProvider.displayName = "TooltipProvider";
 
+/**
+ * A word of help when the pointer or the keyboard is on something. Never for something people
+ * need, since it does not work with touch.
+ */
 const Tooltip = TooltipPrimitive.Root;
 const TooltipTrigger = TooltipPrimitive.Trigger;
 

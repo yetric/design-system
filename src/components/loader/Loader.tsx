@@ -41,6 +41,7 @@ export interface LoaderProps extends React.SVGAttributes<SVGSVGElement> {
   label?: string;
 }
 
+/** A spinner, for when something is working and nothing else says so. */
 const Loader = ({
   className,
   size = "md",
