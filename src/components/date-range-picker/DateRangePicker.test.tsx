@@ -56,3 +56,17 @@ describe("DateRangePicker", () => {
     });
   });
 });
+
+describe("DateRangePicker with plain dates", () => {
+  it("takes both ends as text and sends them with a form", () => {
+    render(
+      <form data-testid="form">
+        <DateRangePicker name="period" defaultValue={{ from: "2027-03-01", to: "2027-03-31" }} />
+      </form>
+    );
+    expect(screen.getByRole("button", { name: "Mar 1, 2027 – Mar 31, 2027" })).toBeInTheDocument();
+    expect(new FormData(screen.getByTestId<HTMLFormElement>("form")).get("period")).toBe(
+      "2027-03-01/2027-03-31"
+    );
+  });
+});
