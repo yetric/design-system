@@ -65,3 +65,16 @@ describe("Avatar", () => {
     );
   });
 });
+
+describe("Avatar fallback", () => {
+  it("shows two letters of a text, and the whole of a count", () => {
+    render(
+      <>
+        <Avatar fallback="Ada Lovelace" alt="Ada" />
+        <Avatar fallback="+12" alt="12 more" />
+      </>
+    );
+    expect(screen.getByRole("img", { name: "Ada" })).toHaveTextContent(/^AD$/);
+    expect(screen.getByRole("img", { name: "12 more" })).toHaveTextContent("+12");
+  });
+});

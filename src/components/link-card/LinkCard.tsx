@@ -14,8 +14,7 @@ export interface LinkCardProps extends Omit<PaperProps, "title"> {
 }
 
 /**
- * A card where the whole surface is one link. Buttons and links in `children` still work: give them
- * `className="relative"` or wrap them in `<Box style={{ position: "relative" }}>`.
+ * A card where the whole surface is one link. Buttons and links in `children` still work.
  */
 const LinkCard = ({
   href,
@@ -35,10 +34,15 @@ const LinkCard = ({
         "hover:border-primary outline-ring relative transition-[border-color,box-shadow] hover:shadow-md has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2",
         className
       )}
+      data-card=""
       {...props}
     >
       <Title className="font-semibold">
-        <AppLink href={href} className="outline-none after:absolute after:inset-0">
+        <AppLink
+          href={href}
+          data-card-link=""
+          className="outline-none after:absolute after:inset-0"
+        >
           {title}
         </AppLink>
       </Title>

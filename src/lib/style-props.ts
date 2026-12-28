@@ -1,7 +1,7 @@
 import type * as React from "react";
 
 import { BREAKPOINTS, type BreakpointKey, type Responsive } from "./breakpoints";
-import type { StyleProperty } from "./style-properties";
+import { CONTAINER_PROPERTIES, type StyleProperty } from "./style-properties";
 
 // ─── Values ───────────────────────────────────────────────────────────────────
 
@@ -121,12 +121,17 @@ function toCss(property: StyleProperty, value: unknown): string {
 }
 
 const breakpointKeys = Object.keys(BREAKPOINTS) as BreakpointKey[];
+const CONTAINER = new Set<StyleProperty>(CONTAINER_PROPERTIES);
 
 /**
  * Turns layout props into shared classes plus the CSS variables they read (see styles/layout.css).
  * A responsive value sets a variable for every breakpoint, so nested elements never inherit one.
  */
-export function resolveStyleProps(props: { [K in StyleProperty]?: unknown }): {
+export function resolveStyleProps(
+  props: { [K in StyleProperty]?: unknown },
+  /** "container" measures the breakpoints of CONTAINER_PROPERTIES on the nearest container. */
+  follow: "screen" | "container" = "screen"
+): {
   className: string;
   style: React.CSSProperties;
 } {
@@ -145,7 +150,8 @@ export function resolveStyleProps(props: { [K in StyleProperty]?: unknown }): {
     const values = value as Record<string, unknown>;
     // "initial" leaves the CSS property unset until the first breakpoint with a value.
     let current = values.base === undefined ? "initial" : toCss(key, values.base);
-    classes.push(`y-${key}-r`);
+    const inContainer = follow === "container" && CONTAINER.has(key);
+    classes.push(`y-${key}-${inContainer ? "c" : "r"}`);
     style[`--y-${key}`] = current;
     for (const breakpoint of breakpointKeys) {
       if (values[breakpoint] !== undefined) current = toCss(key, values[breakpoint]);
