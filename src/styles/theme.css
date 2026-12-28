@@ -173,99 +173,196 @@
   --tw-enter-opacity: 0;
 }
 @utility fade-in-* {
-  --tw-enter-opacity: calc(--value(integer) / 100);
-}
-@utility fade-out {
-  --tw-exit-opacity: 0;
-}
-@utility fade-out-* {
-  --tw-exit-opacity: calc(--value(integer) / 100);
+  --tw-enter-opacity: calc(--value(number) / 100);
+  --tw-enter-opacity: --value([number], [percentage]);
 }
 @utility zoom-in {
   --tw-enter-scale: 0;
 }
 @utility zoom-in-* {
-  --tw-enter-scale: calc(--value(integer) / 100);
-}
-@utility zoom-out {
-  --tw-exit-scale: 0;
-}
-@utility zoom-out-* {
-  --tw-exit-scale: calc(--value(integer) / 100);
+  --tw-enter-scale: calc(--value(number) / 100);
+  --tw-enter-scale: --value([number], [percentage]);
 }
 @utility spin-in {
   --tw-enter-rotate: 30deg;
 }
 @utility spin-in-* {
-  --tw-enter-rotate: calc(--value(integer) * 1deg);
+  --tw-enter-rotate: calc(--value(number) * 1deg);
+  --tw-enter-rotate: --value([angle]);
+}
+@utility fade-out {
+  --tw-exit-opacity: 0;
+}
+@utility fade-out-* {
+  --tw-exit-opacity: calc(--value(number) / 100);
+  --tw-exit-opacity: --value([number], [percentage]);
+}
+@utility zoom-out {
+  --tw-exit-scale: 0;
+}
+@utility zoom-out-* {
+  --tw-exit-scale: calc(--value(number) / 100);
+  --tw-exit-scale: --value([number], [percentage]);
 }
 @utility spin-out {
   --tw-exit-rotate: 30deg;
 }
 @utility spin-out-* {
-  --tw-exit-rotate: calc(--value(integer) * 1deg);
+  --tw-exit-rotate: calc(--value(number) * 1deg);
+  --tw-exit-rotate: --value([angle]);
 }
 @utility slide-in-from-top {
   --tw-enter-translate-y: -100%;
 }
+@utility slide-in-from-top-full {
+  --tw-enter-translate-y: -100%;
+}
+@utility slide-in-from-top-px {
+  --tw-enter-translate-y: -1px;
+}
 @utility slide-in-from-top-* {
-  --tw-enter-translate-y: calc(--value(integer) * var(--spacing) * -1);
+  --tw-enter-translate-y: calc(--value(number) * var(--spacing) * -1);
+  --tw-enter-translate-y: calc(--value(ratio) * 100% * -1);
   --tw-enter-translate-y: calc(--value([length], [percentage]) * -1);
 }
 @utility slide-out-to-top {
   --tw-exit-translate-y: -100%;
 }
+@utility slide-out-to-top-full {
+  --tw-exit-translate-y: -100%;
+}
+@utility slide-out-to-top-px {
+  --tw-exit-translate-y: -1px;
+}
 @utility slide-out-to-top-* {
-  --tw-exit-translate-y: calc(--value(integer) * var(--spacing) * -1);
+  --tw-exit-translate-y: calc(--value(number) * var(--spacing) * -1);
+  --tw-exit-translate-y: calc(--value(ratio) * 100% * -1);
   --tw-exit-translate-y: calc(--value([length], [percentage]) * -1);
 }
 @utility slide-in-from-bottom {
   --tw-enter-translate-y: 100%;
 }
+@utility slide-in-from-bottom-full {
+  --tw-enter-translate-y: 100%;
+}
+@utility slide-in-from-bottom-px {
+  --tw-enter-translate-y: 1px;
+}
 @utility slide-in-from-bottom-* {
-  --tw-enter-translate-y: calc(--value(integer) * var(--spacing) * 1);
+  --tw-enter-translate-y: calc(--value(number) * var(--spacing) * 1);
+  --tw-enter-translate-y: calc(--value(ratio) * 100% * 1);
   --tw-enter-translate-y: calc(--value([length], [percentage]) * 1);
 }
 @utility slide-out-to-bottom {
   --tw-exit-translate-y: 100%;
 }
+@utility slide-out-to-bottom-full {
+  --tw-exit-translate-y: 100%;
+}
+@utility slide-out-to-bottom-px {
+  --tw-exit-translate-y: 1px;
+}
 @utility slide-out-to-bottom-* {
-  --tw-exit-translate-y: calc(--value(integer) * var(--spacing) * 1);
+  --tw-exit-translate-y: calc(--value(number) * var(--spacing) * 1);
+  --tw-exit-translate-y: calc(--value(ratio) * 100% * 1);
   --tw-exit-translate-y: calc(--value([length], [percentage]) * 1);
 }
 @utility slide-in-from-left {
   --tw-enter-translate-x: -100%;
 }
+@utility slide-in-from-left-full {
+  --tw-enter-translate-x: -100%;
+}
+@utility slide-in-from-left-px {
+  --tw-enter-translate-x: -1px;
+}
 @utility slide-in-from-left-* {
-  --tw-enter-translate-x: calc(--value(integer) * var(--spacing) * -1);
+  --tw-enter-translate-x: calc(--value(number) * var(--spacing) * -1);
+  --tw-enter-translate-x: calc(--value(ratio) * 100% * -1);
   --tw-enter-translate-x: calc(--value([length], [percentage]) * -1);
 }
 @utility slide-out-to-left {
   --tw-exit-translate-x: -100%;
 }
+@utility slide-out-to-left-full {
+  --tw-exit-translate-x: -100%;
+}
+@utility slide-out-to-left-px {
+  --tw-exit-translate-x: -1px;
+}
 @utility slide-out-to-left-* {
-  --tw-exit-translate-x: calc(--value(integer) * var(--spacing) * -1);
+  --tw-exit-translate-x: calc(--value(number) * var(--spacing) * -1);
+  --tw-exit-translate-x: calc(--value(ratio) * 100% * -1);
   --tw-exit-translate-x: calc(--value([length], [percentage]) * -1);
 }
 @utility slide-in-from-right {
   --tw-enter-translate-x: 100%;
 }
+@utility slide-in-from-right-full {
+  --tw-enter-translate-x: 100%;
+}
+@utility slide-in-from-right-px {
+  --tw-enter-translate-x: 1px;
+}
 @utility slide-in-from-right-* {
-  --tw-enter-translate-x: calc(--value(integer) * var(--spacing) * 1);
+  --tw-enter-translate-x: calc(--value(number) * var(--spacing) * 1);
+  --tw-enter-translate-x: calc(--value(ratio) * 100% * 1);
   --tw-enter-translate-x: calc(--value([length], [percentage]) * 1);
 }
 @utility slide-out-to-right {
   --tw-exit-translate-x: 100%;
 }
+@utility slide-out-to-right-full {
+  --tw-exit-translate-x: 100%;
+}
+@utility slide-out-to-right-px {
+  --tw-exit-translate-x: 1px;
+}
 @utility slide-out-to-right-* {
-  --tw-exit-translate-x: calc(--value(integer) * var(--spacing) * 1);
+  --tw-exit-translate-x: calc(--value(number) * var(--spacing) * 1);
+  --tw-exit-translate-x: calc(--value(ratio) * 100% * 1);
   --tw-exit-translate-x: calc(--value([length], [percentage]) * 1);
+}
+@utility fill-mode-none {
+  animation-fill-mode: none;
+}
+@utility fill-mode-forwards {
+  animation-fill-mode: forwards;
+}
+@utility fill-mode-backwards {
+  animation-fill-mode: backwards;
 }
 @utility fill-mode-both {
   animation-fill-mode: both;
 }
-@utility fill-mode-forwards {
-  animation-fill-mode: forwards;
+/* Also for animations. Tailwind's own `delay-*` is for transitions only. */
+@utility delay-* {
+  animation-delay: calc(--value(integer) * 1ms);
+  animation-delay: --value([*]);
+}
+@utility repeat-infinite {
+  animation-iteration-count: infinite;
+}
+@utility repeat-* {
+  animation-iteration-count: --value(number, [number]);
+}
+@utility direction-normal {
+  animation-direction: normal;
+}
+@utility direction-reverse {
+  animation-direction: reverse;
+}
+@utility direction-alternate {
+  animation-direction: alternate;
+}
+@utility direction-alternate-reverse {
+  animation-direction: alternate-reverse;
+}
+@utility running {
+  animation-play-state: running;
+}
+@utility paused {
+  animation-play-state: paused;
 }
 
 /* ── Dark mode variant ───────────────────────────────────────────────────── */
