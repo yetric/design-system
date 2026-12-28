@@ -12,6 +12,8 @@ It runs the type check, lint, format check and unit tests at the same time. When
 
 If any step fails, fix it before committing.
 
+When you add a component or change what a file imports, run `pnpm build && pnpm test:next`. It builds a Next.js app whose server page imports every path, and fails when a component that needs the browser lacks `"use client"`.
+
 When you change `starter/` or something it uses, run `pnpm build && pnpm test:starter`. It creates an app from the packed library and tests it in a browser. If the browser is missing, run `pnpm exec playwright install chromium` in the created app.
 
 ## What belongs here
