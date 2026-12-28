@@ -118,3 +118,4 @@ export * from "./components/list";
 export * from "./components/nav-tabs";
 export * from "./components/bar-list";
 export * from "./components/segment-bar";
+export { toDate, toPlainDate, type DateInput } from "./lib/plain-date";

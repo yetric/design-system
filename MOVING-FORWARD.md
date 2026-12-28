@@ -92,7 +92,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 
 - **MF-14 (M) Compare screenshots.** Nothing catches a visual change today. With MF-10 and MF-12 coming, that is a risk. *Done when* key stories are compared in both themes on each PR. Do it before MF-10. [DES-42]
 
-- **MF-15 (M) Use plain dates.** DatePicker takes and returns a `Date`, which can shift a day between time zones. *Done when* the date pickers also accept `YYYY-MM-DD` strings, send them in `FormData`, and our own code formats with `Intl` and not date-fns. Temporal can replace the inside later. [MWG-31, PERF-11]
+- ✅ **MF-15 (M) Use plain dates.** Done (#135): the date pickers take `YYYY-MM-DD` text, give it to `onChange` and send it with a form, and format with `Intl`. `date-fns` is no longer a dependency of ours; `react-day-picker` still brings it. As first written: DatePicker takes and returns a `Date`, which can shift a day between time zones. *Done when* the date pickers also accept `YYYY-MM-DD` strings, send them in `FormData`, and our own code formats with `Intl` and not date-fns. Temporal can replace the inside later. [MWG-31, PERF-11]
 
 - **MF-16 (M) Let components adapt to their space.** Six places use container queries. Cards, tables and steppers inside a PageLayout sidebar or a Drawer still follow the screen width. *Done when* Card, Grid, Stepper, Pagination and the Table toolbar follow their container. [MWG-10]
 
