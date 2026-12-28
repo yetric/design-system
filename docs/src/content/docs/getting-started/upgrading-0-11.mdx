@@ -102,6 +102,19 @@ Every form control takes these, and they mean the same everywhere:
 
 New: `defaultValue` on `PinInput`, `DatePicker`, `DateRangePicker`, `PhoneInput`, `AddressInput`, `ColorPicker` and `RichTextEditor`. `size` and `radius` on `DatePicker`, `DateRangePicker`, `PhoneInput` and `AddressInput`. `disabled` on `Rating`.
 
+## Fields with a list
+
+`Combobox`, `MultiSelect` and `AddressInput` share one list, so the keys work the same in all three: the arrows open the list and move, Home and End jump, Enter chooses and Escape closes.
+
+| What changed | Do this |
+| --- | --- |
+| The first arrow key in `Combobox` opens the list on the chosen option, or on the first one. Before, it only opened the list | Nothing |
+| `MultiSelect` options take `description` and `icon`, and the search finds å when typing a | Nothing |
+| The arrows in `MultiSelect` skip options that cannot be chosen | Nothing |
+| A list with more than 100 options is drawn 100 at a time | Nothing. A test that counts the options sees 100 at first |
+| The texts in the list of `AddressInput` follow the language of the app | Nothing |
+| `ModelSelector` is a `Select`: it takes `label`, `helpText`, `error`, `name`, `defaultValue` and `size`, and its ref is the button | A test that used `selectOptions` on it must click the button and then the option |
+
 For a control of your own, `Field` gives the same label, help and error:
 
 ```tsx

@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { Avatar } from "../avatar/Avatar";
 import { Combobox } from "./Combobox";
 
@@ -41,6 +41,25 @@ export const Open: Story = {
     await userEvent.click(field);
     await userEvent.type(field, "land");
     await expect(canvas.getAllByRole("option")).toHaveLength(3);
+  },
+};
+
+const many = Array.from({ length: 1000 }, (_, index) => ({
+  value: String(index),
+  label: `Customer ${index + 1}`,
+}));
+
+/** A thousand options. The list is drawn a part at a time, so it still opens at once. */
+export const ManyOptions: Story = {
+  args: { label: "Customer", options: many },
+  decorators: inColumn,
+  play: async ({ canvas, userEvent }) => {
+    await userEvent.click(canvas.getByRole("combobox"));
+    await expect(canvas.getAllByRole("option")).toHaveLength(100);
+    // More are drawn when the end comes near.
+    const list = canvas.getByRole("listbox");
+    list.scrollTop = list.scrollHeight;
+    await waitFor(() => expect(canvas.getAllByRole("option").length).toBeGreaterThan(100));
   },
 };
 
