@@ -54,6 +54,9 @@ function chooseStories(index) {
   );
 }
 
+/** The stories that could not be pictured, in the folder with the pictures. */
+const FAILED = "failed.json";
+
 async function take(folder, out) {
   const index = JSON.parse(fs.readFileSync(path.join(folder, "index.json"), "utf8"));
   const stories = chooseStories(index);
@@ -73,13 +76,36 @@ async function take(folder, out) {
         deviceScaleFactor: 1,
         reducedMotion: "reduce",
       });
+      // Pictures and map tiles from other servers load at their own pace, or not at all. Without
+      // them, two runs show the same.
+      await context.route(
+        (url) => url.hostname !== "127.0.0.1",
+        (route) => route.abort()
+      );
+      // Storybook says when the story is drawn and its play function has run, also for a story
+      // that draws nothing in the root, such as a toast.
+      await context.addInitScript(() => {
+        const ends = [
+          "storyRendered",
+          "storyErrored",
+          "storyThrewException",
+          "playFunctionThrewException",
+          "storyMissing",
+        ];
+        const listen = () => {
+          const channel = window.__STORYBOOK_ADDONS_CHANNEL__;
+          if (!channel) return void setTimeout(listen, 10);
+          for (const name of ends) channel.on(name, () => (window.__storyIsDrawn = true));
+        };
+        listen();
+      });
       const page = await context.newPage();
       try {
         await page.goto(
           `${origin}/iframe.html?id=${story.id}&viewMode=story&globals=theme:${theme}`,
-          { waitUntil: "networkidle" }
+          { waitUntil: "load" }
         );
-        await page.waitForSelector("#storybook-root > *", { state: "attached", timeout: 15_000 });
+        await page.waitForFunction(() => window.__storyIsDrawn === true, null, { timeout: 30_000 });
         // Nothing moves, blinks or loads late in a picture.
         await page.addStyleTag({
           content:
@@ -101,10 +127,9 @@ async function take(folder, out) {
   await browser.close();
   server.close();
   console.log(`${stories.length * THEMES.length - failed.length} pictures in ${out}`);
-  if (failed.length > 0) {
-    console.error(`No picture of:\n${failed.join("\n")}`);
-    process.exit(1);
-  }
+  // Not an error: the comparison lists a story without a picture as new or gone, and says why.
+  fs.writeFileSync(path.join(out, FAILED), JSON.stringify(failed, null, 2));
+  if (failed.length > 0) console.error(`No picture of:\n${failed.join("\n")}`);
 }
 
 /** The share of pixels that differ, and a picture that marks them. */
@@ -121,9 +146,10 @@ function difference(fileA, fileB) {
       const inB = x < b.width && y < b.height;
       const at = (image) => (image.width * y + x) * 4;
       let differs = !inA || !inB;
-      // A small difference in one color is how two runs of the same page can differ.
+      // Two runs of the same page give the same pixels here, so only rounding is let through.
+      // A token that moves a few steps is a change to report.
       for (let channel = 0; channel < 4 && !differs; channel++) {
-        differs = Math.abs(a.data[at(a) + channel] - b.data[at(b) + channel]) > 16;
+        differs = Math.abs(a.data[at(a) + channel] - b.data[at(b) + channel]) > 2;
       }
       const to = (width * y + x) * 4;
       if (differs) {
@@ -148,8 +174,14 @@ function difference(fileA, fileB) {
 function compare(before, after, out) {
   fs.rmSync(out, { recursive: true, force: true });
   fs.mkdirSync(out, { recursive: true });
-  const old = new Set(fs.readdirSync(before));
-  const now = new Set(fs.readdirSync(after));
+  const pictures = (folder) =>
+    new Set(fs.readdirSync(folder).filter((name) => name.endsWith(".png")));
+  const failures = (folder) => {
+    const file = path.join(folder, FAILED);
+    return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, "utf8")) : [];
+  };
+  const old = pictures(before);
+  const now = pictures(after);
   const rows = [];
   for (const name of [...now].sort()) {
     if (!old.has(name)) {
@@ -173,14 +205,21 @@ function compare(before, after, out) {
   }
   for (const name of [...old].sort()) if (!now.has(name)) rows.push([name, "gone"]);
 
+  const missing = [
+    ...failures(after).map((line) => `- This branch: ${line}`),
+    ...failures(before).map((line) => `- The base branch: ${line}`),
+  ];
   const report =
-    rows.length === 0
+    (rows.length === 0
       ? `## Screenshots\n\nNo story looks different (${now.size} pictures compared).\n`
       : `## Screenshots\n\n${rows.length} of ${now.size} pictures differ from the base branch. ` +
         `The pictures are in the artifact \`screenshots\`. Check that each change is meant.\n\n` +
         `| Story and theme | Change |\n| --- | --- |\n` +
         rows.map(([name, change]) => `| \`${name.replace(".png", "")}\` | ${change} |`).join("\n") +
-        "\n";
+        "\n") +
+    (missing.length === 0
+      ? ""
+      : `\nNo picture could be taken of these, so they are not compared:\n\n${missing.join("\n")}\n`);
   fs.writeFileSync(path.join(out, "report.md"), report);
   if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, report);
   console.log(report);

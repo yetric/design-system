@@ -47,11 +47,13 @@ jobs:
           pnpm build-storybook
           node ../scripts/screenshots.mjs take storybook-static ../shots/before
 
-      # It reports and does not fail: a change in how something looks is often meant.
+      # It reports and does not fail: a change in how something looks is often meant. A story
+      # that cannot be pictured is listed in the report.
       - name: Compare
         run: node scripts/screenshots.mjs compare shots/before shots/after shots/diff
 
       - uses: actions/upload-artifact@v7
+        if: always()
         with:
           name: screenshots
           path: shots/diff
