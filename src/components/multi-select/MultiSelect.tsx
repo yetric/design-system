@@ -1,21 +1,18 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 
 import { cn } from "../../lib/cn";
-import { isComposing, useCloseOnEscape } from "../../lib/keyboard";
+import { isComposing } from "../../lib/keyboard";
+import { Listbox, searchOptions, useListbox, type ListboxOption } from "../../lib/listbox";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
 import { useControlled } from "../../lib/use-controlled";
 import { Field, type FieldProps } from "../field/Field";
 
-export interface MultiSelectOption {
-  value: string;
-  label: string;
-  disabled?: boolean;
-}
+export type MultiSelectOption = ListboxOption;
 
 const controlSizeClass: Record<Size, string> = {
   xs: "min-h-[1.75rem] px-2 py-0.5 text-xs gap-1",
@@ -57,7 +54,7 @@ export interface MultiSelectProps
  * Keys: arrows, Home and End move, Enter selects, Escape closes, Backspace in an empty field
  * removes the last value.
  *
- * @beta Being rebuilt on shared parts.
+ * @beta Rebuilt on shared parts in 0.11.
  */
 const MultiSelect = ({
   options,
@@ -88,72 +85,41 @@ const MultiSelect = ({
   const messages = useMessages();
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
-  const listId = `${id}-list`;
   const [value, change] = useControlled(valueProp, defaultValue, onChange);
-  const [open, setOpen] = React.useState(false);
   const [search, setSearch] = React.useState("");
-  const [active, setActive] = React.useState(-1);
   const inputRef = React.useRef<HTMLInputElement>(null);
   React.useImperativeHandle(forwardedRef, () => inputRef.current as HTMLInputElement);
 
-  const query = search.trim().toLowerCase();
-  const visible = query ? options.filter((o) => o.label.toLowerCase().includes(query)) : options;
+  const visible = searchOptions(options, search);
   const selected = options.filter((option) => value.includes(option.value));
   const isFull = maxValues !== undefined && value.length >= maxValues;
-  const isBlocked = (option: MultiSelectOption) =>
-    option.disabled || (isFull && !value.includes(option.value));
 
-  const show = () => {
-    if (disabled || open) return;
-    setOpen(true);
-    setActive(-1);
-  };
-  const close = () => {
-    setOpen(false);
-    setSearch("");
-    setActive(-1);
-  };
-  useCloseOnEscape(open, close);
-  const toggle = (option: MultiSelectOption) => {
-    if (isBlocked(option)) return;
-    change(
-      value.includes(option.value)
-        ? value.filter((entry) => entry !== option.value)
-        : [...value, option.value]
-    );
-  };
+  const listbox = useListbox({
+    id,
+    options: visible,
+    disabled,
+    isBlocked: (option) => Boolean(option.disabled) || (isFull && !value.includes(option.value)),
+    onChoose: (option) =>
+      change(
+        value.includes(option.value)
+          ? value.filter((entry) => entry !== option.value)
+          : [...value, option.value]
+      ),
+    afterClose: () => setSearch(""),
+  });
+  const { open } = listbox;
+
   // The button goes away with its value, so the field takes over focus.
   const remove = (next: string[]) => {
     change(next);
     inputRef.current?.focus();
   };
-  const move = (index: number) => {
-    if (visible.length === 0) return;
-    const next = (index + visible.length) % visible.length;
-    setActive(next);
-    document.getElementById(`${listId}-${next}`)?.scrollIntoView?.({ block: "nearest" });
-  };
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
+    if (listbox.handleKey(event, { homeEnd: !search, space: !searchable })) return;
     if (event.defaultPrevented || isComposing(event)) return;
-    const activate = event.key === "Enter" || (event.key === " " && !searchable);
-
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      const down = event.key === "ArrowDown";
-      if (!open) show();
-      move(active === -1 ? (down ? 0 : visible.length - 1) : active + (down ? 1 : -1));
-    } else if (open && !search && (event.key === "Home" || event.key === "End")) {
-      event.preventDefault();
-      move(event.key === "Home" ? 0 : visible.length - 1);
-    } else if (activate && open) {
-      event.preventDefault();
-      if (visible[active]) toggle(visible[active]);
-    } else if (activate && !searchable) {
-      event.preventDefault();
-      show();
-    } else if (event.key === "Backspace" && !search && selected.length > 0) {
+    if (event.key === "Backspace" && !search && selected.length > 0) {
       const last = selected[selected.length - 1].value;
       change(value.filter((entry) => entry !== last));
     }
@@ -171,20 +137,15 @@ const MultiSelect = ({
       controlClassName={controlClassName}
     >
       {(control, { className: controlClass }) => (
-        <div
-          className={cn("relative", controlClass)}
-          onBlur={(event) => {
-            if (!event.currentTarget.contains(event.relatedTarget)) close();
-          }}
-        >
+        <div className={cn("relative", controlClass)} {...listbox.rootProps}>
           <div
             onMouseDown={(event) => {
               if (disabled || (event.target as Element).closest("button")) return;
               // Clicking anywhere in the box works as clicking the field.
               if (event.target !== inputRef.current) event.preventDefault();
               inputRef.current?.focus();
-              if (open && event.target !== inputRef.current) close();
-              else show();
+              if (open && event.target !== inputRef.current) listbox.close();
+              else listbox.show();
             }}
             className={cn(
               "bg-card flex w-full cursor-text flex-wrap items-center border transition-colors",
@@ -220,12 +181,8 @@ const MultiSelect = ({
               ref={inputRef}
               id={id}
               type="text"
-              role="combobox"
-              autoComplete="off"
-              aria-expanded={open}
-              aria-controls={open ? listId : undefined}
+              {...listbox.inputProps}
               aria-autocomplete={searchable ? "list" : "none"}
-              aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
               aria-invalid={error ? true : undefined}
               aria-required={required || undefined}
               aria-describedby={control["aria-describedby"]}
@@ -242,8 +199,8 @@ const MultiSelect = ({
               }
               onChange={(event) => {
                 setSearch(event.target.value);
-                setActive(event.target.value ? 0 : -1);
-                setOpen(true);
+                listbox.show();
+                listbox.setActive(event.target.value ? 0 : -1);
               }}
               onKeyDown={handleKeyDown}
               onBlur={onBlur}
@@ -268,58 +225,14 @@ const MultiSelect = ({
             />
           </div>
 
-          {open && (
-            <div
-              // Keeps focus in the field while the list is clicked or scrolled.
-              onMouseDown={(event) => event.preventDefault()}
-              className="bg-popover text-popover-foreground border-border z-dropdown absolute top-full mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
-            >
-              <ul
-                id={listId}
-                role="listbox"
-                aria-multiselectable="true"
-                aria-label={label ?? inputProps["aria-label"] ?? messages.select}
-                className="max-h-60 overflow-y-auto overscroll-contain p-1"
-              >
-                {visible.map((option, index) => {
-                  const isSelected = value.includes(option.value);
-                  return (
-                    <li
-                      key={option.value}
-                      id={`${listId}-${index}`}
-                      role="option"
-                      aria-selected={isSelected}
-                      aria-disabled={isBlocked(option) || undefined}
-                      onClick={() => toggle(option)}
-                      onMouseMove={() => active !== index && setActive(index)}
-                      className={cn(
-                        "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
-                        index === active && "bg-accent text-accent-foreground",
-                        isSelected && "font-medium",
-                        isBlocked(option) && "cursor-not-allowed opacity-50"
-                      )}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className={cn(
-                          "flex size-4 shrink-0 items-center justify-center rounded border",
-                          isSelected
-                            ? "border-primary bg-primary text-primary-foreground"
-                            : "border-input"
-                        )}
-                      >
-                        {isSelected && <Check className="size-3" />}
-                      </span>
-                      {option.label}
-                    </li>
-                  );
-                })}
-              </ul>
-              <p role="status" className="text-muted-foreground px-3 text-sm not-empty:pb-3">
-                {visible.length === 0 && messages.noResults}
-              </p>
-            </div>
-          )}
+          <Listbox
+            listbox={listbox}
+            options={visible}
+            label={label ?? inputProps["aria-label"] ?? messages.select}
+            isSelected={(option) => value.includes(option.value)}
+            multiple
+            status={visible.length === 0 && messages.noResults}
+          />
           {name &&
             !disabled &&
             value.map((entry) => <input key={entry} type="hidden" name={name} value={entry} />)}

@@ -1,121 +1,90 @@
 "use client";
 
 import * as React from "react";
-import { ChevronDown } from "lucide-react";
 
-import { cn } from "../../lib/cn";
 import { useMessages } from "../../lib/messages";
+import { type Radius } from "../../lib/radius";
+import { type Size } from "../../lib/size";
+import { type FieldProps } from "../field/Field";
+import { Select, type SelectOption, type SelectOptionGroup } from "../select/Select";
 
 export interface AIModel {
   id: string;
   name: string;
   description?: string;
+  /** Models with the same provider are shown as one group. */
   provider?: string;
   badge?: string;
 }
 
-export interface ModelSelectorProps {
+export interface ModelSelectorProps extends FieldProps {
   models: AIModel[];
   value?: string;
+  defaultValue?: string;
   onChange?: (modelId: string) => void;
   placeholder?: string;
+  size?: Size;
+  radius?: Radius;
   disabled?: boolean;
+  /** Sends the id of the model with a form. */
+  name?: string;
   className?: string;
-  /** Name for screen readers. Not needed when a label points to `id`. */
+  /** Name for screen readers. Not needed with `label`, or when a label points to `id`. */
   "aria-label"?: string;
   id?: string;
+  /** The button that opens the list. */
+  ref?: React.Ref<HTMLButtonElement>;
 }
 
-const formatModelOption = ({ name, badge, description }: AIModel) => {
-  const badgeLabel = badge ? ` · ${badge}` : "";
-  const descriptionLabel = description ? ` — ${description}` : "";
+const toOption = ({ id, name, badge, description }: AIModel): SelectOption => ({
+  value: id,
+  label: `${name}${badge ? ` · ${badge}` : ""}${description ? ` — ${description}` : ""}`,
+});
 
-  return `${name}${badgeLabel}${descriptionLabel}`;
-};
-
-const groupModels = (models: AIModel[]) => {
-  const ungrouped: AIModel[] = [];
-  const groups = new Map<string, AIModel[]>();
-
-  models.forEach((model) => {
+const toOptions = (models: AIModel[]) => {
+  const groups = new Map<string, SelectOption[]>();
+  const options: Array<SelectOption | SelectOptionGroup> = [];
+  for (const model of models) {
     if (!model.provider) {
-      ungrouped.push(model);
-      return;
+      options.push(toOption(model));
+      continue;
     }
-
-    const providerModels = groups.get(model.provider) ?? [];
-    providerModels.push(model);
-    groups.set(model.provider, providerModels);
-  });
-
-  return { ungrouped, groups: Array.from(groups.entries()) };
+    let group = groups.get(model.provider);
+    if (!group) {
+      group = [];
+      groups.set(model.provider, group);
+      options.push({ label: model.provider, options: group });
+    }
+    group.push(toOption(model));
+  }
+  // Models without a provider come first.
+  return [...options].sort((a, b) => Number("options" in a) - Number("options" in b));
 };
 
 /**
- * A field for choosing which model answers in a chat.
+ * A Select with the models as options, grouped by provider.
  *
  * @beta Chat is still finding its shape.
  */
 const ModelSelector = ({
   models,
-  value,
-  onChange,
   placeholder,
-  disabled = false,
-  className,
   id,
+  label,
   "aria-label": ariaLabel,
+  ...props
 }: ModelSelectorProps) => {
   const messages = useMessages();
-  const isControlled = value !== undefined;
-  const [internalValue, setInternalValue] = React.useState(value ?? "");
-  const selectValue = isControlled ? value : internalValue;
-
-  const groupedModels = React.useMemo(() => groupModels(models), [models]);
-
-  const handleChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    if (!isControlled) setInternalValue(event.target.value);
-    onChange?.(event.target.value);
-  };
-
+  const options = React.useMemo(() => toOptions(models), [models]);
   return (
-    <div className={cn("relative", className)}>
-      <select
-        id={id}
-        aria-label={ariaLabel ?? (id ? undefined : messages.model)}
-        value={selectValue}
-        onChange={handleChange}
-        disabled={disabled}
-        className={cn(
-          "border-input bg-card rounded-control flex h-10 w-full appearance-none border px-3 pr-10 text-sm",
-          "text-foreground transition-colors",
-          "focus-ring",
-          "disabled:cursor-not-allowed disabled:opacity-50"
-        )}
-      >
-        <option value="" disabled>
-          {placeholder ?? messages.selectModel}
-        </option>
-        {groupedModels.ungrouped.map((model) => (
-          <option key={model.id} value={model.id}>
-            {formatModelOption(model)}
-          </option>
-        ))}
-        {groupedModels.groups.map(([provider, providerModels]) => (
-          <optgroup key={provider} label={provider}>
-            {providerModels.map((model) => (
-              <option key={model.id} value={model.id}>
-                {formatModelOption(model)}
-              </option>
-            ))}
-          </optgroup>
-        ))}
-      </select>
-      <ChevronDown
-        className="text-muted-foreground pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2"
-        aria-hidden="true"
-      />
-    </div>
+    <Select
+      {...props}
+      id={id}
+      label={label}
+      aria-label={ariaLabel ?? (id || label ? undefined : messages.model)}
+      placeholder={placeholder ?? messages.selectModel}
+      options={options}
+    />
   );
 };
 

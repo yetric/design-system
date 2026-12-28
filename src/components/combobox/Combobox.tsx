@@ -1,10 +1,9 @@
 "use client";
 
 import * as React from "react";
-import { Check, ChevronDown, X } from "lucide-react";
+import { ChevronDown, X } from "lucide-react";
 import { cn } from "../../lib/cn";
-import { highlight } from "../../lib/high-contrast";
-import { isComposing, useCloseOnEscape } from "../../lib/keyboard";
+import { Listbox, searchOptions, useListbox, type ListboxOption } from "../../lib/listbox";
 import { useMessages } from "../../lib/messages";
 import { radiusClass, type Radius } from "../../lib/radius";
 import { type Size } from "../../lib/size";
@@ -12,15 +11,8 @@ import { useControlled } from "../../lib/use-controlled";
 import { Field, type FieldProps } from "../field/Field";
 import { Loader } from "../loader/Loader";
 
-export interface ComboboxOption {
-  value: string;
-  label: string;
-  /** A second line, such as an address. It is searched too. */
-  description?: string;
-  /** Before the label, such as an Avatar or a flag. */
-  icon?: React.ReactNode;
-  disabled?: boolean;
-}
+/** An option. `description` is searched too. */
+export type ComboboxOption = ListboxOption;
 
 const sizeClass: Record<Size, string> = {
   xs: "h-7 pl-2 text-xs",
@@ -57,19 +49,13 @@ export interface ComboboxProps
   className?: string;
 }
 
-/** Finds å when typing a, and é when typing e. */
-const plain = (text: string) =>
-  text
-    .normalize("NFD")
-    .replace(/\p{Diacritic}/gu, "")
-    .toLowerCase();
-
 /**
  * Choose one of many by typing. For fewer than ten choices, Select is quicker.
  *
- * Keys: arrows move, Enter chooses, Escape closes and then restores the text.
+ * Keys: arrows open the list and move, Home and End jump while nothing is typed, Enter chooses,
+ * Escape closes and restores the text.
  *
- * @beta Being rebuilt on shared parts.
+ * @beta Rebuilt on shared parts in 0.11.
  */
 const Combobox = ({
   options,
@@ -100,12 +86,9 @@ const Combobox = ({
   const messages = useMessages();
   const generatedId = React.useId();
   const id = idProp ?? generatedId;
-  const listId = `${id}-list`;
   const [value, setValue] = useControlled<string | null>(valueProp, defaultValue, onChange);
-  const [open, setOpen] = React.useState(false);
   // What is being typed. null shows the name of the choice.
   const [search, setSearch] = React.useState<string | null>(null);
-  const [active, setActive] = React.useState(-1);
   // Remembered, since a server may stop sending the chosen option while searching.
   const [chosen, setChosen] = React.useState<ComboboxOption | null>(null);
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -116,13 +99,25 @@ const Combobox = ({
       ? null
       : (options.find((option) => option.value === value) ??
         (chosen?.value === value ? chosen : null));
-  const query = plain((search ?? "").trim());
-  const visible =
-    filter && query
-      ? options.filter((option) =>
-          plain(`${option.label} ${option.description ?? ""}`).includes(query)
-        )
-      : options;
+  const visible = filter ? searchOptions(options, search ?? "") : options;
+
+  const listbox = useListbox({
+    id,
+    options: visible,
+    disabled,
+    isBlocked: (option) => Boolean(option.disabled),
+    startAt: () => visible.findIndex((option) => option.value === value),
+    onChoose: (option) => {
+      setChosen(option);
+      if (option.value !== value) setValue(option.value);
+      listbox.close();
+    },
+    afterClose: () => {
+      setSearch(null);
+      if (search) onSearch?.("");
+    },
+  });
+  const { open, setActive } = listbox;
 
   // The first answer from a server can be chosen with Enter once it is here, not before.
   const isSearching = !filter && Boolean(search);
@@ -132,46 +127,9 @@ const Combobox = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when a new answer arrives
   }, [answer, isLoading]);
 
-  const show = () => {
-    if (disabled || open) return;
-    setOpen(true);
-    setActive(options.findIndex((option) => option.value === value));
-  };
-  const close = () => {
-    setOpen(false);
-    setSearch(null);
-    setActive(-1);
-    if (search) onSearch?.("");
-  };
-  useCloseOnEscape(open, close);
-  const choose = (option: ComboboxOption) => {
-    if (option.disabled) return;
-    setChosen(option);
-    if (option.value !== value) setValue(option.value);
-    close();
-  };
-  const move = (from: number, by: 1 | -1) => {
-    for (let step = 1; step <= visible.length; step++) {
-      const next = (from + by * step + visible.length * step) % visible.length;
-      if (visible[next].disabled) continue;
-      setActive(next);
-      document.getElementById(`${listId}-${next}`)?.scrollIntoView?.({ block: "nearest" });
-      return;
-    }
-  };
-
   const handleKeyDown = (event: React.KeyboardEvent<HTMLInputElement>) => {
     onKeyDown?.(event);
-    if (event.defaultPrevented || isComposing(event)) return;
-    if (event.key === "ArrowDown" || event.key === "ArrowUp") {
-      event.preventDefault();
-      if (!open) return show();
-      if (event.key === "ArrowDown") move(active, 1);
-      else move(active === -1 ? 0 : active, -1);
-    } else if (event.key === "Enter" && open) {
-      event.preventDefault();
-      if (visible[active]) choose(visible[active]);
-    }
+    listbox.handleKey(event, { homeEnd: !search });
   };
 
   const showClear = clearable && value !== null && !disabled;
@@ -188,23 +146,13 @@ const Combobox = ({
       controlClassName={controlClassName}
     >
       {(control, { className: controlClass }) => (
-        <div
-          className={cn("relative", controlClass)}
-          onBlur={(event) => {
-            if (open && !event.currentTarget.contains(event.relatedTarget)) close();
-          }}
-        >
+        <div className={cn("relative", controlClass)} {...listbox.rootProps}>
           <input
             ref={inputRef}
             id={id}
             type="text"
-            role="combobox"
-            autoComplete="off"
             spellCheck={false}
-            aria-expanded={open}
-            aria-controls={open ? listId : undefined}
-            aria-autocomplete="list"
-            aria-activedescendant={open && visible[active] ? `${listId}-${active}` : undefined}
+            {...listbox.inputProps}
             aria-invalid={error ? true : undefined}
             aria-describedby={control["aria-describedby"]}
             {...inputProps}
@@ -214,13 +162,13 @@ const Combobox = ({
             value={search ?? selected?.label ?? ""}
             onChange={(event) => {
               setSearch(event.target.value);
-              setOpen(true);
+              listbox.show();
               // Without `filter` the list still shows the answer to an older search.
               setActive(event.target.value && filter ? 0 : -1);
               onSearch?.(event.target.value);
             }}
             onClick={(event) => {
-              show();
+              listbox.show();
               // The next key replaces the old choice.
               if (search === null) event.currentTarget.select();
             }}
@@ -250,7 +198,7 @@ const Combobox = ({
               onClick={() => {
                 setChosen(null);
                 setValue(null);
-                close();
+                listbox.close();
                 inputRef.current?.focus();
               }}
               className="text-muted-foreground hover:text-foreground focus-ring absolute top-1/2 right-8 flex size-6 -translate-y-1/2 items-center justify-center rounded-full transition-colors"
@@ -258,65 +206,16 @@ const Combobox = ({
               <X className="size-3.5" aria-hidden="true" />
             </button>
           )}
-          {open && (
-            <div
-              // Keeps focus in the field while the list is clicked or scrolled.
-              onMouseDown={(event) => event.preventDefault()}
-              className="bg-popover text-popover-foreground border-border z-dropdown animate-in fade-in-0 slide-in-from-top-1 absolute top-full mt-1 w-full overflow-hidden rounded-lg border shadow-lg"
-            >
-              <ul
-                id={listId}
-                role="listbox"
-                aria-label={label ?? inputProps["aria-label"] ?? messages.select}
-                className={cn(
-                  "max-h-64 overflow-y-auto overscroll-contain p-1",
-                  visible.length === 0 && "hidden"
-                )}
-              >
-                {visible.map((option, index) => (
-                  <li
-                    key={option.value}
-                    id={`${listId}-${index}`}
-                    role="option"
-                    aria-selected={option.value === value}
-                    aria-disabled={option.disabled || undefined}
-                    onClick={() => choose(option)}
-                    onMouseMove={() => active !== index && !option.disabled && setActive(index)}
-                    className={cn(
-                      "flex cursor-pointer items-center gap-2 rounded-md px-2 py-2 text-sm",
-                      index === active && ["bg-accent text-accent-foreground", highlight],
-                      option.disabled && "cursor-not-allowed opacity-50"
-                    )}
-                  >
-                    {option.icon && (
-                      <span className="shrink-0" aria-hidden="true">
-                        {option.icon}
-                      </span>
-                    )}
-                    <span className="min-w-0 flex-1">
-                      <span
-                        className={cn("block truncate", option.value === value && "font-medium")}
-                      >
-                        {option.label}
-                      </span>
-                      {option.description && (
-                        <span className="text-muted-foreground block truncate text-xs">
-                          {option.description}
-                        </span>
-                      )}
-                    </span>
-                    {option.value === value && (
-                      <Check className="text-primary size-4 shrink-0" aria-hidden="true" />
-                    )}
-                  </li>
-                ))}
-              </ul>
-              <div role="status" className="text-muted-foreground text-sm not-empty:p-3">
-                {visible.length === 0 &&
-                  (isLoading ? messages.loading : (emptyText ?? messages.noResults))}
-              </div>
-            </div>
-          )}
+          <Listbox
+            listbox={listbox}
+            options={visible}
+            label={label ?? inputProps["aria-label"] ?? messages.select}
+            isSelected={(option) => option.value === value}
+            status={
+              visible.length === 0 &&
+              (isLoading ? messages.loading : (emptyText ?? messages.noResults))
+            }
+          />
           {name && !disabled && <input type="hidden" name={name} value={value ?? ""} />}
         </div>
       )}

@@ -83,6 +83,8 @@ export interface TableColumnMeta {
    * give `label` the full name there.
    */
   help?: React.ReactNode;
+  /** Width of the column, such as 200 or "30%". Set it with `virtual`, where every column is otherwise as wide as the next. */
+  width?: number | string;
 }
 
 const dateRangeFilter: FilterFn<any, any> = (row, columnId, value: [string, string]) => {
@@ -236,6 +238,12 @@ type TableDataModeProps<TData extends RowData> = TableVisualProps & {
   isLoading?: boolean;
   /** Number of skeleton rows to show while loading. Defaults to 5. */
   loadingRows?: number;
+  /**
+   * For thousands of rows: draws only the ones on screen. The rows scroll inside the table
+   * (`maxHeight`, "70dvh" unless set), the header stays in place, every row is one line high, and
+   * `narrow="cards"` is not used.
+   */
+  virtual?: boolean;
   children?: never;
 };
 
@@ -284,15 +292,21 @@ function TableScroller({
   label,
   labelledBy,
   maxHeight,
+  scrollRef,
+  focusable,
   children,
 }: {
   label?: string;
   labelledBy?: string;
   maxHeight?: string;
+  scrollRef?: React.RefObject<HTMLDivElement | null>;
+  /** Can take focus from code, also while it does not scroll. */
+  focusable?: boolean;
   children: React.ReactNode;
 }) {
   const messages = useMessages();
-  const ref = useRef<HTMLDivElement>(null);
+  const ownRef = useRef<HTMLDivElement>(null);
+  const ref = scrollRef ?? ownRef;
   const scrolls = useOverflows(ref);
 
   return (
@@ -304,6 +318,7 @@ function TableScroller({
         currentTarget.toggleAttribute("data-scrolled", currentTarget.scrollLeft > 0)
       }
       className="focus-ring-inset group/scroller relative w-full overflow-auto"
+      {...(focusable && { tabIndex: -1 })}
       {...(scrolls && {
         tabIndex: 0,
         role: "group",
@@ -314,6 +329,89 @@ function TableScroller({
       {children}
     </div>
   );
+}
+
+/** Rows drawn above and below the ones on screen, so that fast scrolling shows no gap. */
+const EXTRA_ROWS = 8;
+/** Before the table has been measured, such as on the server. */
+const FIRST_ROWS = 30;
+
+/**
+ * Which rows to draw when only the ones on screen are. Every row has the height of the first one.
+ * The empty room above and below is filled by two rows without content.
+ */
+function useRowWindow(
+  scroller: React.RefObject<HTMLDivElement | null>,
+  count: number,
+  enabled: boolean,
+  /** Something that changes when the rows may have got another height, such as the density. */
+  look: unknown
+) {
+  const [rowHeight, setRowHeight] = useState(0);
+  const [view, setView] = useState({ first: 0, visible: 0 });
+  // Whether focus is in a row. Such a row can scroll out of what is drawn.
+  const focusInRows = useRef(false);
+
+  React.useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!enabled || !element) return;
+    const measure = () => {
+      const height = element.querySelector<HTMLElement>("tbody tr[data-row]")?.offsetHeight ?? 0;
+      if (height === 0) return;
+      setRowHeight(height);
+      const first = Math.floor(element.scrollTop / height);
+      // Never more than a screenful, also when nothing limits the height of the table.
+      const room = Math.min(element.clientHeight, window.innerHeight);
+      const visible = Math.ceil(room / height);
+      setView((old) => (old.first === first && old.visible === visible ? old : { first, visible }));
+    };
+    measure();
+    const onFocusIn = (event: FocusEvent) => {
+      focusInRows.current = Boolean((event.target as Element).closest("tbody"));
+    };
+    // Some browsers send this when the focused row is removed, and some send nothing.
+    const onFocusOut = (event: FocusEvent) => {
+      const row = event.target as Element;
+      const wasInRows = focusInRows.current;
+      focusInRows.current = false;
+      if (!wasInRows || event.relatedTarget) return;
+      queueMicrotask(() => {
+        if (!row.isConnected && !element.contains(document.activeElement)) {
+          element.focus({ preventScroll: true });
+        }
+      });
+    };
+    element.addEventListener("scroll", measure, { passive: true });
+    element.addEventListener("focusin", onFocusIn);
+    element.addEventListener("focusout", onFocusOut);
+    // The table too: it changes height when its rows do.
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    observer?.observe(element);
+    if (element.firstElementChild) observer?.observe(element.firstElementChild);
+    return () => {
+      element.removeEventListener("scroll", measure);
+      element.removeEventListener("focusin", onFocusIn);
+      element.removeEventListener("focusout", onFocusOut);
+      observer?.disconnect();
+    };
+  }, [scroller, enabled, count, look]);
+
+  // A row that had focus is gone without a blur. The table takes focus, so Tab goes on from here.
+  React.useLayoutEffect(() => {
+    const element = scroller.current;
+    if (!element || !focusInRows.current || element.contains(document.activeElement)) return;
+    focusInRows.current = false;
+    element.focus({ preventScroll: true });
+  }, [scroller, view]);
+
+  if (!enabled) return { start: 0, end: count, before: 0, after: 0 };
+  if (rowHeight === 0) return { start: 0, end: Math.min(count, FIRST_ROWS), before: 0, after: 0 };
+  // After a search there may be fewer rows than the place that was scrolled to.
+  const first = Math.max(0, Math.min(view.first, count - view.visible));
+  // An even start, so that striped rows keep their color while scrolling.
+  const start = Math.max(0, first - EXTRA_ROWS) & ~1;
+  const end = Math.min(count, first + view.visible + EXTRA_ROWS);
+  return { start, end, before: start * rowHeight, after: (count - end) * rowHeight };
 }
 
 const TableContext = createContext<TableContextValue>({
@@ -712,6 +810,7 @@ function DataMode<TData extends RowData>({
   columnMenu = true,
   isLoading = false,
   loadingRows = 5,
+  virtual = false,
   density = "default",
   borders = "rows",
   striped = false,
@@ -854,7 +953,11 @@ function DataMode<TData extends RowData>({
     autoResetPageIndex: !isServerSide,
   });
 
-  const isCards = narrow === "cards";
+  const isCards = narrow === "cards" && !virtual;
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const allRows = table.getRowModel().rows;
+  const rowWindow = useRowWindow(scrollRef, allRows.length, virtual && !isLoading, density);
+  const headerRows = table.getHeaderGroups().length;
   // The layout of cards removes the meaning of table elements, so it is written out.
   const role = (name: string) => (isCards ? { role: name } : {});
   const isFiltered = globalFilter !== "" || columnFilters.length > 0;
@@ -1058,16 +1161,27 @@ function DataMode<TData extends RowData>({
           borders !== "none" && "border-border bg-card overflow-clip border"
         )}
       >
-        <TableContext.Provider value={{ density, borders, striped, stickyHeader }}>
+        <TableContext.Provider
+          value={{ density, borders, striped, stickyHeader: stickyHeader || virtual }}
+        >
           <TableScroller
             label={ariaLabel}
-            maxHeight={maxHeight ?? (stickyHeader ? "70dvh" : undefined)}
+            scrollRef={scrollRef}
+            focusable={virtual}
+            maxHeight={maxHeight ?? (stickyHeader || virtual ? "70dvh" : undefined)}
           >
             <table
               {...role("table")}
               aria-label={ariaLabel}
               aria-busy={isLoading || undefined}
-              className={cn("w-full caption-bottom text-sm", isCards && "@max-lg:block")}
+              // Not every row is in the page, so a screen reader is told how many there are.
+              aria-rowcount={virtual ? allRows.length + headerRows : undefined}
+              className={cn(
+                "w-full caption-bottom text-sm",
+                isCards && "@max-lg:block",
+                // Columns keep their width while other rows scroll in.
+                virtual && "table-fixed"
+              )}
             >
               <TableHeader className={cn(isCards && "@max-lg:hidden")}>
                 {table.getHeaderGroups().map((hg) => (
@@ -1082,6 +1196,7 @@ function DataMode<TData extends RowData>({
                         }
                         align={header.column.columnDef.meta?.align}
                         pinned={header.column.columnDef.meta?.pinned}
+                        style={{ width: header.column.columnDef.meta?.width }}
                         help={header.isPlaceholder ? undefined : header.column.columnDef.meta?.help}
                       >
                         {header.isPlaceholder ? null : header.column.getCanSort() ? (
@@ -1133,97 +1248,124 @@ function DataMode<TData extends RowData>({
                       ))}
                     </TableRow>
                   ))
-                ) : table.getRowModel().rows.length ? (
-                  table.getRowModel().rows.map((row) => {
-                    const { className: rowClassName, ...rowProps } =
-                      getRowProps?.(row.original, row.index) ?? {};
-                    return (
-                      <TableRow
-                        key={row.id}
-                        {...rowProps}
-                        {...role("row")}
-                        data-selected={row.getIsSelected() || undefined}
-                        onClick={
-                          onRowClick &&
-                          ((event) => {
-                            // Links, buttons and checkboxes in the row do their own thing.
-                            // So do menus and dialogs opened from it, which are elsewhere on the page.
-                            const target = event.target as Element;
-                            if (!event.currentTarget.contains(target)) return;
-                            const control = target.closest(
-                              "a, button, input, label, select, textarea, summary, [role=button], [role=option]"
+                ) : allRows.length ? (
+                  [
+                    virtual && (
+                      <tr key="before" aria-hidden="true">
+                        <td
+                          colSpan={table.getVisibleLeafColumns().length}
+                          style={{ height: rowWindow.before, padding: 0 }}
+                        />
+                      </tr>
+                    ),
+                    ...allRows.slice(rowWindow.start, rowWindow.end).map((row, offset) => {
+                      const { className: rowClassName, ...rowProps } =
+                        getRowProps?.(row.original, row.index) ?? {};
+                      return (
+                        <TableRow
+                          key={row.id}
+                          {...rowProps}
+                          {...role("row")}
+                          data-row=""
+                          aria-rowindex={
+                            virtual ? rowWindow.start + offset + headerRows + 1 : undefined
+                          }
+                          data-selected={row.getIsSelected() || undefined}
+                          onClick={
+                            onRowClick &&
+                            ((event) => {
+                              // Links, buttons and checkboxes in the row do their own thing.
+                              // So do menus and dialogs opened from it, which are elsewhere on the page.
+                              const target = event.target as Element;
+                              if (!event.currentTarget.contains(target)) return;
+                              const control = target.closest(
+                                "a, button, input, label, select, textarea, summary, [role=button], [role=option]"
+                              );
+                              if (!control || control.hasAttribute("data-row-button")) {
+                                onRowClick(row.original);
+                              }
+                            })
+                          }
+                          className={cn(
+                            onRowClick && "cursor-pointer",
+                            isCards &&
+                              "@max-lg:relative @max-lg:block @max-lg:space-y-1.5 @max-lg:p-4",
+                            // A card has its edge on the outside, not on its first value.
+                            isCards &&
+                              rowProps.tone &&
+                              "@max-lg:shadow-[inset_3px_0_0_var(--row-edge)] @max-lg:[&>:first-child]:shadow-none",
+                            rowClassName
+                          )}
+                        >
+                          {row.getVisibleCells().map((cell) => {
+                            const isSelect = cell.column.id === "select";
+                            const isCorner = cell.column === corner;
+                            const isTitle = cell.column === title;
+                            const isValue = !isSelect && !isCorner && !isTitle;
+                            const content = flexRender(
+                              cell.column.columnDef.cell,
+                              cell.getContext()
                             );
-                            if (!control || control.hasAttribute("data-row-button")) {
-                              onRowClick(row.original);
-                            }
-                          })
-                        }
-                        className={cn(
-                          onRowClick && "cursor-pointer",
-                          isCards &&
-                            "@max-lg:relative @max-lg:block @max-lg:space-y-1.5 @max-lg:p-4",
-                          // A card has its edge on the outside, not on its first value.
-                          isCards &&
-                            rowProps.tone &&
-                            "@max-lg:shadow-[inset_3px_0_0_var(--row-edge)] @max-lg:[&>:first-child]:shadow-none",
-                          rowClassName
-                        )}
-                      >
-                        {row.getVisibleCells().map((cell) => {
-                          const isSelect = cell.column.id === "select";
-                          const isCorner = cell.column === corner;
-                          const isTitle = cell.column === title;
-                          const isValue = !isSelect && !isCorner && !isTitle;
-                          const content = flexRender(cell.column.columnDef.cell, cell.getContext());
-                          return (
-                            <TableCell
-                              key={cell.id}
-                              {...role("cell")}
-                              align={cell.column.columnDef.meta?.align}
-                              pinned={cell.column.columnDef.meta?.pinned}
-                              className={cn(
-                                isCards && "@max-lg:static @max-lg:block @max-lg:p-0",
-                                isCards &&
-                                  isSelect &&
-                                  "@max-lg:absolute @max-lg:top-4 @max-lg:right-4 @max-lg:w-auto!",
-                                isCards &&
-                                  isCorner &&
-                                  "@max-lg:absolute @max-lg:top-2 @max-lg:right-2 @max-lg:w-auto!",
-                                isCards && isCorner && selectable && "@max-lg:right-10",
-                                isCards &&
-                                  isTitle &&
-                                  "@max-lg:pr-10 @max-lg:text-start @max-lg:text-base @max-lg:font-medium",
-                                isCards && isTitle && corner && selectable && "@max-lg:pr-20",
-                                isCards &&
-                                  isValue &&
-                                  "@max-lg:flex @max-lg:items-center @max-lg:justify-between @max-lg:gap-4 @max-lg:text-end"
-                              )}
-                            >
-                              {isCards && isValue && (
-                                <span className="text-muted-foreground @lg:hidden">
-                                  {columnName(cell.column)}
-                                </span>
-                              )}
-                              {onRowClick && isTitle ? (
-                                <button
-                                  type="button"
-                                  data-row-button=""
-                                  className="focus-ring rounded-sm text-start font-medium underline-offset-4 hover:underline"
-                                >
-                                  {content}
-                                </button>
-                              ) : isCards && isValue ? (
-                                // One element, so a value in two parts stays together.
-                                <div className="min-w-0">{content}</div>
-                              ) : (
-                                content
-                              )}
-                            </TableCell>
-                          );
-                        })}
-                      </TableRow>
-                    );
-                  })
+                            return (
+                              <TableCell
+                                key={cell.id}
+                                {...role("cell")}
+                                align={cell.column.columnDef.meta?.align}
+                                pinned={cell.column.columnDef.meta?.pinned}
+                                className={cn(
+                                  // One line, so that every row has the same height.
+                                  virtual && "truncate",
+                                  isCards && "@max-lg:static @max-lg:block @max-lg:p-0",
+                                  isCards &&
+                                    isSelect &&
+                                    "@max-lg:absolute @max-lg:top-4 @max-lg:right-4 @max-lg:w-auto!",
+                                  isCards &&
+                                    isCorner &&
+                                    "@max-lg:absolute @max-lg:top-2 @max-lg:right-2 @max-lg:w-auto!",
+                                  isCards && isCorner && selectable && "@max-lg:right-10",
+                                  isCards &&
+                                    isTitle &&
+                                    "@max-lg:pr-10 @max-lg:text-start @max-lg:text-base @max-lg:font-medium",
+                                  isCards && isTitle && corner && selectable && "@max-lg:pr-20",
+                                  isCards &&
+                                    isValue &&
+                                    "@max-lg:flex @max-lg:items-center @max-lg:justify-between @max-lg:gap-4 @max-lg:text-end"
+                                )}
+                              >
+                                {isCards && isValue && (
+                                  <span className="text-muted-foreground @lg:hidden">
+                                    {columnName(cell.column)}
+                                  </span>
+                                )}
+                                {onRowClick && isTitle ? (
+                                  <button
+                                    type="button"
+                                    data-row-button=""
+                                    className="focus-ring rounded-sm text-start font-medium underline-offset-4 hover:underline"
+                                  >
+                                    {content}
+                                  </button>
+                                ) : isCards && isValue ? (
+                                  // One element, so a value in two parts stays together.
+                                  <div className="min-w-0">{content}</div>
+                                ) : (
+                                  content
+                                )}
+                              </TableCell>
+                            );
+                          })}
+                        </TableRow>
+                      );
+                    }),
+                    virtual && (
+                      <tr key="after" aria-hidden="true">
+                        <td
+                          colSpan={table.getVisibleLeafColumns().length}
+                          style={{ height: rowWindow.after, padding: 0 }}
+                        />
+                      </tr>
+                    ),
+                  ]
                 ) : (
                   <TableRow {...role("row")} className={cn(isCards && "@max-lg:block")}>
                     <TableCell
