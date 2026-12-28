@@ -85,17 +85,15 @@ The grays of the library have turquoise in them, which does not suit another bra
 ```css
 /* src/theme.css */
 :root {
-  --primary:            131 50% 33%;  /* grass-11 */
-  --primary-foreground: 0 0% 100%;
-  --ring:               131 50% 33%;
+  --primary:            hsl(131 50% 33%);  /* grass-11 */
+  --primary-foreground: hsl(0 0% 100%);
   --radius-control:     0.75rem;
   --radius-card:        1.25rem;
 }
 
 .dark {
-  --primary:            131 50% 63%;  /* grass-11, dark scale */
-  --primary-foreground: 240 6% 7%;
-  --ring:               131 50% 63%;
+  --primary:            hsl(131 50% 63%);  /* grass-11, dark scale */
+  --primary-foreground: hsl(240 6% 7%);
 }
 ```
 
@@ -107,15 +105,24 @@ import "./theme.css";     // must come after
 
 ## Token format
 
-Tokens use space-separated HSL components — **not** `hsl(...)`. This lets Tailwind compose opacity variants:
+A token holds a complete color, in any form CSS has. The library writes its own in OKLCH, where the first number is the lightness from 0 to 1, the second how much color, and the third the hue:
 
 ```css
-/* ✅ correct */
---primary: 208 88% 40.9%;
-
-/* ❌ wrong — opacity modifiers like bg-primary/50 will break */
---primary: hsl(208, 88%, 40.9%);
+--primary: oklch(0.5 0.085 196);
+--primary: #017273;
+--primary: hsl(181 98% 23%);
 ```
+
+Use a token as it is, and `color-mix()` for a see-through one:
+
+```css
+.note {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+```
+
+The focus ring follows `--primary`, and the hover and soft colors are worked out from it, so a brand color is one token for each mode, with the color of the text on it.
 
 ## Changing the shape
 
@@ -155,12 +162,12 @@ Here are ready-to-paste token sets for common brand colors:
 
 ```css
 :root {
-  --primary:            215 25% 27%;
-  --primary-foreground: 0 0% 100%;
+  --primary:            hsl(215 25% 27%);
+  --primary-foreground: hsl(0 0% 100%);
 }
 .dark {
-  --primary:            215 20% 65%;
-  --primary-foreground: 215 25% 10%;
+  --primary:            hsl(215 20% 65%);
+  --primary-foreground: hsl(215 25% 10%);
 }
 ```
 
@@ -168,12 +175,12 @@ Here are ready-to-paste token sets for common brand colors:
 
 ```css
 :root {
-  --primary:            142 71% 28%;
-  --primary-foreground: 0 0% 100%;
+  --primary:            hsl(142 71% 28%);
+  --primary-foreground: hsl(0 0% 100%);
 }
 .dark {
-  --primary:            142 69% 58%;
-  --primary-foreground: 142 25% 10%;
+  --primary:            hsl(142 69% 58%);
+  --primary-foreground: hsl(142 25% 10%);
 }
 ```
 
@@ -181,11 +188,11 @@ Here are ready-to-paste token sets for common brand colors:
 
 ```css
 :root {
-  --primary:            347 77% 44%;
-  --primary-foreground: 0 0% 100%;
+  --primary:            hsl(347 77% 44%);
+  --primary-foreground: hsl(0 0% 100%);
 }
 .dark {
-  --primary:            347 77% 65%;
-  --primary-foreground: 347 25% 10%;
+  --primary:            hsl(347 77% 65%);
+  --primary-foreground: hsl(347 25% 10%);
 }
 ```

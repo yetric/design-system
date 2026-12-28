@@ -24,8 +24,8 @@ const STATUS_OPTIONS = ["Active", "Inactive", "Pending", "Archived"];
 const ROLE_OPTIONS = ["Admin", "Editor", "Viewer"];
 const COUNTRY_OPTIONS = ["Germany", "USA", "France", "Japan", "Brazil"];
 
-const searchIconStyle = { width: 16, height: 16, color: "hsl(var(--muted-foreground))" };
-const smallIconStyle = { width: 14, height: 14, color: "hsl(var(--muted-foreground))" };
+const searchIconStyle = { width: 16, height: 16, color: "var(--muted-foreground)" };
+const smallIconStyle = { width: 14, height: 14, color: "var(--muted-foreground)" };
 
 function FilterSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (

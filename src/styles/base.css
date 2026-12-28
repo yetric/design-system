@@ -3,20 +3,20 @@
 /* In the base layer, so utilities such as border-input and border-destructive can override them. */
 @layer base {
   * {
-    border-color: hsl(var(--border));
+    border-color: var(--border);
   }
 
   body {
-    background-color: hsl(var(--background));
-    color: hsl(var(--foreground));
+    background-color: var(--background);
+    color: var(--foreground);
     font-family: var(--font-sans);
-    accent-color: hsl(var(--primary));
-    scrollbar-color: hsl(var(--input)) transparent;
+    accent-color: var(--primary);
+    scrollbar-color: var(--input) transparent;
     -webkit-tap-highlight-color: transparent;
   }
 
   ::selection {
-    background-color: color-mix(in srgb, hsl(var(--primary)) 25%, transparent);
+    background-color: color-mix(in srgb, var(--primary) 25%, transparent);
   }
 
   /* Quicker taps on phones: no waiting for a possible double tap. */
@@ -25,9 +25,9 @@
   }
 
   /* What a table lies on, for the background of its pinned column. Set it on your own surfaces too. */
-  .bg-background { --table-surface: hsl(var(--background)); }
-  .bg-card { --table-surface: hsl(var(--card)); }
-  .bg-popover { --table-surface: hsl(var(--popover)); }
+  .bg-background { --table-surface: var(--background); }
+  .bg-card { --table-surface: var(--card); }
+  .bg-popover { --table-surface: var(--popover); }
 
   /* Keeps the focused element clear of the sticky bars in AppShell. */
   html:has([data-app-shell]) {
@@ -51,10 +51,10 @@
  */
 @layer components {
   [data-card]:has([data-card-link]):not(:has([data-card] [data-card-link])) {
-    outline-color: hsl(var(--ring));
+    outline-color: var(--ring);
 
     &:hover {
-      border-color: hsl(var(--primary));
+      border-color: var(--primary);
     }
     &[data-lift]:hover {
       box-shadow: var(--shadow-md);

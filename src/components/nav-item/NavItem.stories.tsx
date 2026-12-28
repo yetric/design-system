@@ -91,8 +91,8 @@ export const SidebarExample: Story = {
       style={{
         width: 240,
         padding: "1rem 0.75rem",
-        background: "hsl(var(--background))",
-        border: "1px solid hsl(var(--border))",
+        background: "var(--background)",
+        border: "1px solid var(--border)",
         borderRadius: "0.5rem",
       }}
     >

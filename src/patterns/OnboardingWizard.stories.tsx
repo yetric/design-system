@@ -181,9 +181,11 @@ function OnboardingWizard() {
                         gap: "0.75rem",
                         borderRadius: "0.75rem",
                         padding: "0.75rem",
-                        border: `1px solid ${plan === option.value ? "hsl(var(--primary))" : "hsl(var(--border))"}`,
+                        border: `1px solid ${plan === option.value ? "var(--primary)" : "var(--border)"}`,
                         backgroundColor:
-                          plan === option.value ? "hsl(var(--primary) / 0.05)" : undefined,
+                          plan === option.value
+                            ? "color-mix(in srgb, var(--primary) 5%, transparent)"
+                            : undefined,
                         cursor: "pointer",
                       }}
                     >
@@ -215,7 +217,7 @@ function OnboardingWizard() {
           <Card>
             <CardHeader>
               <Stack direction="row" align="center" gap="xs">
-                <CheckCircle2 style={{ width: 20, height: 20, color: "hsl(var(--success))" }} />
+                <CheckCircle2 style={{ width: 20, height: 20, color: "var(--success)" }} />
                 <Heading as="h3" size="h5">
                   You&apos;re all set!
                 </Heading>

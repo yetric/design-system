@@ -9,9 +9,14 @@ const css = readFileSync("src/styles/tokens.css", "utf8");
 function readTokens(selector: string): Record<string, string> {
   const start = css.indexOf(`\n${selector} {`);
   const block = css.slice(start, css.indexOf("\n}", start));
-  return Object.fromEntries(
-    [...block.matchAll(/--([\w-]+):\s*([\d.]+ [\d.]+% [\d.]+%);/g)].map((m) => [m[1], m[2]])
+  const tokens = Object.fromEntries(
+    [...block.matchAll(/--([\w-]+):\s*(oklch\([\d. ]+\));/g)].map((m) => [m[1], m[2]])
   );
+  // A token that is another token.
+  for (const [, name, other] of block.matchAll(/--([\w-]+):\s*var\(--([\w-]+)\);/g)) {
+    if (other in tokens) tokens[name] = tokens[other];
+  }
+  return tokens;
 }
 
 describe.each([
@@ -25,6 +30,13 @@ describe.each([
 
   it("reads the expected number of pairs", () => {
     expect(pairs).toHaveLength(10);
+  });
+
+  it("has every color as a complete color, not as the numbers of one", () => {
+    const start = css.indexOf(`\n${selector} {`);
+    const block = css.slice(start, css.indexOf("\n}", start));
+    expect(block).not.toMatch(/:\s*[\d.]+ [\d.]+% [\d.]+%/);
+    expect(block).not.toContain("hsl(var(");
   });
 
   it.each([
@@ -97,9 +109,7 @@ describe.each([
 
 it("only shows readable palettes in the docs", () => {
   const docs = readFileSync("docs/src/content/docs/theming/custom-theme.mdx", "utf8");
-  const pairs = [
-    ...docs.matchAll(/--primary:\s+([\d.% ]+);.*\n\s*--primary-foreground:\s*([\d.% ]+);/g),
-  ];
+  const pairs = [...docs.matchAll(/--primary:\s+([^;]+);.*\n\s*--primary-foreground:\s*([^;]+);/g)];
   expect(pairs.length).toBeGreaterThanOrEqual(8);
   for (const [, primary, foreground] of pairs) {
     expect(contrast(primary, foreground), primary).toBeGreaterThanOrEqual(4.5);

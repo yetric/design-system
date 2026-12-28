@@ -74,7 +74,7 @@ const plans = [
   },
 ];
 
-const checkStyle = { width: 16, height: 16, color: "hsl(var(--success))", flexShrink: 0 };
+const checkStyle = { width: 16, height: 16, color: "var(--success)", flexShrink: 0 };
 
 function PricingGrid({ annual = false }: { annual?: boolean }) {
   return (
@@ -92,7 +92,7 @@ function PricingGrid({ annual = false }: { annual?: boolean }) {
               key={plan.name}
               variant={plan.highlighted ? "default" : "outlined"}
               shadow={plan.highlighted ? "lg" : "none"}
-              style={plan.highlighted ? { boxShadow: "0 0 0 2px hsl(var(--primary))" } : undefined}
+              style={plan.highlighted ? { boxShadow: "0 0 0 2px var(--primary)" } : undefined}
             >
               {plan.badge && (
                 <Box

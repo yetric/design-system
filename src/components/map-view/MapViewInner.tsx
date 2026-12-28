@@ -18,8 +18,8 @@ const DEFAULT_ATTRIBUTION =
 
 // Inline, so it follows the theme and needs no image files or CDN.
 const PIN = `<svg viewBox="0 0 24 36" width="28" height="42" aria-hidden="true">
-  <path d="M12 0a12 12 0 0 0-12 12c0 8 12 24 12 24s12-16 12-24a12 12 0 0 0-12-12z" fill="hsl(var(--primary))" stroke="hsl(var(--primary-foreground))"/>
-  <circle cx="12" cy="12" r="4.5" fill="hsl(var(--primary-foreground))"/>
+  <path d="M12 0a12 12 0 0 0-12 12c0 8 12 24 12 24s12-16 12-24a12 12 0 0 0-12-12z" fill="var(--primary)" stroke="var(--primary-foreground)"/>
+  <circle cx="12" cy="12" r="4.5" fill="var(--primary-foreground)"/>
 </svg>`;
 
 function getMarkerIcon(iconUrl?: string) {

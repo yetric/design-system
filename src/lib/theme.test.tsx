@@ -163,8 +163,8 @@ describe("themeConfigCss", () => {
 
   it("sets a named color for light and dark mode", () => {
     const css = themeConfigCss({ primaryColor: "green" });
-    expect(css).toMatch(new RegExp(`:root{[^}]*--primary:${COLOR_PALETTES.green.light.primary};`));
-    expect(css).toMatch(new RegExp(`\\.dark{[^}]*--primary:${COLOR_PALETTES.green.dark.primary};`));
+    expect(css).toContain(`}:root{--primary:${COLOR_PALETTES.green.light.primary};`);
+    expect(css).toContain(`}.dark{--primary:${COLOR_PALETTES.green.dark.primary};`);
   });
 
   it("gives an app with its own brand color slate grays, not the turquoise ones of the library", () => {
@@ -191,7 +191,7 @@ describe("themeConfigCss", () => {
     expect(css).toContain(`--primary:${COLOR_PALETTES.ink.light.primary}`);
     expect(css).toContain(`--background:${neutralTokens("gray", "light").background}`);
     // Ink is the color of the text, so hover has its own color and links are underlined.
-    expect(css).toContain(`--primary-hover:hsl(${COLOR_PALETTES.ink.light.hover})`);
+    expect(css).toContain(`--primary-hover:${COLOR_PALETTES.ink.light.hover}`);
     expect(css).toContain("--link-underline:underline");
     expect(themeConfigCss({ primaryColor: "green" })).not.toContain("--link-underline");
   });
@@ -203,8 +203,9 @@ describe("themeConfigCss", () => {
         dark: { primary: "262 80% 80%", foreground: "0 0% 0%" },
       },
     });
-    expect(css).toContain("--primary:262 60% 45%");
-    expect(css).toMatch(/\.dark{[^}]*--primary:262 80% 80%/);
+    // The numbers of an HSL color, as before 0.12, become a complete color.
+    expect(css).toContain("--primary:hsl(262 60% 45%)");
+    expect(css).toMatch(/\.dark{[^}]*--primary:hsl\(262 80% 80%\)/);
   });
 
   it.each(["#ffd400", "#1a7f4b", "#e6007e", "#000", "#ffffff", "#7dd3fc"] as const)(
@@ -267,8 +268,12 @@ describe("themeConfigCss", () => {
     });
     expect(css).toContain(`:root [data-app-header]{--card:${hexToHsl("#111111")}`);
     expect(css).toContain(`.dark [data-app-header]{--card:${hexToHsl("#4ade80")}`);
-    expect(css).toMatch(new RegExp(`:root\\{--background:${hexToHsl("#c9a227").split(" ")[0]} `));
-    expect(css).toMatch(new RegExp(`\\.dark\\{--background:${hexToHsl("#a3151c").split(" ")[0]} `));
+    expect(css).toMatch(
+      new RegExp(`:root\\{--background:${hexToHsl("#c9a227").split(" ")[0].replace("(", "\\(")} `)
+    );
+    expect(css).toMatch(
+      new RegExp(`\\.dark\\{--background:${hexToHsl("#a3151c").split(" ")[0].replace("(", "\\(")} `)
+    );
   });
 
   it("leaves a hex color alone when it is readable already", () => {

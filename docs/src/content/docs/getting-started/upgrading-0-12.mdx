@@ -3,7 +3,25 @@ title: Upgrading to 0.12
 description: What changed, and how to update an app.
 ---
 
-The library has new colors of its own, called Lagoon. An app that sets every color itself sees no change.
+Two things changed: a color token is now a complete color, and the library has new colors of its own, called Lagoon.
+
+## Tokens are complete colors
+
+Until now a token held the numbers of an HSL color, and was used inside `hsl()`. Now it holds the color itself, and the library writes its own in OKLCH.
+
+| What changed | Do this |
+| --- | --- |
+| A token is used as it is | In your own CSS, replace `hsl(var(--primary))` with `var(--primary)`, for every token |
+| A see-through color is mixed | Replace `hsl(var(--primary) / 0.4)` with `color-mix(in srgb, var(--primary) 40%, transparent)`. Classes such as `bg-primary/40` work as before |
+| A token you set is a complete color | Replace `--primary: 131 50% 33%;` with `--primary: hsl(131 50% 33%);`, or with a hex or OKLCH color |
+| A palette given to `primaryColor` as `{ light: { primary, foreground }, dark: … }` takes complete colors | Nothing: the old numbers are still read |
+| `--ring` follows `--primary` | Remove `--ring` from your stylesheet, unless it differs from the brand color |
+
+To find what to change, search your app for `hsl(var(`, and for `%;` in the file that sets your tokens.
+
+## New default colors
+
+An app that sets every color itself sees no change.
 
 | What changed | Do this |
 | --- | --- |

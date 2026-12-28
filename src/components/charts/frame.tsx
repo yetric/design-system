@@ -74,14 +74,14 @@ export interface ResolvedSeries {
 export function resolveSeries({ dataKey, series, color }: BaseChartProps): ResolvedSeries[] {
   if (!series) {
     const key = dataKey ?? "value";
-    return [{ key, label: key, color: color ?? "hsl(var(--primary))" }];
+    return [{ key, label: key, color: color ?? "var(--primary)" }];
   }
   return series.map((item, index) => ({
     key: item.key,
     label: item.label ?? item.key,
     color:
       item.color ??
-      (series.length === 1 ? "hsl(var(--primary))" : seriesColors[index % seriesColors.length]),
+      (series.length === 1 ? "var(--primary)" : seriesColors[index % seriesColors.length]),
   }));
 }
 

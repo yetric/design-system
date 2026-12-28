@@ -41,15 +41,15 @@ const calendarClassNames = {
 };
 
 const calendarStyles = {
-  "--rdp-accent-color": "hsl(var(--primary))",
-  "--rdp-accent-background-color": "hsl(var(--accent))",
-  "--rdp-range_middle-background-color": "hsl(var(--accent))",
-  "--rdp-range_middle-color": "hsl(var(--accent-foreground))",
-  "--rdp-range_start-color": "hsl(var(--primary-foreground))",
-  "--rdp-range_end-color": "hsl(var(--primary-foreground))",
-  "--rdp-range_start-date-background-color": "hsl(var(--primary))",
-  "--rdp-range_end-date-background-color": "hsl(var(--primary))",
-  "--rdp-today-color": "hsl(var(--primary))",
+  "--rdp-accent-color": "var(--primary)",
+  "--rdp-accent-background-color": "var(--accent)",
+  "--rdp-range_middle-background-color": "var(--accent)",
+  "--rdp-range_middle-color": "var(--accent-foreground)",
+  "--rdp-range_start-color": "var(--primary-foreground)",
+  "--rdp-range_end-color": "var(--primary-foreground)",
+  "--rdp-range_start-date-background-color": "var(--primary)",
+  "--rdp-range_end-date-background-color": "var(--primary)",
+  "--rdp-today-color": "var(--primary)",
   "--rdp-day_button-border-radius": "var(--radius)",
   "--rdp-day_button-border": "1px solid transparent",
 } as React.CSSProperties;

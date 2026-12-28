@@ -35,7 +35,7 @@ export interface BarListProps extends Omit<React.HTMLAttributes<HTMLUListElement
 const BarList = ({
   items,
   max,
-  color = "hsl(var(--primary))",
+  color = "var(--primary)",
   formatValue,
   className,
   ref,

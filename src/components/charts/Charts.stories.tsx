@@ -152,9 +152,7 @@ export const ColorAndLinkForEachBar: Story = {
     <BarChart
       data={margins}
       series={[{ key: "value", label: "Goal difference" }]}
-      getColor={({ value }) =>
-        Number(value) < 0 ? "hsl(var(--destructive))" : "hsl(var(--success))"
-      }
+      getColor={({ value }) => (Number(value) < 0 ? "var(--destructive)" : "var(--success)")}
       getHref={({ id }) => `#game-${id}`}
       label="Goal difference per game"
       className="mx-auto max-w-3xl"

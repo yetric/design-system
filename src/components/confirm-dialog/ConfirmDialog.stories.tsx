@@ -67,7 +67,7 @@ export const WithCustomTitle: Story = {
       trigger={<Button variant="outline">Archive record</Button>}
       title={
         <Stack direction="row" align="center" gap="xs">
-          <AlertTriangle style={{ width: 20, height: 20, color: "hsl(var(--warning-text))" }} />
+          <AlertTriangle style={{ width: 20, height: 20, color: "var(--warning-text)" }} />
           <Heading as="span" size="h5">
             Archive record
           </Heading>

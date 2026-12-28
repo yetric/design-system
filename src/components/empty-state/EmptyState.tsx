@@ -58,12 +58,12 @@ const EmptyState = ({
               height: 56,
               alignItems: "center",
               justifyContent: "center",
-              backgroundColor: "hsl(var(--muted))",
+              backgroundColor: "var(--muted)",
             }}
           >
             <Icon
               aria-hidden="true"
-              style={{ width: 24, height: 24, color: "hsl(var(--muted-foreground))" }}
+              style={{ width: 24, height: 24, color: "var(--muted-foreground)" }}
             />
           </Box>
         )}

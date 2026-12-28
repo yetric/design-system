@@ -375,7 +375,7 @@ export function RichTextEditor({
         >
           <style>{`
         .yetric-rich-text-editor .ProseMirror p.is-editor-empty:first-child::before {
-          color: hsl(var(--muted-foreground));
+          color: var(--muted-foreground);
           content: attr(data-placeholder);
           float: left;
           height: 0;
@@ -383,7 +383,7 @@ export function RichTextEditor({
         }
 
         .yetric-rich-text-editor .ProseMirror a {
-          color: hsl(var(--primary));
+          color: var(--primary);
           text-decoration: underline;
         }
 
@@ -400,13 +400,13 @@ export function RichTextEditor({
         .yetric-rich-text-editor .ProseMirror ul { list-style: disc; }
         .yetric-rich-text-editor .ProseMirror ol { list-style: decimal; }
         .yetric-rich-text-editor .ProseMirror blockquote {
-          border-left: 2px solid hsl(var(--border));
+          border-left: 2px solid var(--border);
           margin: 0;
           padding-left: 1rem;
         }
 
         .yetric-rich-text-editor .ProseMirror pre {
-          background: hsl(var(--muted));
+          background: var(--muted);
           border-radius: var(--radius);
           padding: 0.75rem 1rem;
         }
