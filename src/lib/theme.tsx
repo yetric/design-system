@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { contrast, hexToHsl, hsl, makeReadable, toColor, toHsl } from "./color";
+import { canRead, contrast, hexToHsl, hsl, makeReadable, toColor, toHsl } from "./color";
 import { neutralTokens, tintedTokens, type Neutral } from "./neutral";
 import { readChoice, subscribeToChoices, writeChoice } from "./stored-choice";
 import type { Spacing } from "./style-props";
@@ -45,7 +45,11 @@ export const PRIMARY_COLORS = [
 export type PrimaryColor = (typeof PRIMARY_COLORS)[number];
 
 export interface ColorStop {
-  /** The color for --primary: `oklch(0.5 0.085 196)`, `hsl(208 88% 40.9%)` or a hex color. */
+  /**
+   * The color for --primary: `oklch(0.5 0.085 196)`, `hsl(208 88% 40.9%)` or a hex color. Other
+   * forms, such as `rgb()` and names, work too, but a tint or a header in the brand color is not
+   * worked out from them.
+   */
   primary: string;
   /** The color for --primary-foreground. */
   foreground: string;
@@ -160,7 +164,8 @@ function givenColor(color: ThemeConfig["primaryColor"] = DEFAULT_PRIMARY, mode: 
 function surfaceTokens({ neutral = "slate", tint, primaryColor }: ThemeConfig, mode: Mode) {
   if (!tint) return neutralTokens(neutral, mode);
   const color = tint === true ? givenColor(primaryColor, mode) : givenColor(tint, mode);
-  return tintedTokens(neutral, mode, color);
+  // A tint is worked out from the color, so it needs one we can read.
+  return canRead(color) ? tintedTokens(neutral, mode, color) : neutralTokens(neutral, mode);
 }
 
 /** The brand color for one mode, readable on the config's backgrounds. */
@@ -186,6 +191,19 @@ export function resolvePrimary(config: ThemeConfig, mode: Mode): ColorStop {
 /** Tokens inside a header in the brand color. A single hex color is the same in both modes. */
 function headerTokens({ primaryColor }: ThemeConfig, mode: Mode): string {
   const given = givenColor(primaryColor, mode);
+  if (!canRead(given)) {
+    // Nothing to work out from, so the header gets the color and the text color as given.
+    const own = typeof primaryColor === "object" ? primaryColor[mode] : undefined;
+    const text = typeof own === "object" ? toColor(own.foreground) : WHITE;
+    return [
+      `--card:${given}`,
+      `--border:${given}`,
+      `--accent:color-mix(in srgb, ${given} 82%, ${text})`,
+      ...["foreground", "muted-foreground", "accent-foreground", "ring"].map(
+        (n) => `--${n}:${text}`
+      ),
+    ].join(";");
+  }
   // White looks right on most brand colors, so a color that nearly allows it is made slightly darker.
   const text = contrast(given, WHITE) >= 3.9 ? WHITE : DARK;
   const color = makeReadable(given, [text], text === WHITE ? "darker" : "lighter");

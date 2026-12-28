@@ -5,14 +5,29 @@
  */
 
 const round = (value: number) => Math.round(value * 10) / 10;
-const BARE_HSL = /^[\d.]+ [\d.]+% [\d.]+%$/;
+// Numbers without a function around them: "208 88% 40.9%", and also "208deg, 88%, 40.9%".
+const BARE_HSL = /^[-+.\d][^()#]*$/;
 
 /** A color an app gave us, as a complete CSS color. Turns the old "208 88% 40.9%" into `hsl()`. */
 export function toColor(value: string): string {
   return BARE_HSL.test(value.trim()) ? `hsl(${value.trim()})` : value;
 }
 
-function hslToRgb(h: number, s: number, l: number): [number, number, number] {
+/**
+ * Whether we can work with the color: hex with three or six digits, `hsl()` and `oklch()`. Other
+ * colors, such as `rgb()` and names, are used as they are given.
+ */
+export function canRead(color: string): boolean {
+  try {
+    toRgb(color);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function hslToRgb(hue: number, s: number, l: number): [number, number, number] {
+  const h = ((hue % 360) + 360) % 360;
   const a = (s / 100) * Math.min(l / 100, 1 - l / 100);
   const channel = (n: number) => {
     const k = (n + h / 30) % 12;
@@ -115,6 +130,8 @@ export function makeReadable(
   direction: "darker" | "lighter",
   min = 4.5
 ) {
+  // A color we cannot read is left as it is.
+  if (!canRead(given)) return given;
   const [h, s, l] = toHsl(given);
   const [step, end] = direction === "darker" ? [-0.5, 0] : [0.5, 100];
   let lightness = l;

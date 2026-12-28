@@ -173,6 +173,21 @@ describe("themeConfigCss", () => {
     expect(themeConfigCss({ radius: "lg" })).not.toContain("--background");
   });
 
+  it("takes a color it cannot read as it is, also with a tint and a header in the brand color", () => {
+    const css = themeConfigCss({
+      primaryColor: {
+        light: { primary: "rgb(26 127 75)", foreground: "white" },
+        dark: { primary: "rgb(120 220 160)", foreground: "black" },
+      },
+      header: "brand",
+      tint: true,
+    });
+    expect(css).toContain("--primary:rgb(26 127 75)");
+    expect(css).toContain(":root [data-app-header]{--card:rgb(26 127 75);");
+    expect(css).toContain("--foreground:white");
+    expect(css).toContain(`--background:${neutralTokens("slate", "light").background}`);
+  });
+
   it("gives those grays no weight, so the app's own stylesheet wins over them", () => {
     const css = themeConfigCss({ primaryColor: "green" });
     expect(css).toMatch(/^:where\(:root\)\{--background:[^}]+\}:where\(\.dark\)\{--background:/);
@@ -203,6 +218,14 @@ describe("themeConfigCss", () => {
         dark: { primary: "262 80% 80%", foreground: "0 0% 0%" },
       },
     });
+    expect(
+      themeConfigCss({
+        primaryColor: {
+          light: { primary: "262deg  60% 45%", foreground: "0 0% 100%" },
+          dark: { primary: "262, 80%, 80%", foreground: "0 0% 0%" },
+        },
+      })
+    ).toContain("--primary:hsl(262deg  60% 45%)");
     // The numbers of an HSL color, as before 0.12, become a complete color.
     expect(css).toContain("--primary:hsl(262 60% 45%)");
     expect(css).toMatch(/\.dark{[^}]*--primary:hsl\(262 80% 80%\)/);

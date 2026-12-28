@@ -15,6 +15,7 @@ Until now a token held the numbers of an HSL color, and was used inside `hsl()`.
 | A see-through color is mixed | Replace `hsl(var(--primary) / 0.4)` with `color-mix(in srgb, var(--primary) 40%, transparent)`. Classes such as `bg-primary/40` work as before |
 | A token you set is a complete color | Replace `--primary: 131 50% 33%;` with `--primary: hsl(131 50% 33%);`, or with a hex or OKLCH color |
 | A palette given to `primaryColor` as `{ light: { primary, foreground }, dark: … }` takes complete colors | Nothing: the old numbers are still read |
+| `COLOR_PALETTES`, `DEFAULT_PRIMARY` and what `resolvePrimary()` gives are complete colors | Replace `` `hsl(${color})` `` with `color` where your code builds CSS from them |
 | `--ring` follows `--primary` | Remove `--ring` from your stylesheet, unless it differs from the brand color |
 
 To find what to change, search your app for `hsl(var(`, and for `%;` in the file that sets your tokens.
