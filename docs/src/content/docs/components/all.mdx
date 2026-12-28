@@ -1,0 +1,3472 @@
+---
+title: Every component
+description: Props, import paths, sizes and examples, read from the source.
+---
+
+This page is made from the source of version 0.10.0. The same text is in the package, as `llms.txt`, for agents that build with it.
+
+Sizes are minified and compressed, without React. Components share code, so two of them cost less than their sizes added up.
+
+## Beta
+
+A component is stable unless it is listed here. A beta component works and is tested, but its props may change in any release before 1.0, and in a minor release after that. Changes are in the upgrade guides.
+
+| Beta | Why |
+| --- | --- |
+| `AddressInput`, `Combobox`, `DataGrid`, `MultiSelect` | Being rebuilt on shared parts |
+| `AIChat`, `AIMessage`, `ModelSelector`, `PromptInput`, `StreamingText`, `SuggestionChips`, `ThinkingIndicator`, `useChat` | Chat is still finding its shape |
+| `LoginForm`, `SignupForm` | Parts are missing, such as password reset |
+| `ColorPicker`, `ContextMenu`, `HoverCard` | Not used by the rest of the library yet |
+| `FileUpload` | Parts are missing, such as upload progress |
+| `MapView`, `PhoneInput`, `RichTextEditor`, `Tour` | Follows the library it is built on |
+| `VideoPlayer` | Parts are missing, such as captions |
+
+## Types and props used by many components
+
+- `Responsive`: one value, or one per screen width: `{ base: "sm", md: "lg" }`
+- `Radius`: `"none" | "xs" | "sm" | "md" | "lg" | "xl" | "full" | "control" | "card"`
+- `ShadowSize`: `"none" | "sm" | "md" | "lg" | "xl"`
+- `Size`: `"xs" | "sm" | "md" | "lg" | "xl"`
+- `Spacing`: `"none" | "2xs" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl"`
+- `SizeValue`: `"auto" | "full" | "fit" | "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | "3xl" | "4xl" | "5xl" | "6xl" | "7xl" | (string & {})`
+- `DisplayValue`: `"block" | "inline" | "inline-block" | "flex" | "inline-flex" | "grid" | "inline-grid" | "hidden" | "contents"`
+- `Direction`: `"row" | "column" | "row-reverse" | "column-reverse"`
+- `Align`: `"start" | "center" | "end" | "stretch" | "baseline"`
+- `Justify`: `"start" | "center" | "end" | "between" | "around" | "evenly"`
+- `Appearance`: `"solid" | "soft"`
+
+**FieldProps: every form control takes these**
+
+- `label?: string`
+- `helpText?: string`. Help that is always shown below the control, also next to an error.
+- `error?: string | boolean`. A text shows the message. `true` only marks the control as wrong.
+- `required?: boolean`
+- `controlClassName?: string`. Class for the control itself. `className` is the outermost element.
+
+**LayoutProps: Box, Stack, Grid, Paper and Container take these**
+
+- `m?: Responsive<Spacing>`. Margin on all sides.
+- `mx?: Responsive<Spacing | "auto">`. Margin left and right. "auto" centers a block.
+- `my?: Responsive<Spacing>`. Margin top and bottom.
+- `mt?: Responsive<Spacing>`
+- `mr?: Responsive<Spacing | "auto">`
+- `mb?: Responsive<Spacing>`
+- `ml?: Responsive<Spacing | "auto">`
+- `p?: Responsive<Spacing>`. Padding on all sides.
+- `px?: Responsive<Spacing>`. Padding left and right.
+- `py?: Responsive<Spacing>`. Padding top and bottom.
+- `pt?: Responsive<Spacing>`
+- `pr?: Responsive<Spacing>`
+- `pb?: Responsive<Spacing>`
+- `pl?: Responsive<Spacing>`
+- `width?: Responsive<SizeValue>`. A named size, or a CSS length such as "960px".
+- `minWidth?: Responsive<SizeValue>`
+- `maxWidth?: Responsive<SizeValue>`
+- `height?: Responsive<SizeValue>`
+- `minHeight?: Responsive<SizeValue>`
+- `basis?: Responsive<SizeValue>`. Starting size inside a Stack, before it grows or shrinks.
+- `grow?: boolean`. Let the element grow to fill free space in a Stack.
+- `shrink?: boolean`. Set to false to keep the element's size when a Stack runs out of space.
+
+## Accordion
+
+Sections with headings that open and close. For one section, use Collapsible.
+
+```tsx
+import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "@yetric/ui";
+```
+
+Stable. 20.1 kB when it is all an app uses.
+
+- `variant?: "default" | "contained" | "separated" | "filled"`, default `"default"`
+- `radius?: Radius`, default `"none"`
+- `chevronPosition?: "left" | "right"`, default `"right"`
+- Also the props of Accordion.Root from Radix.
+
+**AccordionTrigger**
+
+- `hideChevron?: boolean`, default `false`. Hide the chevron entirely.
+- Also the props of Accordion.Trigger from Radix.
+
+```tsx
+const faqs = [
+  { q: "Is it accessible?", a: "Yes. It adheres to the WAI-ARIA design pattern." },
+  { q: "Is it styled?", a: "Yes. It comes with default styles that match your theme." },
+  { q: "Is it animated?", a: "Yes. It's animated by default, with CSS keyframes." },
+];
+
+<Accordion type="single" collapsible className="w-[400px]" chevronPosition="left">
+  {faqs.map((f, i) => (
+    <AccordionItem key={i} value={`item-${i}`}>
+      <AccordionTrigger>{f.q}</AccordionTrigger>
+      <AccordionContent>{f.a}</AccordionContent>
+    </AccordionItem>
+  ))}
+</Accordion>
+```
+
+## AddressInput
+
+A text field that suggests addresses as the person types. The app does the search.
+
+```tsx
+import { AddressInput } from "@yetric/ui";
+```
+
+Beta: Being rebuilt on shared parts. 15.9 kB when it is all an app uses.
+
+- `name?: string`. Sends the text with a form.
+- `value?: string`
+- `defaultValue?: string`
+- `onChange?: (value: string) => void`
+- `onSuggestionSelect?: (suggestion: AddressSuggestion) => void`
+- `onSearch: (query: string) => Promise<AddressSuggestion[]>`
+- `placeholder?: string`
+- `size?: Size`
+- `radius?: Radius`
+- `debounceMs?: number`, default `300`
+- `disabled?: boolean`, default `false`
+- `className?: string`
+- `id?: string`
+- `minChars?: number`, default `3`
+- Also FieldProps.
+
+**AddressSuggestion** (a type)
+
+- `id: string`
+- `label: string`
+- `value: string`
+- `data?: unknown`
+
+## AIChat
+
+A whole chat: the messages, and the field to write in.
+
+```tsx
+import { AIChat } from "@yetric/ui/ai";
+```
+
+Beta: Chat is still finding its shape. 21.4 kB when it is all an app uses.
+
+- `messages?: ChatMessage[]`, default `[]`
+- `onSend?: (message: string) => void | Promise<void>`
+- `isLoading?: boolean`, default `false`
+- `placeholder?: string`
+- `title?: string`
+- `emptyState?: React.ReactNode`
+- `className?: string`
+- `height?: string | number`, default `"600px"`
+- `suggestions?: string[]`, default `[]`
+- `onSuggestionSelect?: (suggestion: string) => void`. Called with the chosen suggestion. Without it, the suggestion is sent.
+- `onStop?: () => void`. Turns the send button into a stop button while loading. `stop` from `useChat`.
+- `error?: Error | string | null`. Shows that the answer failed. `error` from `useChat`.
+- `onRetry?: () => void`. Adds a button to the error. `retry` from `useChat`.
+- `markdown?: boolean`, default `true`. Shows answers as formatted text. Defaults to true.
+- `messageActions?: (message: ChatMessage) => React.ReactNode`. Buttons below an answer. Defaults to one that copies it.
+
+**ChatMessage** (a type)
+
+- `id: string`
+- `role: "user" | "assistant" | "system"`
+- `content: string`
+- `timestamp?: Date`
+- `isStreaming?: boolean`
+
+```tsx
+<AIChat title="AI Assistant" placeholder="Ask anything…" isLoading={false} height={500} />
+```
+
+## AIMessage
+
+One message in a chat, from the person or from the assistant.
+
+```tsx
+import { AIMessage } from "@yetric/ui/ai";
+```
+
+Beta: Chat is still finding its shape. 15.2 kB when it is all an app uses.
+
+- `role: "user" | "assistant" | "system"`
+- `content: string`
+- `markdown?: boolean`, default `false`. Render content as markdown. Recommended for assistant messages.
+- `timestamp?: Date`
+- `avatar?: string`
+- `isStreaming?: boolean`, default `false`
+- `className?: string`
+- `actions?: React.ReactNode`
+
+```tsx
+<AIMessage
+  role="assistant"
+  content="Hello! I'm your AI assistant. How can I help you today?"
+  markdown={false}
+/>
+```
+
+## Alert
+
+A message about this page or a part of it. For the whole app, use Banner. For something that just happened, use a toast.
+
+```tsx
+import { Alert } from "@yetric/ui";
+```
+
+Stable. 14.1 kB when it is all an app uses.
+
+- `variant?: "default" | "info" | "success" | "warning" | "destructive"`, default `"default"`
+- `title?: string`. Alert headline
+- `icon?: React.ReactNode | false`. Override the default variant icon or pass false to hide it
+- `onDismiss?: () => void`. Called when user clicks the dismiss button; omit to hide the button
+- `onClose?: () => void` (deprecated: Use `onDismiss` instead.)
+- `closeLabel?: string`. Accessible label for the close button
+- `radius?: Radius`, default `"md"`
+- `size?: "sm" | "md" | "lg"`, default `"md"`
+- Also the attributes of a div.
+
+```tsx
+<Alert title="Heads up">This is an informational alert with some helpful context.</Alert>
+```
+
+## AlertDialog
+
+A dialog that must be answered before anything else. For "Are you sure?", `useConfirm` is shorter.
+
+```tsx
+import {
+  AlertDialog,
+  AlertDialogTrigger,
+  AlertDialogPortal,
+  AlertDialogOverlay,
+  AlertDialogContent,
+  AlertDialogHeader,
+  AlertDialogFooter,
+  AlertDialogTitle,
+  AlertDialogDescription,
+  AlertDialogAction,
+  AlertDialogCancel,
+} from "@yetric/ui";
+```
+
+Stable. 30.2 kB when it is all an app uses.
+
+- Takes the props of AlertDialog.Root from Radix.
+
+**AlertDialogContent**
+
+- `radius?: Radius`, default `"card"`
+- `size?: "sm" | "md" | "lg" | "xl"`, default `"md"`
+- Also the props of AlertDialog.Content from Radix.
+
+**AlertDialogAction**
+
+- `variant?: "destructive" | "primary"`, default `"destructive"`
+- Also the props of AlertDialog.Action from Radix.
+
+```tsx
+<AlertDialog>
+  <AlertDialogTrigger asChild>
+    <Button variant="destructive">Delete account</Button>
+  </AlertDialogTrigger>
+  <AlertDialogContent>
+    <AlertDialogHeader>
+      <AlertDialogTitle>Are you absolutely sure?</AlertDialogTitle>
+      <AlertDialogDescription>
+        This action cannot be undone. This will permanently delete your account and remove your
+        data from our servers.
+      </AlertDialogDescription>
+    </AlertDialogHeader>
+    <AlertDialogFooter>
+      <AlertDialogCancel>Cancel</AlertDialogCancel>
+      <AlertDialogAction>Delete account</AlertDialogAction>
+    </AlertDialogFooter>
+  </AlertDialogContent>
+</AlertDialog>
+```
+
+## Anchor
+
+A link in running text.
+
+```tsx
+import { Anchor } from "@yetric/ui";
+```
+
+Stable. 11.8 kB when it is all an app uses.
+
+- `variant?: "default" | "muted" | "destructive"`, default `"default"`
+- `underline?: "always" | "hover" | "never"`, default `"hover"`
+- `external?: boolean`, default `false`. Automatically append an external link icon and set rel/target.
+- Also the attributes of a link.
+
+```tsx
+<Anchor href="#">Read the docs</Anchor>
+```
+
+## AppShell
+
+Header, menu, main area and footer for a whole app. On small screens the menu moves to a drawer or to tabs.
+
+```tsx
+import { AppShell } from "@yetric/ui";
+```
+
+Stable. 34.3 kB when it is all an app uses.
+
+- `brand?: React.ReactNode`. Name or logo, linked to the start page. Defaults to the brand given to `YetricProvider`.
+- `brandHref?: string`, default `"/"`. Defaults to "/".
+- `nav?: AppShellNavItem[]`, default `[]`
+- `actions?: React.ReactNode`. Controls at the end of the header, such as ThemeToggle or a user menu.
+- `navPosition?: "top" | "side"`, default `"top"`. "top" suits content sites, "side" suits admin tools with many pages. Defaults to "top".
+- `mobileNav?: "drawer" | "tabs"`, default `"drawer"`. The menu on small screens: "drawer" behind a button, or "tabs" along the bottom. Tabs suit two to five pages, each with an icon. Defaults to "drawer".
+- `size?: ContainerProps["size"]`, default `"lg"`. Width of header, content and footer.
+- `footer?: React.ReactNode`
+- `children: React.ReactNode`
+
+**AppShellNavItem** (a type)
+
+- `label: string`
+- `href: string`
+- `icon?: React.ReactNode`
+- `active?: boolean`
+- `badge?: string | number`
+
+```tsx
+const nav = [
+  { label: "Start", href: "#start", active: true },
+  { label: "Orders", href: "#orders", badge: 3 },
+];
+
+<AppShell brand="Example" nav={nav} footer="Footer">
+  {<PageHeader title="Start" />}
+</AppShell>
+```
+
+## AspectRatio
+
+Keeps its content in a fixed shape, such as 16:9.
+
+```tsx
+import { AspectRatio } from "@yetric/ui";
+```
+
+Stable. 2.0 kB when it is all an app uses.
+
+- Takes the props of AspectRatio.Root from Radix.
+
+```tsx
+<div className="w-80">
+  <AspectRatio ratio={16 / 9}>
+    <div className="bg-muted text-muted-foreground flex h-full w-full items-center justify-center rounded-md text-sm">
+      16 / 9
+    </div>
+  </AspectRatio>
+</div>
+```
+
+## LoginForm
+
+A form for signing in.
+
+```tsx
+import { LoginForm, SignupForm } from "@yetric/ui";
+```
+
+Beta: Parts are missing, such as password reset. 19.1 kB when it is all an app uses.
+
+- `onSubmit: (values: { email: string; password: string }) => void | Promise<void>`
+- `onForgotPassword?: () => void`
+- `onSignupClick?: () => void`
+- `isLoading?: boolean`, default `false`
+- `loading?: boolean` (deprecated: Use `isLoading`.)
+- `error?: string`
+- `className?: string`
+
+**SignupForm**: A form for creating an account.
+
+- `onSubmit: (values: { name: string; email: string; password: string }) => void | Promise<void>`
+- `onLoginClick?: () => void`
+- `isLoading?: boolean`, default `false`
+- `loading?: boolean` (deprecated: Use `isLoading`.)
+- `error?: string`
+- `minPasswordLength?: number`, default `8`. Shortest allowed password. Defaults to 8.
+- `className?: string`
+
+## Avatar
+
+A picture of a person, or their initials when there is none.
+
+```tsx
+import { Avatar } from "@yetric/ui";
+```
+
+Stable. 11.9 kB when it is all an app uses.
+
+- `src?: string`. Image source URL. Falls back to initials if not provided or fails to load.
+- `alt?: string`. Alt text for the image.
+- `fallback?: string`. Fallback text — typically 1–2 initials. Shown when src is absent or broken.
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"full"`
+- `status?: "online" | "away" | "offline" | "busy"`. Optional online/away/offline/busy indicator dot.
+- Also the attributes of a span.
+
+```tsx
+<Avatar fallback="AB" size="md" />
+```
+
+## AvatarGroup
+
+Several people in little space. Give it an `aria-label`, such as "Members".
+
+```tsx
+import { AvatarGroup } from "@yetric/ui";
+```
+
+Stable. 12.1 kB when it is all an app uses.
+
+- `people: (Pick<AvatarProps, "src" | "fallback"> & { alt: string })[]`. The people, most important first. `alt` is their name.
+- `max?: number`, default `4`. The rest are counted, such as "+3". Defaults to 4.
+- `size?: Size`, default `"sm"`
+- Also the attributes of a list.
+
+## Badge
+
+A small label for a status or a category, only to read. For a choice, use Chip.
+
+```tsx
+import { Badge } from "@yetric/ui";
+```
+
+Stable. 13.6 kB when it is all an app uses.
+
+- `variant?: "primary" | "secondary" | "outline" | "ghost" | "destructive" | "warning" | "success" | "info"`, default `"primary"`
+- `size?: "xs" | "sm" | "md" | "lg" | "xl"`, default `"md"`
+- `radius?: "none" | "xs" | "sm" | "md" | "lg" | "xl" | "full"`, default `"full"`
+- `appearance?: Appearance`, default `"solid"`. "soft" gives a tinted background. Works with every colored variant. Defaults to "solid".
+- `icon?: React.ReactNode`. Leading icon slot
+- `onDismiss?: () => void`. When provided, renders a dismiss (×) button at the trailing edge
+- `dismissLabel?: string`. Accessible label for the dismiss button
+- Also the attributes of a span.
+
+```tsx
+<Badge>Badge</Badge>
+```
+
+## Banner
+
+One line across the whole page, for news that concerns everyone. For one part of it, use Alert.
+
+```tsx
+import { Banner } from "@yetric/ui";
+```
+
+Stable. 13.3 kB when it is all an app uses.
+
+- `variant?: "primary" | "neutral" | "info" | "success" | "warning" | "destructive"`, default `"primary"`
+- `icon?: React.ReactNode`
+- `action?: React.ReactNode`. A link or button after the text.
+- `onDismiss?: () => void`
+- Also the attributes of a div.
+
+```tsx
+<Banner icon={<Megaphone />} action={<a href="#news">Read more</a>} onDismiss={() => {}}>
+  Version 2 is here, with a new editor.
+</Banner>
+```
+
+## BarList
+
+A line for each thing, with a bar and a number. For comparing names, such as sales by store.
+
+```tsx
+import { BarList } from "@yetric/ui";
+```
+
+Stable. 11.9 kB when it is all an app uses.
+
+- `items: BarListItem[]`. Shown in this order, so sort them first. Values below zero get no bar.
+- `max?: number`. The value of a full bar. Defaults to the highest one.
+- `color?: string`, default `"hsl(var(--primary))"`. Any CSS color. Defaults to the color of the brand.
+- `formatValue?: (value: number) => string`. How numbers are written, such as `(value) => `$\{value\} kr``. Defaults to the app's language.
+- `aria-label?: string`. Names the list for screen readers.
+- Also the attributes of a list.
+
+**BarListItem** (a type)
+
+- `id?: string | number`. Needed when two items have the same label.
+- `label: string`
+- `value: number`
+- `icon?: React.ReactNode`. An icon or a small image before the label.
+- `href?: string`. Makes the whole line a link.
+- `color?: string`. Any CSS color, to pick out one of the bars.
+
+## Blockquote
+
+A quote, with where it comes from.
+
+```tsx
+import { Blockquote } from "@yetric/ui";
+```
+
+Stable. 9.8 kB when it is all an app uses.
+
+- `cite?: string`. Attribution — rendered as a `<cite>` below the quote.
+- `size?: Size`, default `"md"`
+- Also the attributes of a quote.
+
+```tsx
+<Blockquote cite="Steve Jobs">
+  Design is not just what it looks like. Design is how it works.
+</Blockquote>
+```
+
+## Box
+
+An element with the layout props and nothing to see: for spacing, widths and showing by screen size.
+
+```tsx
+import { Box } from "@yetric/ui";
+```
+
+Stable. 10.4 kB when it is all an app uses.
+
+- `as?: React.ElementType`. Render as a different HTML element. Defaults to "div".
+- `display?: Responsive<DisplayValue>`. CSS display. Use `{ base: "hidden", md: "block" }` to show something on larger screens only.
+- `gap?: Responsive<Spacing>`. Space between children. Only useful with display="flex" or display="grid".
+- `radius?: Radius`
+- `overflow?: "hidden" | "visible" | "auto" | "scroll"`
+- `shadow?: ShadowSize`
+- Also the attributes of an element, and LayoutProps.
+
+```tsx
+<Box p="md">A simple box with md padding.</Box>
+```
+
+## Breadcrumb
+
+The way from the start page to this one, as links.
+
+```tsx
+import {
+  Breadcrumb,
+  BreadcrumbList,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+  BreadcrumbEllipsis,
+} from "@yetric/ui";
+```
+
+Stable. 14.7 kB when it is all an app uses.
+
+- `separator?: React.ReactNode`
+- Also the attributes of \<nav\>.
+
+**BreadcrumbLink**
+
+- `asChild?: boolean`
+- Also the attributes of \<a\>.
+
+```tsx
+<Breadcrumb>
+  <BreadcrumbList>
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/">Home</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbLink href="/docs">Documentation</BreadcrumbLink>
+    </BreadcrumbItem>
+    <BreadcrumbSeparator />
+    <BreadcrumbItem>
+      <BreadcrumbPage>Components</BreadcrumbPage>
+    </BreadcrumbItem>
+  </BreadcrumbList>
+</Breadcrumb>
+```
+
+## Button
+
+Does something when pressed. To go somewhere, give it `asChild` and a link inside.
+
+```tsx
+import { Button } from "@yetric/ui";
+```
+
+Stable. 15.2 kB when it is all an app uses.
+
+- `variant?: "primary" | "secondary" | "ghost" | "outline" | "destructive" | "warning" | "success" | "info"`, default `"primary"`
+- `size?: "xs" | "sm" | "md" | "lg" | "xl" | "icon"`, default `"md"`
+- `radius?: "none" | "xs" | "sm" | "md" | "lg" | "xl" | "full" | "control" | "card"`, default `"control"`
+- `asChild?: boolean`, default `false`. Style the child element instead, such as a router link.
+- `appearance?: Appearance`, default `"solid"`. "soft" gives a tinted background. Works with every colored variant. Defaults to "solid".
+- `isLoading?: boolean`, default `false`. Shows a spinner and disables the button during async operations.
+- `loadingText?: string`. Label read by screen readers when isLoading is true. Defaults to "Loading".
+- `leftIcon?: React.ReactNode`. Icon rendered before the button label. Replaced by a spinner when isLoading is true.
+- `rightIcon?: React.ReactNode`. Icon rendered after the button label.
+- `fullWidth?: boolean`. Stretches the button to fill its container width.
+- Also the attributes of a button.
+
+```tsx
+<Button>Save</Button>
+```
+
+## Card
+
+A surface with parts: header, title, content and footer. For only a border and padding, use Paper.
+
+```tsx
+import {
+  Card,
+  CardImage,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@yetric/ui";
+```
+
+Stable. 10.6 kB when it is all an app uses.
+
+- `variant?: "default" | "outlined" | "ghost" | "elevated"`, default `"default"`
+- `radius?: Radius`, default `"card"`
+- `shadow?: ShadowSize`. Box shadow. Defaults to "none", or "lg" for the elevated variant.
+- `interactive?: boolean`, default `false`. Adds hover lift effect — useful for clickable/link cards.
+- Also the attributes of a div.
+
+**CardImage**
+
+- `aspectClass?: string`, default `"aspect-video"`. Tailwind aspect-ratio class. Defaults to "aspect-video".
+- Also the attributes of an image.
+
+**CardFooter**
+
+- `justify?: "start" | "end" | "between" | "center"`, default `"start"`. How to justify footer content. Defaults to "start".
+- Also the attributes of a div.
+
+**CardHeader**
+
+- `actions?: React.ReactNode`. Optional node rendered flush-right in the header row (e.g. a menu trigger).
+- Also the attributes of a div.
+
+**CardTitle**
+
+- `as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6"`, default `"h3"`. Heading level rendered in the DOM. Defaults to "h3".
+- Also the attributes of a heading.
+
+```tsx
+<Card className="max-w-sm">
+  <CardHeader>
+    <CardTitle>Project setup</CardTitle>
+    <CardDescription>Build a reusable UI foundation.</CardDescription>
+  </CardHeader>
+  <CardContent>Use this card to group related UI content.</CardContent>
+  <CardFooter>
+    <Button>Continue</Button>
+  </CardFooter>
+</Card>
+```
+
+## BarChart
+
+Compares a few things, or shows an amount for each day or month.
+
+```tsx
+import { BarChart, PieChart, LineChart, AreaChart } from "@yetric/ui/charts";
+```
+
+Stable. 16.4 kB when it is all an app uses.
+
+- `height?: number`
+- `showTooltip?: boolean`
+- `showLegend?: boolean`. Defaults to true when there is more than one color to explain.
+- `className?: string`
+- `label?: string`. What the chart shows, for screen readers. They also get the numbers as a table.
+- `formatValue?: (value: number) => string`. How numbers are written, such as `(value) => `$\{value\} kr``. Defaults to the app's language.
+- `bare?: boolean`. Leaves out the frame, for a chart that is already inside a Card.
+- `data: ChartData[]`
+- `dataKey?: string`. The field to draw. For several, use `series`.
+- `series?: ChartSeries[]`. Several fields in one chart. At most six, since more colors are hard to tell apart.
+- `xKey?: string`
+- `color?: string`
+- `showGrid?: boolean`
+- `getColor?: (row: ChartData, key: string) => string | undefined`. A color for single bars or points, such as red below zero. Any CSS color. Say what it means in the text too, since not everyone can tell the colors apart. `key` is the field in `data`.
+- `getHref?: (row: ChartData) => string | undefined`. Makes a row a link, through the router of the app.
+- `stacked?: boolean`. Puts the series on top of each other, to show what a total is made of.
+
+**PieChart**: The parts of a whole. Best with five parts or fewer. Values of zero and below are left out.
+
+- `height?: number`
+- `showTooltip?: boolean`, default `true`
+- `showLegend?: boolean`, default `true`. Defaults to true when there is more than one color to explain.
+- `className?: string`
+- `label?: string`. What the chart shows, for screen readers. They also get the numbers as a table.
+- `formatValue?: (value: number) => string`. How numbers are written, such as `(value) => `$\{value\} kr``. Defaults to the app's language.
+- `bare?: boolean`. Leaves out the frame, for a chart that is already inside a Card.
+- `data: { name: string; value: number }[]`
+- `colors?: string[]`
+- `donut?: boolean`, default `false`. A ring instead of a full circle.
+- `children?: React.ReactNode`. Placed in the hole of a donut, such as the total.
+
+**LineChart**: Change over time. The line breaks where a number is missing.
+
+- `height?: number`
+- `showTooltip?: boolean`
+- `showLegend?: boolean`. Defaults to true when there is more than one color to explain.
+- `className?: string`
+- `label?: string`. What the chart shows, for screen readers. They also get the numbers as a table.
+- `formatValue?: (value: number) => string`. How numbers are written, such as `(value) => `$\{value\} kr``. Defaults to the app's language.
+- `bare?: boolean`. Leaves out the frame, for a chart that is already inside a Card.
+- `data: ChartData[]`
+- `dataKey?: string`. The field to draw. For several, use `series`.
+- `series?: ChartSeries[]`. Several fields in one chart. At most six, since more colors are hard to tell apart.
+- `xKey?: string`
+- `color?: string`
+- `showGrid?: boolean`
+- `getColor?: (row: ChartData, key: string) => string | undefined`. A color for single bars or points, such as red below zero. Any CSS color. Say what it means in the text too, since not everyone can tell the colors apart. `key` is the field in `data`.
+- `getHref?: (row: ChartData) => string | undefined`. Makes a row a link, through the router of the app.
+- `reversed?: boolean`. Puts the lowest number at the top, for places in a table where 1 is best.
+
+**AreaChart**: Change over time, with the area filled. With `stacked`, the parts of a total.
+
+- `height?: number`
+- `showTooltip?: boolean`
+- `showLegend?: boolean`. Defaults to true when there is more than one color to explain.
+- `className?: string`
+- `label?: string`. What the chart shows, for screen readers. They also get the numbers as a table.
+- `formatValue?: (value: number) => string`. How numbers are written, such as `(value) => `$\{value\} kr``. Defaults to the app's language.
+- `bare?: boolean`. Leaves out the frame, for a chart that is already inside a Card.
+- `data: ChartData[]`
+- `dataKey?: string`. The field to draw. For several, use `series`.
+- `series?: ChartSeries[]`. Several fields in one chart. At most six, since more colors are hard to tell apart.
+- `xKey?: string`
+- `color?: string`
+- `showGrid?: boolean`
+- `getColor?: (row: ChartData, key: string) => string | undefined`. A color for single bars or points, such as red below zero. Any CSS color. Say what it means in the text too, since not everyone can tell the colors apart. `key` is the field in `data`.
+- `getHref?: (row: ChartData) => string | undefined`. Makes a row a link, through the router of the app.
+- `stacked?: boolean`. Puts the series on top of each other, to show what a total is made of.
+
+```tsx
+const monthlyData = [
+  { name: "Jan", value: 400 },
+  { name: "Feb", value: 320 },
+  { name: "Mar", value: 510 },
+  { name: "Apr", value: 470 },
+  { name: "May", value: 620 },
+  { name: "Jun", value: 580 },
+];
+
+<LineChart data={monthlyData} dataKey="value" className="mx-auto max-w-3xl" />
+```
+
+## Checkbox
+
+On or off, saved with a form. For a setting that takes effect at once, use Switch.
+
+```tsx
+import { Checkbox } from "@yetric/ui";
+```
+
+Stable. 15.9 kB when it is all an app uses.
+
+- `onChange?: (checked: boolean) => void`
+- `onCheckedChange?: (checked: boolean | "indeterminate") => void` (deprecated: Use `onChange`.)
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"sm"`
+- `error?: string | boolean`. Marks the checkbox as invalid. Pass a string to also display an error message.
+- `label?: string`. Optional label rendered next to the checkbox
+- Also the props of Checkbox.Root from Radix.
+
+```tsx
+<Checkbox label="Remember me" />
+```
+
+## Chip
+
+A choice to turn on and off that reads as a label, such as a filter above a list.
+
+```tsx
+import { Chip } from "@yetric/ui";
+```
+
+Stable. 11.9 kB when it is all an app uses.
+
+- `size?: "xs" | "sm" | "md" | "lg" | "xl"`, default `"md"`
+- `checked?: boolean`
+- `defaultChecked?: boolean`, default `false`. Chosen from the start, when the chip keeps track of itself.
+- `onChange?: (checked: boolean) => void`
+- `icon?: React.ReactNode`. Icon rendered at the leading edge. The check mark takes its place, unless `showCheck` is false.
+- `showCheck?: boolean`, default `true`. Show checkmark when checked
+- Also the attributes of a button.
+
+```tsx
+<Chip>React</Chip>
+```
+
+## Code
+
+Code in running text, or a block of it with `block`.
+
+```tsx
+import { Code } from "@yetric/ui";
+```
+
+Stable. 11.7 kB when it is all an app uses.
+
+- `block?: boolean`, default `false`. Renders as a block (pre) rather than inline code
+- `language?: string`. Optional language label shown in the top-right corner (block mode only)
+- `copyable?: boolean`, default `false`. Shows a copy-to-clipboard button (block mode only)
+- Also the attributes of an element.
+
+```tsx
+<p className="text-sm">
+  Use the <Code>useState</Code> hook to manage local state, or <Code>useReducer</Code> for more
+  complex state logic.
+</p>
+```
+
+## Collapsible
+
+One section that opens and closes. For several, use Accordion.
+
+```tsx
+import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@yetric/ui";
+```
+
+Stable. 16.0 kB when it is all an app uses.
+
+- Takes the props of Collapsible, and the props of Collapsible.Root from Radix.
+
+**CollapsibleTrigger**: Styled trigger button with an animated chevron.
+
+- `hideChevron?: boolean`, default `false`. Hide the built-in chevron (e.g. when using a custom icon).
+- Also the props of Collapsible.CollapsibleTrigger from Radix.
+
+**CollapsibleContent**: Animated content panel — smoothly reveals/hides via data-state classes.
+
+- Takes the props of Collapsible.CollapsibleContent from Radix.
+
+```tsx
+<Collapsible className="w-[350px]">
+  <CollapsibleTrigger>
+    <span className="font-semibold">@yetric/ui starred repos</span>
+  </CollapsibleTrigger>
+  <CollapsibleContent className="space-y-1 pt-1">
+    <div className="border-border rounded-md border px-4 py-3 font-mono text-sm">
+      @yetric/ui
+    </div>
+    <div className="border-border rounded-md border px-4 py-3 font-mono text-sm">
+      @yetric/icons
+    </div>
+    <div className="border-border rounded-md border px-4 py-3 font-mono text-sm">
+      @yetric/hooks
+    </div>
+  </CollapsibleContent>
+</Collapsible>
+```
+
+## ColorPicker
+
+A field for choosing a color, from swatches or freely.
+
+```tsx
+import { ColorPicker } from "@yetric/ui";
+```
+
+Beta: Not used by the rest of the library yet. 42.7 kB when it is all an app uses.
+
+- `id?: string`
+- `name?: string`. Sends the color with a form, as `#3b82f6`.
+- `value?: string`
+- `defaultValue?: string`, default `"#3b82f6"`
+- `onChange?: (color: string) => void`
+- `swatches?: string[]`
+- `disabled?: boolean`, default `false`
+- `className?: string`
+- Also FieldProps.
+
+```tsx
+<ColorPicker value="#3b82f6" />
+```
+
+## Combobox
+
+Choose one of many by typing. For fewer than ten choices, Select is quicker. Keys: arrows move, Enter chooses, Escape closes and then restores the text.
+
+```tsx
+import { Combobox } from "@yetric/ui";
+```
+
+Beta: Being rebuilt on shared parts. 17.6 kB when it is all an app uses.
+
+- `options: ComboboxOption[]`
+- `value?: string | null`
+- `defaultValue?: string | null`
+- `onChange?: (value: string | null) => void`. `null` when the choice was cleared.
+- `onSearch?: (search: string) => void`. Called while typing. Load new `options` from a server here, and set `filter` to false.
+- `filter?: boolean`, default `true`. Turn off when `options` are already filtered by a server. Defaults to true.
+- `isLoading?: boolean`, default `false`
+- `clearable?: boolean`, default `false`. Shows a button that removes the choice.
+- `emptyText?: React.ReactNode`. Shown when nothing matches.
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `className?: string`. Applied to the element around label, control and help text.
+- Also the attributes of an input, and FieldProps.
+
+**ComboboxOption** (a type)
+
+- `value: string`
+- `label: string`
+- `description?: string`. A second line, such as an address. It is searched too.
+- `icon?: React.ReactNode`. Before the label, such as an Avatar or a flag.
+- `disabled?: boolean`
+
+```tsx
+const options = [
+  { value: "se", label: "Sweden" },
+  { value: "no", label: "Norway" },
+  { value: "dk", label: "Denmark" },
+  { value: "fi", label: "Finland" },
+  { value: "is", label: "Iceland" },
+  { value: "de", label: "Germany" },
+  { value: "fr", label: "France" },
+  { value: "es", label: "Spain" },
+  { value: "gl", label: "Greenland", disabled: true },
+];
+
+<Combobox label="Country" options={options} defaultValue="se" clearable />
+```
+
+## Command
+
+The parts of a list to search and choose from with the keyboard. CommandPalette has them put together.
+
+```tsx
+import {
+  Command,
+  CommandInput,
+  CommandList,
+  CommandEmpty,
+  CommandGroup,
+  CommandItem,
+  CommandSeparator,
+  CommandShortcut,
+  CommandDialog,
+} from "@yetric/ui";
+```
+
+Stable. 33.9 kB when it is all an app uses.
+
+- Takes the props of CommandPrimitive from Radix.
+
+**CommandDialog**
+
+- `title?: string`. Name for screen readers.
+- Also the props of Dialog from Radix.
+
+```tsx
+<Command className="border-border w-full max-w-md border shadow-md">
+  <CommandInput placeholder="Jump to..." />
+  <CommandList>
+    <CommandEmpty>No matching entries.</CommandEmpty>
+    <CommandGroup heading="Projects">
+      <CommandItem>Design system</CommandItem>
+      <CommandItem>Marketing site</CommandItem>
+    </CommandGroup>
+    <CommandSeparator />
+    <CommandGroup heading="Teams">
+      <CommandItem>Product</CommandItem>
+      <CommandItem>Engineering</CommandItem>
+      <CommandItem>Support</CommandItem>
+    </CommandGroup>
+  </CommandList>
+</Command>
+```
+
+## CommandPalette
+
+Finds a page or a command by typing. Opens with Ctrl+K, or Cmd+K on a Mac. To search data, load `items` in `onSearchChange` and set `filter` to false.
+
+```tsx
+import { CommandPalette } from "@yetric/ui";
+```
+
+Stable. 39.2 kB when it is all an app uses.
+
+- `items: CommandPaletteItem[]`
+- `placeholder?: string`
+- `open?: boolean`
+- `onOpenChange?: (open: boolean) => void`
+- `trigger?: React.ReactNode`
+- `search?: string`. What is typed. Set it with `onSearchChange` to keep it in the app.
+- `onSearchChange?: (search: string) => void`. Called while typing, and with "" after closing. Load new `items` here, and set `filter` to false.
+- `filter?: boolean`. Turn off when `items` are already the right ones, in the right order. Defaults to true.
+- `isLoading?: boolean`. Says that more is coming. What is already found can still be chosen.
+- `emptyText?: React.ReactNode`. Shown when nothing matches.
+- `slashShortcut?: boolean`, default `false`. Opens with / too, when the reader is not typing. For apps where searching is common.
+- `className?: string`
+
+**CommandPaletteItem** (a type): Either goes somewhere (`href`, through the router of the app) or does something (`onSelect`).
+
+- `id: string`. Has to be the only one with this id, also across groups.
+- `label: string`
+- `description?: string`
+- `icon?: React.ComponentType<{ className?: string }> | React.ReactElement | string`. A component such as `Home` from lucide-react, an element such as an image, or an emoji.
+- `group?: string`
+- `href: string`
+- `onSelect?: () => void`
+
+## ConfirmDialog
+
+Asks "Are you sure?" before something is done. `useConfirm` asks the same from code, with no element to place.
+
+```tsx
+import { ConfirmDialog, ConfirmProvider, useConfirm } from "@yetric/ui";
+```
+
+Stable. 30.5 kB when it is all an app uses.
+
+- `trigger?: React.ReactNode`. The trigger element (e.g. a Button)
+- `title: React.ReactNode`
+- `description?: React.ReactNode`
+- `confirmLabel?: string`
+- `cancelLabel?: string`
+- `onConfirm?: (e: React.MouseEvent) => void`. Called when the confirm button is clicked
+- `onCancel?: () => void`. Called when the cancel button is clicked
+- `confirmDisabled?: boolean`. Disables the confirm button (e.g. while loading or waiting for typed confirmation)
+- `variant?: "destructive" | "primary"`. Color of the confirm button. "primary" when nothing is lost. Defaults to "destructive".
+- `open?: boolean`. Controlled open state
+- `onOpenChange?: (open: boolean) => void`
+- `children?: React.ReactNode`
+
+**ConfirmProvider**: Part of YetricProvider. Shows the question that `useConfirm` asks.
+
+- `children: React.ReactNode`
+
+**useConfirm**: Asks before something happens: `if (await confirm({ title: "Delete the order?" })) remove();`
+
+```tsx
+<ConfirmDialog
+  trigger={<Button variant="destructive">Delete item</Button>}
+  title="Delete item"
+  description="Are you sure you want to delete this item? This action cannot be undone."
+  confirmLabel="Delete"
+  cancelLabel="Cancel"
+/>
+```
+
+## Container
+
+Centers page content and keeps it off the screen edges.
+
+```tsx
+import { Container } from "@yetric/ui";
+```
+
+Stable. 10.5 kB when it is all an app uses.
+
+- `size?: "sm" | "md" | "lg" | "full"`, default `"lg"`. Page width: `sm` 768 px for reading, `md` 1024 px, `lg` 1280 px, or `full`. Defaults to "lg".
+- Also BoxProps.
+
+```tsx
+<Container size="sm">{<Paper>A centered column with side padding</Paper>}</Container>
+```
+
+## ContextMenu
+
+A menu that opens with a right click or a long press.
+
+```tsx
+import {
+  ContextMenu,
+  ContextMenuTrigger,
+  ContextMenuContent,
+  ContextMenuItem,
+  ContextMenuCheckboxItem,
+  ContextMenuRadioGroup,
+  ContextMenuRadioItem,
+  ContextMenuLabel,
+  ContextMenuSeparator,
+  ContextMenuSub,
+  ContextMenuSubTrigger,
+  ContextMenuSubContent,
+  ContextMenuShortcut,
+} from "@yetric/ui";
+```
+
+Beta: Not used by the rest of the library yet. 44.7 kB when it is all an app uses.
+
+- Takes the props of ContextMenu.Root from Radix, and the props of ContextMenu.Root from Radix.
+
+**ContextMenuItem**
+
+- `inset?: boolean`
+- Also the props of ContextMenu.Item from Radix.
+
+**ContextMenuLabel**
+
+- `inset?: boolean`
+- Also the props of ContextMenu.Label from Radix.
+
+**ContextMenuSubTrigger**
+
+- `inset?: boolean`
+- Also the props of ContextMenu.SubTrigger from Radix.
+
+```tsx
+<ContextMenu>
+  <ContextMenuTrigger asChild>
+    <Button variant="outline">Right click me</Button>
+  </ContextMenuTrigger>
+  <ContextMenuContent className="w-56">
+    <ContextMenuLabel>Actions</ContextMenuLabel>
+    <ContextMenuSeparator />
+    <ContextMenuItem>
+      Back
+      <ContextMenuShortcut>⌘[</ContextMenuShortcut>
+    </ContextMenuItem>
+    <ContextMenuItem>
+      Forward
+      <ContextMenuShortcut>⌘]</ContextMenuShortcut>
+    </ContextMenuItem>
+    <ContextMenuItem>
+      Reload
+      <ContextMenuShortcut>⌘R</ContextMenuShortcut>
+    </ContextMenuItem>
+  </ContextMenuContent>
+</ContextMenu>
+```
+
+## CopyButton
+
+Copies a text, and shows and says that it worked.
+
+```tsx
+import { CopyButton } from "@yetric/ui";
+```
+
+Stable. 15.8 kB when it is all an app uses.
+
+- `value: string`. The text to copy.
+- `children?: React.ReactNode`. Text on the button. Without it, only the icon is shown.
+- Also ButtonProps.
+
+```tsx
+<CopyButton value="https://yetric.com" />
+```
+
+## DataGrid
+
+A table for thousands of rows, which draws only the rows in view.
+
+```tsx
+import { DataGrid } from "@yetric/ui/data-grid";
+```
+
+Beta: Being rebuilt on shared parts. 39.2 kB when it is all an app uses.
+
+- `data: T[]`
+- `columns: DataGridColumn<T>[]`
+- `rowHeight?: number`, default `40`
+- `height?: number`, default `400`
+- `loading?: boolean`, default `false`
+- `emptyMessage?: string`, default `"No data available."`
+- `onRowClick?: (row: T) => void`. Opens a row. Clicks work anywhere on the row, and the first column becomes a button for the keyboard, so do not put another button or link there.
+- `aria-label?: string`. Names the grid for screen readers.
+- `className?: string`
+- `getRowId?: (row: T) => string`
+
+**DataGridColumn** (a type)
+
+- `id: string`
+- `header: string`
+- `accessorKey?: keyof T`
+- `accessorFn?: (row: T) => unknown`
+- `cell?: (value: unknown, row: T) => React.ReactNode`
+- `width?: number`
+- `minWidth?: number`
+- `sortable?: boolean`
+
+```tsx
+<DataGrid />
+```
+
+## DatePicker
+
+A field for choosing one day from a calendar.
+
+```tsx
+import { DatePicker } from "@yetric/ui";
+```
+
+Stable. 62.9 kB when it is all an app uses.
+
+- `id?: string`
+- `name?: string`. Sends the value with a form, as `2027-03-01`.
+- `value?: Date`
+- `defaultValue?: Date`
+- `onChange?: (date: Date | undefined) => void`
+- `placeholder?: string`
+- `size?: Size`
+- `radius?: Radius`
+- `format?: string`
+- `disabled?: boolean`
+- `minDate?: Date`
+- `maxDate?: Date`
+- `className?: string`
+- Also FieldProps.
+
+## DateRangePicker
+
+A field for choosing a first and a last day from a calendar.
+
+```tsx
+import { DateRangePicker } from "@yetric/ui";
+```
+
+Stable. 63.0 kB when it is all an app uses.
+
+- `id?: string`
+- `name?: string`. Sends the value with a form, as `2027-03-01/2027-03-31`.
+- `value?: DateRange`
+- `defaultValue?: DateRange`
+- `onChange?: (range: DateRange | undefined) => void`
+- `placeholder?: string`
+- `size?: Size`
+- `radius?: Radius`
+- `format?: string`
+- `disabled?: boolean`
+- `minDate?: Date`
+- `maxDate?: Date`
+- `className?: string`
+- Also FieldProps.
+
+**DateRange** (a type)
+
+- `from?: Date`
+- `to?: Date`
+
+```tsx
+const initialRange: DateRange = {
+  from: new Date(2026, 4, 29),
+  to: new Date(2026, 5, 2),
+};
+
+<DateRangePicker placeholder="Pick a date range" value={initialRange} />
+```
+
+## DescriptionList
+
+Facts with labels, such as the details of an order.
+
+```tsx
+import { DescriptionList } from "@yetric/ui";
+```
+
+Stable. 9.8 kB when it is all an app uses.
+
+- `items: { label: string; value: React.ReactNode }[]`. What is known about one thing. Items with no value show a dash.
+- `layout?: "beside" | "stacked"`, default `"beside"`. "stacked" puts each value below its label. Defaults to beside it, when there is room.
+- `divided?: boolean`, default `true`. Lines between the rows. Defaults to true.
+- Also the attributes of a description list.
+
+## Dialog
+
+A window on top of the page, for a short task. For "Are you sure?", use `useConfirm`.
+
+```tsx
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogOverlay,
+  DialogPortal,
+  DialogTitle,
+  DialogTrigger,
+} from "@yetric/ui";
+```
+
+Stable. 29.6 kB when it is all an app uses.
+
+- Takes the props of Dialog.Root from Radix.
+
+**DialogContent**
+
+- `radius?: Radius`, default `"card"`
+- `size?: "sm" | "md" | "lg" | "xl" | "full"`, default `"md"`
+- `mobile?: "center" | "sheet"`, default `"center"`. "sheet" slides up from the bottom edge on phones, close to the thumb.
+- `showClose?: boolean`, default `true`. Shows a close (×) button in the top right corner. Defaults to true.
+- Also the props of Dialog.Content from Radix.
+
+```tsx
+<Dialog>
+  <DialogTrigger asChild>
+    <Button>Open</Button>
+  </DialogTrigger>
+  <DialogContent>
+    <DialogHeader>
+      <DialogTitle>Confirm action</DialogTitle>
+      <DialogDescription>This validates Radix-based dialog composition.</DialogDescription>
+    </DialogHeader>
+    <DialogFooter>
+      <Button variant="secondary">Cancel</Button>
+      <Button>Confirm</Button>
+    </DialogFooter>
+  </DialogContent>
+</Dialog>
+```
+
+## Drawer
+
+A panel that slides in from an edge, for details or a longer form, with the page still behind it.
+
+```tsx
+import {
+  Drawer,
+  DrawerBody,
+  DrawerClose,
+  DrawerContent,
+  DrawerDescription,
+  DrawerFooter,
+  DrawerHeader,
+  DrawerOverlay,
+  DrawerPortal,
+  DrawerTitle,
+  DrawerTrigger,
+} from "@yetric/ui";
+```
+
+Stable. 29.6 kB when it is all an app uses.
+
+- Takes the props of Dialog.Root from Radix.
+
+**DrawerContent**
+
+- `side?: "left" | "right" | "top" | "bottom"`, default `"right"`
+- `size?: "sm" | "md" | "lg" | "xl" | "full"`, default `"md"`
+- `showClose?: boolean`, default `true`. When true renders a close (×) button in the top-right corner
+- Also the props of Dialog.Content from Radix.
+
+```tsx
+<Drawer>
+  <DrawerTrigger asChild>
+    <Button variant="outline">Open right drawer</Button>
+  </DrawerTrigger>
+  <DrawerContent side="right" size="md">
+    <DrawerHeader>
+      <DrawerTitle>Settings</DrawerTitle>
+      <DrawerDescription>Adjust your preferences below.</DrawerDescription>
+    </DrawerHeader>
+    <DrawerBody>
+      <p className="text-muted-foreground text-sm">Drawer body content goes here.</p>
+    </DrawerBody>
+    <DrawerFooter>
+      <DrawerClose asChild>
+        <Button variant="outline" className="w-full">
+          Cancel
+        </Button>
+      </DrawerClose>
+      <Button className="w-full">Save changes</Button>
+    </DrawerFooter>
+  </DrawerContent>
+</Drawer>
+```
+
+## DropdownMenu
+
+A menu of actions that opens from a button.
+
+```tsx
+import {
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuGroup,
+  DropdownMenuPortal,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
+  DropdownMenuRadioGroup,
+  DropdownMenuItem,
+  DropdownMenuCheckboxItem,
+  DropdownMenuRadioItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuShortcut,
+} from "@yetric/ui";
+```
+
+Stable. 44.7 kB when it is all an app uses.
+
+- Takes the props of DropdownMenu, and the props of DropdownMenu.Root from Radix.
+
+**DropdownMenuContent**
+
+- `radius?: Radius`, default `"md"`
+- `shadow?: ShadowSize`, default `"md"`
+- Also the props of DropdownMenu.Content from Radix.
+
+**DropdownMenuSubTrigger**
+
+- `inset?: boolean`
+- Also the props of DropdownMenu.SubTrigger from Radix.
+
+**DropdownMenuItem**
+
+- `inset?: boolean`
+- `destructive?: boolean`
+- Also the props of DropdownMenu.Item from Radix.
+
+**DropdownMenuLabel**
+
+- `inset?: boolean`
+- Also the props of DropdownMenu.Label from Radix.
+
+```tsx
+<DropdownMenu>
+  <DropdownMenuTrigger asChild>
+    <Button variant="outline">Open menu</Button>
+  </DropdownMenuTrigger>
+  <DropdownMenuContent className="w-56">
+    <DropdownMenuLabel>My Account</DropdownMenuLabel>
+    <DropdownMenuSeparator />
+    <DropdownMenuGroup>
+      <DropdownMenuItem>
+        Profile
+        <DropdownMenuShortcut>⇧⌘P</DropdownMenuShortcut>
+      </DropdownMenuItem>
+      <DropdownMenuItem>
+        Settings
+        <DropdownMenuShortcut>⌘S</DropdownMenuShortcut>
+      </DropdownMenuItem>
+    </DropdownMenuGroup>
+    <DropdownMenuSeparator />
+    <DropdownMenuItem destructive>
+      Log out
+      <DropdownMenuShortcut>⇧⌘Q</DropdownMenuShortcut>
+    </DropdownMenuItem>
+  </DropdownMenuContent>
+</DropdownMenu>
+```
+
+## EmptyState
+
+Shown where a list or a page has nothing yet, with what to do about it.
+
+```tsx
+import { EmptyState } from "@yetric/ui";
+```
+
+Stable. 17.1 kB when it is all an app uses.
+
+- `icon?: React.ElementType`. Lucide icon or any React element to display at the top
+- `title: string`
+- `level?: 2 | 3 | 4`, default `2`. Heading level of the title. Defaults to 2, right below the page title.
+- `description?: string`
+- `action?: EmptyStateAction`
+- `className?: string`
+
+**EmptyStateAction** (a type)
+
+- `label: string`
+- `onClick?: () => void`
+- `variant?: "primary" | "outline" | "ghost" | "secondary"`
+- `icon?: React.ReactNode`
+
+```tsx
+<EmptyState
+  icon={PackageSearch}
+  title="No items yet"
+  description="You haven't created any items. Get started by adding your first one."
+  action={{ label: "New item", icon: <Plus style={{ width: 14, height: 14 }} /> }}
+/>
+```
+
+## ErrorState
+
+Shown in place of content that failed to load.
+
+```tsx
+import { ErrorState, ErrorBoundary } from "@yetric/ui";
+```
+
+Stable. 16.4 kB when it is all an app uses.
+
+- `title?: string`. Defaults to "Something went wrong".
+- `children?: React.ReactNode`. What happened, and what the person can do.
+- `onRetry?: () => void`. Shows a "Try again" button.
+- `isRetrying?: boolean`
+- `className?: string`
+
+**ErrorBoundary**: Keeps an error in one part of the page from taking down the rest.
+
+- `children: React.ReactNode`
+- `fallback?: (error: Error, retry: () => void) => React.ReactNode`. Replaces the default ErrorState.
+- `onError?: (error: Error, info: React.ErrorInfo) => void`. Report the error, for example to Sentry.
+
+```tsx
+<ErrorState onRetry={() => {}} />
+```
+
+## Field
+
+Label, help text and error around a control, connected for screen readers. Every form control in the library uses it, so use it for a control of your own to get the same result: \<Field label="Color" helpText="Used in the menu"\> \{(control) =\> \<input type="color" \{...control\} /\>\} \</Field\>
+
+```tsx
+import { Field } from "@yetric/ui";
+```
+
+Stable. 11.8 kB when it is all an app uses.
+
+- `label?: string`
+- `helpText?: string`. Help that is always shown below the control, also next to an error.
+- `error?: string | boolean`. A text shows the message. `true` only marks the control as wrong.
+- `required?: boolean`
+- `controlClassName?: string`. Class for the control itself. `className` is the outermost element.
+
+## Fieldset
+
+Groups fields that belong together, under a legend.
+
+```tsx
+import { Fieldset } from "@yetric/ui";
+```
+
+Stable. 9.9 kB when it is all an app uses.
+
+- `legend?: string`. Legend text rendered at the top border of the fieldset
+- `children: React.ReactNode`
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"md"`
+- Also the attributes of a fieldset.
+
+```tsx
+<Fieldset legend="Personal information" className="max-w-sm">
+  <div className="flex flex-col gap-3">
+    <Input placeholder="First name" />
+    <Input placeholder="Last name" />
+    <Input placeholder="Email" type="email" />
+  </div>
+</Fieldset>
+```
+
+## FileUpload
+
+A field for choosing files, by clicking or by dropping them on it.
+
+```tsx
+import { FileUpload } from "@yetric/ui";
+```
+
+Beta: Parts are missing, such as upload progress. 17.7 kB when it is all an app uses.
+
+- `id?: string`
+- `accept?: string`
+- `multiple?: boolean`, default `false`
+- `maxSize?: number`
+- `maxFiles?: number`
+- `disabled?: boolean`, default `false`
+- `onChange?: (files: File[]) => void`
+- `onFilesChange?: (files: File[]) => void` (deprecated: Use `onChange`.)
+- `className?: string`
+- Also FieldProps.
+
+```tsx
+<FileUpload className="w-[28rem]" />
+```
+
+## Form
+
+A form from react-hook-form, with its parts: FormField, FormItem, FormLabel and FormMessage.
+
+```tsx
+import {
+  Form,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormControl,
+  FormDescription,
+  FormMessage,
+  useFormField,
+  useZodForm,
+} from "@yetric/ui/form";
+```
+
+Stable. 27.4 kB when it is all an app uses.
+
+- Takes the props of FormProvider.
+
+**FormField**: Connects one field to a form from react-hook-form, by its `name`.
+
+- Takes ControllerProps.
+
+**useZodForm**: Convenience hook: `useForm` pre-wired with `zodResolver`. `TOut` is inferred from the schema's output type — `defaultValues` is typed as `DeepPartial<TOut>`.
+
+## Grid
+
+Children in equal columns. `minItemWidth` fits as many as there is room for.
+
+```tsx
+import { Grid } from "@yetric/ui";
+```
+
+Stable. 10.3 kB when it is all an app uses.
+
+- `cols?: ResponsiveCols`. Number of equal-width columns. Defaults to 1.
+- `minItemWidth?: string`. Fit as many columns as there is room for, each at least this wide. Adapts to the space the grid has instead of the screen, and replaces `cols`.
+- `gap?: Responsive<Spacing>`. Space between items. Defaults to "md" (16 px).
+- `gapX?: Responsive<Spacing>`. Space between columns, when it differs from `gap`.
+- `gapY?: Responsive<Spacing>`. Space between rows, when it differs from `gap`.
+- `align?: "start" | "center" | "end" | "stretch"`
+- `justify?: "start" | "center" | "end" | "stretch"`
+- `as?: React.ElementType`. Render as a different HTML element. Defaults to "div".
+- Also the attributes of an element, and LayoutProps.
+
+## HoverCard
+
+More about a link, shown when the pointer rests on it. Never for something people need, since it does not work with touch.
+
+```tsx
+import { HoverCard, HoverCardTrigger, HoverCardContent } from "@yetric/ui";
+```
+
+Beta: Not used by the rest of the library yet. 27.7 kB when it is all an app uses.
+
+- Takes the props of HoverCard.Root from Radix.
+
+**HoverCardContent**
+
+- `radius?: Radius`, default `"md"`
+- `shadow?: ShadowSize`, default `"md"`
+- Also the props of HoverCard.Content from Radix.
+
+```tsx
+<HoverCard>
+  <HoverCardTrigger asChild>
+    <button className="text-primary text-sm font-medium underline-offset-4 hover:underline">
+      @yetric
+    </button>
+  </HoverCardTrigger>
+  <HoverCardContent className="space-y-4">
+    <div className="flex items-center space-x-4">
+      <Avatar src="https://github.com/yetric.png" alt="Yetric" fallback="YT" />
+      <div className="space-y-1">
+        <h4 className="text-sm font-semibold">Yetric</h4>
+        <p className="text-muted-foreground text-sm">
+          Building shared UI primitives for product teams.
+        </p>
+      </div>
+    </div>
+    <p className="text-muted-foreground text-sm">12 repositories · Joined January 2024</p>
+  </HoverCardContent>
+</HoverCard>
+```
+
+## IconButton
+
+A square button with only an icon. Pass the icon as children.
+
+```tsx
+import { IconButton } from "@yetric/ui";
+```
+
+Stable. 15.2 kB when it is all an app uses.
+
+- `aria-label: string`. What the button does. Required, since an icon has no text.
+- `size?: Size`, default `"md"`
+- Also ButtonProps.
+
+## Image
+
+A picture in a fixed shape, with a fallback when it cannot be loaded.
+
+```tsx
+import { Image } from "@yetric/ui";
+```
+
+Stable. 10.3 kB when it is all an app uses.
+
+- `src: string`
+- `alt: string`
+- `fallback?: string`
+- `radius?: Radius`, default `"md"`
+- `aspectRatio?: "square" | "video" | "auto"`, default `"auto"`
+- `fit?: "cover" | "contain" | "fill"`, default `"cover"`
+- `lazy?: boolean`, default `true`
+- `blur?: boolean`, default `false`
+- Also the attributes of an image.
+
+## Indicator
+
+A count or a dot on the corner of something, such as unread messages on an icon.
+
+```tsx
+import { Indicator } from "@yetric/ui";
+```
+
+Stable. 11.8 kB when it is all an app uses.
+
+- `children: React.ReactNode`
+- `count?: number`. Numeric count to show — hidden when 0 and showZero is false
+- `showZero?: boolean`, default `false`. Show count even when 0
+- `overflowCount?: number`, default `99`. Number at which to show "99+"
+- `dot?: boolean`, default `false`. Dot-only mode (no number)
+- `color?: "default" | "primary" | "success" | "warning" | "destructive" | "info"`, default `"destructive"`
+- `size?: Size`, default `"md"`
+- `position?: "top-right" | "top-left" | "bottom-right" | "bottom-left"`, default `"top-right"`
+- `label?: string`. What the mark means, such as "3 unread messages". Defaults to "3 notifications".
+- `className?: string`
+- `indicatorClassName?: string`
+
+```tsx
+<div className="flex items-center gap-6">
+  <Indicator count={3}>
+    <Bell className="h-6 w-6" />
+  </Indicator>
+  <Indicator count={99}>
+    <Bell className="h-6 w-6" />
+  </Indicator>
+  <Indicator count={150} overflowCount={99}>
+    <Bell className="h-6 w-6" />
+  </Indicator>
+</div>
+```
+
+## Input
+
+A text field of one line.
+
+```tsx
+import { Input } from "@yetric/ui";
+```
+
+Stable. 14.5 kB when it is all an app uses.
+
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `leftIcon?: React.ReactNode`. Icon rendered inside the left edge of the input
+- `rightIcon?: React.ReactNode`. Icon rendered inside the right edge of the input
+- `endSlot?: React.ReactNode`. A button inside the right edge. Leave room for it with padding in `controlClassName`.
+- `showCount?: boolean`, default `false`. Counts the characters against `maxLength`, and lets people write too much instead of stopping them.
+- Also the attributes of an input, and FieldProps.
+
+```tsx
+<Input placeholder="Placeholder…" />
+```
+
+## Kbd
+
+A key on the keyboard, such as Ctrl or K.
+
+```tsx
+import { Kbd } from "@yetric/ui";
+```
+
+Stable. 10.0 kB when it is all an app uses.
+
+- `size?: "xs" | "sm" | "md" | "lg"`, default `"md"`
+- `variant?: "default" | "outline" | "ghost"`, default `"default"`
+- Also the attributes of an element.
+
+```tsx
+<Kbd>⌘K</Kbd>
+```
+
+## Label
+
+The label of a form control. The controls of the library have one already, through `label`.
+
+```tsx
+import { Label } from "@yetric/ui";
+```
+
+Stable. 11.3 kB when it is all an app uses.
+
+- `required?: boolean`
+- Also the props of Label.Root from Radix.
+
+```tsx
+<Label>Email address</Label>
+```
+
+## LinkCard
+
+A card where the whole surface is one link. Buttons and links in `children` still work: give them `className="relative"` or wrap them in `<Box style={{ position: "relative" }}>`.
+
+```tsx
+import { LinkCard } from "@yetric/ui";
+```
+
+Stable. 10.8 kB when it is all an app uses.
+
+- `href: string`
+- `title: React.ReactNode`. The link text. It names the card for screen readers.
+- `description?: React.ReactNode`. A line below the title.
+- `level?: 2 | 3 | 4`, default `3`. Heading level for the title. Defaults to 3.
+- Also PaperProps.
+
+```tsx
+<LinkCard href="#report" title="Weekly report">
+  {<Text color="muted">12 pages</Text>}
+</LinkCard>
+```
+
+## List
+
+Points in running text.
+
+```tsx
+import { List, ListItem } from "@yetric/ui";
+```
+
+Stable. 10.0 kB when it is all an app uses.
+
+- `marker?: "disc" | "decimal" | "none"`, default `"disc"`. "decimal" gives a numbered list. Defaults to "disc".
+- `gap?: "none" | "xs" | "sm" | "md"`, default `"xs"`
+- `icon?: React.ReactNode`. Shown before every item instead of a dot, such as a check mark.
+- Also the attributes of a list.
+
+**ListItem**
+
+- `icon?: React.ReactNode`. For this item only.
+- Also the attributes of a list item.
+
+```tsx
+<List>
+  {(
+      <>
+        <ListItem>Works without a mouse</ListItem>
+        <ListItem>Follows the colors of the brand</ListItem>
+        <ListItem>Reads well on a phone</ListItem>
+      </>
+    )}
+</List>
+```
+
+## Loader
+
+A spinner, for when something is working and nothing else says so.
+
+```tsx
+import { Loader } from "@yetric/ui";
+```
+
+Stable. 11.6 kB when it is all an app uses.
+
+- `size?: Size`, default `"md"`. Size of the spinner
+- `variant?: "default" | "primary" | "success" | "warning" | "destructive" | "muted"`, default `"default"`. Color variant
+- `label?: string`. Screen-reader label — defaults to "Loading"
+- Also the attributes of an svg.
+
+```tsx
+<Loader size="md" variant="default" />
+```
+
+## LoadingOverlay
+
+Keeps old content in place, faded and out of reach, while new content loads. Waits a moment before showing, so quick answers do not flash.
+
+```tsx
+import { LoadingOverlay } from "@yetric/ui";
+```
+
+Stable. 11.9 kB when it is all an app uses.
+
+- `isLoading: boolean`
+- `label?: string`. What is happening, such as "Saving". Defaults to "Loading".
+- Also the attributes of a div.
+
+```tsx
+<LoadingOverlay isLoading label="Updating">
+  {(
+      <DescriptionList
+        items={[
+          { label: "Visitors", value: "1,204" },
+          { label: "Orders", value: "86" },
+          { label: "Refunds", value: "2" },
+        ]}
+      />
+    )}
+</LoadingOverlay>
+```
+
+## LookSwitcher
+
+Menu for choosing between the brand's `looks`. Shows nothing when there are fewer than two.
+
+```tsx
+import { LookSwitcher } from "@yetric/ui";
+```
+
+Stable. 49.6 kB when it is all an app uses.
+
+- `aria-label?: string`
+- Also IconButtonProps.
+
+```tsx
+const brand = { name: "Example", looks: [{ name: "Standard" }, ...Object.values(brands)] };
+
+<YetricProvider brand={brand}>
+  <Stack direction="row" gap="sm" align="center">
+    <LookSwitcher />
+    <Button>Save</Button>
+  </Stack>
+</YetricProvider>
+```
+
+## MapView
+
+A map with markers. Needs `leaflet`.
+
+```tsx
+import { MapView } from "@yetric/ui/map-view";
+```
+
+Beta: Follows the library it is built on. 0.4 kB when it is all an app uses.
+
+- `center?: [number, number]`
+- `zoom?: number`
+- `markers?: MapMarker[]`
+- `height?: number | string`, default `400`
+- `className?: string`
+- `onMarkerClick?: (marker: MapMarker) => void`
+- `tileUrl?: string`
+- `attribution?: string`
+
+**MapMarker** (a type)
+
+- `id: string`
+- `lat: number`
+- `lng: number`
+- `title?: string`
+- `description?: string`
+- `icon?: string`
+
+```tsx
+const markers = [
+  {
+    id: "stockholm",
+    lat: 59.3293,
+    lng: 18.0686,
+    title: "Stockholm",
+    description: "Yetric headquarters",
+  },
+  {
+    id: "uppsala",
+    lat: 59.8586,
+    lng: 17.6389,
+    title: "Uppsala",
+    description: "Customer location",
+  },
+];
+
+<MapView center={[59.3293, 18.0686]} zoom={10} markers={markers} />
+```
+
+## ModelSelector
+
+A field for choosing which model answers in a chat.
+
+```tsx
+import { ModelSelector } from "@yetric/ui/ai";
+```
+
+Beta: Chat is still finding its shape. 13.3 kB when it is all an app uses.
+
+- `models: AIModel[]`
+- `value?: string`
+- `onChange?: (modelId: string) => void`
+- `placeholder?: string`
+- `disabled?: boolean`, default `false`
+- `className?: string`
+- `aria-label?: string`. Name for screen readers. Not needed when a label points to `id`.
+- `id?: string`
+
+**AIModel** (a type)
+
+- `id: string`
+- `name: string`
+- `description?: string`
+- `provider?: string`
+- `badge?: string`
+
+```tsx
+const flatModels: AIModel[] = [
+  { id: "gpt-4o", name: "GPT-4o", badge: "Latest", description: "Most capable" },
+  { id: "gpt-4o-mini", name: "GPT-4o mini", description: "Fast & affordable" },
+  { id: "gpt-3.5-turbo", name: "GPT-3.5 Turbo" },
+];
+
+<ModelSelector models={flatModels} placeholder="Select a model" disabled={false} />
+```
+
+## MultiSelect
+
+Pick several options from a searchable list. The ref is the text field. Keys: arrows, Home and End move, Enter selects, Escape closes, Backspace in an empty field removes the last value.
+
+```tsx
+import { MultiSelect } from "@yetric/ui";
+```
+
+Beta: Being rebuilt on shared parts. 17.2 kB when it is all an app uses.
+
+- `options: MultiSelectOption[]`
+- `value?: string[]`
+- `defaultValue?: string[]`, default `[]`
+- `onChange?: (value: string[]) => void`
+- `placeholder?: string`. Shown while nothing is selected.
+- `searchPlaceholder?: string`. Shown while something is selected and the list is open.
+- `searchable?: boolean`, default `true`
+- `clearable?: boolean`, default `true`
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `maxValues?: number`
+- `name?: string`. Submits one form field per selected value.
+- `className?: string`. Applied to the element around label, control and help text.
+- Also the attributes of an input, and FieldProps.
+
+**MultiSelectOption** (a type)
+
+- `value: string`
+- `label: string`
+- `disabled?: boolean`
+
+```tsx
+const techOptions = [
+  { value: "react", label: "React" },
+  { value: "vue", label: "Vue" },
+  { value: "angular", label: "Angular" },
+  { value: "svelte", label: "Svelte" },
+  { value: "solid", label: "Solid" },
+  { value: "nextjs", label: "Next.js" },
+  { value: "nuxt", label: "Nuxt" },
+];
+
+<div className="w-80">
+  <MultiSelect
+    options={techOptions}
+    value={[]}
+    onChange={() => {}}
+    label="Required field"
+    error="Please select at least one option."
+  />
+</div>
+```
+
+## NavItem
+
+One link in a menu, marked when it is the current page. AppShell draws its menu itself.
+
+```tsx
+import { NavItem, NavGroup } from "@yetric/ui";
+```
+
+Stable. 19.1 kB when it is all an app uses.
+
+- `icon?: React.ReactNode`. Optional icon rendered before the label.
+- `label: string`. The visible navigation label.
+- `active?: boolean`, default `false`. Marks this item as the currently active route.
+- `badge?: string | number`. Badge content — a short count or status string shown on the trailing edge.
+- `disabled?: boolean`, default `false`. Renders the item in a disabled state.
+- `asButton?: boolean`, default `false`. Render as a button (no href)
+- `children?: React.ReactNode`. Sub-navigation items rendered in a collapsible group.
+- `defaultOpen?: boolean`, default `false`. Default open state for sub-items. Defaults to false.
+- `onClick?: React.MouseEventHandler<HTMLElement>`
+- Also the attributes of a link.
+
+**NavGroup**
+
+- `label?: string`. Section heading shown above the items.
+- `children: React.ReactNode`
+- `className?: string`
+
+```tsx
+<NavItem label="Dashboard" icon={<LayoutDashboard size={16} />} asButton />
+```
+
+## NavTabs
+
+Tabs that are links, for parts of a page that each have an address. For parts that only change what is shown on the page, use `Tabs`.
+
+```tsx
+import { NavTabs, NavTab } from "@yetric/ui";
+```
+
+Stable. 10.7 kB when it is all an app uses.
+
+- `variant?: VariantProps<typeof tabsListVariants>["variant"]`, default `"underline"`. Defaults to "underline".
+- `size?: TabsSize`, default `"md"`
+- `aria-label: string`. Names the menu for screen readers, such as "Order".
+- `children: React.ReactNode`. A `NavTab` for each page.
+- Also the attributes of an element.
+
+**NavTab**
+
+- `href: string`
+- `active?: boolean`, default `false`. Marks the page that is open.
+- Also the attributes of a link.
+
+## NumberInput
+
+A field for a number, with buttons to step it up and down.
+
+```tsx
+import { NumberInput } from "@yetric/ui";
+```
+
+Stable. 16.1 kB when it is all an app uses.
+
+- `value?: number`
+- `defaultValue?: number`. The first number, when the field keeps track of its own.
+- `onChange?: (value: number | undefined) => void`. Called while typing and when stepping. `undefined` means the field was cleared.
+- `min?: number`
+- `max?: number`
+- `step?: number`, default `1`
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- Also the attributes of an input, and FieldProps.
+
+```tsx
+<div className="flex max-w-xs flex-col gap-4">
+  <NumberInput
+    label="Port number"
+    value={3000}
+    onChange={() => {}}
+    min={1}
+    max={65535}
+    helpText="Must be between 1 and 65535."
+  />
+  <NumberInput
+    label="Timeout (ms)"
+    value={-1}
+    onChange={() => {}}
+    error="Value must be a positive number."
+  />
+</div>
+```
+
+## PageHeader
+
+The top of a page: its one h1, with description and actions.
+
+```tsx
+import { PageHeader, SectionHeader } from "@yetric/ui";
+```
+
+Stable. 11.5 kB when it is all an app uses.
+
+- `title: React.ReactNode`
+- `description?: React.ReactNode`. One or two sentences below the title.
+- `actions?: React.ReactNode`. Buttons or links, placed at the end of the row.
+- `className?: string`
+- `breadcrumbs?: React.ReactNode`. A Breadcrumb above the title.
+- Also MarginProps.
+
+**SectionHeader**: The heading above a block of content on a page.
+
+- `title: React.ReactNode`
+- `description?: React.ReactNode`. One or two sentences below the title.
+- `actions?: React.ReactNode`. Buttons or links, placed at the end of the row.
+- `className?: string`
+- `level?: 2 | 3 | 4`, default `2`. Heading level in the document. The size stays the same. Defaults to 2.
+- `id?: string`. Id of the heading, for `aria-labelledby` on the section.
+- Also MarginProps.
+
+```tsx
+<PageHeader
+  title="Orders"
+  description="Everything from the last 30 days"
+  actions={<Button>New order</Button>}
+/>
+```
+
+## PageLayout
+
+A page with a sidebar, and a drawer for details. Use it inside `AppShell` with size "full".
+
+```tsx
+import { PageLayout, SidebarTrigger } from "@yetric/ui";
+```
+
+Stable. 31.3 kB when it is all an app uses.
+
+- `sidebar?: React.ReactNode`. Left column, such as filters. Below 1024 px it moves to a drawer, opened by `SidebarTrigger`.
+- `sidebarLabel?: string`. Names the left column, for example "Filters".
+- `aside?: React.ReactNode`. Details about what is selected, in a drawer to the right on top of the page.
+- `asideLabel?: string`. Title of the details.
+- `onAsideClose?: () => void`. Called when the user closes the details. Remove `aside` in response.
+- `children: React.ReactNode`
+
+**SidebarTrigger**: Opens the sidebar of `PageLayout` on small screens. Hidden when the sidebar is already visible.
+
+- Takes ButtonProps.
+
+## PageProgress
+
+A thin bar at the top of the screen while a page loads. Quick answers show nothing. Keep it on the page all the time, and change `isLoading`.
+
+```tsx
+import { PageProgress } from "@yetric/ui";
+```
+
+Stable. 11.6 kB when it is all an app uses.
+
+- `isLoading: boolean`. Whether the page, or the next one, is loading.
+- `label?: string`. Said by screen readers when it takes long. Defaults to "Loading" in the language of the app.
+- `className?: string`
+
+## Pagination
+
+Page numbers. Give it `page`, `total` and `onChange` or `getHref`, or put the parts together yourself.
+
+```tsx
+import {
+  Pagination,
+  PaginationContent,
+  PaginationItem,
+  PaginationLink,
+  PaginationPrevious,
+  PaginationNext,
+  PaginationEllipsis,
+} from "@yetric/ui";
+```
+
+Stable. 16.0 kB when it is all an app uses.
+
+- `page?: number`. The current page, from 1. With `total`, the whole control is drawn for you.
+- `total?: number`. Number of pages.
+- `onChange?: (page: number) => void`
+- `getHref?: (page: number) => string`. Gives each page an address, so it can be opened in a new tab and found by search engines.
+- `size?: Size`
+- Also the attributes of \<nav\>.
+
+**PaginationLink**
+
+- `isActive?: boolean`
+- `size?: Size`, default `"md"`
+- Also the attributes of \<a\>.
+
+**PaginationPrevious**
+
+- `size?: Size`
+- `disabled?: boolean`
+- Also the attributes of \<a\>.
+
+**PaginationNext**
+
+- `size?: Size`
+- `disabled?: boolean`
+- Also the attributes of \<a\>.
+
+**PaginationEllipsis**
+
+- `size?: Size`, default `"md"`
+- Also the attributes of \<span\>.
+
+```tsx
+<Pagination>
+  <PaginationContent>
+    <PaginationItem>
+      <PaginationPrevious href="#" />
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationLink href="#">1</PaginationLink>
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationLink href="#" isActive>
+        2
+      </PaginationLink>
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationLink href="#">3</PaginationLink>
+    </PaginationItem>
+    <PaginationItem>
+      <PaginationNext href="#" />
+    </PaginationItem>
+  </PaginationContent>
+</Pagination>
+```
+
+## Paper
+
+A bordered surface. Padding defaults to "md" (16 px).
+
+```tsx
+import { Paper } from "@yetric/ui";
+```
+
+Stable. 10.4 kB when it is all an app uses.
+
+- `shadow?: ShadowSize`
+- `radius?: Radius`
+- `as?: React.ElementType`. Render as a different element.
+- Also the attributes of an element, and LayoutProps.
+
+```tsx
+<Paper>A simple paper surface.</Paper>
+```
+
+## PasswordInput
+
+A password field with a button that shows what was typed.
+
+```tsx
+import { PasswordInput } from "@yetric/ui";
+```
+
+Stable. 16.6 kB when it is all an app uses.
+
+- `autoComplete?: "current-password" | "new-password" | "one-time-code" | "off"`, default `"current-password"`. "new-password" when choosing one, so the password manager suggests a strong one.
+- Also InputProps.
+
+```tsx
+<PasswordInput label="Password" />
+```
+
+## PhoneInput
+
+The label names the number field. The ref is that field.
+
+```tsx
+import { PhoneInput } from "@yetric/ui/phone-input";
+```
+
+Beta: Follows the library it is built on. 30.2 kB when it is all an app uses.
+
+- `value?: string`
+- `defaultValue?: string`
+- `onChange?: (value: string | undefined) => void`
+- `defaultCountry?: string`
+- `placeholder?: string`
+- `size?: Size`
+- `radius?: Radius`
+- `disabled?: boolean`
+- `className?: string`
+- `id?: string`
+- `name?: string`
+- Also FieldProps.
+
+```tsx
+<PhoneInput defaultCountry="SE" placeholder="Enter a phone number" />
+```
+
+## PinInput
+
+One real input drawn as separate boxes, so typing, pasting, autofill from a text message and screen readers all work as in any other field.
+
+```tsx
+import { PinInput } from "@yetric/ui";
+```
+
+Stable. 14.2 kB when it is all an app uses.
+
+- `length?: number`, default `4`. Number of digits.
+- `value?: string`
+- `defaultValue?: string`, default `""`
+- `onChange?: (value: string) => void`
+- `mask?: boolean`, default `false`. Hide the digits, as in a password field.
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `onComplete?: (value: string) => void`. Called when all digits are filled.
+- Also the attributes of an input, and FieldProps.
+
+## Popover
+
+A small panel next to the button that opens it, for a few fields or choices.
+
+```tsx
+import {
+  Popover,
+  PopoverTrigger,
+  PopoverContent,
+  PopoverAnchor,
+  PopoverClose,
+} from "@yetric/ui";
+```
+
+Stable. 35.4 kB when it is all an app uses.
+
+- Takes the props of Popover.Root from Radix.
+
+**PopoverContent**
+
+- `radius?: Radius`, default `"md"`
+- `shadow?: ShadowSize`, default `"md"`
+- Also the props of Popover.Content from Radix.
+
+```tsx
+<Popover>
+  <PopoverTrigger asChild>
+    <Button variant="outline">Open popover</Button>
+  </PopoverTrigger>
+  <PopoverContent>
+    <div className="space-y-2">
+      <h4 className="leading-none font-medium">Dimensions</h4>
+      <p className="text-muted-foreground text-sm">Set the dimensions for the layer.</p>
+    </div>
+  </PopoverContent>
+</Popover>
+```
+
+## Progress
+
+A bar that shows how far something has come.
+
+```tsx
+import { Progress } from "@yetric/ui";
+```
+
+Stable. 14.6 kB when it is all an app uses.
+
+- `size?: "xs" | "sm" | "md" | "lg" | "xl"`, default `"md"`
+- `variant?: "default" | "success" | "warning" | "destructive" | "info"`, default `"default"`
+- `value?: number`. 0–100. When undefined the bar shows an indeterminate animation.
+- Also the props of Progress.Root from Radix.
+
+```tsx
+<Progress aria-label="Upload" value={60} className="w-[300px]" />
+```
+
+## PromptInput
+
+The field where the person writes to the assistant, with a button to send.
+
+```tsx
+import { PromptInput } from "@yetric/ui/ai";
+```
+
+Beta: Chat is still finding its shape. 13.9 kB when it is all an app uses.
+
+- `aria-label?: string`. Name for screen readers. Defaults to the placeholder, or "Message".
+- `value?: string`
+- `onChange?: (value: string) => void`
+- `onSubmit?: (value: string) => void`
+- `placeholder?: string`
+- `disabled?: boolean`, default `false`
+- `isLoading?: boolean`, default `false`
+- `loading?: boolean` (deprecated: Use `isLoading`.)
+- `onStop?: () => void`. With this, the send button turns into a stop button while loading.
+- `maxRows?: number`, default `8`
+- `className?: string`
+- `actions?: React.ReactNode`
+
+```tsx
+<PromptInput placeholder="Ask anything…" disabled={false} loading={false} />
+```
+
+## RadioGroup
+
+One choice from a few, all in view. For more than five, use Select.
+
+```tsx
+import { RadioGroup, RadioGroupItem } from "@yetric/ui";
+```
+
+Stable. 22.2 kB when it is all an app uses.
+
+- `onChange?: (value: string) => void`
+- `onValueChange?: (value: string) => void` (deprecated: Use `onChange`.)
+- Also the props of RadioGroup.Root from Radix, and FieldProps.
+
+**RadioGroupItem**
+
+- `label?: string`. Visual label rendered next to the radio button.
+- `size?: Size`, default `"md"`
+- Also the props of RadioGroup.Item from Radix.
+
+```tsx
+<RadioGroup defaultValue="comfortable">
+  <RadioGroupItem value="default" label="Default" />
+  <RadioGroupItem value="comfortable" label="Comfortable" />
+  <RadioGroupItem value="compact" label="Compact" />
+</RadioGroup>
+```
+
+## Rating
+
+Stars to choose between, or to show a result. Arrow keys change the value.
+
+```tsx
+import { Rating } from "@yetric/ui";
+```
+
+Stable. 16.2 kB when it is all an app uses.
+
+- `value?: number`. Current rating value. Read-only ratings can be parts of stars, such as 4.3.
+- `defaultValue?: number`, default `0`. The first value, when the rating keeps track of its own.
+- `onChange?: (value: number) => void`. Callback when value changes.
+- `count?: number`, default `5`. Total number of stars. Defaults to 5.
+- `size?: Size`, default `"md"`
+- `color?: string`. Color of filled stars (a text class). Defaults to gold.
+- `readOnly?: boolean`, default `false`. Prevents interaction.
+- `disabled?: boolean`, default `false`
+- `name?: string`. Form field name.
+- Also the attributes of a div, and FieldProps.
+
+```tsx
+<Rating value={3} count={5} />
+```
+
+## RichTextEditor
+
+A field for text with headings, lists, bold and links. Needs Tiptap.
+
+```tsx
+import { RichTextEditor } from "@yetric/ui/rich-text-editor";
+```
+
+Beta: Follows the library it is built on. 50.3 kB when it is all an app uses.
+
+- `id?: string`
+- `name?: string`. Sends the HTML with a form.
+- `value?: string`
+- `defaultValue?: string`. The first HTML, when the editor keeps track of its own text.
+- `onChange?: (html: string) => void`
+- `placeholder?: string`
+- `disabled?: boolean`, default `false`
+- `className?: string`
+- `toolbar?: boolean`, default `true`
+- `minHeight?: number`, default `200`
+- `aria-label?: string`. Name for screen readers. Defaults to "Text editor".
+- Also FieldProps.
+
+```tsx
+<RichTextEditor placeholder="Compose your message…" />
+```
+
+## RingProgress
+
+How far something has come, as a ring. Give it an `aria-label` that says what it measures.
+
+```tsx
+import { RingProgress } from "@yetric/ui";
+```
+
+Stable. 11.8 kB when it is all an app uses.
+
+- `value: number`. 0 to 100.
+- `size?: Size`, default `"md"`
+- `variant?: "primary" | "success" | "warning" | "destructive" | "info"`, default `"primary"`
+- `children?: React.ReactNode`. What is shown in the middle, such as "72 %".
+- Also the attributes of a div.
+
+## ScrollArea
+
+A part of the page that scrolls by itself, with scrollbars in the look of the library.
+
+```tsx
+import { ScrollArea, ScrollBar } from "@yetric/ui";
+```
+
+Stable. 17.3 kB when it is all an app uses.
+
+- Takes the props of ScrollArea.Root from Radix.
+
+```tsx
+<ScrollArea aria-label="Example" className="w-96 rounded-md border whitespace-nowrap">
+  <div className="flex w-max space-x-4 p-4">
+    {Array.from({ length: 20 }, (_, i) => (
+      <div key={i} className="bg-muted w-32 shrink-0 rounded-md p-4 text-sm">
+        Item {i + 1}
+      </div>
+    ))}
+  </div>
+  <ScrollBar orientation="horizontal" />
+</ScrollArea>
+```
+
+## SegmentBar
+
+One bar split into the parts of a total. Each part is named below it, with its number and share.
+
+```tsx
+import { SegmentBar } from "@yetric/ui";
+```
+
+Stable. 11.8 kB when it is all an app uses.
+
+- `items: SegmentBarItem[]`. At most six, since more colors are hard to tell apart.
+- `total?: number`. What a full bar stands for, such as the size of a disk. Defaults to the parts together.
+- `formatValue?: (value: number) => string`. How numbers are written, such as `(value) => `$\{value\} GB``. Defaults to the app's language.
+- `aria-label?: string`. What the bar shows, for screen readers.
+- Also the attributes of a div.
+
+**SegmentBarItem** (a type)
+
+- `label: string`
+- `value: number`
+- `color?: string`. Any CSS color. Set it when the parts can change, so that each keeps its color.
+
+## SegmentedControl
+
+Radio buttons drawn as one control. Arrow keys move the selection.
+
+```tsx
+import { SegmentedControl } from "@yetric/ui";
+```
+
+Stable. 12.8 kB when it is all an app uses.
+
+- `id?: string`
+- `options: SegmentedControlOption[]`
+- `value?: string`
+- `defaultValue?: string`, default `""`. The first choice, when the control keeps track of its own value.
+- `onChange?: (value: string) => void`
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `fullWidth?: boolean`, default `false`. Makes the control expand to fill its container
+- `disabled?: boolean`, default `false`
+- `className?: string`
+- `name?: string`. Form field name.
+- `aria-label?: string`. Accessible name for the group
+- Also FieldProps.
+
+**SegmentedControlOption** (a type)
+
+- `value: string`
+- `label: React.ReactNode`
+- `disabled?: boolean`
+- `icon?: React.ReactNode`
+
+## Select
+
+One choice from a list that opens. For a list to search in, use Combobox.
+
+```tsx
+import {
+  Select,
+  SelectGroup,
+  SelectValue,
+  SelectTrigger,
+  SelectContent,
+  SelectLabel,
+  SelectItem,
+  SelectSeparator,
+} from "@yetric/ui";
+```
+
+Stable. 45.8 kB when it is all an app uses.
+
+- `onChange?: (value: string) => void`
+- `onValueChange?: (value: string) => void` (deprecated: Use `onChange`.)
+- `options?: ReadonlyArray<SelectOption | SelectOptionGroup>`. The choices as data. Leave out to compose SelectTrigger and SelectContent yourself.
+- `placeholder?: string`
+- `size?: Size`
+- `radius?: Radius`
+- `id?: string`
+- `aria-label?: string`. Name for screen readers when there is no visible label.
+- `className?: string`. Applied to the element around label, control and help text.
+- Also the props of Select.Root from Radix, and FieldProps.
+
+**SelectOption** (a type)
+
+- `value: string`. Use "" for a choice that means no choice, such as "All teams". It is chosen from the start.
+- `label: string`
+- `disabled?: boolean`
+
+**SelectOptionGroup** (a type)
+
+- `label: string`
+- `options: SelectOption[]`
+
+**SelectTrigger**
+
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `error?: boolean`. Marks the trigger as invalid for form validation.
+- Also the props of Select.Trigger from Radix.
+
+```tsx
+<Select>
+  <SelectTrigger aria-label="Example" className="w-48">
+    <SelectValue placeholder="Pick a fruit" />
+  </SelectTrigger>
+  <SelectContent>
+    <SelectItem value="apple">Apple</SelectItem>
+    <SelectItem value="banana">Banana</SelectItem>
+    <SelectItem value="cherry">Cherry</SelectItem>
+  </SelectContent>
+</Select>
+```
+
+## Separator
+
+A line between two parts.
+
+```tsx
+import { Separator } from "@yetric/ui";
+```
+
+Stable. 9.7 kB when it is all an app uses.
+
+- `orientation?: "horizontal" | "vertical"`, default `"horizontal"`
+- `decorative?: boolean`, default `true`
+- `thickness?: "thin" | "medium" | "thick"`, default `"thin"`
+- `color?: "border" | "muted" | "accent"`, default `"border"`
+- Also the attributes of a div.
+
+```tsx
+<div className="w-64">
+  <p className="text-sm">Above the line</p>
+  <Separator className="my-4" />
+  <p className="text-sm">Below the line</p>
+</div>
+```
+
+## Skeleton
+
+A grey shape where content is on its way. Give it the shape of what is coming.
+
+```tsx
+import { Skeleton } from "@yetric/ui";
+```
+
+Stable. 9.8 kB when it is all an app uses.
+
+- `radius?: Radius`
+- `preset?: "default" | "text" | "heading" | "avatar" | "button" | "card" | "badge"`, default `"default"`. Named preset that sets default dimensions and shape. Override with className.
+- Also the attributes of a div.
+
+```tsx
+<Skeleton className="h-4 w-48" />
+```
+
+## SkipLink
+
+Lets keyboard users jump past the menu. Put it first on the page. AppShell already has one.
+
+```tsx
+import { SkipLink } from "@yetric/ui";
+```
+
+Stable. 11.4 kB when it is all an app uses.
+
+- `href?: string`, default `"#main"`. Where to go. Defaults to "#main".
+- Also the attributes of a link.
+
+## Slider
+
+A value on a scale, set by dragging.
+
+```tsx
+import { Slider } from "@yetric/ui";
+```
+
+Stable. 21.6 kB when it is all an app uses.
+
+- `onChange?: (value: number[]) => void`. One number for each thumb.
+- `onValueChange?: (value: number[]) => void` (deprecated: Use `onChange`.)
+- `size?: "sm" | "md" | "lg"`, default `"md"`
+- `aria-label?: string`. Accessible label forwarded to the slider thumb(s). Required when no visible label is associated.
+- `aria-labelledby?: string`
+- `thumbLabels?: string[]`. One name per handle, such as ["Lowest price", "Highest price"].
+- Also the props of Slider.Root from Radix, and FieldProps.
+
+```tsx
+<Slider aria-label="Volume" defaultValue={[50]} max={100} step={1} className="w-[300px]" />
+```
+
+## Sparkline
+
+A small line that shows a direction, for a table row or a StatCard. No chart library needed.
+
+```tsx
+import { Sparkline } from "@yetric/ui";
+```
+
+Stable. 10.1 kB when it is all an app uses.
+
+- `data: number[]`. The numbers, oldest first.
+- `label?: string`. What it shows, such as "Rising the last 7 days". Without it, screen readers skip the line.
+- `variant?: "primary" | "success" | "warning" | "destructive" | "muted"`, default `"primary"`
+- Also the attributes of a span.
+
+```tsx
+<Sparkline data={[12, 14, 13, 18, 17, 22, 26]} label="Rising the last 7 days" />
+```
+
+## Spoiler
+
+Cuts a long text at a height, with a button that shows the rest.
+
+```tsx
+import { Spoiler } from "@yetric/ui";
+```
+
+Stable. 9.9 kB when it is all an app uses.
+
+- `maxHeight?: number`, default `80`. Maximum height in px before the content is clipped. Defaults to 80.
+- `showLabel?: string`, default `"Show more"`. Label for the "show more" button.
+- `hideLabel?: string`, default `"Show less"`. Label for the "show less" button.
+- Also the attributes of a div.
+
+```tsx
+<div className="max-w-lg">
+  <Spoiler maxHeight={200}>Short content that fits.</Spoiler>
+</div>
+```
+
+## Stack
+
+Children in a column or a row, with the same space between them.
+
+```tsx
+import { Stack } from "@yetric/ui";
+```
+
+Stable. 10.3 kB when it is all an app uses.
+
+- `direction?: Responsive<Direction>`. Defaults to "column".
+- `gap?: Responsive<Spacing>`. Space between children. Defaults to "md" (16 px).
+- `align?: Responsive<Align>`
+- `justify?: Responsive<Justify>`
+- `wrap?: "wrap" | "nowrap" | "wrap-reverse"`
+- `as?: React.ElementType`. Render as a different element. Defaults to "div".
+- Also the attributes of an element, and LayoutProps.
+
+```tsx
+<Stack>
+  <Button>First</Button>
+  <Button variant="secondary">Second</Button>
+  <Button variant="outline">Third</Button>
+</Stack>
+```
+
+## StatCard
+
+One number with a label. Put several in a Grid.
+
+```tsx
+import { StatCard } from "@yetric/ui";
+```
+
+Stable. 14.5 kB when it is all an app uses.
+
+- `label: string`
+- `value: React.ReactNode`. The number, already formatted.
+- `note?: React.ReactNode`. A line below, such as "12 more than yesterday".
+- `change?: number`. Change in percent since last time, such as 12.5 or -3.
+- `goodDirection?: "up" | "down" | "none"`, default `"up"`. Whether a higher number is good news. It decides the color of `change`. Defaults to "up".
+- `tone?: "default" | "success" | "warning" | "destructive"`, default `"default"`. Color of the value. Say what it means in `note` too, since color alone is not enough.
+- `aside?: React.ReactNode`. Something beside the number, such as an icon or a small chart.
+- `isLoading?: boolean`
+- Also PaperProps.
+
+```tsx
+<StatCard label="Orders" value="1,204" note="12 more than yesterday" />
+```
+
+## Stepper
+
+The steps of a longer task, and which one the person is on.
+
+```tsx
+import { Stepper } from "@yetric/ui";
+```
+
+Stable. 14.0 kB when it is all an app uses.
+
+- `steps: StepItem[]`
+- `activeStep?: number`, default `0`. Zero-based index of the current active step
+- `orientation?: "horizontal" | "vertical"`, default `"horizontal"`. Horizontal steps turn into "Step 2 of 4" when there is little room.
+- `size?: Size`, default `"md"`
+- `onStepClick?: (index: number) => void`. Makes the steps up to the current one into buttons, so people can go back.
+- Also the attributes of an element.
+
+**StepItem** (a type)
+
+- `title: string`
+- `description?: string`
+- `icon?: React.ReactNode`
+- `error?: boolean`. Something in this step needs fixing.
+
+```tsx
+const steps = [
+  { title: "Account", description: "Create login" },
+  { title: "Profile", description: "Personal info" },
+  { title: "Team", description: "Invite members" },
+  { title: "Done", description: "All set!" },
+];
+
+<Stepper steps={steps} activeStep={1} />
+```
+
+## StreamingText
+
+Text that arrives a bit at a time, as from an assistant.
+
+```tsx
+import { StreamingText } from "@yetric/ui/ai";
+```
+
+Beta: Chat is still finding its shape. 10.1 kB when it is all an app uses.
+
+- `text?: string`. Pre-baked string: animates character-by-character at the given speed.
+- `stream?: AsyncIterable<string>`. Live token stream: appends each chunk as it arrives.
+- `speed?: number`, default `30`. Milliseconds per character when using the `text` prop. Default 30ms.
+- `onComplete?: () => void`
+- `className?: string`
+- `cursor?: boolean`, default `true`
+
+```tsx
+<StreamingText
+  text="Hello! I'm an AI assistant. How can I help you today?"
+  speed={30}
+  cursor
+/>
+```
+
+## SuggestionChips
+
+Questions to start a chat with. Pressing one sends it.
+
+```tsx
+import { SuggestionChips } from "@yetric/ui/ai";
+```
+
+Beta: Chat is still finding its shape. 10.0 kB when it is all an app uses.
+
+- `chips: SuggestionChip[]`
+- `onSelect?: (chip: SuggestionChip) => void`
+- `disabled?: boolean`, default `false`
+- `className?: string`
+- `maxVisible?: number`
+
+**SuggestionChip** (a type)
+
+- `id: string`
+- `label: string`
+- `icon?: React.ComponentType<{ className?: string }>`
+
+```tsx
+const defaultChips = [
+  { id: "1", label: "Summarise this" },
+  { id: "2", label: "Explain in simple terms" },
+  { id: "3", label: "Write a follow-up" },
+  { id: "4", label: "Translate to Spanish" },
+  { id: "5", label: "Find key points" },
+];
+
+<SuggestionChips chips={defaultChips} disabled={false} />
+```
+
+## Switch
+
+A setting that is on or off and takes effect at once. In a form that is saved, use Checkbox.
+
+```tsx
+import { Switch } from "@yetric/ui";
+```
+
+Stable. 15.0 kB when it is all an app uses.
+
+- `size?: "xs" | "sm" | "md" | "lg" | "xl"`, default `"md"`
+- `onChange?: (checked: boolean) => void`
+- `onCheckedChange?: (checked: boolean) => void` (deprecated: Use `onChange`.)
+- `label?: string`. Optional label rendered next to the switch
+- `labelPlacement?: "start" | "end"`, default `"end"`. Which side of the switch the label appears on. Defaults to "end" (right).
+- Also the props of Switch.Root from Radix.
+
+```tsx
+<Switch label="Enable notifications" defaultChecked={false} />
+```
+
+## Table
+
+A table. With `data` and `columns` it has search, sorting and pages. Without them, build it from its parts.
+
+```tsx
+import {
+  Table,
+  TableHeader,
+  TableBody,
+  TableFooter,
+  TableRow,
+  TableHead,
+  TableCell,
+  TableCaption,
+} from "@yetric/ui";
+```
+
+Stable. 77.9 kB when it is all an app uses.
+
+- `density?: "compact" | "default" | "comfortable"`
+- `borders?: "rows" | "grid" | "outer" | "none"`
+- `striped?: boolean`
+- `stickyHeader?: boolean`
+- `maxHeight?: string`. Height at which the rows start to scroll. Defaults to "70dvh" with `stickyHeader`, else none.
+- `className?: string`
+- `data: TData[]`
+- `columns: ColumnDef<TData>[]`
+- `aria-label?: string`. Names the table for screen readers.
+- `searchable?: boolean`
+- `selectable?: boolean`
+- `pageSize?: number`. Rows per page. Leave out to show every row.
+- `getRowId?: (row: TData, index: number) => string`. Id for each row. Set it when rows can be selected, so a selection survives sorting and new data.
+- `getRowLabel?: (row: TData) => string`. What to call a row when screen readers read its checkbox. Defaults to the row id.
+- `emptyState?: React.ReactNode`. Shown when there is no data at all. A search with no hits gets its own text.
+- `bulkActions?: (rows: TData[], clear: () => void, ids: string[]) => React.ReactNode`. Buttons for the selected rows, such as "Delete". They take the place of the toolbar. With `rowCount`, `rows` holds the ones that have been on screen, and `ids` every selected row.
+- `onRowClick?: (row: TData) => void`. Opens a row. The first cell becomes the button for keyboards and screen readers.
+- `getRowProps?: (row: TData, index: number) => Omit<TableRowProps, "onClick" | "children">`. Marks a row, for example `{ tone: "success" }`, or `{ "aria-current": true }` for the open one.
+- `narrow?: "scroll" | "cards"`. "cards" shows each row as a card when there is little room. Defaults to scrolling sideways.
+- `toolbar?: React.ReactNode`. Your own controls, such as filters, at the start of the toolbar.
+- `columnMenu?: boolean`. Shows the menu for hiding columns. Defaults to true.
+- `sorting?: SortingState`. Set a value with its handler to control that part from the app, for example from the URL. Leave both out and the table keeps track itself.
+- `onSortingChange?: OnChangeFn<SortingState>`
+- `defaultSorting?: SortingState`. Sort order at the start, when the table keeps track itself.
+- `search?: string`
+- `onSearchChange?: OnChangeFn<string>`
+- `columnFilters?: ColumnFiltersState`
+- `onColumnFiltersChange?: OnChangeFn<ColumnFiltersState>`
+- `pagination?: PaginationState`
+- `onPaginationChange?: OnChangeFn<PaginationState>`
+- `rowSelection?: RowSelectionState`
+- `onRowSelectionChange?: OnChangeFn<RowSelectionState>`
+- `rowCount?: number`. Number of rows on the server. Setting it means `data` is one page that is already sorted and filtered, so the table only reports what the user asks for.
+- `isLoading?: boolean`
+- `loadingRows?: number`. Number of skeleton rows to show while loading. Defaults to 5.
+- `children?: never`
+
+**TableRow**: Give the row that is open or yours `aria-current`, and it stands out.
+
+- `tone?: "primary" | "success" | "warning" | "destructive" | "info"`. A colored edge. Say what it means in text too, since not everyone sees the color.
+- Also the attributes of a table row.
+
+**TableHead**
+
+- `align?: "start" | "center" | "end"`, default `"start"`
+- `pinned?: boolean`. Keeps the column in place when the table scrolls sideways. Set it on its cells too.
+- `help?: React.ReactNode`. Explains a short header such as "GP", from a button next to it.
+- Also the attributes of a table cell.
+
+**TableCell**
+
+- `align?: "start" | "center" | "end"`, default `"start"`
+- `pinned?: boolean`. Keeps the column in place when the table scrolls sideways. Set it on its header too.
+- Also the attributes of a table cell.
+
+## Tabs
+
+Parts of a page that replace each other, on the same address. With an address each, use NavTabs.
+
+```tsx
+import { Tabs, TabsList, TabsTrigger, TabsContent } from "@yetric/ui";
+```
+
+Stable. 19.2 kB when it is all an app uses.
+
+- Takes the props of Tabs.Root from Radix.
+
+**TabsList**
+
+- `size?: "sm" | "md" | "lg"`, default `"md"`
+- Also the props of Tabs.List from Radix.
+
+```tsx
+const items = [
+  { value: "overview", label: "Overview", content: "Overview content goes here." },
+  { value: "analytics", label: "Analytics", content: "Analytics dashboards and charts." },
+  { value: "settings", label: "Settings", content: "Configure your preferences." },
+  { value: "disabled", label: "Disabled", content: "You should not see this.", disabled: true },
+];
+
+<Tabs defaultValue="overview" className="w-[400px]">
+  <TabsList>
+    {items.map((i) => (
+      <TabsTrigger key={i.value} value={i.value} disabled={i.disabled}>
+        {i.label}
+      </TabsTrigger>
+    ))}
+  </TabsList>
+  {items.map((i) => (
+    <TabsContent key={i.value} value={i.value}>
+      <Card>
+        <CardContent className="pt-4">{i.content}</CardContent>
+      </Card>
+    </TabsContent>
+  ))}
+</Tabs>
+```
+
+## TagsInput
+
+A field for words people make up themselves, each shown as a tag. Enter or a comma adds one.
+
+```tsx
+import { TagsInput } from "@yetric/ui";
+```
+
+Stable. 16.1 kB when it is all an app uses.
+
+- `value?: string[]`
+- `defaultValue?: string[]`, default `[]`. The first tags, when the field keeps track of its own.
+- `onChange?: (value: string[]) => void`
+- `placeholder?: string`
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `maxValues?: number`. Maximum number of tags allowed.
+- `max?: number` (deprecated: Use `maxValues`.)
+- `name?: string`. Form field name. Each tag is sent as one value.
+- Also the attributes of an input, and FieldProps.
+
+## Text
+
+Running text in the sizes of the library. Heading is for headings.
+
+```tsx
+import { Text, Heading } from "@yetric/ui";
+```
+
+Stable. 11.0 kB when it is all an app uses.
+
+- `size?: "body-lg" | "body" | "body-sm" | "caption" | "label"`, default `"body"`
+- `weight?: "normal" | "medium" | "semibold" | "bold"`
+- `align?: "start" | "center" | "end"`
+- `transform?: "uppercase" | "capitalize" | "none"`
+- `color?: "default" | "muted" | "primary" | "destructive" | "success" | "warning" | "info" | "inherit"`, default `"default"`
+- `maxWidth?: SizeValue`. A CSS length or named size. "65ch" keeps long text readable.
+- `as?: "p" | "span" | "div" | "label" | "small" | "strong" | "em"`, default `"p"`
+- `truncate?: boolean`. Truncate text with an ellipsis on overflow.
+- `lineClamp?: 1 | 2 | 3 | 4 | 5 | 6`. Clamp text to a maximum number of lines (1–6).
+- Also the attributes of an element, and MarginProps.
+
+**Heading**
+
+- `size?: "display" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6"`, default `"h2"`
+- `align?: "start" | "center" | "end"`
+- `as?: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "p" | "div" | "span"`. Rendered HTML element. Defaults to matching the size (h1→h1, h2→h2, etc.).
+- Also the attributes of a heading, and MarginProps.
+
+```tsx
+<div className="flex flex-col gap-4">
+  <Heading size="display">Display — The quick brown fox</Heading>
+  <Heading size="h1">Heading 1 — The quick brown fox</Heading>
+  <Heading size="h2">Heading 2 — The quick brown fox</Heading>
+  <Heading size="h3">Heading 3 — The quick brown fox</Heading>
+  <Heading size="h4">Heading 4 — The quick brown fox</Heading>
+  <Heading size="h5">Heading 5 — The quick brown fox</Heading>
+  <Heading size="h6">Heading 6 — The quick brown fox</Heading>
+</div>
+```
+
+## Textarea
+
+A text field of several lines.
+
+```tsx
+import { Textarea } from "@yetric/ui";
+```
+
+Stable. 14.3 kB when it is all an app uses.
+
+- `size?: Size`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- `autoResize?: boolean`, default `false`. When true the textarea grows automatically with content
+- `showCount?: boolean`, default `false`. Counts the characters against `maxLength`, and lets people write too much instead of stopping them.
+- Also the attributes of a textarea, and FieldProps.
+
+```tsx
+<Textarea placeholder="Type something…" />
+```
+
+## ThemeToggle
+
+Switches between light and dark mode. Needs a ThemeProvider.
+
+```tsx
+import { ThemeToggle } from "@yetric/ui";
+```
+
+Stable. 15.8 kB when it is all an app uses.
+
+- `aria-label?: string`
+- Also IconButtonProps.
+
+```tsx
+<YetricProvider storageKey="storybook-theme-toggle">
+  <ThemeToggle />
+</YetricProvider>
+```
+
+## ThinkingIndicator
+
+Shows that the assistant is working on its answer.
+
+```tsx
+import { ThinkingIndicator } from "@yetric/ui/ai";
+```
+
+Beta: Chat is still finding its shape. 11.5 kB when it is all an app uses.
+
+- `label?: string`, default `"Thinking"`
+- `variant?: "dots" | "pulse" | "spinner"`, default `"dots"`
+- `size?: "sm" | "md" | "lg"`, default `"md"`
+- `className?: string`
+
+```tsx
+<ThinkingIndicator label="Thinking" variant="dots" size="md" />
+```
+
+## Time
+
+A date in the language of the app. Pointing at a relative one shows the exact time.
+
+```tsx
+import { Time, FormattedNumber } from "@yetric/ui";
+```
+
+Stable. 12.1 kB when it is all an app uses.
+
+- `value: Date | string | number`. A string without a time, such as "2026-12-21", is that day in every time zone.
+- `format?: "relative" | "short" | "medium" | "long"`, default `"medium"`. "relative" is "5 minutes ago", and keeps itself up to date. The others are the lengths of `Intl.DateTimeFormat`. Defaults to "medium".
+- `withTime?: boolean`, default `false`. Adds the time of day. Not used with "relative".
+- `timeZone?: string`. Such as "Europe/Stockholm". Set it when the page is also rendered on a server.
+- Also the attributes of HTMLTimeElement.
+
+**FormattedNumber**: A number in the language of the app, such as 12 900 in Swedish. The digits line up in tables.
+
+- `value: number`
+- `currency?: string`. Such as "SEK". Shows an amount of money.
+- `percent?: boolean`. Shows 0.12 as 12 %.
+- `compact?: boolean`. Shows 12 900 as 13 k.
+- Also the attributes of a span.
+
+```tsx
+<Time value="2026-03-14T09:26:00Z" />
+```
+
+## Timeline
+
+Things that happened, in order, along a line.
+
+```tsx
+import { Timeline, TimelineItem } from "@yetric/ui";
+```
+
+Stable. 11.6 kB when it is all an app uses.
+
+- `children: React.ReactNode`
+- Also the attributes of a list.
+
+**TimelineItem**
+
+- `bullet?: React.ReactNode`. Icon or node to place in the bullet.
+- `title?: string`
+- `description?: string`
+- `time?: React.ReactNode`. When it happened: text, or `Time`.
+- `last?: boolean`, default `false`. Hide the connector line after this item.
+- Also the attributes of a list item.
+
+```tsx
+<Timeline className="max-w-sm">
+  <TimelineItem
+    title="Project created"
+    time="3 days ago"
+    description="Initial repo setup and CI pipeline."
+    bullet={<GitCommit className="h-3.5 w-3.5" />}
+  />
+  <TimelineItem
+    title="First PR merged"
+    time="2 days ago"
+    description="Added authentication module."
+    bullet={<CheckCircle className="h-3.5 w-3.5 text-green-500" />}
+  />
+  <TimelineItem
+    title="In review"
+    time="1 day ago"
+    description="Feature branch under review."
+    bullet={<Clock className="h-3.5 w-3.5 text-yellow-500" />}
+  />
+  <TimelineItem
+    title="Deployed to production"
+    time="Just now"
+    description="v1.0.0 is live."
+    bullet={<Rocket className="text-primary h-3.5 w-3.5" />}
+    last
+  />
+</Timeline>
+```
+
+## Toaster
+
+Shows the toasts. Place one in the app, and call `toast` from anywhere.
+
+```tsx
+import { Toaster } from "@yetric/ui";
+```
+
+Stable. 20.8 kB when it is all an app uses.
+
+- `position?: "top-left" | "top-center" | "top-right" | "bottom-left" | "bottom-center" | "bottom-right"`, default `"bottom-right"`
+- `richColors?: boolean`, default `false`. Colors the whole message instead of only its icon.
+- `closeButton?: boolean`, default `false`
+- `expand?: boolean`, default `false`
+- `duration?: number`, default `4000`
+- `className?: string`
+
+```tsx
+<Button onClick={() => sonnerToast("This is a notification")}>Show toast</Button>
+```
+
+## Toggle
+
+A button that stays pressed, such as bold. ToggleGroup holds several.
+
+```tsx
+import { Toggle, ToggleGroup, ToggleGroupItem } from "@yetric/ui";
+```
+
+Stable. 18.4 kB when it is all an app uses.
+
+- `variant?: "default" | "outline"`, default `"default"`
+- `size?: "sm" | "md" | "lg"`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- Also the props of Toggle.Root from Radix.
+
+**ToggleGroup**
+
+- `variant?: "default" | "outline"`, default `"default"`
+- `size?: "sm" | "md" | "lg"`, default `"md"`
+- `radius?: Radius`, default `"control"`
+- Also the props of ToggleGroup.Root from Radix.
+
+**ToggleGroupItem**
+
+- `variant?: "default" | "outline"`, default `"default"`
+- `size?: "sm" | "md" | "lg"`, default `"md"`
+- `radius?: Radius`
+- Also the props of ToggleGroup.Item from Radix.
+
+```tsx
+<Toggle aria-label="Toggle bold">
+  <Bold className="h-4 w-4" />
+</Toggle>
+```
+
+## Toolbar
+
+A row of buttons and toggles that the arrow keys move through.
+
+```tsx
+import {
+  Toolbar,
+  ToolbarSeparator,
+  ToolbarButton,
+  ToolbarToggleGroup,
+  ToolbarToggleItem,
+  ToolbarLink,
+} from "@yetric/ui";
+```
+
+Stable. 18.4 kB when it is all an app uses.
+
+- Takes the props of Toolbar.Root from Radix.
+
+## Tooltip
+
+A word of help when the pointer or the keyboard is on something. Never for something people need, since it does not work with touch.
+
+```tsx
+import { Tooltip, TooltipProvider, TooltipTrigger, TooltipContent } from "@yetric/ui";
+```
+
+Stable. 29.4 kB when it is all an app uses.
+
+- Takes the props of Tooltip.Root from Radix.
+
+**TooltipProvider**: Wraps
+
+- Takes the props of Tooltip.Provider from Radix.
+
+```tsx
+<TooltipProvider>
+  <Tooltip>
+    <TooltipTrigger asChild>
+      <Button variant="outline">Hover me</Button>
+    </TooltipTrigger>
+    <TooltipContent>This is a tooltip</TooltipContent>
+  </Tooltip>
+</TooltipProvider>
+```
+
+## Tour
+
+Points out parts of the page one at a time, for someone new. Needs `driver.js`.
+
+```tsx
+import { Tour, useTour } from "@yetric/ui/tour";
+```
+
+Beta: Follows the library it is built on. 0.8 kB when it is all an app uses.
+
+- `steps: TourStep[]`
+- `onComplete?: () => void`
+- `onSkip?: () => void`
+- `autoStart?: boolean`, default `false`
+
+**TourStep** (a type)
+
+- `element?: string`
+- `title: string`
+- `description: string`
+- `side?: "top" | "right" | "bottom" | "left"`
+
+## VideoPlayer
+
+Plays a video, with controls in the look of the library.
+
+```tsx
+import { VideoPlayer } from "@yetric/ui";
+```
+
+Beta: Parts are missing, such as captions. 9.8 kB when it is all an app uses.
+
+- `src: string | { src: string; type?: string }[]`
+- `poster?: string`
+- `title?: string`
+- `aspectRatio?: "16/9" | "4/3" | "1/1" | "9/16"`, default `"16/9"`
+- `autoPlay?: boolean`
+- `muted?: boolean`
+- `loop?: boolean`
+- `controls?: boolean`, default `true`
+- `className?: string`
+- `onPlay?: () => void`
+- `onPause?: () => void`
+- `onEnded?: () => void`
+
+```tsx
+const demoSources = [
+  {
+    src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.webm",
+    type: "video/webm",
+  },
+  {
+    src: "https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",
+    type: "video/mp4",
+  },
+];
+
+<VideoPlayer
+  src={demoSources}
+  title="Flower field demo"
+  poster="https://interactive-examples.mdn.mozilla.net/media/examples/friday.jpg"
+/>
+```
+
+## VisuallyHidden
+
+Text for screen readers only.
+
+```tsx
+import { VisuallyHidden } from "@yetric/ui";
+```
+
+Stable. 9.6 kB when it is all an app uses.
+
+- `as?: React.ElementType`, default `"span"`. Defaults to "span".
+- Also the attributes of an element.

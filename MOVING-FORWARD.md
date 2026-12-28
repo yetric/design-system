@@ -101,7 +101,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 ## P2: worthwhile
 
 - **MF-18 (S) Finish the choosing guide.** Add the groups marked ✎ above. *Done when* each has a table. [DES-45]
-- **MF-19 (S) Test what has no test.** 19 components have no unit test, among them Popover, Tooltip, Grid, StatCard, Sparkline and IconButton. SkipLink and VisuallyHidden have no story either, so nothing runs them. *Done when* a missing test or story fails `pnpm check`. [DX-41, A11Y-45]
+- ✅ - **MF-19 (S) Test what has no test.** Done (#130): all of them have a unit test, SkipLink and VisuallyHidden have stories, and `pnpm check` fails for a component without either. As first written: 19 components have no unit test, among them Popover, Tooltip, Grid, StatCard, Sparkline and IconButton. SkipLink and VisuallyHidden have no story either, so nothing runs them. *Done when* a missing test or story fails `pnpm check`. [DX-41, A11Y-45]
 - **MF-20 (M) Test by hand with a screen reader.** axe finds only part of the problems. *Done when* the stable components have a checklist with results for keyboard, NVDA and VoiceOver, and for Windows High Contrast. [A11Y-44, A11Y-42]
 - **MF-21 (M) Theme part of a page.** The theme is set on `<html>`. *Done when* a wrapper gives its children another theme or brand, including what opens in a portal. [DES-05]
 - **MF-22 (M) Use logical properties.** 120 classes say left or right and one is logical. Our apps are in Swedish, so this is cheap insurance, not a need. *Done when* a right-to-left story looks right and lint stops new ones. [MWG-11]

@@ -34,6 +34,7 @@ When you change `starter/` or something it uses, run `pnpm build && pnpm test:st
 - **Text:** every fixed text goes in `src/lib/messages.tsx`, in English and Swedish.
 - **Links:** use `AppLink`, so apps get their own router.
 - **Imports:** a component that needs a large library stays out of `src/index.ts`, and the library is an optional peer that the app installs. `pnpm test:size` checks the first part. Form is at `@yetric/ui/form` and the chat parts at `@yetric/ui/ai`.
+- **Tests:** every component file has a unit test and a story beside it, with its name: `Banner.test.tsx` and `Banner.stories.tsx`. `src/test/every-component.test.ts` fails without them.
 - **Stability:** a component is stable unless `docs/src/content/docs/components/reference.mdx` lists it as beta.
 - **Starter app:** few dependencies: Vite, React, a small router and this library. No Next.js.
 - **Colors:** `src/styles/tokens.test.ts` keeps text at 4.5:1 or better in both themes.
