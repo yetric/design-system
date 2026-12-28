@@ -89,14 +89,20 @@ export default function Page() {
 `,
 };
 
+const NEXT = "^16";
+
 // The build above only runs what the page draws. This reads the rest: a component file that uses
 // state, effects, context or events must say "use client", or it fails in a server component.
 // `useId` works on the server. Helpers in `lib` and hooks are only used from client files.
+// An event is `onClick: handle`, `onClick={handle}` or only `onClick` in the props of an element.
 const needsBrowser =
-  /\b(?!useId\b)use[A-Z][A-Za-z]*\(|\bcreateContext\(|\bon[A-Z][A-Za-z]*[:=]\s*[({a-z]/;
+  /\b(?!useId\b)use[A-Z][A-Za-z]*\(|\buse\(|\bcreateContext\(|\bon[A-Z]\w*\s*[:=]\s*[({\w$]|\bon[A-Z]\w*\s*[,}]/;
+// Not a path of the package, and only used from files that say "use client".
+const onlyFromClientFiles = ["auth-forms/use-auth-form.js"];
 const unmarked = fs
   .readdirSync("dist/components", { recursive: true })
-  .filter((file) => /[\\/][A-Z][A-Za-z]*\.js$/.test(file))
+  .filter((file) => file.endsWith(".js") && path.basename(file) !== "index.js")
+  .filter((file) => !onlyFromClientFiles.includes(file.replaceAll(path.sep, "/")))
   .filter((file) => {
     const code = fs.readFileSync(path.join("dist/components", file), "utf8");
     return !/^["']use client["']/.test(code) && needsBrowser.test(code);
@@ -124,11 +130,12 @@ try {
     "pnpm",
     "add",
     tarball,
-    "next@latest",
+    // A new major of Next.js is tried on purpose, in a pull request, not found by a red build.
+    `next@${NEXT}`,
     `react@${pkg.devDependencies.react}`,
     `react-dom@${pkg.devDependencies["react-dom"]}`,
-    "typescript",
-    "@types/node",
+    `typescript@${pkg.devDependencies.typescript}`,
+    "@types/node@^26",
     `@types/react@${pkg.devDependencies["@types/react"]}`,
     `@types/react-dom@${pkg.devDependencies["@types/react-dom"]}`,
     ...optional
