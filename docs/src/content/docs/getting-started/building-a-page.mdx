@@ -102,7 +102,7 @@ A grid in a sidebar or a `Drawer` has less room than the screen. With `follow="c
 <Grid follow="container" cols={{ base: 1, sm: 2, lg: 4 }} gap="sm" />
 ```
 
-This grid has four columns on a wide page, two beside an open sidebar, and one in a narrow drawer. It adds one element around the grid, which takes the margin and width props. When the columns only need a smallest width, `minItemWidth="16rem"` does it with no sizes at all.
+This grid has four columns on a wide page, two beside an open sidebar, and one in a narrow drawer. It adds a `div` around the grid, which takes the margin and size props. The parent gives the grid its width, so it does not work with `width="fit"`, or with `as="li"`. When the columns only need a smallest width, `minItemWidth="16rem"` does it with no sizes at all.
 
 `Table`, `Pagination`, `Stepper` and `DescriptionList` always follow the room they have.
 

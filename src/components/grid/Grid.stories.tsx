@@ -134,23 +134,57 @@ export const FollowContainer: Story = {
         </Grid>
       </div>
       <div className="w-[44rem] shrink-0" data-testid="wide">
-        <Grid follow="container" cols={{ base: 1, sm: 2 }} gap={{ base: "sm", sm: "lg" }}>
+        <Grid
+          follow="container"
+          cols={{ base: 1, sm: 2 }}
+          gap={{ base: "sm", sm: "lg" }}
+          gapY="2xs"
+          mx="md"
+        >
           <Cell label="Item 1" />
           <Cell label="Item 2" />
+          <Cell label="Item 3" />
         </Grid>
       </div>
     </div>
   ),
   play: async ({ canvasElement }) => {
-    const columns = (id: string) => {
-      const grid = canvasElement.querySelector(`[data-testid=${id}] .grid`)!;
-      return getComputedStyle(grid).gridTemplateColumns.split(" ").length;
-    };
+    const grid = (id: string) =>
+      canvasElement.querySelector<HTMLElement>(`[data-testid=${id}] .grid`)!;
+    const columns = (id: string) =>
+      getComputedStyle(grid(id)).gridTemplateColumns.split(" ").length;
     await expect(columns("narrow")).toBe(1);
     await expect(columns("wide")).toBe(2);
-    const wide = canvasElement.querySelector("[data-testid=wide] .grid")!;
-    await expect(getComputedStyle(wide).columnGap).toBe("24px");
-    // The element around the grid is as wide as its parent.
-    await expect(wide.getBoundingClientRect().width).toBe(704);
+    const wide = getComputedStyle(grid("wide"));
+    await expect(wide.columnGap).toBe("24px");
+    // A fixed gapY stays beside a gap per width.
+    await expect(wide.rowGap).toBe("4px");
+    // With margins it fills what is left, and does not stick out.
+    await expect(grid("wide").getBoundingClientRect().width).toBe(704 - 32);
+    await expect(grid("narrow").getBoundingClientRect().width).toBe(256);
+  },
+};
+
+/**
+ * In a row, the grid takes the room that is left. With a height, it fills it, so the cells
+ * stretch.
+ */
+export const FollowContainerInARow: Story = {
+  render: () => (
+    <div className="flex h-48 w-[40rem] gap-4" data-testid="row">
+      <div className="w-40 shrink-0">Menu</div>
+      <Grid follow="container" cols={{ base: 1, sm: 2 }} height="full" minWidth="0">
+        <Cell label="Item 1" />
+        <Cell label="Item 2" />
+      </Grid>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const grid = canvasElement.querySelector<HTMLElement>("[data-testid=row] .grid")!;
+    const box = grid.getBoundingClientRect();
+    // 640 for the row, less 160 for the menu and 16 for the gap. Too narrow for two columns.
+    await expect(box.width).toBe(464);
+    await expect(box.height).toBe(192);
+    await expect(getComputedStyle(grid).gridTemplateColumns.split(" ").length).toBe(1);
   },
 };

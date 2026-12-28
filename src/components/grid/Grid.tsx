@@ -35,8 +35,11 @@ export interface GridProps extends React.HTMLAttributes<HTMLElement>, LayoutProp
   justify?: AlignItems;
   /**
    * What the breakpoints in `cols` and the gaps measure. "container" is the room the grid has, so
-   * the same grid is right in a sidebar, a Drawer and a full page. It adds an element around the
-   * grid, which takes the margin and width props. Defaults to "screen".
+   * the same grid is right in a sidebar, a Drawer and a full page. Defaults to "screen".
+   *
+   * It adds a `div` around the grid, which takes the margin and size props. The parent gives it
+   * its width, so it does not work with `width="fit"`, and not with `as="li"` or another element
+   * that must be the child of its parent.
    */
   follow?: "screen" | "container";
   /** Render as a different HTML element. Defaults to "div". */
@@ -62,8 +65,15 @@ const Grid = ({ ref, ...props }: GridProps & { ref?: React.Ref<HTMLElement> }) =
   const columns = minItemWidth
     ? `repeat(auto-fill, minmax(min(${minItemWidth}, 100%), 1fr))`
     : cols;
+  // A gap per width is set again at each width, which would undo a fixed `gapX` or `gapY`. So
+  // they follow it, with the same value at every width.
+  const isResponsive = typeof gap === "object";
+  const beside = <T,>(value: T) =>
+    isResponsive && value !== undefined && typeof value !== "object" ? { base: value } : value;
+  const gaps = { gap, gapX: beside(gapX), gapY: beside(gapY) };
+
   if (follow === "screen") {
-    const resolved = resolveStyleProps({ ...layout, gap, gapX, gapY, cols: columns });
+    const resolved = resolveStyleProps({ ...layout, ...gaps, cols: columns });
     return (
       <Comp
         ref={ref}
@@ -75,24 +85,16 @@ const Grid = ({ ref, ...props }: GridProps & { ref?: React.Ref<HTMLElement> }) =
   }
 
   // An element cannot ask about its own width, so the container is an element around the grid.
-  // It takes what places the grid in its parent; the grid keeps its padding and height.
-  const { p, px, py, pt, pr, pb, pl, height, minHeight, ...place } = layout;
+  // It takes what places and sizes the grid in its parent, and the grid fills it. The grid keeps
+  // its padding.
+  const { p, px, py, pt, pr, pb, pl, ...place } = layout;
   const outer = resolveStyleProps(place);
   const inner = resolveStyleProps(
-    { p, px, py, pt, pr, pb, pl, height, minHeight, gap, gapX, gapY, cols: columns },
+    { p, px, py, pt, pr, pb, pl, ...gaps, cols: columns },
     "container"
   );
   return (
-    <div
-      className={cn(
-        "y-container min-w-0",
-        // Without a width it would be as narrow as it can, since it cannot ask its content.
-        place.width === undefined && "w-full",
-        outer.className,
-        flexClass
-      )}
-      style={outer.style}
-    >
+    <div className={cn("y-container", outer.className, flexClass)} style={outer.style}>
       <Comp
         ref={ref}
         className={cn("grid", inner.className, className)}
