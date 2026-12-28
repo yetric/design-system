@@ -33,6 +33,7 @@ export interface SkeletonProps extends React.HTMLAttributes<HTMLDivElement> {
   preset?: SkeletonPreset;
 }
 
+/** A grey shape where content is on its way. Give it the shape of what is coming. */
 const Skeleton = ({
   className,
   radius,

@@ -61,6 +61,7 @@ export interface IndicatorProps {
   indicatorClassName?: string;
 }
 
+/** A count or a dot on the corner of something, such as unread messages on an icon. */
 function Indicator({
   children,
   count,

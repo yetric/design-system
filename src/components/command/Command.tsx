@@ -23,6 +23,10 @@ export type CommandDialogProps = React.ComponentPropsWithoutRef<typeof Dialog> &
   title?: string;
 };
 
+/**
+ * The parts of a list to search and choose from with the keyboard. CommandPalette has them put
+ * together.
+ */
 const Command = ({
   className,
   ref,

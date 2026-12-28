@@ -100,12 +100,8 @@ Without the library, the build stops with an error that names it.
 
 ## Stable and beta
 
-A component is stable unless it is listed here. A beta component works and is tested, but its props may change in any release before 1.0, and in a minor release after that. Changes are in the upgrade guides.
+A component is stable unless its comment in the source has `@beta`. A beta component works and is tested, but its props may change in any release before 1.0, and in a minor release after that. [Every component](/components/all/#beta) lists the ones that are beta, and why.
 
-| Beta | Why |
-| --- | --- |
-| `AIChat`, `AIMessage`, `PromptInput`, `StreamingText`, `SuggestionChips`, `ThinkingIndicator`, `ModelSelector`, `useChat` | Chat is still finding its shape |
-| `DataGrid`, `Combobox`, `MultiSelect`, `AddressInput` | Being rebuilt on shared parts |
-| `RichTextEditor`, `MapView`, `Tour`, `PhoneInput` | Follow the libraries they are built on |
-| `LoginForm`, `SignupForm`, `FileUpload`, `VideoPlayer` | Parts are missing, such as password reset, upload progress and captions |
-| `ContextMenu`, `HoverCard`, `ColorPicker` | Not used by the rest of the library yet |
+## For agents
+
+The package has a text file with every component, its props with their defaults, its import path, its size and an example: `node_modules/@yetric/ui/dist/llms.txt`. It is made from the source of the version that is installed, so it is never out of date. [Every component](/components/all/) is the same text as a page.

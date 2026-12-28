@@ -36,6 +36,10 @@ const drawerSizeHeightClass: Record<DrawerSize, string> = {
   full: "max-h-none",
 };
 
+/**
+ * A panel that slides in from an edge, for details or a longer form, with the page still behind
+ * it.
+ */
 const Drawer = DialogPrimitive.Root;
 const DrawerTrigger = DialogPrimitive.Trigger;
 const DrawerPortal = DialogPrimitive.Portal;

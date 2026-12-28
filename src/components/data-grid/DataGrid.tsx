@@ -77,6 +77,11 @@ const cellSize = (column: { getSize: () => number }) => ({
   width: column.getSize(),
 });
 
+/**
+ * A table for thousands of rows, which draws only the rows in view.
+ *
+ * @beta Being rebuilt on shared parts.
+ */
 export function DataGrid<T extends RowData>({
   data,
   columns,

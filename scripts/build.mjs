@@ -40,3 +40,6 @@ run("tailwindcss", ["-i", "src/styles/globals.css", "-o", "dist/styles/index.css
 fs.rmSync("dist/styles/globals.css");
 fs.rmSync("dist/styles/tokens.test.ts");
 fs.writeFileSync("dist/styles/index.d.ts", "export {};\n");
+
+// Every component with its props, as one text file for agents: dist/llms.txt.
+execFileSync("node", ["scripts/reference.mjs"], { stdio: "inherit" });

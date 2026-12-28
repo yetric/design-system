@@ -18,6 +18,9 @@ export interface TabsTriggerProps
     React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>,
     VariantProps<typeof tabsTriggerVariants> {}
 
+/**
+ * Parts of a page that replace each other, on the same address. With an address each, use NavTabs.
+ */
 const Tabs = TabsPrimitive.Root;
 
 const TabsList = ({

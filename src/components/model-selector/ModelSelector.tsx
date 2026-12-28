@@ -51,6 +51,11 @@ const groupModels = (models: AIModel[]) => {
   return { ungrouped, groups: Array.from(groups.entries()) };
 };
 
+/**
+ * A field for choosing which model answers in a chat.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const ModelSelector = ({
   models,
   value,

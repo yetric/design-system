@@ -77,6 +77,7 @@ export interface ButtonProps
   fullWidth?: boolean;
 }
 
+/** Does something when pressed. To go somewhere, give it `asChild` and a link inside. */
 const Button = ({
   className,
   variant,

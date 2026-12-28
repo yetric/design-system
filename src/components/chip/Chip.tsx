@@ -41,6 +41,7 @@ export interface ChipProps
   showCheck?: boolean;
 }
 
+/** A choice to turn on and off that reads as a label, such as a filter above a list. */
 const Chip = ({
   className,
   size,

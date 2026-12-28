@@ -32,6 +32,10 @@ export interface BoxProps extends React.HTMLAttributes<HTMLElement>, LayoutProps
   shadow?: ShadowSize;
 }
 
+/**
+ * An element with the layout props and nothing to see: for spacing, widths and showing by screen
+ * size.
+ */
 const Box = ({ ref, ...props }: BoxProps & { ref?: React.Ref<HTMLElement> }) => {
   const { layout, flexClass, rest } = splitLayoutProps(props);
   const {

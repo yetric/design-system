@@ -37,6 +37,7 @@ export interface GridProps extends React.HTMLAttributes<HTMLElement>, LayoutProp
   as?: React.ElementType;
 }
 
+/** Children in equal columns. `minItemWidth` fits as many as there is room for. */
 const Grid = ({ ref, ...props }: GridProps & { ref?: React.Ref<HTMLElement> }) => {
   const { layout, flexClass, rest } = splitLayoutProps(props);
   const {

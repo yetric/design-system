@@ -52,6 +52,7 @@ function getStatus(step: StepItem, index: number, activeStep: number): StepStatu
   return "upcoming";
 }
 
+/** The steps of a longer task, and which one the person is on. */
 function Stepper({
   steps,
   activeStep = 0,

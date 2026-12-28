@@ -32,6 +32,11 @@ export interface ThinkingIndicatorProps {
   className?: string;
 }
 
+/**
+ * Shows that the assistant is working on its answer.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const ThinkingIndicator = ({
   label = "Thinking",
   variant = "dots",

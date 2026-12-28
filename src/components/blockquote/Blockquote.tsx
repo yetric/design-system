@@ -26,6 +26,7 @@ export interface BlockquoteProps extends React.BlockquoteHTMLAttributes<HTMLQuot
   size?: Size;
 }
 
+/** A quote, with where it comes from. */
 const Blockquote = ({
   className,
   cite,

@@ -40,6 +40,7 @@ const itemVariants = {
   disabled: "pointer-events-none opacity-40 text-muted-foreground",
 };
 
+/** One link in a menu, marked when it is the current page. AppShell draws its menu itself. */
 export const NavItem = ({
   icon,
   label,

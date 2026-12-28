@@ -223,6 +223,7 @@ const renderOption = (option: SelectOption) => (
   </SelectItem>
 );
 
+/** One choice from a list that opens. For a list to search in, use Combobox. */
 function Select({
   options,
   label,

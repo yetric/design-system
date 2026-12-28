@@ -20,6 +20,12 @@ export type HoverCardContentProps = React.ComponentPropsWithoutRef<
 
 const HoverCardTrigger = HoverCardPrimitive.Trigger;
 
+/**
+ * More about a link, shown when the pointer rests on it. Never for something people need, since it
+ * does not work with touch.
+ *
+ * @beta Not used by the rest of the library yet.
+ */
 const HoverCard = ({ openDelay = 300, closeDelay = 200, ...props }: HoverCardProps) => (
   <HoverCardPrimitive.Root openDelay={openDelay} closeDelay={closeDelay} {...props} />
 );

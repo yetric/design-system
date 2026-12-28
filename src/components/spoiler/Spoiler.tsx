@@ -12,6 +12,7 @@ export interface SpoilerProps extends React.HTMLAttributes<HTMLDivElement> {
   hideLabel?: string;
 }
 
+/** Cuts a long text at a height, with a button that shows the rest. */
 function Spoiler({
   className,
   children,

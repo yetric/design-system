@@ -10,6 +10,7 @@ import { AppLink } from "../../lib/link";
 // Context so the root separator prop flows down to BreadcrumbSeparator
 const BreadcrumbContext = React.createContext<{ separator?: React.ReactNode }>({});
 
+/** The way from the start page to this one, as links. */
 const Breadcrumb = ({
   separator,
   ref,

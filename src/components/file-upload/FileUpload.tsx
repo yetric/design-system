@@ -56,6 +56,11 @@ const revokePreview = (item: FileUploadItem) => {
   }
 };
 
+/**
+ * A field for choosing files, by clicking or by dropping them on it.
+ *
+ * @beta Parts are missing, such as upload progress.
+ */
 const FileUpload = ({
   accept,
   multiple = false,

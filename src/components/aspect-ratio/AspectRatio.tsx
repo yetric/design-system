@@ -7,6 +7,7 @@ export interface AspectRatioProps extends React.ComponentPropsWithoutRef<
   typeof AspectRatioPrimitive.Root
 > {}
 
+/** Keeps its content in a fixed shape, such as 16:9. */
 const AspectRatio = ({
   ref,
   ...props

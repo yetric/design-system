@@ -107,6 +107,11 @@ const DefaultEmptyState = () => {
   );
 };
 
+/**
+ * A whole chat: the messages, and the field to write in.
+ *
+ * @beta Chat is still finding its shape.
+ */
 const AIChat = ({
   messages = [],
   onSend,

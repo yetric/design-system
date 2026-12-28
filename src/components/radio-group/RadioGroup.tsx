@@ -35,6 +35,7 @@ export interface RadioGroupProps
   onValueChange?: (value: string) => void;
 }
 
+/** One choice from a few, all in view. For more than five, use Select. */
 const RadioGroup = ({
   className,
   label,

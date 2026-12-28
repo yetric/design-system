@@ -1288,6 +1288,10 @@ function DataMode<TData extends RowData>({
 
 // ─── Unified Table ───────────────────────────────────────────────────────────
 
+/**
+ * A table. With `data` and `columns` it has search, sorting and pages. Without them, build it from
+ * its parts.
+ */
 function Table<TData extends RowData = RowData>(props: TableProps<TData>) {
   if (props.data !== undefined) {
     return <DataMode {...(props as TableDataModeProps<TData>)} />;

@@ -35,6 +35,7 @@ export interface SliderProps
   thumbLabels?: string[];
 }
 
+/** A value on a scale, set by dragging. */
 const Slider = ({
   className,
   size = "md",

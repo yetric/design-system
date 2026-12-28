@@ -88,7 +88,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 
 - **MF-12 (M) Replace the animation plugin.** `tailwindcss-animate` was written for Tailwind 3 and is used in 30 places. *Done when* enter and exit use our own keyframes or `@starting-style`, the plugin is gone, and reduced motion still holds. [MWG-15, DES-30]
 
-- **MF-13 (M) Generate the component docs, and ship them to agents.** `reference.mdx` is a table written by hand. Our apps are built with agents, and the starter has an `AGENTS.md`, but the package has no `llms.txt`. *Done when* props, examples, import path, size and stability level come from the source, and the package ships one text file with the same content. [DX-33, DX-44, PERF-45]
+- ✅ - **MF-13 (M) Generate the component docs, and ship them to agents.** Done (#141): `scripts/reference.mjs` reads props, defaults, comments, import path, size, beta and an example from the source. The build writes them to `dist/llms.txt`, and the docs build to the page "Every component". As first written: `reference.mdx` is a table written by hand. Our apps are built with agents, and the starter has an `AGENTS.md`, but the package has no `llms.txt`. *Done when* props, examples, import path, size and stability level come from the source, and the package ships one text file with the same content. [DX-33, DX-44, PERF-45]
 
 - **MF-14 (M) Compare screenshots.** Nothing catches a visual change today. With MF-10 and MF-12 coming, that is a risk. *Done when* key stories are compared in both themes on each PR. Do it before MF-10. [DES-42]
 

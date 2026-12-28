@@ -34,6 +34,11 @@ export interface AddressInputProps extends FieldProps {
   minChars?: number;
 }
 
+/**
+ * A text field that suggests addresses as the person types. The app does the search.
+ *
+ * @beta Being rebuilt on shared parts.
+ */
 const AddressInput = ({
   className,
   debounceMs = 300,

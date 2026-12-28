@@ -90,6 +90,7 @@ function formatRangeValue(value: DateRange | undefined, displayFormat: string, l
   return undefined;
 }
 
+/** A field for choosing a first and a last day from a calendar. */
 export function DateRangePicker(props: DateRangePickerProps) {
   const {
     value,

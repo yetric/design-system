@@ -47,6 +47,7 @@ export interface ProgressProps
   value?: number;
 }
 
+/** A bar that shows how far something has come. */
 const Progress = ({
   className,
   value,

@@ -68,6 +68,8 @@ const plain = (text: string) =>
  * Choose one of many by typing. For fewer than ten choices, Select is quicker.
  *
  * Keys: arrows move, Enter chooses, Escape closes and then restores the text.
+ *
+ * @beta Being rebuilt on shared parts.
  */
 const Combobox = ({
   options,

@@ -34,6 +34,7 @@ export interface FieldsetProps extends Omit<
   radius?: Radius;
 }
 
+/** Groups fields that belong together, under a legend. */
 const Fieldset = ({
   className,
   legend,

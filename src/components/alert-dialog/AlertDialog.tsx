@@ -7,6 +7,10 @@ import { cn } from "../../lib/cn";
 import { buttonVariants } from "../button/Button";
 import { radiusClass, type Radius } from "../../lib/radius";
 
+/**
+ * A dialog that must be answered before anything else. For "Are you sure?", `useConfirm` is
+ * shorter.
+ */
 const AlertDialog = AlertDialogPrimitive.Root;
 const AlertDialogTrigger = AlertDialogPrimitive.Trigger;
 const AlertDialogPortal = AlertDialogPrimitive.Portal;

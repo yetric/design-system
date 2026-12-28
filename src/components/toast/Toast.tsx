@@ -35,6 +35,7 @@ const readTheme = () => document.documentElement.classList.contains("dark");
 
 // ─── Toaster ─────────────────────────────────────────────────────────────────
 
+/** Shows the toasts. Place one in the app, and call `toast` from anywhere. */
 export function Toaster({
   position = "bottom-right",
   richColors = false,

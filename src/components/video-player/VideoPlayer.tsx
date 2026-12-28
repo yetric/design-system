@@ -26,6 +26,11 @@ const aspectRatioMap: Record<NonNullable<VideoPlayerProps["aspectRatio"]>, strin
   "9/16": "9 / 16",
 };
 
+/**
+ * Plays a video, with controls in the look of the library.
+ *
+ * @beta Parts are missing, such as captions.
+ */
 const VideoPlayer = ({
   src,
   poster,

@@ -85,6 +85,11 @@ export interface ColorPickerProps extends FieldProps {
   className?: string;
 }
 
+/**
+ * A field for choosing a color, from swatches or freely.
+ *
+ * @beta Not used by the rest of the library yet.
+ */
 const ColorPicker = ({
   value: valueProp,
   defaultValue = "#3b82f6",

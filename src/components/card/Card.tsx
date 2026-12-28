@@ -39,6 +39,10 @@ export interface CardProps
   interactive?: boolean;
 }
 
+/**
+ * A surface with parts: header, title, content and footer. For only a border and padding, use
+ * Paper.
+ */
 const Card = ({
   className,
   variant = "default",
