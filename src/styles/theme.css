@@ -34,7 +34,7 @@
   --stroke-warning:               hsl(var(--warning-text));
 
   /* Hover moves towards the text color, so the label gets easier to read and not harder */
-  --color-primary-hover: color-mix(in srgb, hsl(var(--primary)) 88%, hsl(var(--foreground)));
+  --color-primary-hover: var(--primary-hover, color-mix(in srgb, hsl(var(--primary)) 88%, hsl(var(--foreground))));
   --color-destructive-hover: color-mix(in srgb, hsl(var(--destructive)) 88%, hsl(var(--foreground)));
   --color-warning-hover: color-mix(in srgb, hsl(var(--warning)) 88%, hsl(var(--foreground)));
   --color-success-hover: color-mix(in srgb, hsl(var(--success)) 88%, hsl(var(--foreground)));

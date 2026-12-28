@@ -224,7 +224,7 @@ export const WithReviews: Story = {
                     style={{
                       width: 12,
                       height: 12,
-                      color: "hsl(var(--warning))",
+                      color: "hsl(var(--warning-text))",
                       fill: "currentColor",
                     }}
                   />
@@ -239,7 +239,7 @@ export const WithReviews: Story = {
                       style={{
                         width: `${[60, 20, 10, 5, 5][5 - star]}%`,
                         height: "100%",
-                        backgroundColor: "hsl(var(--warning))",
+                        backgroundColor: "var(--chart-4)",
                       }}
                     />
                   </Box>

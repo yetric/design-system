@@ -49,6 +49,11 @@ export interface ColorStop {
   primary: string;
   /** HSL channel values for --primary-foreground */
   foreground: string;
+  /**
+   * HSL channel values under the pointer. Without it the color moves toward the text color, which
+   * shows nothing when the brand color is the text color.
+   */
+  hover?: string;
 }
 
 export interface ColorPaletteEntry {
@@ -117,8 +122,8 @@ export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
   },
   // No color: almost black in light mode and almost white in dark mode.
   ink: {
-    light: { primary: "220 14% 14%", foreground: WHITE },
-    dark: { primary: "220 12% 92%", foreground: DARK },
+    light: { primary: "220 14% 14%", foreground: WHITE, hover: "220 9% 32%" },
+    dark: { primary: "220 12% 92%", foreground: DARK, hover: "220 8% 74%" },
   },
 };
 
@@ -249,13 +254,25 @@ export interface ThemeConfig {
 export function themeConfigCss(config: ThemeConfig, scope = ""): string {
   const root: string[] = [];
   const dark: string[] = [];
+  // Slate grays that the app did not ask for. They have no weight, so the app's own stylesheet
+  // still wins over them, as it does over the grays of the library.
+  const quiet: Record<Mode, string[]> = { light: [], dark: [] };
   const { neutral, tint, primaryColor, header } = config;
   if (neutral || tint || primaryColor) {
     const tokens = (mode: Mode) =>
       Object.entries(surfaceTokens(config, mode)).map(([name, value]) => `--${name}:${value}`);
-    root.push(...tokens("light"));
-    dark.push(...tokens("dark"));
+    const isAsked = Boolean(neutral || tint);
+    (isAsked ? root : quiet.light).push(...tokens("light"));
+    (isAsked ? dark : quiet.dark).push(...tokens("dark"));
   }
+  const named =
+    typeof primaryColor === "string" && !primaryColor.startsWith("#")
+      ? COLOR_PALETTES[primaryColor as PrimaryColor]
+      : undefined;
+  if (named?.light.hover) root.push(`--primary-hover:hsl(${named.light.hover})`);
+  if (named?.dark.hover) dark.push(`--primary-hover:hsl(${named.dark.hover})`);
+  // A link in ink looks like the text around it, so it is underlined.
+  if (primaryColor === "ink") root.push("--link-underline:underline");
 
   if (primaryColor || tint) {
     const colors = ({ primary, foreground }: ColorStop) => [
@@ -279,6 +296,8 @@ export function themeConfigCss(config: ThemeConfig, scope = ""): string {
   }
 
   const css =
+    (quiet.light.length ? `:where(:root${scope}){${quiet.light.join(";")}}` : "") +
+    (quiet.dark.length ? `:where(.dark${scope}){${quiet.dark.join(";")}}` : "") +
     (root.length ? `:root${scope}{${root.join(";")}}` : "") +
     (dark.length ? `.dark${scope}{${dark.join(";")}}` : "") +
     (header === "brand"

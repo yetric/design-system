@@ -68,7 +68,7 @@ For anything else, override the tokens in a global stylesheet imported after `@y
 
 ## Black and white
 
-`MONOCHROME` is a ready-made look without a brand color: ink for buttons and links, and grays with no color in them. What has color is then status and charts.
+`MONOCHROME` is a ready-made look without a brand color: ink for buttons and links, and grays with no color in them. What has color is then status and charts. Links in text are underlined, since ink is the color of the text.
 
 ```tsx
 import { MONOCHROME, YetricProvider } from "@yetric/ui";
@@ -79,6 +79,8 @@ import { MONOCHROME, YetricProvider } from "@yetric/ui";
 ## Example: green brand
 
 The default look is turquoise, on grays with a little of it in them. This switches the accent to Radix grass, with rounder buttons and fields:
+
+The grays of the library have turquoise in them, which does not suit another brand color. Set `neutral: "slate"` in the brand, or give the color as `primaryColor`, which does it for you.
 
 ```css
 /* src/theme.css */

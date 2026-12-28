@@ -11,6 +11,7 @@ import {
   type RadiusPreset,
   type ThemeConfig,
 } from "./theme";
+import { Anchor } from "../components/anchor/Anchor";
 import { Button } from "../components/button/Button";
 import { Badge } from "../components/badge/Badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "../components/card/Card";
@@ -355,6 +356,10 @@ export const Monochrome: Story = {
           <Button variant="outline">Outline</Button>
           <Button variant="warning">Warning</Button>
           <Input aria-label="Text" placeholder="Input" />
+          <p className="text-sm">
+            A link in the text is <Anchor href="#underlined">underlined</Anchor>, since ink is the
+            color of the text.
+          </p>
         </CardContent>
       </Card>
     </ThemeProvider>

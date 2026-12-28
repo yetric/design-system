@@ -7,9 +7,12 @@
  * Each status color is an area with a label on it, and also a text on the page. Warning is the
  * exception: its area is amber with dark text, so warning text has `warning-text`. Info is blue,
  * to differ from the brand.
+ *
+ * `:where()` gives the selectors no weight, so `:root` in an app's own stylesheet always wins,
+ * also over what a theme config adds to the page.
  */
 
-:root {
+:where(:root) {
   color-scheme: light;
 
   /* Colors */
@@ -89,7 +92,7 @@
   --z-tooltip: 500;
 }
 
-.dark {
+:where(.dark) {
   color-scheme: dark;
 
   /* Colors */

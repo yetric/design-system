@@ -173,10 +173,27 @@ describe("themeConfigCss", () => {
     expect(themeConfigCss({ radius: "lg" })).not.toContain("--background");
   });
 
+  it("gives those grays no weight, so the app's own stylesheet wins over them", () => {
+    const css = themeConfigCss({ primaryColor: "green" });
+    expect(css).toMatch(/^:where\(:root\)\{--background:[^}]+\}:where\(\.dark\)\{--background:/);
+    expect(css).toMatch(/\}:root\{--primary:/);
+    // Grays the app asked for are as before.
+    expect(themeConfigCss({ primaryColor: "green", neutral: "sand" })).toMatch(
+      /^:root\{--background:/
+    );
+    expect(themeConfigCss({ primaryColor: "green" }, '[data-look="A"]')).toContain(
+      ':where(:root[data-look="A"]){--background:'
+    );
+  });
+
   it("has a brand color without color, for a look in black and white", () => {
     const css = themeConfigCss(MONOCHROME);
     expect(css).toContain(`--primary:${COLOR_PALETTES.ink.light.primary}`);
     expect(css).toContain(`--background:${neutralTokens("gray", "light").background}`);
+    // Ink is the color of the text, so hover has its own color and links are underlined.
+    expect(css).toContain(`--primary-hover:hsl(${COLOR_PALETTES.ink.light.hover})`);
+    expect(css).toContain("--link-underline:underline");
+    expect(themeConfigCss({ primaryColor: "green" })).not.toContain("--link-underline");
   });
 
   it("accepts an app's own brand color", () => {

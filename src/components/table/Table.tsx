@@ -488,7 +488,8 @@ TableFooter.displayName = "TableFooter";
 const toneClass = {
   primary: "[--row-edge:hsl(var(--primary))]",
   success: "[--row-edge:hsl(var(--success))]",
-  warning: "[--row-edge:hsl(var(--warning))]",
+  // Amber is too weak as a line on a light page.
+  warning: "[--row-edge:hsl(var(--warning-text))]",
   destructive: "[--row-edge:hsl(var(--destructive))]",
   info: "[--row-edge:hsl(var(--info))]",
 } as const;

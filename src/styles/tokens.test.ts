@@ -15,8 +15,8 @@ function readTokens(selector: string): Record<string, string> {
 }
 
 describe.each([
-  ["light", ":root"],
-  ["dark", ".dark"],
+  ["light", ":where(:root)"],
+  ["dark", ":where(.dark)"],
 ] as const)("%s color tokens", (mode, selector) => {
   const tokens = readTokens(selector);
   const pairs = Object.keys(tokens)

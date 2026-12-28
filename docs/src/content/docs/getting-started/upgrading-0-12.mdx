@@ -9,6 +9,8 @@ The library has new colors of its own, called Lagoon. An app that sets every col
 | --- | --- |
 | The brand color is turquoise, not blue. The grays have a little of it in them, and the dark page is a deep blue-green | Nothing, or set `primaryColor` to keep your own |
 | An app that sets `primaryColor` gets slate grays, as before | Nothing |
+| An app that sets `--primary` in its own stylesheet, and not `primaryColor`, gets the new grays under its own brand color | Set `neutral: "slate"`, or move the color to `primaryColor` |
+| The tokens of the library have no weight (`:where(:root)`), so `:root` in an app's stylesheet wins wherever it is imported | Nothing |
 | Red, green and blue for status are clearer. Info is blue, not teal | Nothing |
 | A warning is amber with dark text on it, not brown with white text. Warning as text, an icon or a line has its own color, `--warning-text` | An app that sets `--warning` sets `--warning-text` and `--warning-foreground` too |
 | Charts start with turquoise, and the third series is violet, not green | Nothing |
