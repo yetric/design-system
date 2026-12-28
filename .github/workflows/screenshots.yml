@@ -1,0 +1,57 @@
+name: Screenshots
+
+on:
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compare:
+    name: Compare with the base branch
+    runs-on: ubuntu-24.04 # our Playwright version cannot install Chromium on 26.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Pictures of this pull request
+        run: |
+          pnpm build-storybook
+          node scripts/screenshots.mjs take storybook-static shots/after
+
+      # After the build above, so that it does not see these files.
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.base_ref }}
+          path: base
+
+      - name: Pictures of the base branch
+        working-directory: base
+        run: |
+          pnpm install
+          pnpm build-storybook
+          node ../scripts/screenshots.mjs take storybook-static ../shots/before
+
+      # It reports and does not fail: a change in how something looks is often meant.
+      - name: Compare
+        run: node scripts/screenshots.mjs compare shots/before shots/after shots/diff
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: screenshots
+          path: shots/diff
