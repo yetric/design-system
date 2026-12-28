@@ -112,6 +112,16 @@ import { Field } from "@yetric/ui";
 </Field>;
 ```
 
+## Animations
+
+The library no longer uses the plugin `tailwindcss-animate`. The same classes (`animate-in`, `fade-in-0`, `zoom-in-95`, `slide-in-from-top-2` and the rest) are now ours.
+
+| What changed | Do this |
+| --- | --- |
+| `duration-*` and `ease-*` next to `animate-in` or `animate-out` now set the time and the curve of the animation. Before, every one took 150 ms | Nothing. `Drawer` now takes 240 ms, as its classes always said |
+| `slide-in-from-bottom` without a number slides the whole way in. Before, it moved 4 pixels | Nothing. `Drawer` now slides in from its edge |
+| An app with its own Tailwind build that imports `@yetric/ui/tailwind.css` gets the classes from us | Remove `tailwindcss-animate` from the app, unless it uses the plugin itself |
+
 ## Removed
 
 | Removed | Use |
