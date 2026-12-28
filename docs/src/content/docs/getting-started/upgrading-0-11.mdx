@@ -37,7 +37,6 @@ An app that uses one of these components now installs its library. Apps that do 
 
 | If your app uses | Install |
 | --- | --- |
-| `DataGrid` | `@tanstack/react-virtual` |
 | `MapView` | `leaflet` and `react-leaflet` |
 | `PhoneInput` | `react-phone-number-input` |
 | `RichTextEditor` | `@tiptap/react`, `@tiptap/starter-kit`, `@tiptap/extension-link` and `@tiptap/extension-placeholder` |
@@ -112,10 +111,32 @@ import { Field } from "@yetric/ui";
 </Field>;
 ```
 
+## One table
+
+`DataGrid` is gone. `Table` has a `virtual` option that draws only the rows on screen, and with it everything else that `Table` can do: search, filters, selection, state from the app and a text for no rows in the language of the app.
+
+```tsx
+<Table virtual data={rows} columns={columns} maxHeight="400px" aria-label="Orders" />
+```
+
+| `DataGrid` | `Table` with `virtual` |
+| --- | --- |
+| `import { DataGrid } from "@yetric/ui/data-grid"` | `import { Table } from "@yetric/ui"` |
+| `columns` as `DataGridColumn`, with `id`, `header` and `accessorKey` | `ColumnDef`, with the same three |
+| `cell: (value, row) => …` | `cell: ({ getValue, row }) => …`, with the row in `row.original` |
+| `width: 200` on a column | `meta: { width: 200 }` |
+| `sortable: false` | `enableSorting: false` |
+| `loading` | `isLoading` |
+| `emptyMessage` | `emptyState` |
+| `height={400}` | `maxHeight="400px"`. Without it the rows scroll at 70% of the screen height |
+| `rowHeight` | Nothing. The height of the first row is measured, and each row is one line |
+| `@tanstack/react-virtual` in your `package.json` | Remove it, unless your app uses it itself |
+
 ## Removed
 
 | Removed | Use |
 | --- | --- |
+| `DataGrid` | `Table` with `virtual`, see above |
 | `InputField` | `Input`, see above |
 | `Menubar` | `DropdownMenu`, one for each menu |
 | `NavigationMenu` | `AppShell` with `nav`, or `NavTabs` |

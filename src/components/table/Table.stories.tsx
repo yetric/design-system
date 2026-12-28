@@ -221,6 +221,48 @@ function LoadingStory() {
   );
 }
 
+const manyRows = Array.from({ length: 10_000 }, (_, index) => ({
+  id: `INV-${String(index + 1).padStart(5, "0")}`,
+  client: `Client ${index + 1}`,
+  amount: (index * 37) % 9000,
+}));
+
+/**
+ * Ten thousand rows, and only the ones on screen are drawn. Sorting, search and selection work
+ * on all of them. Set `meta.width` on the columns that should not share the room equally.
+ */
+export const Virtual: Story = {
+  render: () => (
+    <Table
+      aria-label="Invoices"
+      virtual
+      searchable
+      striped
+      maxHeight="24rem"
+      data={manyRows}
+      getRowId={(row) => row.id}
+      columns={[
+        { accessorKey: "id", header: "Invoice", meta: { width: 140 } },
+        { accessorKey: "client", header: "Client" },
+        { accessorKey: "amount", header: "Amount", meta: { align: "end", width: 120 } },
+      ]}
+    />
+  ),
+  play: async ({ canvas }) => {
+    const rows = () => canvas.getAllByRole("row");
+    await waitFor(() => expect(rows().length).toBeLessThan(60));
+    await expect(canvas.getByRole("table")).toHaveAttribute("aria-rowcount", "10001");
+    await expect(canvas.getByText("INV-00001")).toBeVisible();
+
+    // The end of the list is reached by scrolling, and still only a screenful is drawn.
+    const scroller = canvas.getByRole("table").parentElement as HTMLElement;
+    scroller.scrollTop = scroller.scrollHeight;
+    await waitFor(() => expect(canvas.getByText("INV-10000")).toBeVisible());
+    await expect(rows().length).toBeLessThan(60);
+    await expect(canvas.queryByText("INV-00001")).not.toBeInTheDocument();
+  },
+};
+
 export const Loading: Story = {
   name: "Loading State",
   render: () => <LoadingStory />,

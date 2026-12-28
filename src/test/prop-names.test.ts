@@ -15,15 +15,9 @@ const NAMES: Record<string, string> = {
   maxTags: "maxValues",
 };
 
-// Replaced by Table in #118.
-const SKIP = ["data-grid"];
-
 const root = join(import.meta.dirname, "../components");
 const files = readdirSync(root, { recursive: true, encoding: "utf8" }).filter(
-  (file) =>
-    /\.tsx?$/.test(file) &&
-    !/\.(test|stories)\./.test(file) &&
-    !SKIP.some((folder) => file.startsWith(folder))
+  (file) => /\.tsx?$/.test(file) && !/\.(test|stories)\./.test(file)
 );
 
 describe("prop names", () => {
