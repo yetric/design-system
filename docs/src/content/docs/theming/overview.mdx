@@ -14,11 +14,11 @@ Tokens are defined in two places:
 | `:root` | Light mode values |
 | `.dark` | Dark mode overrides |
 
-Each token stores an HSL triplet (without `hsl()`) so you can compose opacity variants with `/`:
+Each token holds a complete color, written in OKLCH: the lightness from 0 to 1, how much color, and the hue.
 
 ```css
 :root {
-  --primary: 208 88% 40.9%; /* used as hsl(var(--primary)) */
+  --primary: oklch(0.499 0.085 196); /* used as var(--primary) */
 }
 ```
 
@@ -26,11 +26,11 @@ Tailwind utility classes reference these via the `@theme inline` mapping:
 
 ```css
 @theme inline {
-  --color-primary: hsl(var(--primary));
+  --color-primary: var(--primary);
 }
 ```
 
-So `bg-primary` in your JSX always resolves to the current `--primary` token value.
+So `bg-primary` in your JSX always resolves to the current `--primary` token value, and `bg-primary/50` is half see-through.
 
 ## Available tokens
 

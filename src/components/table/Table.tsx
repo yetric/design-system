@@ -486,12 +486,12 @@ const TableFooter = ({
 TableFooter.displayName = "TableFooter";
 
 const toneClass = {
-  primary: "[--row-edge:hsl(var(--primary))]",
-  success: "[--row-edge:hsl(var(--success))]",
+  primary: "[--row-edge:var(--primary)]",
+  success: "[--row-edge:var(--success)]",
   // Amber is too weak as a line on a light page.
-  warning: "[--row-edge:hsl(var(--warning-text))]",
-  destructive: "[--row-edge:hsl(var(--destructive))]",
-  info: "[--row-edge:hsl(var(--info))]",
+  warning: "[--row-edge:var(--warning-text)]",
+  destructive: "[--row-edge:var(--destructive)]",
+  info: "[--row-edge:var(--info)]",
 } as const;
 
 export interface TableRowProps extends React.HTMLAttributes<HTMLTableRowElement> {
@@ -519,10 +519,10 @@ const TableRow = ({
         // Weaker than the soft colors, so links in the row stay readable.
         "[&[aria-current]]:bg-primary/6 [&[aria-current]]:hover:bg-primary/6",
         // The same again for a pinned cell, which has to cover what scrolls behind it.
-        "[--row-color:hsl(var(--muted))] [--row-share:0%] hover:[--row-share:50%]",
+        "[--row-color:var(--muted)] [--row-share:0%] hover:[--row-share:50%]",
         striped && "even:[--row-share:30%] even:hover:[--row-share:50%]",
         "data-[selected]:[--row-share:100%] data-[selected]:hover:[--row-share:100%]",
-        "[&[aria-current]]:[--row-color:hsl(var(--primary))] [&[aria-current]]:[--row-share:6%] [&[aria-current]]:hover:[--row-share:6%]",
+        "[&[aria-current]]:[--row-color:var(--primary)] [&[aria-current]]:[--row-share:6%] [&[aria-current]]:hover:[--row-share:6%]",
         tone && toneClass[tone],
         tone && "[&>:first-child]:shadow-[inset_3px_0_0_var(--row-edge)]",
         className
@@ -602,8 +602,7 @@ const TableHead = ({
         headPadding[density],
         borders === "grid" && "border-r last:border-r-0",
         pinned && pinnedClass,
-        pinned &&
-          (borders === "none" ? "bg-[var(--table-surface,hsl(var(--background)))]" : "bg-muted"),
+        pinned && (borders === "none" ? "bg-[var(--table-surface,var(--background))]" : "bg-muted"),
         className
       )}
       // Without this, the button would be part of the name that is read with every cell.
@@ -650,7 +649,7 @@ const TableCell = ({
         borders === "grid" && "border-r last:border-r-0",
         pinned && pinnedClass,
         pinned &&
-          "bg-[color-mix(in_srgb,var(--row-color)_var(--row-share),var(--table-surface,hsl(var(--background))))] transition-colors",
+          "bg-[color-mix(in_srgb,var(--row-color)_var(--row-share),var(--table-surface,var(--background)))] transition-colors",
         className
       )}
       {...props}

@@ -1,4 +1,4 @@
-import { hexToHsl, makeReadable } from "./color";
+import { hexToHsl, hsl, makeReadable, toHsl } from "./color";
 
 /** Gray tones for backgrounds, text and borders. Slate is cool, gray is plain and sand is warm. */
 export const NEUTRALS = ["slate", "gray", "mauve", "sage", "olive", "sand"] as const;
@@ -36,7 +36,7 @@ const SCALES: Record<Neutral, Record<"light" | "dark", string[]>> = {
 export function neutralTokens(neutral: Neutral, mode: "light" | "dark"): Record<string, string> {
   const [s1, s2, s3, s4, border, input, mutedText, text] = SCALES[neutral][mode].map(hexToHsl);
   const isDark = mode === "dark";
-  const surface = isDark ? s2 : "0 0% 100%";
+  const surface = isDark ? s2 : "oklch(1 0 0)";
   return {
     background: isDark ? s1 : s2,
     foreground: text,
@@ -82,25 +82,25 @@ const TINTED = {
  */
 export const STATUS_COLORS = {
   light: {
-    destructive: "346.9 98.5% 41.9%",
-    "warning-text": "32.6 96.8% 30.7%",
-    success: "149.4 97.6% 24.7%",
-    info: "219.8 66% 45.9%",
+    destructive: "oklch(0.55 0.221 22)",
+    "warning-text": "oklch(0.52 0.121 59.9)",
+    success: "oklch(0.515 0.135 152)",
+    info: "oklch(0.5 0.17 262)",
   },
   dark: {
-    destructive: "359 99.7% 76.8%",
-    "warning-text": "41.7 99.9% 58.5%",
-    success: "145.3 76.8% 54.3%",
-    info: "218.7 99.5% 78.2%",
+    destructive: "oklch(0.76 0.143 20)",
+    "warning-text": "oklch(0.84 0.163 82.1)",
+    success: "oklch(0.81 0.2 152)",
+    info: "oklch(0.78 0.111 261.9)",
   },
 } as const;
 
 /** Colors the backgrounds and borders with a tint, and keeps text and field borders readable on them. */
 export function tintedTokens(neutral: Neutral, mode: "light" | "dark", tint: string) {
-  const [hue, saturation] = tint.split(" ");
+  const [hue, saturation] = toHsl(tint);
   const tokens = neutralTokens(neutral, mode);
   for (const [name, [lightness, most]] of Object.entries(TINTED[mode])) {
-    tokens[name] = `${hue} ${Math.min(parseFloat(saturation), most)}% ${lightness}%`;
+    tokens[name] = hsl(hue, Math.min(saturation, most), lightness);
   }
   const surfaces = [tokens.background, tokens.card, tokens.muted];
   const direction = mode === "light" ? "darker" : "lighter";

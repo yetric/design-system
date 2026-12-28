@@ -30,7 +30,7 @@ export const Simple: Story = {
     <Box
       py="xl"
       px="lg"
-      style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
+      style={{ borderTop: "1px solid var(--border)", background: "var(--background)" }}
     >
       <Stack direction="row" align="center" justify="between" wrap="wrap" gap="md">
         <Text as="p" size="body-sm" color="muted">
@@ -80,7 +80,7 @@ export const Marketing: Story = {
       <Box
         py="xl"
         px="lg"
-        style={{ borderTop: "1px solid hsl(var(--border))", background: "hsl(var(--background))" }}
+        style={{ borderTop: "1px solid var(--border)", background: "var(--background)" }}
       >
         <Stack gap="xl">
           <Grid cols={{ base: 1, md: 2, lg: 4 }} gap="xl">

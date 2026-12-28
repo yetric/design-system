@@ -21,7 +21,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 const Cell = ({ label }: { label: string }) => (
-  <Box p="sm" radius="md" style={{ background: "hsl(var(--muted))", textAlign: "center" }}>
+  <Box p="sm" radius="md" style={{ background: "var(--muted)", textAlign: "center" }}>
     <Text size="body-sm" color="muted">
       {label}
     </Text>
@@ -98,7 +98,7 @@ export const AlignStart: Story = {
   name: "Align items — start",
   render: () => (
     <Grid cols={3} gap="md" align="start">
-      <Box p="sm" radius="md" style={{ background: "hsl(var(--muted))", height: 80 }}>
+      <Box p="sm" radius="md" style={{ background: "var(--muted)", height: 80 }}>
         <Text size="body-sm" color="muted">
           Tall
         </Text>

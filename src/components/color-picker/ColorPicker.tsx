@@ -179,7 +179,7 @@ const ColorPicker = ({
                     height: 16,
                     borderRadius: 4,
                     backgroundColor: isValidHex(value) ? value : "#3b82f6",
-                    border: "1px solid hsl(var(--border))",
+                    border: "1px solid var(--border)",
                     flexShrink: 0,
                   }}
                 />
@@ -194,7 +194,7 @@ const ColorPicker = ({
                     height: 40,
                     borderRadius: 8,
                     backgroundColor: isValidHex(hexInput) ? hexInput : value,
-                    border: "1px solid hsl(var(--border))",
+                    border: "1px solid var(--border)",
                   }}
                   aria-hidden="true"
                 />
@@ -216,7 +216,7 @@ const ColorPicker = ({
                         style={{
                           width: 12,
                           fontSize: "0.75rem",
-                          color: "hsl(var(--muted-foreground))",
+                          color: "var(--muted-foreground)",
                           flexShrink: 0,
                         }}
                       >
@@ -229,14 +229,14 @@ const ColorPicker = ({
                         value={hsl[channel]}
                         onChange={(e) => handleHslChange(channel, Number(e.target.value))}
                         aria-label={`${label === "H" ? "Hue" : label === "S" ? "Saturation" : "Lightness"} ${hsl[channel]}`}
-                        style={{ flex: 1, accentColor: "hsl(var(--primary))" }}
+                        style={{ flex: 1, accentColor: "var(--primary)" }}
                       />
                       <span
                         style={{
                           width: 28,
                           textAlign: "right",
                           fontSize: "0.75rem",
-                          color: "hsl(var(--muted-foreground))",
+                          color: "var(--muted-foreground)",
                         }}
                       >
                         {hsl[channel]}
@@ -276,8 +276,8 @@ const ColorPicker = ({
                           backgroundColor: swatch,
                           border:
                             swatch.toLowerCase() === value.toLowerCase()
-                              ? "2px solid hsl(var(--primary))"
-                              : "1px solid hsl(var(--border))",
+                              ? "2px solid var(--primary)"
+                              : "1px solid var(--border)",
                           cursor: "pointer",
                         }}
                       />

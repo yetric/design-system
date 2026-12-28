@@ -92,7 +92,7 @@ export function PieChart({
                     d={slicePath(from, to, hole)}
                     fill={color}
                     // A gap between the slices, which a slice on its own does not need.
-                    stroke={size < total ? "hsl(var(--card))" : undefined}
+                    stroke={size < total ? "var(--card)" : undefined}
                     strokeWidth={2}
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"

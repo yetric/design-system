@@ -41,7 +41,7 @@ const fieldGapStyle = { gap: "0.375rem" };
 const iconStyle = { width: 16, height: 16 };
 
 function RequiredMark() {
-  return <span style={{ color: "hsl(var(--destructive))" }}>*</span>;
+  return <span style={{ color: "var(--destructive)" }}>*</span>;
 }
 
 export const CreateProject: Story = {

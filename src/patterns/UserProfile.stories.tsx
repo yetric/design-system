@@ -51,7 +51,7 @@ const posts = [
   },
 ];
 
-const metaIconStyle = { width: 14, height: 14, color: "hsl(var(--muted-foreground))" };
+const metaIconStyle = { width: 14, height: 14, color: "var(--muted-foreground)" };
 
 export const Default: Story = {
   render: () => (
@@ -66,7 +66,7 @@ export const Default: Story = {
             }}
           />
           <Box style={{ position: "absolute", bottom: -40, left: 24 }}>
-            <Box radius="full" style={{ boxShadow: "0 0 0 4px hsl(var(--background))" }}>
+            <Box radius="full" style={{ boxShadow: "0 0 0 4px var(--background)" }}>
               <Avatar
                 src="https://i.pravatar.cc/150?img=9"
                 alt="Sofia Hernandez"

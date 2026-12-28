@@ -59,9 +59,9 @@ export function Toaster({
       className={cn(className)}
       style={
         {
-          "--normal-bg": "hsl(var(--popover))",
-          "--normal-border": "hsl(var(--border))",
-          "--normal-text": "hsl(var(--popover-foreground))",
+          "--normal-bg": "var(--popover)",
+          "--normal-border": "var(--border)",
+          "--normal-text": "var(--popover-foreground)",
           "--border-radius": "calc(var(--radius) + 2px)",
           zIndex: "var(--z-toast)",
         } as React.CSSProperties

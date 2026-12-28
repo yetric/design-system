@@ -83,8 +83,8 @@ export const RightDrawer: Story = {
                   p="md"
                   radius="lg"
                   style={{
-                    border: "1px solid hsl(var(--border))",
-                    background: "hsl(var(--card))",
+                    border: "1px solid var(--border)",
+                    background: "var(--card)",
                   }}
                 >
                   <Stack direction="row" align="center" gap="md">
@@ -93,8 +93,8 @@ export const RightDrawer: Story = {
                       style={{
                         width: 56,
                         height: 56,
-                        background: "hsl(var(--muted))",
-                        border: "1px solid hsl(var(--border))",
+                        background: "var(--muted)",
+                        border: "1px solid var(--border)",
                         display: "flex",
                         alignItems: "center",
                         justifyContent: "center",
@@ -187,7 +187,7 @@ export const AlertDrawer: Story = {
         <Button variant="outline">Show system alert</Button>
       </DrawerTrigger>
       <DrawerContent side="top" size="sm" showClose>
-        <Box p="md" style={{ background: "hsl(var(--accent))" }}>
+        <Box p="md" style={{ background: "var(--accent)" }}>
           <Stack direction="row" align="center" gap="sm">
             <Info size={18} />
             <Box grow>

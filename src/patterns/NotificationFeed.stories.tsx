@@ -93,11 +93,11 @@ export const Default: Story = {
       style={{
         width: "100%",
         maxWidth: 380,
-        border: "1px solid hsl(var(--border))",
-        backgroundColor: "hsl(var(--background))",
+        border: "1px solid var(--border)",
+        backgroundColor: "var(--background)",
       }}
     >
-      <Box style={{ padding: "0.75rem 1rem", borderBottom: "1px solid hsl(var(--border))" }}>
+      <Box style={{ padding: "0.75rem 1rem", borderBottom: "1px solid var(--border)" }}>
         <Stack direction="row" align="center" justify="between">
           <Stack direction="row" align="center" gap="xs">
             <Heading as="h2" size="h6">
@@ -120,7 +120,9 @@ export const Default: Story = {
               <Box
                 style={{
                   padding: "0.75rem 1rem",
-                  backgroundColor: n.unread ? "hsl(var(--accent) / 0.4)" : undefined,
+                  backgroundColor: n.unread
+                    ? "color-mix(in srgb, var(--accent) 40%, transparent)"
+                    : undefined,
                 }}
               >
                 <Stack direction="row" gap="sm">
@@ -142,8 +144,8 @@ export const Default: Story = {
                           right: -2,
                           width: 8,
                           height: 8,
-                          backgroundColor: "hsl(var(--info))",
-                          border: "2px solid hsl(var(--background))",
+                          backgroundColor: "var(--info)",
+                          border: "2px solid var(--background)",
                         }}
                       />
                     )}
@@ -172,7 +174,7 @@ export const Default: Story = {
         </Stack>
       </ScrollArea>
 
-      <Box style={{ borderTop: "1px solid hsl(var(--border))", padding: "0.5rem 1rem" }}>
+      <Box style={{ borderTop: "1px solid var(--border)", padding: "0.5rem 1rem" }}>
         <Button variant="ghost" size="sm" fullWidth>
           View all notifications
         </Button>
@@ -190,11 +192,11 @@ export const Empty: Story = {
       style={{
         width: "100%",
         maxWidth: 380,
-        border: "1px solid hsl(var(--border))",
-        backgroundColor: "hsl(var(--background))",
+        border: "1px solid var(--border)",
+        backgroundColor: "var(--background)",
       }}
     >
-      <Box style={{ padding: "0.75rem 1rem", borderBottom: "1px solid hsl(var(--border))" }}>
+      <Box style={{ padding: "0.75rem 1rem", borderBottom: "1px solid var(--border)" }}>
         <Heading as="h2" size="h6">
           Notifications
         </Heading>

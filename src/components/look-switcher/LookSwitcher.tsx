@@ -43,7 +43,7 @@ function LookSwitcher({ "aria-label": ariaLabel, ...props }: LookSwitcherProps) 
                 aria-hidden="true"
                 className="border-border h-4 w-4 rounded-full border"
                 style={{
-                  background: `hsl(${resolvePrimary({ ...brand, ...config }, resolvedTheme).primary})`,
+                  background: resolvePrimary({ ...brand, ...config }, resolvedTheme).primary,
                 }}
               />
               {name}

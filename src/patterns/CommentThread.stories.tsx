@@ -89,7 +89,7 @@ function CommentAction({
         alignItems: "center",
         gap: "0.25rem",
         fontSize: "0.75rem",
-        color: liked ? "hsl(var(--primary))" : "hsl(var(--muted-foreground))",
+        color: liked ? "var(--primary)" : "var(--muted-foreground)",
         fontWeight: liked ? 500 : undefined,
       }}
     >
@@ -120,8 +120,8 @@ function CommentCard({ comment, nested = false }: { comment: Comment; nested?: b
               radius="lg"
               p="sm"
               style={{
-                border: "1px solid hsl(var(--border))",
-                backgroundColor: "hsl(var(--muted) / 0.3)",
+                border: "1px solid var(--border)",
+                backgroundColor: "color-mix(in srgb, var(--muted) 30%, transparent)",
               }}
             >
               <Stack gap="xs" style={{ gap: "0.375rem" }}>

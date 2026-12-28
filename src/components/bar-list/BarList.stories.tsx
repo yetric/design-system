@@ -36,9 +36,9 @@ export const Links: Story = {
 
 export const OnePickedOut: Story = {
   args: {
-    color: "hsl(var(--muted-foreground))",
+    color: "var(--muted-foreground)",
     items: items.map((item) =>
-      item.label === "Malmö" ? { ...item, color: "hsl(var(--primary))" } : item
+      item.label === "Malmö" ? { ...item, color: "var(--primary)" } : item
     ),
   },
 };

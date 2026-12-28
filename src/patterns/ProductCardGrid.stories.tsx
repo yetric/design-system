@@ -224,7 +224,7 @@ export const WithReviews: Story = {
                     style={{
                       width: 12,
                       height: 12,
-                      color: "hsl(var(--warning-text))",
+                      color: "var(--warning-text)",
                       fill: "currentColor",
                     }}
                   />
@@ -232,7 +232,7 @@ export const WithReviews: Story = {
                     grow
                     radius="full"
                     overflow="hidden"
-                    style={{ height: 6, backgroundColor: "hsl(var(--muted))" }}
+                    style={{ height: 6, backgroundColor: "var(--muted)" }}
                   >
                     <Box
                       radius="full"

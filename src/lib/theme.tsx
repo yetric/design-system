@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { contrast, hexToHsl, makeReadable } from "./color";
+import { canRead, contrast, hexToHsl, hsl, makeReadable, toColor, toHsl } from "./color";
 import { neutralTokens, tintedTokens, type Neutral } from "./neutral";
 import { readChoice, subscribeToChoices, writeChoice } from "./stored-choice";
 import type { Spacing } from "./style-props";
@@ -45,12 +45,16 @@ export const PRIMARY_COLORS = [
 export type PrimaryColor = (typeof PRIMARY_COLORS)[number];
 
 export interface ColorStop {
-  /** HSL channel values for --primary, e.g. "208 88% 40.9%" */
+  /**
+   * The color for --primary: `oklch(0.5 0.085 196)`, `hsl(208 88% 40.9%)` or a hex color. Other
+   * forms, such as `rgb()` and names, work too, but a tint or a header in the brand color is not
+   * worked out from them.
+   */
   primary: string;
-  /** HSL channel values for --primary-foreground */
+  /** The color for --primary-foreground. */
   foreground: string;
   /**
-   * HSL channel values under the pointer. Without it the color moves toward the text color, which
+   * The color under the pointer. Without it the color moves toward the text color, which
    * shows nothing when the brand color is the text color.
    */
   hover?: string;
@@ -61,69 +65,69 @@ export interface ColorPaletteEntry {
   dark: ColorStop;
 }
 
-const WHITE = "0 0% 100%";
-const DARK = "240 6% 7%"; // Radix slate-1 (dark)
+const WHITE = "oklch(1 0 0)";
+const DARK = "hsl(240 6% 7%)"; // Radix slate-1 (dark)
 
 /** The brand color of the library itself, the same as in tokens.css. */
 export const DEFAULT_PRIMARY: ColorPaletteEntry = {
-  light: { primary: "180.6 98.4% 22.7%", foreground: WHITE },
-  dark: { primary: "180.6 96.7% 43.5%", foreground: "187.7 100% 3.7%" },
+  light: { primary: "oklch(0.499 0.085 196)", foreground: WHITE },
+  dark: { primary: "oklch(0.8 0.136 196.1)", foreground: "oklch(0.16 0.027 205.6)" },
 };
 
 /** Step 11 of the matching Radix scale; `grape` is Radix purple. Labels reach at least 4.5:1. */
 export const COLOR_PALETTES: Record<PrimaryColor, ColorPaletteEntry> = {
   blue: {
-    light: { primary: "208 88% 40.9%", foreground: WHITE },
-    dark: { primary: "210 100% 72%", foreground: DARK },
+    light: { primary: "hsl(208 88% 40.9%)", foreground: WHITE },
+    dark: { primary: "hsl(210 100% 72%)", foreground: DARK },
   },
   violet: {
-    light: { primary: "252 43% 52%", foreground: WHITE },
-    dark: { primary: "253 100% 82.7%", foreground: DARK },
+    light: { primary: "hsl(252 43% 52%)", foreground: WHITE },
+    dark: { primary: "hsl(253 100% 82.7%)", foreground: DARK },
   },
   green: {
-    light: { primary: "154 60% 30.4%", foreground: WHITE },
-    dark: { primary: "151 65% 54%", foreground: DARK },
+    light: { primary: "hsl(154 60% 30.4%)", foreground: WHITE },
+    dark: { primary: "hsl(151 65% 54%)", foreground: DARK },
   },
   red: {
-    light: { primary: "358 65% 49%", foreground: WHITE },
-    dark: { primary: "1.7 100% 78.6%", foreground: DARK },
+    light: { primary: "hsl(358 65% 49%)", foreground: WHITE },
+    dark: { primary: "hsl(1.7 100% 78.6%)", foreground: DARK },
   },
   orange: {
-    light: { primary: "23 100% 36.9%", foreground: WHITE },
-    dark: { primary: "26 100% 67%", foreground: DARK },
+    light: { primary: "hsl(23 100% 36.9%)", foreground: WHITE },
+    dark: { primary: "hsl(26 100% 67%)", foreground: DARK },
   },
   teal: {
-    light: { primary: "172 100% 24.2%", foreground: WHITE },
-    dark: { primary: "170 90.3% 44.5%", foreground: DARK },
+    light: { primary: "hsl(172 100% 24.2%)", foreground: WHITE },
+    dark: { primary: "hsl(170 90.3% 44.5%)", foreground: DARK },
   },
   pink: {
-    light: { primary: "322 65% 46%", foreground: WHITE },
-    dark: { primary: "326.8 100% 77.6%", foreground: DARK },
+    light: { primary: "hsl(322 65% 46%)", foreground: WHITE },
+    dark: { primary: "hsl(326.8 100% 77.6%)", foreground: DARK },
   },
   grape: {
-    light: { primary: "272 45% 49%", foreground: WHITE },
-    dark: { primary: "271.8 100% 80.8%", foreground: DARK },
+    light: { primary: "hsl(272 45% 49%)", foreground: WHITE },
+    dark: { primary: "hsl(271.8 100% 80.8%)", foreground: DARK },
   },
   indigo: {
-    light: { primary: "226 55.7% 50.4%", foreground: WHITE },
-    dark: { primary: "228 100% 81%", foreground: DARK },
+    light: { primary: "hsl(226 55.7% 50.4%)", foreground: WHITE },
+    dark: { primary: "hsl(228 100% 81%)", foreground: DARK },
   },
   cyan: {
-    light: { primary: "192 81% 31.5%", foreground: WHITE },
-    dark: { primary: "190 75% 60%", foreground: DARK },
+    light: { primary: "hsl(192 81% 31.5%)", foreground: WHITE },
+    dark: { primary: "hsl(190 75% 60%)", foreground: DARK },
   },
   lime: {
-    light: { primary: "84.9 45% 32%", foreground: WHITE },
-    dark: { primary: "80 70% 66%", foreground: DARK },
+    light: { primary: "hsl(84.9 45% 32%)", foreground: WHITE },
+    dark: { primary: "hsl(80 70% 66%)", foreground: DARK },
   },
   yellow: {
-    light: { primary: "41 100% 28.8%", foreground: WHITE },
-    dark: { primary: "53 90% 62%", foreground: DARK },
+    light: { primary: "hsl(41 100% 28.8%)", foreground: WHITE },
+    dark: { primary: "hsl(53 90% 62%)", foreground: DARK },
   },
   // No color: almost black in light mode and almost white in dark mode.
   ink: {
-    light: { primary: "220 14% 14%", foreground: WHITE, hover: "220 9% 32%" },
-    dark: { primary: "220 12% 92%", foreground: DARK, hover: "220 8% 74%" },
+    light: { primary: "hsl(220 14% 14%)", foreground: WHITE, hover: "hsl(220 9% 32%)" },
+    dark: { primary: "hsl(220 12% 92%)", foreground: DARK, hover: "hsl(220 8% 74%)" },
   },
 };
 
@@ -149,7 +153,7 @@ type Mode = "light" | "dark";
 /** The brand color as given, before it is made readable. */
 function givenColor(color: ThemeConfig["primaryColor"] = DEFAULT_PRIMARY, mode: Mode): string {
   const value = typeof color === "string" ? color : color[mode];
-  if (typeof value === "object") return value.primary;
+  if (typeof value === "object") return toColor(value.primary);
   return value.startsWith("#")
     ? hexToHsl(value)
     : COLOR_PALETTES[value as PrimaryColor][mode].primary;
@@ -160,14 +164,18 @@ function givenColor(color: ThemeConfig["primaryColor"] = DEFAULT_PRIMARY, mode: 
 function surfaceTokens({ neutral = "slate", tint, primaryColor }: ThemeConfig, mode: Mode) {
   if (!tint) return neutralTokens(neutral, mode);
   const color = tint === true ? givenColor(primaryColor, mode) : givenColor(tint, mode);
-  return tintedTokens(neutral, mode, color);
+  // A tint is worked out from the color, so it needs one we can read.
+  return canRead(color) ? tintedTokens(neutral, mode, color) : neutralTokens(neutral, mode);
 }
 
 /** The brand color for one mode, readable on the config's backgrounds. */
 export function resolvePrimary(config: ThemeConfig, mode: Mode): ColorStop {
   const { primaryColor } = config;
   const own = typeof primaryColor === "object" ? primaryColor[mode] : undefined;
-  if (typeof own === "object") return own;
+  // Until 0.12 these were the numbers of an HSL color, so those are still taken.
+  if (typeof own === "object") {
+    return { ...own, primary: toColor(own.primary), foreground: toColor(own.foreground) };
+  }
   const foreground = mode === "light" ? WHITE : DARK;
   const { background, card, muted } = surfaceTokens(config, mode);
   return {
@@ -183,14 +191,26 @@ export function resolvePrimary(config: ThemeConfig, mode: Mode): ColorStop {
 /** Tokens inside a header in the brand color. A single hex color is the same in both modes. */
 function headerTokens({ primaryColor }: ThemeConfig, mode: Mode): string {
   const given = givenColor(primaryColor, mode);
+  if (!canRead(given)) {
+    // Nothing to work out from, so the header gets the color and the text color as given.
+    const own = typeof primaryColor === "object" ? primaryColor[mode] : undefined;
+    const text = typeof own === "object" ? toColor(own.foreground) : WHITE;
+    return [
+      `--card:${given}`,
+      `--border:${given}`,
+      `--accent:color-mix(in srgb, ${given} 82%, ${text})`,
+      ...["foreground", "muted-foreground", "accent-foreground", "ring"].map(
+        (n) => `--${n}:${text}`
+      ),
+    ].join(";");
+  }
   // White looks right on most brand colors, so a color that nearly allows it is made slightly darker.
   const text = contrast(given, WHITE) >= 3.9 ? WHITE : DARK;
   const color = makeReadable(given, [text], text === WHITE ? "darker" : "lighter");
-  const [h, s, l] = color.split(" ");
-  const lightness = parseFloat(l);
+  const [h, s, lightness] = toHsl(color);
   // The selected page: away from the text color, except when there is no room left.
   const shift = text === WHITE && lightness > 20 ? -9 : 14;
-  const selected = `${h} ${s} ${Math.min(96, lightness + shift)}%`;
+  const selected = hsl(h, s, Math.min(96, lightness + shift));
   return [
     `--card:${color}`,
     `--border:${color}`,
@@ -269,8 +289,8 @@ export function themeConfigCss(config: ThemeConfig, scope = ""): string {
     typeof primaryColor === "string" && !primaryColor.startsWith("#")
       ? COLOR_PALETTES[primaryColor as PrimaryColor]
       : undefined;
-  if (named?.light.hover) root.push(`--primary-hover:hsl(${named.light.hover})`);
-  if (named?.dark.hover) dark.push(`--primary-hover:hsl(${named.dark.hover})`);
+  if (named?.light.hover) root.push(`--primary-hover:${named.light.hover}`);
+  if (named?.dark.hover) dark.push(`--primary-hover:${named.dark.hover}`);
   // A link in ink looks like the text around it, so it is underlined.
   if (primaryColor === "ink") root.push("--link-underline:underline");
 
