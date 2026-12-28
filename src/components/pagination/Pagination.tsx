@@ -133,7 +133,13 @@ const PaginationRoot = ({
   return (
     <nav
       aria-label={messages.pagination}
-      className={cn("@container mx-auto flex w-full justify-center", className)}
+      // What asks about its own width cannot get that width from what is in it. So where the
+      // parent gives no width, such as a centered column, it takes the room the whole control
+      // needs, and less when there is less.
+      className={cn(
+        "@container mx-auto flex w-full max-w-full min-w-0 justify-center [contain-intrinsic-inline-size:min(36rem,100vw_-_2rem)]",
+        className
+      )}
       {...props}
     >
       {total === undefined ? (
