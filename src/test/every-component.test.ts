@@ -4,28 +4,50 @@ import { describe, expect, it } from "vitest";
 
 // A component nobody runs breaks without anyone seeing it. The unit test checks what it does, and
 // the story is opened in a browser and checked for accessibility by `pnpm test:storybook`.
+//
+// Each component file, such as Banner.tsx, has Banner.test.tsx and Banner.stories.tsx beside it.
+// A file that is tested and shown through another one is listed here, with that one.
+const COVERED_BY: Record<string, string> = {
+  "charts/BarChart": "Charts",
+  "charts/LineChart": "Charts",
+  "charts/PieChart": "Charts",
+  "charts/Plot": "Charts",
+  "map-view/MapViewInner": "MapView",
+};
+
 const root = join(import.meta.dirname, "../components");
-const folders = readdirSync(root, { withFileTypes: true })
+const components = readdirSync(root, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
-  .map((entry) => ({ name: entry.name, files: readdirSync(join(root, entry.name)) }))
-  // A folder with only an index gathers other components under one path, such as `ai`.
-  .filter(({ files }) => files.some((file) => /^[A-Z].*\.tsx$/.test(file)));
+  .flatMap((entry) => {
+    const files = readdirSync(join(root, entry.name));
+    return files
+      .filter((file) => /^[A-Z].*\.tsx$/.test(file) && !/\.(test|stories)\./.test(file))
+      .map((file) => {
+        const name = `${entry.name}/${file.replace(/\.tsx$/, "")}`;
+        return { name, files, base: COVERED_BY[name] ?? file.replace(/\.tsx$/, "") };
+      });
+  });
 
 const without = (kind: "test" | "stories") =>
-  folders
-    .filter(({ files }) => !files.some((file) => file.includes(`.${kind}.`)))
+  components
+    .filter(({ files, base }) => !files.includes(`${base}.${kind}.tsx`))
     .map(({ name }) => name);
 
 describe("every component", () => {
   it("finds the components", () => {
-    expect(folders.length).toBeGreaterThan(100);
+    expect(components.length).toBeGreaterThan(100);
   });
 
-  it("has a unit test in its folder", () => {
+  it("has a unit test beside it", () => {
     expect(without("test")).toEqual([]);
   });
 
-  it("has a story in its folder", () => {
+  it("has a story beside it", () => {
     expect(without("stories")).toEqual([]);
+  });
+
+  it("lists only files that are there", () => {
+    const names = components.map(({ name }) => name);
+    expect(Object.keys(COVERED_BY).filter((name) => !names.includes(name))).toEqual([]);
   });
 });

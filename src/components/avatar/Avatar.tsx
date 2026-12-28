@@ -61,8 +61,8 @@ const Avatar = ({
   const showImage = src && !imgError;
   const name = alt ?? fallback ?? messages.avatar;
   const initials = fallback
-    ? // Two letters of a name, but the whole of a count such as "+12".
-      fallback.slice(0, /^\+\d/.test(fallback) ? 4 : 2).toUpperCase()
+    ? // Two letters of a name, but the whole of a count such as "+12" or "99+".
+      fallback.slice(0, /^\+?\d+\+?$/.test(fallback) ? 4 : 2).toUpperCase()
     : alt
       ? alt
           .split(" ")

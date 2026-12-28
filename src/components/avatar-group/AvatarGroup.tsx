@@ -51,7 +51,8 @@ const AvatarGroup = ({
         >
           <Avatar
             size={size}
-            fallback={`+${Math.min(hidden.length, 99)}`}
+            // "99+" is what fits, and says that there are more.
+            fallback={hidden.length > 99 ? "99+" : `+${hidden.length}`}
             alt={messages.more(hidden.length)}
           />
         </li>

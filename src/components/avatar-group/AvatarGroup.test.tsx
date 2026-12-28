@@ -26,8 +26,10 @@ describe("AvatarGroup", () => {
     expect(screen.getByRole("img", { name: "12 more" })).toHaveTextContent("+12");
   });
 
-  it("writes no more than +99, which is what fits, and still says how many", () => {
+  it("writes 99+ for more than fits, and still says how many", () => {
     render(<AvatarGroup people={people(254)} max={4} />);
-    expect(screen.getByRole("img", { name: "250 more" })).toHaveTextContent("+99");
+    expect(screen.getByRole("img", { name: "250 more" })).toHaveTextContent("99+");
+    render(<AvatarGroup people={people(103)} max={4} aria-label="Fewer" />);
+    expect(screen.getByRole("img", { name: "99 more" })).toHaveTextContent("+99");
   });
 });
