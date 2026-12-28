@@ -137,7 +137,7 @@ const PaginationRoot = ({
       // parent gives no width, such as a centered column, it takes the room the whole control
       // needs, and less when there is less.
       className={cn(
-        "@container mx-auto flex w-full max-w-full min-w-0 justify-center [contain-intrinsic-inline-size:36rem]",
+        "@container mx-auto flex w-full max-w-full min-w-0 justify-center [contain-intrinsic-inline-size:min(36rem,100vw_-_2rem)]",
         className
       )}
       {...props}
