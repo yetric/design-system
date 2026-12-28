@@ -29,6 +29,10 @@
   --color-ring:                   hsl(var(--ring));
   --color-overlay:                var(--overlay);
 
+  /* Amber cannot be read as text or seen as a line on a light page. Those have a darker color. */
+  --text-color-warning:           hsl(var(--warning-text));
+  --stroke-warning:               hsl(var(--warning-text));
+
   /* Hover moves towards the text color, so the label gets easier to read and not harder */
   --color-primary-hover: color-mix(in srgb, hsl(var(--primary)) 88%, hsl(var(--foreground)));
   --color-destructive-hover: color-mix(in srgb, hsl(var(--destructive)) 88%, hsl(var(--foreground)));
@@ -45,7 +49,7 @@
   --color-destructive-soft-foreground: color-mix(in srgb, hsl(var(--destructive)) 70%, hsl(var(--foreground)));
   --color-warning-soft: color-mix(in srgb, hsl(var(--warning)) 12%, transparent);
   --color-warning-soft-hover: color-mix(in srgb, hsl(var(--warning)) 18%, transparent);
-  --color-warning-soft-foreground: color-mix(in srgb, hsl(var(--warning)) 70%, hsl(var(--foreground)));
+  --color-warning-soft-foreground: color-mix(in srgb, hsl(var(--warning-text)) 70%, hsl(var(--foreground)));
   --color-success-soft: color-mix(in srgb, hsl(var(--success)) 12%, transparent);
   --color-success-soft-hover: color-mix(in srgb, hsl(var(--success)) 18%, transparent);
   --color-success-soft-foreground: color-mix(in srgb, hsl(var(--success)) 70%, hsl(var(--foreground)));

@@ -51,8 +51,8 @@ describe("LookSwitcher", () => {
 
   it("has every look in the server's HTML, with the brand's own settings", () => {
     const html = renderToString(app);
-    expect(html).toContain(":root:not([data-look]){--primary:");
-    expect(html).toContain('.dark[data-look="Forest"]{--primary:');
+    expect(html).toMatch(/:root:not\(\[data-look\]\)\{[^}]*--primary:/);
+    expect(html).toMatch(/\.dark\[data-look="Forest"\]\{[^}]*--primary:/);
     expect(html).toMatch(/:root\[data-look="Black & white"\]\{--background:[^}]+--radius:0\.75rem/);
   });
 

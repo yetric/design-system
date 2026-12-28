@@ -76,19 +76,22 @@ const TINTED = {
   },
 } as const;
 
-/** Status colors, the same as in tokens.css. */
+/**
+ * The status colors that are also text, the same as in tokens.css. The amber area of a warning has
+ * dark text on it and is not text itself, so it is not here.
+ */
 export const STATUS_COLORS = {
   light: {
-    destructive: "358 65% 49%",
-    warning: "35.1 100% 31.3%",
-    success: "154 60% 30.4%",
-    info: "192 81% 31.5%",
+    destructive: "346.9 98.5% 41.9%",
+    "warning-text": "32.6 96.8% 30.7%",
+    success: "149.4 97.6% 24.7%",
+    info: "219.8 66% 45.9%",
   },
   dark: {
-    destructive: "1.7 100% 78.6%",
-    warning: "46.4 100% 54.3%",
-    success: "151 65% 54%",
-    info: "190 75% 60%",
+    destructive: "359 99.7% 76.8%",
+    "warning-text": "41.7 99.9% 58.5%",
+    success: "145.3 76.8% 54.3%",
+    info: "218.7 99.5% 78.2%",
   },
 } as const;
 

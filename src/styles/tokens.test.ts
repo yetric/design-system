@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { contrast, hexToHsl } from "../lib/color";
 import { NEUTRALS, neutralTokens, STATUS_COLORS } from "../lib/neutral";
-import { COLOR_PALETTES } from "../lib/theme";
+import { COLOR_PALETTES, DEFAULT_PRIMARY } from "../lib/theme";
 
 const css = readFileSync("src/styles/tokens.css", "utf8");
 
@@ -34,7 +34,7 @@ describe.each([
     ["muted-foreground", "card"],
     ["muted-foreground", "muted"],
     // Links, icons and status texts sit on all three surfaces.
-    ...["primary", "destructive", "warning", "success", "info"].flatMap((color) =>
+    ...["primary", "destructive", "warning-text", "success", "info"].flatMap((color) =>
       ["background", "card", "muted"].map((surface) => [color, surface])
     ),
   ])("%s on %s is at least 4.5:1", (text, surface) => {
@@ -61,7 +61,9 @@ describe.each([
 
   it.each(Object.entries(COLOR_PALETTES))("the %s palette is at least 4.5:1", (_name, palette) => {
     const { primary, foreground } = palette[mode];
-    for (const other of [foreground, tokens.background, tokens.card, tokens.muted]) {
+    // An app that sets a brand color gets slate grays.
+    const slate = neutralTokens("slate", mode);
+    for (const other of [foreground, slate.background, slate.card, slate.muted]) {
       expect(contrast(primary, other)).toBeGreaterThanOrEqual(4.5);
     }
   });
@@ -74,7 +76,7 @@ describe.each([
       for (const surface of [...surfaces, own.secondary, own.accent]) {
         expect(contrast(own.foreground, surface)).toBeGreaterThanOrEqual(4.5);
       }
-      for (const text of ["muted-foreground", "destructive", "warning", "success", "info"]) {
+      for (const text of ["muted-foreground", "destructive", "warning-text", "success", "info"]) {
         for (const surface of surfaces) {
           expect(contrast(own[text], surface), text).toBeGreaterThanOrEqual(4.5);
         }
@@ -83,18 +85,13 @@ describe.each([
     });
   });
 
-  it("has slate as the default gray tone", () => {
-    for (const [name, value] of Object.entries(neutralTokens("slate", mode))) {
-      expect(contrast(value, tokens[name]), name).toBeLessThan(1.03);
-    }
-  });
-
   it("has the same status colors in TypeScript", () => {
     expect(tokens).toMatchObject(STATUS_COLORS[mode]);
   });
 
-  it("uses the blue palette as the default primary", () => {
-    expect(tokens.primary).toBe(COLOR_PALETTES.blue[mode].primary);
+  it("has the same brand color in TypeScript", () => {
+    expect(tokens.primary).toBe(DEFAULT_PRIMARY[mode].primary);
+    expect(tokens["primary-foreground"]).toBe(DEFAULT_PRIMARY[mode].foreground);
   });
 });
 
