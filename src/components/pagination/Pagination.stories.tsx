@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import {
   Pagination,
   PaginationContent,
@@ -47,6 +48,28 @@ export const Default: Story = {
       </PaginationContent>
     </Pagination>
   ),
+};
+
+/**
+ * A box that is as wide as what is in it, such as one part of a row, gives the control no width.
+ * It is still one row, with the numbers.
+ */
+export const InABoxThatFitsItsContent: Story = {
+  render: () => (
+    <div className="flex justify-center">
+      <div>
+        <p className="text-muted-foreground text-center text-sm">120 results</p>
+        <Pagination page={3} total={12} />
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const tops = within(canvasElement)
+      .getAllByRole("listitem")
+      .map((item) => Math.round(item.getBoundingClientRect().top / 10));
+    await expect(new Set(tops).size).toBe(1);
+    await expect(within(canvasElement).getByRole("button", { name: "Page 12" })).toBeVisible();
+  },
 };
 
 export const WithEllipsis: Story = {
