@@ -60,9 +60,9 @@ export const Variants: Story = {
 };
 
 /**
- * `href` on the title makes the whole card one link, named by the title. A button in the card
- * still works when it has `className="relative"`. For a card with only a title and a line of
- * text, LinkCard is shorter.
+ * `href` on the title makes the whole card one link, named by the title. Buttons in the card
+ * still work, wherever they are. For a card with only a title and a line of text, LinkCard is
+ * shorter.
  */
 export const AsLink: Story = {
   render: () => (
@@ -77,12 +77,20 @@ export const AsLink: Story = {
         </CardContent>
       </Card>
       <Card variant="outlined">
+        <Button
+          size="sm"
+          variant="ghost"
+          className="absolute top-3 right-3"
+          aria-label="Save Customers for later"
+        >
+          <Star />
+        </Button>
         <CardHeader>
           <CardTitle href="#customers">Customers</CardTitle>
-          <CardDescription>With a button of its own</CardDescription>
+          <CardDescription>With buttons of its own</CardDescription>
         </CardHeader>
         <CardFooter>
-          <Button size="sm" variant="outline" className="relative">
+          <Button size="sm" variant="outline">
             Export
           </Button>
         </CardFooter>
@@ -92,20 +100,61 @@ export const AsLink: Story = {
   play: async ({ canvasElement }) => {
     const canvas = within(canvasElement);
     const link = canvas.getByRole("link", { name: "Orders" });
-    const card = link.closest("div.relative")!;
+    const card = link.closest("[data-card]")!;
     // The link is as large as the card.
     const area = getComputedStyle(link, "::after");
     await expect(Math.abs(parseFloat(area.width) - card.clientWidth)).toBeLessThan(1);
     await expect(Math.abs(parseFloat(area.height) - card.clientHeight)).toBeLessThan(1);
     await userEvent.tab();
     await expect(link).toHaveFocus();
-    await expect(getComputedStyle(card).outlineStyle).not.toBe("none");
-    // The button is above the link, so it gets its own clicks.
-    const button = canvas.getByRole("button", { name: "Export" });
-    const box = button.getBoundingClientRect();
-    await expect(document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2)).toBe(
-      button
-    );
+    await expect(getComputedStyle(card).outlineStyle).toBe("solid");
+    await expect(
+      getComputedStyle(canvas.getByRole("link", { name: "Customers" }).closest("[data-card]")!)
+        .outlineStyle
+    ).not.toBe("solid");
+
+    // The buttons are above the link, before it and after it, so they get their own clicks.
+    for (const name of ["Export", "Save Customers for later"]) {
+      const button = canvas.getByRole("button", { name });
+      const box = button.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      await expect(button.contains(top)).toBe(true);
+    }
+    // The one in the corner kept its place.
+    const corner = canvas.getByRole("button", { name: "Save Customers for later" });
+    await expect(getComputedStyle(corner).position).toBe("absolute");
+  },
+};
+
+/** A card around linked cards is no link itself, and a title outside a card links only itself. */
+export const AsLinkLimits: Story = {
+  render: () => (
+    <div className="max-w-md space-y-4">
+      <Card data-testid="outer">
+        <CardContent className="space-y-3 pt-6">
+          <Card data-testid="inner">
+            <CardHeader>
+              <CardTitle href="#a">Inner card</CardTitle>
+            </CardHeader>
+          </Card>
+        </CardContent>
+      </Card>
+      <div className="relative p-4" data-testid="no-card">
+        <CardTitle href="#b">A title outside a card</CardTitle>
+        <p className="text-sm">Not part of the link.</p>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const canvas = within(canvasElement);
+    await userEvent.tab();
+    await expect(canvas.getByRole("link", { name: "Inner card" })).toHaveFocus();
+    await expect(getComputedStyle(canvas.getByTestId("inner")).outlineStyle).toBe("solid");
+    await expect(getComputedStyle(canvas.getByTestId("outer")).outlineStyle).not.toBe("solid");
+
+    const text = canvas.getByText("Not part of the link.");
+    const box = text.getBoundingClientRect();
+    await expect(document.elementFromPoint(box.x + 4, box.y + 4)).toBe(text);
   },
 };
 

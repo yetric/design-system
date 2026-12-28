@@ -46,6 +46,39 @@
 }
 
 /*
+ * A card whose title is a link (`href` on CardTitle, or LinkCard): the link covers the card. Not
+ * for a card that only has such cards inside it.
+ */
+@layer components {
+  [data-card]:has([data-card-link]):not(:has([data-card] [data-card-link])) {
+    outline-color: hsl(var(--ring));
+
+    &:hover {
+      border-color: hsl(var(--primary));
+    }
+    &[data-lift]:hover {
+      box-shadow: var(--shadow-md);
+    }
+    &:has([data-card-link]:focus-visible) {
+      outline-style: solid;
+      outline-width: 2px;
+      outline-offset: 2px;
+    }
+    /*
+     * Everything else that can be pressed goes above the link, wherever it is in the card. A class
+     * that gives it another position, such as `absolute`, still wins.
+     */
+    :where(a, button, input, select, textarea, summary, label, [role="button"], [tabindex]):not(
+        [data-card-link],
+        [tabindex="-1"]
+      ) {
+      position: relative;
+      z-index: 1;
+    }
+  }
+}
+
+/*
  * Less motion for people who ask for it. Movement and loops stop at once; colors and fades stay,
  * since they help and do not make anyone ill. Spinners keep turning, slowly, to show work goes on.
  */

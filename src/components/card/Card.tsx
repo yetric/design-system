@@ -43,12 +43,16 @@ export interface CardProps
   interactive?: boolean;
 }
 
+/** Tells a CardTitle that there is a card around it, for its link to cover. */
+const InCard = React.createContext(false);
+
 const Card = ({
   className,
   variant = "default",
   radius = "card",
   shadow,
   interactive = false,
+  children,
   ref,
   ...props
 }: CardProps & { ref?: React.Ref<HTMLDivElement> }) => {
@@ -62,12 +66,16 @@ const Card = ({
         radiusClass[radius],
         shadowClass[resolvedShadow],
         interactive && "focus-ring cursor-pointer hover:-translate-y-0.5 hover:shadow-md",
-        // A CardTitle with `href` makes the whole card one link.
-        "outline-ring has-[[data-card-link]]:hover:border-primary has-[[data-card-link]]:hover:shadow-md has-[[data-card-link]:focus-visible]:outline-2 has-[[data-card-link]:focus-visible]:outline-offset-2",
         className
       )}
+      // For the styles of a card that is a link, in base.css. A card that already has a large
+      // shadow keeps it on hover.
+      data-card=""
+      data-lift={resolvedShadow === "none" || resolvedShadow === "sm" ? "" : undefined}
       {...props}
-    />
+    >
+      <InCard value>{children}</InCard>
+    </div>
   );
 };
 Card.displayName = "Card";
@@ -131,7 +139,7 @@ export interface CardTitleProps extends React.HTMLAttributes<HTMLHeadingElement>
   as?: HeadingLevel;
   /**
    * Makes the whole card one link, named by the title. Buttons and links elsewhere in the card
-   * still work when they have `className="relative"`.
+   * still work. Outside a Card, only the title is the link.
    */
   href?: string;
 }
@@ -143,26 +151,35 @@ const CardTitle = ({
   children,
   ref,
   ...props
-}: CardTitleProps & { ref?: React.Ref<HTMLHeadingElement> }) => (
-  <Tag
-    ref={ref}
-    className={cn("text-lg leading-tight font-semibold tracking-tight", className)}
-    {...props}
-  >
-    {href === undefined ? (
-      children
-    ) : (
-      // The link covers the card, so a click anywhere follows it, and it is still one link.
-      <AppLink
-        href={href}
-        data-card-link=""
-        className="outline-none after:absolute after:inset-0 after:rounded-[inherit]"
-      >
-        {children}
-      </AppLink>
-    )}
-  </Tag>
-);
+}: CardTitleProps & { ref?: React.Ref<HTMLHeadingElement> }) => {
+  const inCard = React.useContext(InCard);
+  return (
+    <Tag
+      ref={ref}
+      className={cn("text-lg leading-tight font-semibold tracking-tight", className)}
+      {...props}
+    >
+      {href === undefined ? (
+        children
+      ) : inCard ? (
+        // The link covers the card, so a click anywhere follows it, and it is still one link.
+        // It covers the nearest element with a position, which is the card unless something
+        // between them has one.
+        <AppLink
+          href={href}
+          data-card-link=""
+          className="outline-none after:absolute after:inset-0 after:rounded-[inherit]"
+        >
+          {children}
+        </AppLink>
+      ) : (
+        <AppLink href={href} className="focus-ring rounded-sm">
+          {children}
+        </AppLink>
+      )}
+    </Tag>
+  );
+};
 CardTitle.displayName = "CardTitle";
 
 // ─── CardDescription ──────────────────────────────────────────────────────────
