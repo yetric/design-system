@@ -94,7 +94,7 @@ These are fine as long as the choosing guide covers them. The ones marked ✎ ar
 
 - **MF-15 (M) Use plain dates.** DatePicker takes and returns a `Date`, which can shift a day between time zones. *Done when* the date pickers also accept `YYYY-MM-DD` strings, send them in `FormData`, and our own code formats with `Intl` and not date-fns. Temporal can replace the inside later. [MWG-31, PERF-11]
 
-- **MF-16 (M) Let components adapt to their space.** Six places use container queries. Cards, tables and steppers inside a PageLayout sidebar or a Drawer still follow the screen width. *Done when* Card, Grid, Stepper, Pagination and the Table toolbar follow their container. [MWG-10]
+- ✅ - **MF-16 (M) Let components adapt to their space.** Done (#136): `Grid` takes `follow="container"`. Table, Pagination and Stepper already followed their container, and Card has nothing that follows the screen. As first written: Six places use container queries. Cards, tables and steppers inside a PageLayout sidebar or a Drawer still follow the screen width. *Done when* Card, Grid, Stepper, Pagination and the Table toolbar follow their container. [MWG-10]
 
 - **MF-17 (M, decide) Share the tokens outside React.** `plans/GAPS.md` lists a Lit library with the same npm name, and a third library in `maklarinfo-monorepo`. I have not checked those repos. *Done when* the names no longer clash, the tokens are also published as JSON, and one owner is named. [GAP-01, GAP-02, DES-44]
 

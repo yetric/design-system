@@ -148,4 +148,33 @@
     .y-justify-r { justify-content: var(--y-justify-xl); }
     .y-cols-r { grid-template-columns: var(--y-cols-xl); }
   }
+  .y-container { container-type: inline-size; }
+  .y-gap-c { gap: var(--y-gap); }
+  .y-gapX-c { column-gap: var(--y-gapX); }
+  .y-gapY-c { row-gap: var(--y-gapY); }
+  .y-cols-c { grid-template-columns: var(--y-cols); }
+  @container (min-width: 40rem) {
+    .y-gap-c { gap: var(--y-gap-sm); }
+    .y-gapX-c { column-gap: var(--y-gapX-sm); }
+    .y-gapY-c { row-gap: var(--y-gapY-sm); }
+    .y-cols-c { grid-template-columns: var(--y-cols-sm); }
+  }
+  @container (min-width: 48rem) {
+    .y-gap-c { gap: var(--y-gap-md); }
+    .y-gapX-c { column-gap: var(--y-gapX-md); }
+    .y-gapY-c { row-gap: var(--y-gapY-md); }
+    .y-cols-c { grid-template-columns: var(--y-cols-md); }
+  }
+  @container (min-width: 64rem) {
+    .y-gap-c { gap: var(--y-gap-lg); }
+    .y-gapX-c { column-gap: var(--y-gapX-lg); }
+    .y-gapY-c { row-gap: var(--y-gapY-lg); }
+    .y-cols-c { grid-template-columns: var(--y-cols-lg); }
+  }
+  @container (min-width: 80rem) {
+    .y-gap-c { gap: var(--y-gap-xl); }
+    .y-gapX-c { column-gap: var(--y-gapX-xl); }
+    .y-gapY-c { row-gap: var(--y-gapY-xl); }
+    .y-cols-c { grid-template-columns: var(--y-cols-xl); }
+  }
 }

@@ -1,6 +1,6 @@
 // Writes src/styles/layout.css: the shared classes behind the layout props.
 import fs from "node:fs";
-import { STYLE_PROPERTIES } from "../src/lib/style-properties.ts";
+import { CONTAINER_PROPERTIES, STYLE_PROPERTIES } from "../src/lib/style-properties.ts";
 import { BREAKPOINTS } from "../src/lib/breakpoints.ts";
 
 const entries = Object.entries(STYLE_PROPERTIES);
@@ -15,6 +15,19 @@ for (const [breakpoint, width] of Object.entries(BREAKPOINTS)) {
   lines.push(`  @media (min-width: ${width / 16}rem) {`);
   for (const [name, property] of entries) {
     lines.push(`    .y-${name}-r { ${property}: var(--y-${name}-${breakpoint}); }`);
+  }
+  lines.push("  }");
+}
+// The same widths, measured on the nearest container: `follow="container"` on Grid.
+const inContainer = entries.filter(([name]) => CONTAINER_PROPERTIES.includes(name));
+lines.push("  .y-container { container-type: inline-size; }");
+for (const [name, property] of inContainer) {
+  lines.push(`  .y-${name}-c { ${property}: var(--y-${name}); }`);
+}
+for (const [breakpoint, width] of Object.entries(BREAKPOINTS)) {
+  lines.push(`  @container (min-width: ${width / 16}rem) {`);
+  for (const [name, property] of inContainer) {
+    lines.push(`    .y-${name}-c { ${property}: var(--y-${name}-${breakpoint}); }`);
   }
   lines.push("  }");
 }

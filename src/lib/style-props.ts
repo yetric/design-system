@@ -126,7 +126,11 @@ const breakpointKeys = Object.keys(BREAKPOINTS) as BreakpointKey[];
  * Turns layout props into shared classes plus the CSS variables they read (see styles/layout.css).
  * A responsive value sets a variable for every breakpoint, so nested elements never inherit one.
  */
-export function resolveStyleProps(props: { [K in StyleProperty]?: unknown }): {
+export function resolveStyleProps(
+  props: { [K in StyleProperty]?: unknown },
+  /** "container" measures the breakpoints on the nearest container. Only for CONTAINER_PROPERTIES. */
+  follow: "screen" | "container" = "screen"
+): {
   className: string;
   style: React.CSSProperties;
 } {
@@ -145,7 +149,7 @@ export function resolveStyleProps(props: { [K in StyleProperty]?: unknown }): {
     const values = value as Record<string, unknown>;
     // "initial" leaves the CSS property unset until the first breakpoint with a value.
     let current = values.base === undefined ? "initial" : toCss(key, values.base);
-    classes.push(`y-${key}-r`);
+    classes.push(`y-${key}-${follow === "container" ? "c" : "r"}`);
     style[`--y-${key}`] = current;
     for (const breakpoint of breakpointKeys) {
       if (values[breakpoint] !== undefined) current = toCss(key, values[breakpoint]);

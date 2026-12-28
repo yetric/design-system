@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect } from "storybook/test";
 import { Grid } from "./Grid";
 import { Box } from "../box/Box";
 import { Text } from "../text/Text";
@@ -117,4 +118,39 @@ export const Playground: Story = {
       ))}
     </Grid>
   ),
+};
+
+/**
+ * `follow="container"` measures the breakpoints on the room the grid has. The same grid is one
+ * column in a narrow sidebar and two in the wide part, on the same screen.
+ */
+export const FollowContainer: Story = {
+  render: () => (
+    <div className="flex gap-6">
+      <div className="w-64 shrink-0" data-testid="narrow">
+        <Grid follow="container" cols={{ base: 1, sm: 2 }} gap="sm">
+          <Cell label="Item 1" />
+          <Cell label="Item 2" />
+        </Grid>
+      </div>
+      <div className="w-[44rem] shrink-0" data-testid="wide">
+        <Grid follow="container" cols={{ base: 1, sm: 2 }} gap={{ base: "sm", sm: "lg" }}>
+          <Cell label="Item 1" />
+          <Cell label="Item 2" />
+        </Grid>
+      </div>
+    </div>
+  ),
+  play: async ({ canvasElement }) => {
+    const columns = (id: string) => {
+      const grid = canvasElement.querySelector(`[data-testid=${id}] .grid`)!;
+      return getComputedStyle(grid).gridTemplateColumns.split(" ").length;
+    };
+    await expect(columns("narrow")).toBe(1);
+    await expect(columns("wide")).toBe(2);
+    const wide = canvasElement.querySelector("[data-testid=wide] .grid")!;
+    await expect(getComputedStyle(wide).columnGap).toBe("24px");
+    // The element around the grid is as wide as its parent.
+    await expect(wide.getBoundingClientRect().width).toBe(704);
+  },
 };

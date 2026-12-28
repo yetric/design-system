@@ -94,6 +94,18 @@ Every layout prop also takes a value per screen size. Each one applies from that
 
 `sm` is 640 px, `md` 768, `lg` 1024 and `xl` 1280. They are fixed, and work in server components.
 
+### The room a grid has
+
+A grid in a sidebar or a `Drawer` has less room than the screen. With `follow="container"`, the sizes in `cols` and the gaps measure the room the grid has:
+
+```tsx
+<Grid follow="container" cols={{ base: 1, sm: 2, lg: 4 }} gap="sm" />
+```
+
+This grid has four columns on a wide page, two beside an open sidebar, and one in a narrow drawer. It adds one element around the grid, which takes the margin and width props. When the columns only need a smallest width, `minItemWidth="16rem"` does it with no sizes at all.
+
+`Table`, `Pagination`, `Stepper` and `DescriptionList` always follow the room they have.
+
 ## Custom styling
 
 ```css
