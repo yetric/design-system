@@ -657,3 +657,29 @@ describe("Table — pinned column, marked rows and explained headers", () => {
     expect(screen.getByText("Games played")).toBeInTheDocument();
   });
 });
+
+describe("Table — virtual", () => {
+  const data = Array.from({ length: 10_000 }, (_, index) => ({ name: `Row ${index + 1}` }));
+  const columns: ColumnDef<(typeof data)[number]>[] = [{ accessorKey: "name", header: "Name" }];
+
+  it("draws a part of 10,000 rows, and tells how many there are", () => {
+    render(<Table aria-label="Rows" virtual data={data} columns={columns} />);
+    // Nothing can be measured in this test, so it is the number for a first render.
+    expect(screen.getAllByText(/^Row /)).toHaveLength(30);
+    expect(screen.getByRole("table")).toHaveAttribute("aria-rowcount", "10001");
+    expect(screen.getByText("Row 1").closest("tr")).toHaveAttribute("aria-rowindex", "2");
+  });
+
+  it("sorts all the rows, not only the ones on screen", async () => {
+    render(<Table aria-label="Rows" virtual data={data} columns={columns} />);
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    await userEvent.click(screen.getByRole("button", { name: "Name" }));
+    expect(screen.getByText("Row 9999")).toBeInTheDocument();
+  });
+
+  it("draws every row without it", () => {
+    render(<Table aria-label="Rows" data={data.slice(0, 50)} columns={columns} />);
+    expect(screen.getAllByText(/^Row /)).toHaveLength(50);
+    expect(screen.getByRole("table")).not.toHaveAttribute("aria-rowcount");
+  });
+});
